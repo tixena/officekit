@@ -1,13 +1,16 @@
 use officekit_markup::common_simple_types::HexadecimalColorValue;
 use officekit_markup::drawing::{
-    AlignmentType, AlignmentTypeMember, BackgroundColor, ColorContent, ColorScheme,
-    CompoundLineType, CompoundLineTypeMember, EndLineCap, EndLineCapMember, FillPropertiesContent,
-    FillReference, ForegroundColor, FormatScheme, GradientFill, GradientStopList, GradientStops,
-    GroupFill, LineDashContent, LineFillContent, LineJoinBevel, LineJoinContent, LineReference,
-    LineWidth, MiterLineJoin, NoFill, Outline, PatternFill, PictureFill, PositiveFixedPercentage,
+    AlignmentType, AlignmentTypeMember, BackgroundColor, BottomBorderLineProperties,
+    BottomLeftToTopRightBorderLineProperties, ColorContent, ColorScheme, CompoundLineType,
+    CompoundLineTypeMember, EndLineCap, EndLineCapMember, FillPropertiesContent, FillReference,
+    ForegroundColor, FormatScheme, GradientFill, GradientStopList, GradientStops, GroupFill,
+    LeftBorderLineProperties, LineDashContent, LineEndType, LineEndTypeMember, LineFillContent,
+    LineHeadEndStyle, LineJoinBevel, LineJoinContent, LineReference, LineWidth, MiterLineJoin,
+    NoFill, Outline, PatternFill, PictureFill, PositiveFixedPercentage,
     PositivePercentageValueWithSign, PresetDash, PresetLineDashValue, PresetLineDashValueMember,
-    RGBColorModelHexVariant, SchemeColor, SolidFill, StSchemeColorVal, StSchemeColorValMember,
-    StyleMatrixColumnIndex,
+    RGBColorModelHexVariant, RightBorderLineProperties, SchemeColor, SolidFill, StSchemeColorVal,
+    StSchemeColorValMember, StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle,
+    TopBorderLineProperties, TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
     chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
@@ -18,7 +21,10 @@ use officekit_markup::{
     wordprocessing_drawing,
 };
 
-use super::{Fill, Formats, GradientStop, Line, ShapeFormat, StyleReferences, fill, line};
+use super::{
+    CellEdge, Fill, Formats, GradientStop, Line, ShapeFormat, StyleReferences, cell_line, fill,
+    line,
+};
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
 
@@ -43,6 +49,25 @@ macro_rules! check_styles {
         style_answer(stringify!($style), &style);
     })+};
 }
+
+/// A boxed line of a cell, of type `$line`, stating `w` and nothing more.
+macro_rules! width_line {
+    ($line:ty, $width:literal) => {{
+        let mut line = <$line>::default();
+        line.w = Some(LineWidth::from($width.to_owned()));
+        Some(Box::new(line))
+    }};
+}
+
+/// The six edges, in the order of [`CellEdge`]'s variants.
+const EDGES: [CellEdge; 6] = [
+    CellEdge::Bottom,
+    CellEdge::BottomLeftToTopRight,
+    CellEdge::Left,
+    CellEdge::Right,
+    CellEdge::Top,
+    CellEdge::TopLeftToBottomRight,
+];
 
 /// `stating` gives its `a:noFill` and its `a:ln`, and a default node of its type takes the fill
 /// of scenario 1.
@@ -252,6 +277,20 @@ fn themed_line(
     style: Option<&drawing::ShapeStyle>,
 ) -> Option<Line> {
     line(properties, style, formats_of(&theme_colors(), &scheme()))
+}
+
+/// The line `properties` states for `edge`, in the colours of [`theme_colors`].
+fn edge_line(properties: &TableCellProperties, edge: CellEdge) -> Option<Line> {
+    cell_line(properties, edge, Formats::new(&theme_colors(), None))
+}
+
+/// The fill of a cell's `a:lnB` whose fill is `content`.
+fn bottom_fill(content: LineFillContent) -> Fill {
+    let mut bottom = BottomBorderLineProperties::default();
+    bottom.line_fill_content = Some(Box::new(content));
+    let mut cell = TableCellProperties::default();
+    cell.bottom_border_line_properties = Some(Box::new(bottom));
+    edge_line(&cell, CellEdge::Bottom).unwrap().fill
 }
 
 #[test]
@@ -579,4 +618,107 @@ fn every_style_type_gives_the_same_answer() {
         spreadsheet_drawing::ShapeStyle,
         wordprocessing_drawing::ShapeStyle,
     );
+}
+
+#[test]
+fn each_cell_edge_reads_its_own_line() {
+    let mut cell = TableCellProperties::default();
+    cell.bottom_border_line_properties = width_line!(BottomBorderLineProperties, "12700");
+    cell.bottom_left_to_top_right_border_line_properties =
+        width_line!(BottomLeftToTopRightBorderLineProperties, "25400");
+    cell.left_border_line_properties = width_line!(LeftBorderLineProperties, "38100");
+    cell.right_border_line_properties = width_line!(RightBorderLineProperties, "50800");
+    cell.top_border_line_properties = width_line!(TopBorderLineProperties, "63500");
+    cell.top_left_to_bottom_right_border_line_properties =
+        width_line!(TopLeftToBottomRightBorderLineProperties, "76200");
+    let widths = EDGES.map(|edge| edge_line(&cell, edge).unwrap().width);
+    assert_eq!(widths, [12_700, 25_400, 38_100, 50_800, 63_500, 76_200]);
+}
+
+#[test]
+fn an_edge_the_cell_does_not_state_has_no_line() {
+    let empty = TableCellProperties::default();
+    for edge in EDGES {
+        assert_eq!(edge_line(&empty, edge), None, "{edge:?}");
+    }
+    let mut left_only = TableCellProperties::default();
+    left_only.left_border_line_properties = width_line!(LeftBorderLineProperties, "12700");
+    assert_eq!(edge_line(&left_only, CellEdge::Right), None);
+}
+
+#[test]
+fn a_cell_line_that_states_nothing_is_the_standards_defaults() {
+    let mut cell = TableCellProperties::default();
+    cell.top_border_line_properties = Some(Box::new(TopBorderLineProperties::default()));
+    assert_eq!(
+        edge_line(&cell, CellEdge::Top),
+        Some(Line {
+            alignment: None,
+            cap: EndLineCap::from(EndLineCapMember::Sq),
+            compound: CompoundLineType::from(CompoundLineTypeMember::Sng),
+            dash: None,
+            fill: Fill::None,
+            head_end: None,
+            join: None,
+            tail_end: None,
+            width: 0,
+        }),
+    );
+}
+
+#[test]
+fn a_cell_lines_fill_has_no_placeholder() {
+    let accent = scheme_color(StSchemeColorValMember::Accent1);
+    assert_eq!(
+        bottom_fill(LineFillContent::from(solid(accent))),
+        Fill::Solid(Some(rgba(0x44, 0x72, 0xC4))),
+    );
+    assert_eq!(
+        bottom_fill(LineFillContent::from(solid(placeholder()))),
+        Fill::Solid(None),
+    );
+    assert_eq!(
+        bottom_fill(LineFillContent::from(NoFill::default())),
+        Fill::None
+    );
+}
+
+#[test]
+fn a_cell_line_as_stated() {
+    let mut head_end = LineHeadEndStyle::default();
+    head_end.r#type = Some(LineEndType::from(LineEndTypeMember::Triangle));
+    let mut tail_end = TailLineEndStyle::default();
+    tail_end.r#type = Some(LineEndType::from(LineEndTypeMember::Arrow));
+    let bevel = LineJoinContent::from(LineJoinBevel::default());
+    let mut diagonal = TopLeftToBottomRightBorderLineProperties::default();
+    diagonal.algn = Some(AlignmentType::from(AlignmentTypeMember::In));
+    diagonal.cap = Some(EndLineCap::from(EndLineCapMember::Flat));
+    diagonal.cmpd = Some(CompoundLineType::from(CompoundLineTypeMember::Dbl));
+    diagonal.line_dash_content = Some(Box::new(solid_dash()));
+    diagonal.line_head_end_style = Some(Box::new(head_end.clone()));
+    diagonal.line_join_content = Some(Box::new(bevel.clone()));
+    diagonal.tail_line_end_style = Some(Box::new(tail_end.clone()));
+    let mut cell = TableCellProperties::default();
+    cell.top_left_to_bottom_right_border_line_properties = Some(Box::new(diagonal));
+    let line = edge_line(&cell, CellEdge::TopLeftToBottomRight).unwrap();
+    assert_eq!(
+        line.alignment,
+        Some(AlignmentType::from(AlignmentTypeMember::In))
+    );
+    assert_eq!(line.cap, EndLineCap::from(EndLineCapMember::Flat));
+    assert_eq!(
+        line.compound,
+        CompoundLineType::from(CompoundLineTypeMember::Dbl)
+    );
+    assert_eq!(line.dash, Some(solid_dash()));
+    assert_eq!(line.head_end, Some(head_end));
+    assert_eq!(line.join, Some(bevel));
+    assert_eq!(line.tail_end, Some(tail_end));
+}
+
+#[test]
+fn a_cell_lines_width_that_is_no_value_is_0() {
+    let mut cell = TableCellProperties::default();
+    cell.right_border_line_properties = width_line!(RightBorderLineProperties, "wide");
+    assert_eq!(edge_line(&cell, CellEdge::Right).unwrap().width, 0);
 }

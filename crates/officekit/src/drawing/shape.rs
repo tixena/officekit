@@ -1,14 +1,19 @@
 //! The fill and the line a shape is drawn with: its own properties over its style's references
 //! into the theme (ECMA-376 Part 1, sections 20.1.2.2.24, 20.1.4.2.10 and 20.1.4.2.19).
+//!
+//! It also gives the line a table cell states for each of its edges (section 21.1.3.17).
 
 #[cfg(test)]
 mod tests;
 
 use officekit_markup::drawing::{
-    AlignmentType, ColorContent, CompoundLineType, CompoundLineTypeMember, EndLineCap,
-    EndLineCapMember, FillPropertiesContent, FillReference, FormatScheme, GradientFill,
-    LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent, LineReference, Outline,
-    PatternFill, PictureFill, SolidFill, StyleMatrixColumnIndex, TailLineEndStyle,
+    AlignmentType, BottomBorderLineProperties, BottomLeftToTopRightBorderLineProperties,
+    ColorContent, CompoundLineType, CompoundLineTypeMember, EndLineCap, EndLineCapMember,
+    FillPropertiesContent, FillReference, FormatScheme, GradientFill, LeftBorderLineProperties,
+    LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent, LineReference, LineWidth,
+    Outline, PatternFill, PictureFill, RightBorderLineProperties, SolidFill,
+    StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
+    TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
     Spelling as _, chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
@@ -22,6 +27,27 @@ use officekit_xml::conformance::ConformanceClass;
 
 use super::color::{Rgba, color, positive_fixed_percentage};
 use super::scheme::ThemeColors;
+
+/// Implements `From<&node>` for [`Stated`] for each `CT_LineProperties` node given.
+macro_rules! line_properties {
+    ($($node:ty),+ $(,)?) => {$(
+        impl<'node> From<&'node $node> for Stated<'node> {
+            fn from(node: &'node $node) -> Self {
+                Self {
+                    alignment: node.algn.as_ref(),
+                    cap: node.cap.as_ref(),
+                    compound: node.cmpd.as_ref(),
+                    dash: node.line_dash_content.as_deref(),
+                    fill: node.line_fill_content.as_deref(),
+                    head_end: node.line_head_end_style.as_deref(),
+                    join: node.line_join_content.as_deref(),
+                    tail_end: node.tail_line_end_style.as_deref(),
+                    width: node.w.as_ref(),
+                }
+            }
+        }
+    )+};
+}
 
 /// Implements [`ShapeFormat`] for each `CT_ShapeProperties` node given.
 macro_rules! shape_format {
@@ -51,6 +77,24 @@ macro_rules! style_references {
             }
         }
     )+};
+}
+
+/// One of the six lines a table cell states in its `a:tcPr` (section 21.1.3.17).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum CellEdge {
+    /// `a:lnB`, the bottom edge.
+    Bottom,
+    /// `a:lnBlToTr`, the diagonal from the bottom left to the top right.
+    BottomLeftToTopRight,
+    /// `a:lnL`, the left edge.
+    Left,
+    /// `a:lnR`, the right edge.
+    Right,
+    /// `a:lnT`, the top edge.
+    Top,
+    /// `a:lnTlToBr`, the diagonal from the top left to the bottom right.
+    TopLeftToBottomRight,
 }
 
 /// The fill a shape is drawn with (section 20.1.8).
@@ -152,6 +196,20 @@ pub trait ShapeFormat {
     fn outline(&self) -> Option<&Outline>;
 }
 
+/// What a `CT_LineProperties` node states: `a:ln`, or one of the six lines of a table cell.
+#[derive(Clone, Copy)]
+struct Stated<'node> {
+    alignment: Option<&'node AlignmentType>,
+    cap: Option<&'node EndLineCap>,
+    compound: Option<&'node CompoundLineType>,
+    dash: Option<&'node LineDashContent>,
+    fill: Option<&'node LineFillContent>,
+    head_end: Option<&'node LineHeadEndStyle>,
+    join: Option<&'node LineJoinContent>,
+    tail_end: Option<&'node TailLineEndStyle>,
+    width: Option<&'node LineWidth>,
+}
+
 /// A shape's style: a `style` element of any namespace (section 20.1.2.2.37).
 pub trait StyleReferences {
     /// The style's `a:fillRef`.
@@ -159,6 +217,16 @@ pub trait StyleReferences {
     /// The style's `a:lnRef`.
     fn line_reference(&self) -> Option<&LineReference>;
 }
+
+line_properties!(
+    Outline,
+    BottomBorderLineProperties,
+    BottomLeftToTopRightBorderLineProperties,
+    LeftBorderLineProperties,
+    RightBorderLineProperties,
+    TopBorderLineProperties,
+    TopLeftToBottomRightBorderLineProperties,
+);
 
 shape_format!(
     chart::ShapeProperties,
@@ -191,6 +259,44 @@ style_references!(
     spreadsheet_drawing::ShapeStyle,
     wordprocessing_drawing::ShapeStyle,
 );
+
+/// The line the table cell of `properties` states for `edge`, read as [`line`] reads a shape's
+/// own `a:ln` (sections 21.1.3.5 to 21.1.3.10); `None` when the cell states none. No table style
+/// is read.
+#[must_use = "this only returns the value"]
+pub fn cell_line(
+    properties: &TableCellProperties,
+    edge: CellEdge,
+    formats: Formats<'_>,
+) -> Option<Line> {
+    let own = match edge {
+        CellEdge::Bottom => properties
+            .bottom_border_line_properties
+            .as_deref()
+            .map(Stated::from),
+        CellEdge::BottomLeftToTopRight => properties
+            .bottom_left_to_top_right_border_line_properties
+            .as_deref()
+            .map(Stated::from),
+        CellEdge::Left => properties
+            .left_border_line_properties
+            .as_deref()
+            .map(Stated::from),
+        CellEdge::Right => properties
+            .right_border_line_properties
+            .as_deref()
+            .map(Stated::from),
+        CellEdge::Top => properties
+            .top_border_line_properties
+            .as_deref()
+            .map(Stated::from),
+        CellEdge::TopLeftToBottomRight => properties
+            .top_left_to_bottom_right_border_line_properties
+            .as_deref()
+            .map(Stated::from),
+    }?;
+    Some(read_line(Some(own), None, formats.colors, None))
+}
 
 /// The fill of a shape whose properties are `properties` and whose style is `style`: the shape's
 /// own fill, else the fill style its `a:fillRef` names (section 20.1.4.2.10).
@@ -257,35 +363,12 @@ where
         reference.and_then(|found| found.content.as_deref()),
         formats,
     );
-    let fill = own
-        .and_then(|outline| outline.line_fill_content.as_deref())
-        .map(|content| read_line_fill(content, formats.colors, None))
-        .or_else(|| {
-            base.and_then(|outline| outline.line_fill_content.as_deref())
-                .map(|content| read_line_fill(content, formats.colors, placeholder))
-        })
-        .unwrap_or(Fill::None);
-    Some(Line {
-        alignment: stated(own, base, |outline| outline.algn.clone()),
-        cap: stated(own, base, |outline| outline.cap.clone())
-            .unwrap_or_else(|| EndLineCap::from(EndLineCapMember::Sq)),
-        compound: stated(own, base, |outline| outline.cmpd.clone())
-            .unwrap_or_else(|| CompoundLineType::from(CompoundLineTypeMember::Sng)),
-        dash: stated(own, base, |outline| {
-            outline.line_dash_content.as_deref().cloned()
-        }),
-        fill,
-        head_end: stated(own, base, |outline| {
-            outline.line_head_end_style.as_deref().cloned()
-        }),
-        join: stated(own, base, |outline| {
-            outline.line_join_content.as_deref().cloned()
-        }),
-        tail_end: stated(own, base, |outline| {
-            outline.tail_line_end_style.as_deref().cloned()
-        }),
-        width: stated(own, base, |outline| outline.w.as_ref()?.value().ok()).unwrap_or(0),
-    })
+    Some(read_line(
+        own.map(Stated::from),
+        base.map(Stated::from),
+        formats.colors,
+        placeholder,
+    ))
 }
 
 /// The fill of an `a:pattFill`, its two colours with `placeholder` for `phClr`.
@@ -319,6 +402,37 @@ fn read_fill(
         FillPropertiesContent::PictureFill(picture) => Fill::Picture(PictureFill::clone(picture)),
         FillPropertiesContent::SolidFill(solid) => solid_fill(solid, colors, placeholder),
         FillPropertiesContent::NoFill(_) | FillPropertiesContent::Other(_) | _ => Fill::None,
+    }
+}
+
+/// The line `own` states over `base`, one thing at a time, with the standard's defaults for what
+/// neither states. `placeholder` stands for `phClr` in the fill of `base` only.
+fn read_line(
+    own: Option<Stated<'_>>,
+    base: Option<Stated<'_>>,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Line {
+    let fill = own
+        .and_then(|node| node.fill)
+        .map(|content| read_line_fill(content, colors, None))
+        .or_else(|| {
+            base.and_then(|node| node.fill)
+                .map(|content| read_line_fill(content, colors, placeholder))
+        })
+        .unwrap_or(Fill::None);
+    Line {
+        alignment: stated(own, base, |node| node.alignment.cloned()),
+        cap: stated(own, base, |node| node.cap.cloned())
+            .unwrap_or_else(|| EndLineCap::from(EndLineCapMember::Sq)),
+        compound: stated(own, base, |node| node.compound.cloned())
+            .unwrap_or_else(|| CompoundLineType::from(CompoundLineTypeMember::Sng)),
+        dash: stated(own, base, |node| node.dash.cloned()),
+        fill,
+        head_end: stated(own, base, |node| node.head_end.cloned()),
+        join: stated(own, base, |node| node.join.cloned()),
+        tail_end: stated(own, base, |node| node.tail_end.cloned()),
+        width: stated(own, base, |node| node.width?.value().ok()).unwrap_or(0),
     }
 }
 
@@ -367,11 +481,11 @@ fn solid_fill(solid: &SolidFill, colors: &ThemeColors, placeholder: Option<Rgba>
     )
 }
 
-/// What `field` reads from the shape's own `a:ln`, else from the theme's line style.
-fn stated<T>(
-    own: Option<&Outline>,
-    base: Option<&Outline>,
-    field: impl Fn(&Outline) -> Option<T>,
+/// What `field` reads from `own`, else from `base`.
+fn stated<'node, T>(
+    own: Option<Stated<'node>>,
+    base: Option<Stated<'node>>,
+    field: impl Fn(Stated<'node>) -> Option<T>,
 ) -> Option<T> {
     own.and_then(&field).or_else(|| base.and_then(field))
 }
