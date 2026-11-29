@@ -117,6 +117,21 @@ impl DateSystem {
     fn holds(self, day: i64) -> bool {
         self.civil(day).is_some() || (self == Self::V1900Transitional && matches!(day, 0 | 60))
     }
+
+    /// The serial day of the day `days` from 1970-01-01: the inverse of [`civil`](Self::civil),
+    /// `None` when the system counts no serial day for it, as before 1900-01-01 in a Transitional
+    /// file.
+    pub(crate) fn serial_day(self, days: i64) -> Option<i64> {
+        match self {
+            Self::V1900 => days.checked_sub(BASE_1900),
+            Self::V1904 => days.checked_sub(BASE_1904),
+            Self::V1900Transitional => match days.checked_sub(BASE_1900)? {
+                day @ 2..=60 => Some(day - 1),
+                day @ 61.. => Some(day),
+                _ => None,
+            },
+        }
+    }
 }
 
 /// An era of a calendar, from Unicode CLDR (section 18.8.31, "International Considerations").

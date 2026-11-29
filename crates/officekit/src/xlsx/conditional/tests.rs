@@ -91,7 +91,7 @@ fn icons(values: &[&str], reverse: Option<&str>) -> Vec<usize> {
     node.icon_set = Some(Box::new(set));
     let worksheet = sheet(numbers(values), vec![formatting("A1:A3", vec![node])]);
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let set_rule = &worksheet.conditional_formatting[0].rule[0];
     ["A1", "A2", "A3"]
         .iter()
@@ -186,7 +186,7 @@ fn rules_are_tried_in_ascending_priority_across_formats_and_in_document_order_at
         ],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let outcomes = conditional.rules(at("A1"), None);
     let differentials: Vec<Option<u32>> = outcomes
         .iter()
@@ -218,7 +218,7 @@ fn a_rule_that_holds_and_stops_ends_the_list() {
         vec![formatting("A1:A2", vec![stops, after])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     assert_eq!(holds(&conditional.rules(at("A1"), None)), [Holds::Yes]);
     // A2 is blank: the rule that stops does not hold there, so the list goes on.
     assert_eq!(
@@ -236,7 +236,7 @@ fn cell_is_between_holds_from_one_operand_to_the_other() {
         vec![formatting("A1:A3", vec![between, outside])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     assert_eq!(held("A1"), [Holds::Yes, Holds::No]);
     assert_eq!(held("A2"), [Holds::No, Holds::Yes]);
@@ -258,7 +258,7 @@ fn cell_is_compares_each_kind_of_constant() {
         cell_is(ConditionalFormatOperatorsMember::NotContains, &["\"pl\""]),
     ];
     let worksheet = sheet(cells, vec![formatting("A1:A4", rules)]);
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     let (yes, no) = (Holds::Yes, Holds::No);
     assert_eq!(held("A1"), [yes, no, no, yes, yes, no]);
@@ -276,7 +276,7 @@ fn an_operand_that_is_no_constant_needs_a_formula() {
         vec![formatting("A1", vec![reference_operand])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     assert_eq!(one(&conditional, "A1"), Holds::NeedsFormula);
 }
 
@@ -292,7 +292,7 @@ fn top10_takes_the_greatest_the_least_or_a_share_of_the_range() {
         vec![formatting("A1:A5", vec![top, bottom, percent])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     let (yes, no) = (Holds::Yes, Holds::No);
     // 40 percent of five values is two of them.
@@ -313,7 +313,7 @@ fn above_average_holds_above_or_below_the_average() {
         vec![formatting("A1:A4", vec![above, below])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     // The average is 16 / 4 = 4.
     for name in ["A1", "A2", "A3"] {
@@ -332,7 +332,7 @@ fn equal_average_includes_the_average_itself() {
         vec![formatting("A1:A3", vec![equal, strict])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     assert_eq!(
         holds(&conditional.rules(at("A2"), None)),
         [Holds::Yes, Holds::No]
@@ -350,7 +350,7 @@ fn std_dev_holds_beyond_that_many_deviations_of_the_population() {
         vec![formatting("A1:A3", vec![above, below])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     // The average is 5/3, and the population's variance (0 + 4 + 9) / 3 - 25/9 = 14/9, so one
     // deviation is √14 / 3 = 1.247. 3 is 4/3 above the average, beyond it, and 0 is 5/3 below.
@@ -366,7 +366,7 @@ fn duplicate_and_unique_values_count_the_values_of_the_range() {
     let unique = rule(ConditionalFormatTypeMember::UniqueValues, "2");
     let (cells, strings) = texts(&["a", "b", "a"]);
     let worksheet = sheet(cells, vec![formatting("A1:A4", vec![duplicates, unique])]);
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     assert_eq!(held("A1"), [Holds::Yes, Holds::No]);
     assert_eq!(held("A2"), [Holds::No, Holds::Yes]);
@@ -379,7 +379,7 @@ fn duplicate_text_is_found_without_regard_to_case() {
     let duplicates = rule(ConditionalFormatTypeMember::DuplicateValues, "1");
     let (cells, strings) = texts(&["Total", "TOTAL"]);
     let worksheet = sheet(cells, vec![formatting("A1:A2", vec![duplicates])]);
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     assert_eq!(one(&conditional, "A1"), Holds::Yes);
     assert_eq!(one(&conditional, "A2"), Holds::Yes);
 }
@@ -399,7 +399,7 @@ fn the_text_rules_search_and_compare_without_regard_to_case() {
         cells,
         vec![formatting("A1:A2", vec![contains, wildcard, begins, ends])],
     );
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let (yes, no) = (Holds::Yes, Holds::No);
     assert_eq!(
         holds(&conditional.rules(at("A1"), None)),
@@ -415,7 +415,7 @@ fn search_reads_its_wildcards_and_the_tilde_before_them() {
         contains.text = Some(text.into());
         let (cells, strings) = texts(&["a*c", "abc", "a?c"]);
         let worksheet = sheet(cells, vec![formatting("A1:A3", vec![contains])]);
-        let conditional = Conditional::new(&worksheet, &strings);
+        let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
         ["A1", "A2", "A3"]
             .iter()
             .map(|name| one(&conditional, name) == Holds::Yes)
@@ -439,7 +439,7 @@ fn blanks_and_errors_hold_each_by_its_two_rules() {
     let (mut cells, strings) = texts(&["   "]);
     cells.push(cell("A2", Some("e"), "#DIV/0!"));
     let worksheet = sheet(cells, vec![formatting("A1:A3", rules)]);
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let held = |name: &str| holds(&conditional.rules(at(name), None));
     let (yes, no) = (Holds::Yes, Holds::No);
     // A1 holds nothing but spaces, which TRIM removes; A3 is a cell the sheet does not store.
@@ -473,7 +473,7 @@ fn a_time_period_reads_the_cells_date_against_today() {
         )],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let today = Some(Serial::new(46000, DateSystem::V1900Transitional));
     let held = |name: &str| holds(&conditional.rules(at(name), today));
     let (yes, no) = (Holds::Yes, Holds::No);
@@ -518,7 +518,7 @@ fn the_weeks_and_months_about_today() {
         )],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let today = Some(Serial::new(46000, DateSystem::V1900Transitional));
     let held = |name: &str| holds(&conditional.rules(at(name), today));
     let (yes, no) = (Holds::Yes, Holds::No);
@@ -543,7 +543,7 @@ fn a_colour_scale_gives_the_share_between_its_two_colours() {
         vec![formatting("A1:A3", vec![scale, above])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let scale_rule = &worksheet.conditional_formatting[0].rule[0];
     let scaled = conditional.scale(scale_rule, at("A2")).unwrap();
     assert_eq!(scaled.share, WHOLE / 2);
@@ -578,7 +578,7 @@ fn a_percentile_threshold_is_the_standards_percentile() {
         vec![formatting("A1:A4", vec![scale])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let scale_rule = &worksheet.conditional_formatting[0].rule[0];
     let scaled = |name: &str| conditional.scale(scale_rule, at(name)).unwrap();
     // PERCENTILE of 0.5 over four values is at place 0.5 × 3 = 1.5 from 0: 2 + 0.5 × (3 - 2) =
@@ -607,7 +607,7 @@ fn a_percent_threshold_is_that_share_of_the_way_from_the_least_to_the_greatest()
         vec![formatting("A1:A3", vec![scale])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let scale_rule = &worksheet.conditional_formatting[0].rule[0];
     // 20 percent of the way from 10 to 110 is 30; 50 is (50 - 30) / (90 - 30) of the way to 90.
     let share = |name: &str| conditional.scale(scale_rule, at(name)).unwrap().share;
@@ -631,7 +631,7 @@ fn a_data_bar_is_between_its_shortest_and_longest() {
         vec![formatting("A1:A3", vec![node])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let bar_rule = &worksheet.conditional_formatting[0].rule[0];
     let lengths: Vec<u32> = ["A1", "A2", "A3"]
         .iter()
@@ -656,7 +656,7 @@ fn a_data_bar_reads_its_stated_lengths() {
     node.data_bar = Some(Box::new(bar));
     let worksheet = sheet(numbers(&["1", "9"]), vec![formatting("A1:A2", vec![node])]);
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let bar_rule = &worksheet.conditional_formatting[0].rule[0];
     // 1 is 1/8 of the way from 0 to 8, 12.5 percent: 12,500 thousandths of a percent.
     let one_eighth = conditional.bar(bar_rule, at("A1")).unwrap();
@@ -687,7 +687,7 @@ fn an_icon_threshold_with_gte_0_leaves_its_own_value_below() {
     node.icon_set = Some(Box::new(set));
     let worksheet = sheet(numbers(&["5", "10"]), vec![formatting("A1:A2", vec![node])]);
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let set_rule = &worksheet.conditional_formatting[0].rule[0];
     let five = conditional.icon(set_rule, at("A1")).unwrap();
     assert_eq!(five.index, 0);
@@ -711,7 +711,7 @@ fn a_threshold_that_is_a_formula_needs_one() {
         vec![formatting("A1:A2", vec![scale, expression])],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let scale_rule = &worksheet.conditional_formatting[0].rule[0];
     assert_eq!(
         holds(&conditional.rules(at("A1"), None)),
@@ -769,7 +769,7 @@ fn a_broken_rule_does_not_hold() {
         )],
     );
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let today = Some(Serial::new(46000, DateSystem::V1900Transitional));
     assert_eq!(holds(&conditional.rules(at("A1"), today)), [Holds::No; 10]);
     let rules = &worksheet.conditional_formatting[0].rule;
@@ -787,7 +787,7 @@ fn a_colour_scale_holds_only_for_a_number() {
     let (mut cells, strings) = texts(&["text"]);
     cells.push(cell("A2", None, "4"));
     let worksheet = sheet(cells, vec![formatting("A1:A3", vec![scale])]);
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     let scale_rule = &worksheet.conditional_formatting[0].rule[0];
     assert_eq!(one(&conditional, "A1"), Holds::No);
     assert_eq!(one(&conditional, "A2"), Holds::Yes);
@@ -813,10 +813,78 @@ fn cells_and_rows_with_no_reference_follow_the_one_before() {
     second.cell = vec![cell("B3", None, "0"), nine];
     worksheet.sheet_data.row = vec![first, second];
     let strings = SharedStrings::default();
-    let conditional = Conditional::new(&worksheet, &strings);
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     // The average of 1, 2, 0 and 9 is 3: only C3 is above it.
     for name in ["B2", "C2", "B3"] {
         assert_eq!(one(&conditional, name), Holds::No, "{name}");
     }
     assert_eq!(one(&conditional, "C3"), Holds::Yes);
+}
+
+/// The outcomes of the single rule `node` over `cells` in A1:A3, in the date system `system`,
+/// for cell `name`.
+fn held_in(
+    system: DateSystem,
+    cells: Vec<Cell>,
+    node: ConditionalFormattingRule,
+    name: &str,
+) -> Holds {
+    let worksheet = sheet(cells, vec![formatting("A1:A3", vec![node])]);
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, system);
+    one(&conditional, name)
+}
+
+#[test]
+fn a_date_cell_is_counted_in_the_workbooks_date_system() {
+    let equal_one = || cell_is(ConditionalFormatOperatorsMember::Equal, &["1"]);
+    let dated = || vec![cell("A1", Some("d"), "1904-01-02T00:00:00")];
+    // 1904-01-02 is day 1 in the 1904 date system and day 1463 in the 1900 date system.
+    assert_eq!(
+        held_in(DateSystem::V1904, dated(), equal_one(), "A1"),
+        Holds::Yes
+    );
+    assert_eq!(
+        held_in(DateSystem::V1900, dated(), equal_one(), "A1"),
+        Holds::No
+    );
+    assert_eq!(
+        held_in(DateSystem::V1900Transitional, dated(), equal_one(), "A1"),
+        Holds::No
+    );
+}
+
+#[test]
+fn a_date_cell_is_among_the_numbers_of_its_range_in_the_workbooks_date_system() {
+    let above = || rule(ConditionalFormatTypeMember::AboveAverage, "1");
+    let mut cells = vec![cell("A1", Some("d"), "1904-01-11T00:00:00")];
+    cells.extend([cell("A2", None, "0"), cell("A3", None, "20")]);
+    // The date is day 10 of the 1904 date system: the average is 10, and 10 is not above it.
+    assert_eq!(
+        held_in(DateSystem::V1904, cells.clone(), above(), "A1"),
+        Holds::No
+    );
+    assert_eq!(held_in(DateSystem::V1904, cells, above(), "A3"), Holds::Yes);
+}
+
+#[test]
+fn a_transitional_date_cell_counts_the_false_leap_day() {
+    let equal = |day: &str| cell_is(ConditionalFormatOperatorsMember::Equal, &[day]);
+    let at_date = |text: &str| vec![cell("A1", Some("d"), text)];
+    for (text, day) in [
+        ("1900-01-01T00:00:00", "1"),
+        ("1900-02-28T00:00:00", "59"),
+        ("1900-03-01T00:00:00", "61"),
+    ] {
+        assert_eq!(
+            held_in(
+                DateSystem::V1900Transitional,
+                at_date(text),
+                equal(day),
+                "A1"
+            ),
+            Holds::Yes,
+            "{text}"
+        );
+    }
 }

@@ -12,8 +12,8 @@
 //!
 //! A cell's value is its stored value ([`content`]): a number, text, a logical value, an error,
 //! or blank; a cell the sheet does not store is blank. A date is its serial number. A date cell
-//! (`t="d"`) is its serial date-time in the 1900 date system, day 0 being 1899-12-30, since
-//! [`Conditional::new`] is given no date system; its date-time is an `xsd:dateTime`, and a date
+//! (`t="d"`) is its serial date-time in the workbook's date system, given to
+//! [`Conditional::new`]; its date-time is an `xsd:dateTime`, and a date
 //! cell holding none is blank.
 //!
 //! Text is compared without regard to case: `containsText` and `notContainsText` are SEARCH
@@ -30,6 +30,7 @@
 //!
 //! ```
 //! use officekit::xlsx::conditional::{Conditional, Holds, Outcome, WHOLE};
+//! use officekit::xlsx::number_format::DateSystem;
 //! use officekit::xlsx::reference::CellReference;
 //! use officekit::xlsx::value::SharedStrings;
 //! use officekit_markup::spreadsheet::{
@@ -86,7 +87,7 @@
 //! worksheet.conditional_formatting.push(formatting);
 //!
 //! let strings = SharedStrings::default();
-//! let conditional = Conditional::new(&worksheet, &strings);
+//! let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
 //! let holds = |outcomes: &[Outcome<'_>]| -> Vec<Holds> {
 //!     outcomes.iter().map(|outcome| outcome.holds).collect()
 //! };
@@ -108,7 +109,6 @@ use alloc::collections::BTreeMap;
 use core::cmp::Ordering;
 use core::ptr;
 
-use officekit_markup::class_rules::BASE_1900;
 use officekit_markup::spreadsheet::{
     ConditionalFormatOperatorsMember, ConditionalFormatTypeMember, ConditionalFormatValueObject,
     ConditionalFormatValueObjectTypeMember, ConditionalFormattingRule, DataBarColor,
@@ -209,9 +209,14 @@ impl<'sheet> Conditional<'sheet> {
         icon(entry.rule, range, number).ok()
     }
 
-    /// The conditional formats of `worksheet`, a shared string taken from `strings`.
+    /// The conditional formats of `worksheet`, a shared string taken from `strings`, a date cell
+    /// counted in the date system `system` of the workbook.
     #[must_use = "this only builds the value"]
-    pub fn new(worksheet: &'sheet Worksheet, strings: &'sheet SharedStrings) -> Self {
+    pub fn new(
+        worksheet: &'sheet Worksheet,
+        strings: &'sheet SharedStrings,
+        system: DateSystem,
+    ) -> Self {
         let mut ranges: Vec<Range> = worksheet
             .conditional_formatting
             .iter()
@@ -240,7 +245,7 @@ impl<'sheet> Conditional<'sheet> {
                 if inside.is_empty() {
                     continue;
                 }
-                let value = Value::of(content(found, strings));
+                let value = Value::of(content(found, strings), system);
                 for index in inside {
                     if let Some(range) = ranges.get_mut(index) {
                         range.take(&value);
@@ -606,11 +611,11 @@ impl<'sheet> Value<'sheet> {
     }
 
     /// The value `stored` holds.
-    fn of(stored: CellContent<'sheet>) -> Self {
+    fn of(stored: CellContent<'sheet>, system: DateSystem) -> Self {
         match stored {
             CellContent::Boolean(logical) => Self::Boolean(logical),
             CellContent::Date(text) => iso_date_time(text)
-                .and_then(|date| Some(Self::Date(date, serial(date)?, text)))
+                .and_then(|date| Some(Self::Date(date, serial(date, system)?, text)))
                 .unwrap_or(Self::Blank),
             CellContent::Error(_) => Self::Error,
             CellContent::Number(text) => {
@@ -1067,10 +1072,10 @@ fn scale<'sheet>(
     placed.ok_or(Miss::No)
 }
 
-/// The serial date-time of `date` in the 1900 date system, day 0 being 1899-12-30, its time of
-/// day to [`TIME_PLACES`] decimal places, a half up.
-fn serial(date: DateTime) -> Option<Exact> {
-    let day = Day::of(date).days - BASE_1900;
+/// The serial date-time of `date` in the date system `system`, its time of day to
+/// [`TIME_PLACES`] decimal places, a half up.
+fn serial(date: DateTime, system: DateSystem) -> Option<Exact> {
+    let day = system.serial_day(Day::of(date).days)?;
     let seconds =
         (i128::from(date.hour) * 60 + i128::from(date.minute)) * 60 + i128::from(date.second);
     let nanoseconds = seconds * 1_000_000_000 + i128::from(date.nanosecond);
