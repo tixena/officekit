@@ -3,9 +3,11 @@
 //!
 //! It also gives the fill a group of shapes states (sections 20.1.2.2.22 and 20.1.8.35), the line
 //! a table cell states for each of its edges (section 21.1.3.17), the lengths of a line's dashes
-//! (sections 20.1.8.21 and 20.1.10.49), and a gradient's stops in the order of their places and the
-//! direction of its `a:lin` (sections 20.1.8.36 and 20.1.8.41).
+//! (sections 20.1.8.21 and 20.1.10.49), a gradient's stops in the order of their places and the
+//! direction of its `a:lin` (sections 20.1.8.36 and 20.1.8.41), and the cells of a preset pattern
+//! (section 20.1.10.51).
 
+mod patterns;
 #[cfg(test)]
 mod tests;
 
@@ -15,8 +17,8 @@ use officekit_markup::drawing::{
     FillPropertiesContent, FillReference, FormatScheme, GradientFill, GradientFillContent,
     LeftBorderLineProperties, LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent,
     LineReference, LineWidth, Outline, PatternFill, PictureFill, PositivePercentageValueWithSign,
-    PresetLineDashValueMember, RightBorderLineProperties, SolidFill, StyleMatrixColumnIndex,
-    TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
+    PresetLineDashValueMember, PresetPatternValue, RightBorderLineProperties, SolidFill,
+    StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
     TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
@@ -33,6 +35,7 @@ use officekit_xml::values::parse::boolean;
 use super::color::{Rgba, color, positive_fixed_percentage, positive_percentage};
 use super::geometry::sine_cosine_of_angle;
 use super::scheme::ThemeColors;
+use patterns::PRESET_PATTERNS;
 
 /// Implements [`GroupFormat`] for each `CT_GroupShapeProperties` node given.
 macro_rules! group_format {
@@ -519,6 +522,20 @@ pub fn ordered_stops(stops: &[GradientStop]) -> Vec<GradientStop> {
         .collect();
     ordered.sort_by_key(|stop| stop.position);
     ordered
+}
+
+/// The 8 rows of 8 cells of the preset pattern `preset`, from the top (section 20.1.10.51).
+///
+/// In each row bit 7 is the leftmost cell; a set bit is a cell in the foreground colour, `a:fgClr`,
+/// and a clear bit one in the background colour, `a:bgClr`. `None` for a value the standard does
+/// not list.
+#[must_use = "this only returns the value"]
+pub fn pattern_cells(preset: &PresetPatternValue) -> Option<[u8; 8]> {
+    let name = preset.value().ok()?.as_str();
+    let index = PRESET_PATTERNS
+        .binary_search_by_key(&name, |&(text, _)| text)
+        .ok()?;
+    PRESET_PATTERNS.get(index).map(|&(_, cells)| cells)
 }
 
 /// The fill of an `a:pattFill`, its two colours with `placeholder` for `phClr`.

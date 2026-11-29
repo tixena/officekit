@@ -9,9 +9,10 @@ use officekit_markup::drawing::{
     LineJoinContent, LineReference, LineWidth, LinearGradientFill, MiterLineJoin, NoFill, Outline,
     PathGradient, PatternFill, PictureFill, PositiveFixedAngle, PositiveFixedPercentage,
     PositivePercentageValueWithSign, PresetDash, PresetLineDashValue, PresetLineDashValueMember,
-    RGBColorModelHexVariant, RightBorderLineProperties, SchemeColor, SolidFill, StSchemeColorVal,
-    StSchemeColorValMember, StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle,
-    TopBorderLineProperties, TopLeftToBottomRightBorderLineProperties,
+    PresetPatternValue, PresetPatternValueMember, RGBColorModelHexVariant,
+    RightBorderLineProperties, SchemeColor, SolidFill, StSchemeColorVal, StSchemeColorValMember,
+    StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
+    TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
     chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
@@ -26,7 +27,7 @@ use officekit_xml::element::Node;
 use super::{
     CellEdge, DashStop, Fill, Formats, GradientStop, GroupFormat, Line, ShapeFormat,
     StyleReferences, cell_line, dash_stops, fill, group_fill, line, linear_direction,
-    ordered_stops,
+    ordered_stops, pattern_cells,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
@@ -84,6 +85,64 @@ const EDGES: [CellEdge; 6] = [
 
 /// The share that stands for 1 in the sine and the cosine of a gradient's direction.
 const ONE: i128 = 1 << 60;
+
+/// The 54 values of `ST_PresetPatternVal`.
+const EVERY_PATTERN: [PresetPatternValueMember; 54] = [
+    PresetPatternValueMember::Pct5,
+    PresetPatternValueMember::Pct10,
+    PresetPatternValueMember::Pct20,
+    PresetPatternValueMember::Pct25,
+    PresetPatternValueMember::Pct30,
+    PresetPatternValueMember::Pct40,
+    PresetPatternValueMember::Pct50,
+    PresetPatternValueMember::Pct60,
+    PresetPatternValueMember::Pct70,
+    PresetPatternValueMember::Pct75,
+    PresetPatternValueMember::Pct80,
+    PresetPatternValueMember::Pct90,
+    PresetPatternValueMember::Horz,
+    PresetPatternValueMember::Vert,
+    PresetPatternValueMember::LtHorz,
+    PresetPatternValueMember::LtVert,
+    PresetPatternValueMember::DkHorz,
+    PresetPatternValueMember::DkVert,
+    PresetPatternValueMember::NarHorz,
+    PresetPatternValueMember::NarVert,
+    PresetPatternValueMember::DashHorz,
+    PresetPatternValueMember::DashVert,
+    PresetPatternValueMember::Cross,
+    PresetPatternValueMember::DnDiag,
+    PresetPatternValueMember::UpDiag,
+    PresetPatternValueMember::LtDnDiag,
+    PresetPatternValueMember::LtUpDiag,
+    PresetPatternValueMember::DkDnDiag,
+    PresetPatternValueMember::DkUpDiag,
+    PresetPatternValueMember::WdDnDiag,
+    PresetPatternValueMember::WdUpDiag,
+    PresetPatternValueMember::DashDnDiag,
+    PresetPatternValueMember::DashUpDiag,
+    PresetPatternValueMember::DiagCross,
+    PresetPatternValueMember::SmCheck,
+    PresetPatternValueMember::LgCheck,
+    PresetPatternValueMember::SmGrid,
+    PresetPatternValueMember::LgGrid,
+    PresetPatternValueMember::DotGrid,
+    PresetPatternValueMember::SmConfetti,
+    PresetPatternValueMember::LgConfetti,
+    PresetPatternValueMember::HorzBrick,
+    PresetPatternValueMember::DiagBrick,
+    PresetPatternValueMember::SolidDmnd,
+    PresetPatternValueMember::OpenDmnd,
+    PresetPatternValueMember::DotDmnd,
+    PresetPatternValueMember::Plaid,
+    PresetPatternValueMember::Sphere,
+    PresetPatternValueMember::Weave,
+    PresetPatternValueMember::Divot,
+    PresetPatternValueMember::Shingle,
+    PresetPatternValueMember::Wave,
+    PresetPatternValueMember::Trellis,
+    PresetPatternValueMember::ZigZag,
+];
 
 /// `group` gives its solid fill of `accent2`, and the group's fill is that colour of the theme.
 fn group_answer<G>(name: &str, group: &G)
@@ -1155,4 +1214,118 @@ fn the_stops_in_the_order_of_their_places() {
             GradientStop::new(red, Some(100_000)),
         ],
     );
+}
+
+/// The cells of the preset pattern `member`.
+fn cells_of(member: PresetPatternValueMember) -> [u8; 8] {
+    pattern_cells(&PresetPatternValue::from(member)).unwrap()
+}
+
+/// `cells` with its rows and its columns swapped.
+fn swapped(cells: [u8; 8]) -> [u8; 8] {
+    let mut out = [0_u8; 8];
+    for (column, swapped_row) in out.iter_mut().enumerate() {
+        for (row, byte) in cells.iter().enumerate() {
+            if byte & (0x80 >> column) != 0 {
+                *swapped_row |= 0x80 >> row;
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn every_preset_pattern_has_its_cells() {
+    for member in EVERY_PATTERN {
+        assert!(
+            pattern_cells(&PresetPatternValue::from(member)).is_some(),
+            "{member}"
+        );
+    }
+}
+
+#[test]
+fn a_value_that_is_no_preset_pattern_has_no_cells() {
+    assert_eq!(
+        pattern_cells(&PresetPatternValue::from("hatched".to_owned())),
+        None
+    );
+    assert_eq!(pattern_cells(&PresetPatternValue::default()), None);
+}
+
+#[test]
+fn the_horizontal_pattern_is_its_top_row() {
+    assert_eq!(
+        pattern_cells(&PresetPatternValue::from(PresetPatternValueMember::Horz)),
+        Some([0xFF, 0, 0, 0, 0, 0, 0, 0])
+    );
+}
+
+#[test]
+fn each_vertical_pattern_is_its_horizontal_one_with_rows_and_columns_swapped() {
+    // narVert is left out: its illustration draws its lines one column right of narHorz's swapped.
+    for (vertical, horizontal) in [
+        (
+            PresetPatternValueMember::Vert,
+            PresetPatternValueMember::Horz,
+        ),
+        (
+            PresetPatternValueMember::LtVert,
+            PresetPatternValueMember::LtHorz,
+        ),
+        (
+            PresetPatternValueMember::DkVert,
+            PresetPatternValueMember::DkHorz,
+        ),
+    ] {
+        assert_eq!(
+            cells_of(vertical),
+            swapped(cells_of(horizontal)),
+            "{vertical}"
+        );
+    }
+}
+
+#[test]
+fn each_upward_diagonal_is_its_downward_one_mirrored_left_to_right() {
+    for (up, down) in [
+        (
+            PresetPatternValueMember::UpDiag,
+            PresetPatternValueMember::DnDiag,
+        ),
+        (
+            PresetPatternValueMember::LtUpDiag,
+            PresetPatternValueMember::LtDnDiag,
+        ),
+        (
+            PresetPatternValueMember::DkUpDiag,
+            PresetPatternValueMember::DkDnDiag,
+        ),
+        (
+            PresetPatternValueMember::WdUpDiag,
+            PresetPatternValueMember::WdDnDiag,
+        ),
+    ] {
+        assert_eq!(cells_of(up), cells_of(down).map(u8::reverse_bits), "{up}");
+    }
+}
+
+#[test]
+fn the_share_of_a_percent_pattern_never_falls_as_its_number_rises() {
+    // The standard draws pct70 and pct75 alike, so a share does not always rise.
+    let counts: Vec<u32> = EVERY_PATTERN[..12]
+        .iter()
+        .map(|&member| cells_of(member).iter().map(|row| row.count_ones()).sum())
+        .collect();
+    assert!(counts.is_sorted(), "{counts:?}");
+    assert!(counts.first() < counts.last(), "{counts:?}");
+}
+
+#[test]
+fn every_preset_pattern_has_a_foreground_cell_and_a_background_cell() {
+    for member in EVERY_PATTERN {
+        let cells = cells_of(member);
+        assert_ne!(cells, [0; 8], "{member}");
+        assert_ne!(cells, [0xFF; 8], "{member}");
+    }
 }

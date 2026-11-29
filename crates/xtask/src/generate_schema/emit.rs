@@ -15,6 +15,7 @@ pub mod namespaces;
 pub mod paper_sizes;
 pub mod parts;
 pub mod preset_colors;
+pub mod preset_patterns;
 pub mod rule_based;
 pub mod semantic;
 pub mod special_casing;

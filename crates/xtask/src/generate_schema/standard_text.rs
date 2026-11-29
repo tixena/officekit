@@ -627,6 +627,29 @@ fn preset_color(line: &str) -> Option<(String, [u8; 3])> {
     components.next().is_none().then(|| (name.to_owned(), rgb))
 }
 
+/// Each value section 20.1.10.51 of Part 1 lists for `ST_PresetPatternVal`, in the text's order:
+/// the row `pct10 (10%)` gives `pct10`.
+#[must_use = "this only returns the value"]
+pub fn preset_patterns(text: &str) -> Vec<String> {
+    let lines = lines(text);
+    let Some(start) = lines.iter().position(|line| {
+        heading(line, true).is_some_and(|found| found.local == "ST_PresetPatternVal")
+    }) else {
+        return Vec::new();
+    };
+    lines[start + 1..]
+        .iter()
+        .take_while(|line| heading(line, true).is_none())
+        .filter_map(|line| {
+            let (name, title) = line.trim().split_once(' ')?;
+            let named = name.starts_with(|first: char| first.is_ascii_lowercase())
+                && name.bytes().all(|byte| byte.is_ascii_alphanumeric());
+            let titled = title.trim_start().starts_with('(') && title.ends_with(')');
+            (named && titled).then(|| name.to_owned())
+        })
+        .collect()
+}
+
 /// Each paper section 18.3.1.63 of Part 1 lists under `paperSize` with a size, in the text's
 /// order: the lines `1 = Letter paper (8.5 in. by 11 in.)` and `70 = A6 (105 mm x 148 mm)`.
 #[must_use = "this only returns the value"]

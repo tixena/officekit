@@ -1,7 +1,7 @@
 use super::{
     Paper, PaperUnit, builtin_number_formats, element_headings, indexed_colors, language_ids,
-    paper_sizes, part_definitions, part_summary, preset_colors, relationship_sections,
-    simple_type_headings, transitional_parts, transitional_relationships,
+    paper_sizes, part_definitions, part_summary, preset_colors, preset_patterns,
+    relationship_sections, simple_type_headings, transitional_parts, transitional_relationships,
 };
 
 #[test]
@@ -297,6 +297,31 @@ fn the_preset_colours_are_read_from_their_section_across_a_page_break_and_a_wrap
         preset_colors(text),
         expected.map(|(name, rgb)| (name.to_owned(), rgb))
     );
+}
+
+#[test]
+fn the_preset_patterns_are_the_rows_of_their_section_across_a_page_break() {
+    let text = concat!(
+        "20.1.10.51   ST_PresetPatternVal (Preset Pattern Value) ................... 2983\n",
+        "20.1.10.50        ST_PresetMaterialType (Preset Material Type)\n",
+        "warmMatte (Warm Matte)                     The warmMatte material type has the following\n",
+        "20.1.10.51        ST_PresetPatternVal (Preset Pattern Value)\n",
+        "This simple type indicates a preset type of pattern fill. The description of each value contains an illustration of\n",
+        "[Note: These presets correspond to members of the HatchStyle enumeration in the Microsoft .NET Framework.\n",
+        "us/library/system.drawing.drawing2d.hatchstyle.aspx. end note]\n",
+        "                  Enumeration Value                                               Description\n",
+        "cross (Cross)\n",
+        "\n\n                                                                          2983\n",
+        "\u{c}ECMA-376 Part 1\n",
+        "                    Enumeration Value   Description\n",
+        "dashUpDiag (Dashed Upward DIagonal)\n",
+        "\n",
+        "pct10 (10%)\n",
+        "[Note: The W3C XML Schema definition of this simple type’s content model (ST_PresetPatternVal) is located in\n",
+        "20.1.10.52          ST_PresetShadowVal (Preset Shadow Type)\n",
+        "shdw1 (Top Left Drop Shadow)\n",
+    );
+    assert_eq!(preset_patterns(text), ["cross", "dashUpDiag", "pct10"]);
 }
 
 fn paper(code: u32, width: (&str, PaperUnit), height: (&str, PaperUnit)) -> Paper {
