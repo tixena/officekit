@@ -1,5 +1,7 @@
 //! What a Word border, a Word shading and a table measurement state, with the standard's defaults
 //! (ECMA-376 Part 1, sections 17.3.4, 17.3.5 and 17.4.87).
+//!
+//! Which of two cell borders on one edge is displayed: [`conflict`], by section 17.4.66.
 
 #[cfg(test)]
 mod tests;
@@ -153,6 +155,101 @@ pub enum BorderStyle {
 }
 
 impl BorderStyle {
+    /// The count of lines and the border number of a line style, in the order of section
+    /// 17.4.66's list.
+    const fn counts(self) -> Option<(u8, u8)> {
+        use BorderStylesMember as Member;
+        let Self::Line(member) = self else {
+            return None;
+        };
+        match member {
+            Member::Single => Some((1, 1)),
+            Member::Thick => Some((1, 2)),
+            Member::Double => Some((2, 3)),
+            Member::Dotted => Some((1, 4)),
+            Member::Dashed => Some((1, 5)),
+            Member::DotDash => Some((1, 6)),
+            Member::DotDotDash => Some((1, 7)),
+            Member::Triple => Some((3, 8)),
+            Member::ThinThickSmallGap => Some((2, 9)),
+            Member::ThickThinSmallGap => Some((2, 10)),
+            Member::ThinThickThinSmallGap => Some((3, 11)),
+            Member::ThinThickMediumGap => Some((2, 12)),
+            Member::ThickThinMediumGap => Some((2, 13)),
+            Member::ThinThickThinMediumGap => Some((3, 14)),
+            Member::ThinThickLargeGap => Some((2, 15)),
+            Member::ThickThinLargeGap => Some((2, 16)),
+            Member::ThinThickThinLargeGap => Some((3, 17)),
+            Member::Wave => Some((1, 18)),
+            Member::DoubleWave => Some((2, 19)),
+            Member::DashSmallGap => Some((1, 20)),
+            Member::DashDotStroked => Some((1, 21)),
+            Member::ThreeDEmboss => Some((3, 22)),
+            Member::ThreeDEngrave => Some((3, 23)),
+            Member::Outset => Some((2, 24)),
+            Member::Inset => Some((2, 25)),
+            Member::Nil | _ => None,
+        }
+    }
+
+    /// "# of lines in border", the first factor of a border's weight in section 17.4.66; `None` for
+    /// `nil`, `none` and an art border. Section 17.4.66 gives no list of it; each count is the one
+    /// the style's description in section 17.18.2 gives, "a line border consisting of":
+    ///
+    /// - `single`, 1: "a single line";
+    /// - `thick`, 1: "a single line";
+    /// - `double`, 2: "a double line";
+    /// - `dotted`, 1: "a dotted line";
+    /// - `dashed`, 1: "a dashed line";
+    /// - `dotDash`, 1: "a alternating dotted and dashed line";
+    /// - `dotDotDash`, 1: "a alternating dotted, dotted, dashed line";
+    /// - `triple`, 3: "a triple line";
+    /// - `thinThickSmallGap`, `thinThickMediumGap` and `thinThickLargeGap`, 2: "a thin line
+    ///   contained within a thick line contained within a thick thin";
+    /// - `thickThinSmallGap`, `thickThinMediumGap` and `thickThinLargeGap`, 2: "a thick line
+    ///   contained within a thin line";
+    /// - `thinThickThinSmallGap`, `thinThickThinMediumGap` and `thinThickThinLargeGap`, 3: "a thin
+    ///   line contained within a thick line, contained within a thin line";
+    /// - `wave`, 1: "a wavy line";
+    /// - `doubleWave`, 2: "a double wavy line";
+    /// - `dashSmallGap`, 1: "a dashed line with small gaps";
+    /// - `dashDotStroked`, 1: "a line with a series of alternating thin and thick strokes";
+    /// - `threeDEmboss` and `threeDEngrave`, 3: "three staged gradient lines";
+    /// - `outset`, 2: "an outset set of lines";
+    /// - `inset`, 2: "an inset set of lines".
+    ///
+    /// Where a description states no count, the count is officekit's reading: 1 for "a ... line"
+    /// in the singular (`dotted`, `dashed`, `dotDash`, `dotDotDash`, `wave`, `dashSmallGap` and
+    /// `dashDotStroked`), 2 for the "double" of `doubleWave`, and 2 for the "set of lines" of
+    /// `outset` and `inset`, which their examples draw as two lines. The `thinThick` descriptions
+    /// go on to "contained within a thick thin", which names no line; their title, "Thin, Thick
+    /// Line Border", and their examples give two, and officekit reads two.
+    #[must_use = "this only returns the value"]
+    pub const fn lines(self) -> Option<u8> {
+        match self.counts() {
+            Some((lines, _)) => Some(lines),
+            None => None,
+        }
+    }
+
+    /// The border number section 17.4.66 gives a line style, the second factor of a border's
+    /// weight: `single` 1, `thick` 2, `double` 3, `dotted` 4, `dashed` 5, `dotDash` 6,
+    /// `dotDotDash` 7, `triple` 8, `thinThickSmallGap` 9, `thickThinSmallGap` 10,
+    /// `thinThickThinSmallGap` 11, `thinThickMediumGap` 12, `thickThinMediumGap` 13,
+    /// `thinThickThinMediumGap` 14, `thinThickLargeGap` 15, `thickThinLargeGap` 16,
+    /// `thinThickThinLargeGap` 17, `wave` 18, `doubleWave` 19, `dashSmallGap` 20,
+    /// `dashDotStroked` 21, `threeDEmboss` 22, `threeDEngrave` 23, `outset` 24, `inset` 25. It is
+    /// also the style's place on the section's precedence list, which is in the same order.
+    /// `None` for `nil`, `none` and an art border, which cannot be a cell's border: "art borders
+    /// can only be used as a border at the page level" (section 17.18.2).
+    #[must_use = "this only returns the value"]
+    pub const fn number(self) -> Option<u8> {
+        match self.counts() {
+            Some((_, number)) => Some(number),
+            None => None,
+        }
+    }
+
     /// The kind section 17.18.2 gives `member`: the 25 line styles, the two with no border, and
     /// every other an art border.
     const fn of(member: BorderStylesMember) -> Self {
@@ -197,6 +294,72 @@ struct ColorTheme<'element> {
     tint: Option<&'element TwoDigitHexadecimalValue>,
     /// Whether "If the themeTint is supplied, the value of this attribute shall be ignored" holds.
     tint_overrides_shade: bool,
+}
+
+/// One of two borders that share an edge, as [`conflict`] compares them.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct Conflicting<'border> {
+    /// The border.
+    pub border: &'border BorderLine,
+    /// The border's colour resolved against the theme, as red, green and blue, as
+    /// [`WordColor::resolve`] gives it; `None` when it is `auto` or cannot be resolved.
+    pub color: Option<(u8, u8, u8)>,
+    /// Whether the border is the cell's own, not the table's: a table's border, a table style's,
+    /// or a row's exception's.
+    pub of_cell: bool,
+}
+
+impl<'border> Conflicting<'border> {
+    /// Section 17.4.66's three brightness values, in the order its steps compare them: "R + B + 2
+    /// ∗ G", "B + 2 ∗ G" and "G". A colour that is `None` is black.
+    fn brightness(&self) -> [u16; 3] {
+        let [red, green, blue] = <[u8; 3]>::from(self.color.unwrap_or((0, 0, 0))).map(u16::from);
+        [red + blue + 2 * green, blue + 2 * green, green]
+    }
+
+    /// The count of lines and the border number of the border's style, when it is a line style.
+    const fn counts(&self) -> Option<(u8, u8)> {
+        match self.border.style {
+            Stated::Value(style) => style.counts(),
+            Stated::Unstated => None,
+        }
+    }
+
+    /// Whether the border draws: not for `nil`, `none` and a style that is unstated.
+    const fn draws(&self) -> bool {
+        matches!(self.border.draws(), Some(true))
+    }
+
+    /// The border `border`, its colour `color` resolved against the theme, a cell's own border
+    /// when `of_cell` and the table's otherwise.
+    #[must_use = "this only builds the value"]
+    pub const fn new(
+        border: &'border BorderLine,
+        color: Option<(u8, u8, u8)>,
+        of_cell: bool,
+    ) -> Self {
+        Self {
+            border,
+            color,
+            of_cell,
+        }
+    }
+
+    /// The border's place on section 17.4.66's precedence list, from 1 for `single`; a style with
+    /// no border number is below `inset`.
+    const fn place(&self) -> u8 {
+        match self.counts() {
+            Some((_, number)) => number,
+            None => u8::MAX,
+        }
+    }
+
+    /// "Wborder = # of lines in border ∗ border number"; 0 for a style with no border number.
+    fn weight(&self) -> u16 {
+        self.counts()
+            .map_or(0, |(lines, number)| u16::from(lines) * u16::from(number))
+    }
 }
 
 /// A value of `ST_HexColor` (section 17.18.38).
@@ -425,6 +588,16 @@ impl ThemeReference {
     }
 }
 
+/// Which of two borders that share an edge [`conflict`] displays.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Winner {
+    /// The first border, the first in reading order.
+    First,
+    /// The second border.
+    Second,
+}
+
 impl<X: UserData> From<&ParagraphShadingWith<X>> for ShadingFill {
     fn from(shading: &ParagraphShadingWith<X>) -> Self {
         let Some(pattern) = shading.val.as_ref().and_then(|val| val.value().ok()) else {
@@ -509,6 +682,59 @@ fn change_of(theme: ColorTheme<'_>) -> Stated<ThemeChange> {
         }
         (None, Some(Some(value))) => Stated::Value(ThemeChange::Shade(value)),
         (Some(_), Some(_)) | (Some(None), None) | (None, Some(None)) => Stated::Unstated,
+    }
+}
+
+/// Which of two borders that share an edge is displayed, by the conflict resolution of section
+/// 17.4.66; `first` is the first of the two in reading order.
+///
+/// Whether there is a conflict at all is the caller's to check: "If the cell spacing for any row
+/// is non-zero as specified using the tblCellSpacing element (§17.4.44; §17.4.43; §17.4.45), then
+/// there is never a border conflict (as the non-zero cell spacing is applied above and beyond each
+/// individual cell border's width) and all table, table-level exception, and table cell borders
+/// shall be displayed."
+///
+/// The steps, in the standard's order:
+///
+/// 1. "If either conflicting table cell border is nil or none (no border), then the opposing
+///    border shall be displayed." A border whose `w:val` is absent or no value, for which
+///    [`BorderLine::draws`] gives no answer, is no border here either. When neither border draws,
+///    the next steps still choose one.
+/// 2. "If a cell border conflicts with a table border, the cell border always wins."
+/// 3. "Each border shall then be assigned a weight using the following formula, and the border
+///    value using this calculation shall be displayed over the alternative border: Wborder = # of
+///    lines in border ∗ border number", from [`BorderStyle::lines`] and [`BorderStyle::number`].
+///    The greater weight wins: the standard's example after the algorithm sets a dotted border,
+///    of weight 4, beside a double one, of weight 6, says "rule #3 gives us a larger border weight
+///    for the right cell's border", and its figure displays the double border. An art border has
+///    no border number and weighs 0.
+/// 4. "If the borders have an equal weight, than the higher of the two on this precedence list
+///    shall win", a list of the styles in the order of their border numbers, `single` first and
+///    `inset` last. The text is ambiguous: no sentence and no figure says which end of the list is
+///    higher, and its example is settled at step 3. The entry nearer the top of the list as
+///    printed wins, the one with the smaller border number. An art border is below `inset`, and
+///    two art borders go on to step 5.
+/// 5. "If the borders have an identical style": the brightness "R + B + 2 ∗ G", then "B + 2 ∗ G",
+///    then "G", and at each "The color with the smaller brightness value shall win."
+/// 6. "If the borders have an identical brightness value above, then they are functionally
+///    identical, and the first border in reading order should be displayed."
+///
+/// A colour that is `None`, for `auto` or a colour that cannot be resolved, is black, (0, 0, 0),
+/// at step 5: the standard does not say what brightness it has, and a caller that draws `auto` in
+/// another colour passes that colour. The width, `w:sz`, takes no part: no step reads it.
+#[must_use = "this only returns the value"]
+pub fn conflict(first: &Conflicting<'_>, second: &Conflicting<'_>) -> Winner {
+    let order = first
+        .draws()
+        .cmp(&second.draws())
+        .then(first.of_cell.cmp(&second.of_cell))
+        .then(first.weight().cmp(&second.weight()))
+        .then(second.place().cmp(&first.place()))
+        .then(second.brightness().cmp(&first.brightness()));
+    if order.is_lt() {
+        Winner::Second
+    } else {
+        Winner::First
     }
 }
 

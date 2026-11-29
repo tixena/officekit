@@ -3,24 +3,25 @@ use alloc::borrow::ToOwned as _;
 use officekit_markup::common_simple_types::{HexadecimalColorValue, OnOffValue};
 use officekit_markup::drawing::{ColorContent, ColorScheme, RGBColorModelHexVariant};
 use officekit_markup::wordprocessing::{
-    BorderStyles, BorderStylesMember, BottomBorder, ColorValue, LeftBorder, LeftParagraphBorder,
-    LeftParagraphBorderTblWidth, MeasurementInEighthsOfAPoint, MeasurementInPoints,
-    MeasurementOrPercentageValue, ParagraphBorderAboveIdenticalParagraphs,
-    ParagraphBorderAboveIdenticalParagraphsTblWidth, ParagraphBorderBelowIdenticalParagraphs,
-    ParagraphBorderBelowIdenticalParagraphsTblWidth, ParagraphBorderBetweenFacingPages,
-    ParagraphBorderBetweenIdenticalParagraphs, ParagraphShading, PreferredTableCellWidth,
-    PreferredTableWidth, PreferredWidthAfterTableRow, PreferredWidthBeforeTableRow, RightBorder,
-    RightParagraphBorder, RightParagraphBorderTblWidth, ShadingPatterns, ShadingPatternsMember,
-    TableCellLeadingEdgeBorder, TableCellLeadingEdgeBorderTblWidth,
-    TableCellTrailingMarginException, TableCellTrailingMarginExceptionTblWidth,
-    TableIndentFromLeadingMargin, TableInsideHorizontalEdgesBorder, TableInsideVerticalEdgesBorder,
-    TableRowCellSpacing, TableWidthUnits, TextBorder, ThemeColor, ThemeColorMember, TopBorder,
+    BorderStyles, BorderStylesMember, BottomBorder, ColorValue, ColorValueMember,
+    HexColorAutoMember, LeftBorder, LeftParagraphBorder, LeftParagraphBorderTblWidth,
+    MeasurementInEighthsOfAPoint, MeasurementInPoints, MeasurementOrPercentageValue,
+    ParagraphBorderAboveIdenticalParagraphs, ParagraphBorderAboveIdenticalParagraphsTblWidth,
+    ParagraphBorderBelowIdenticalParagraphs, ParagraphBorderBelowIdenticalParagraphsTblWidth,
+    ParagraphBorderBetweenFacingPages, ParagraphBorderBetweenIdenticalParagraphs, ParagraphShading,
+    PreferredTableCellWidth, PreferredTableWidth, PreferredWidthAfterTableRow,
+    PreferredWidthBeforeTableRow, RightBorder, RightParagraphBorder, RightParagraphBorderTblWidth,
+    ShadingPatterns, ShadingPatternsMember, TableCellLeadingEdgeBorder,
+    TableCellLeadingEdgeBorderTblWidth, TableCellTrailingMarginException,
+    TableCellTrailingMarginExceptionTblWidth, TableIndentFromLeadingMargin,
+    TableInsideHorizontalEdgesBorder, TableInsideVerticalEdgesBorder, TableRowCellSpacing,
+    TableWidthUnits, TextBorder, ThemeColor, ThemeColorMember, TopBorder,
     TopLeftBottomRightDiagonalBorder, TopRightBottomLeftDiagonalBorder, TwoDigitHexadecimalValue,
 };
 
 use super::{
-    BorderLine, BorderStyle, HexColor, Rgb, ShadingFill, Stated, TableLength, ThemeChange,
-    ThemeReference, WordColor,
+    BorderLine, BorderStyle, Conflicting, HexColor, Rgb, ShadingFill, Stated, TableLength,
+    ThemeChange, ThemeReference, Winner, WordColor, conflict,
 };
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
 
@@ -89,6 +90,60 @@ fn theme_with_accent2(accent2: &str) -> ThemeColors {
     let mut scheme = ColorScheme::default();
     *scheme.accent_2.content = srgb(accent2);
     ThemeColors::new(Some(&scheme), SchemeMap::default())
+}
+
+/// A right border of `style` at `sz` eighths of a point in `color`, read from the typed tree.
+fn edge(style: Option<BorderStylesMember>, sz: &str, color: ColorValueMember) -> BorderLine {
+    let mut border = RightBorder::default();
+    border.val = style.map(BorderStyles::from);
+    border.sz = Some(MeasurementInEighthsOfAPoint::from(sz.to_owned()));
+    border.color = Some(ColorValue::from(color));
+    BorderLine::from(&border)
+}
+
+/// A single border, four eighths of a point wide, in `color`.
+fn single(color: ColorValueMember) -> BorderLine {
+    edge(Some(BorderStylesMember::Single), "4", color)
+}
+
+fn rgb(value: u32) -> ColorValueMember {
+    ColorValueMember::HexadecimalColorValue(value)
+}
+
+fn auto() -> ColorValueMember {
+    ColorValueMember::HexColorAuto(HexColorAutoMember::Auto)
+}
+
+/// `border` as a cell's own when `of_cell`, with its colour resolved against no theme.
+fn side(border: &BorderLine, of_cell: bool) -> Conflicting<'_> {
+    let color = match border.color.resolve(&ThemeColors::default()) {
+        Stated::Value(HexColor::Rgb(found)) => Some((found.red, found.green, found.blue)),
+        Stated::Value(HexColor::Automatic) | Stated::Unstated => None,
+    };
+    Conflicting::new(border, color, of_cell)
+}
+
+/// `shown` is displayed over `hidden` whichever of the two comes first.
+#[track_caller]
+fn wins(shown: &Conflicting<'_>, hidden: &Conflicting<'_>) {
+    assert_eq!(conflict(shown, hidden), Winner::First);
+    assert_eq!(conflict(hidden, shown), Winner::Second);
+}
+
+/// The border number and the count of lines of `member`, read from the typed tree.
+fn counted(member: BorderStylesMember) -> (Option<u8>, Option<u8>) {
+    match edge(Some(member), "4", auto()).style {
+        Stated::Value(style) => (style.number(), style.lines()),
+        Stated::Unstated => (None, None),
+    }
+}
+
+/// Section 17.4.66's weight of `member`: its count of lines times its border number.
+fn weight(member: BorderStylesMember) -> Option<u8> {
+    match counted(member) {
+        (Some(number), Some(lines)) => Some(lines * number),
+        _ => None,
+    }
 }
 
 #[test]
@@ -547,5 +602,192 @@ fn each_theme_name_goes_through_the_mapping_section_17_18_97_gives_it() {
         border.theme_color = Some(ThemeColor::from(name.to_owned()));
         let found = BorderLine::from(&border).color.resolve(&theme);
         assert_eq!(found, Stated::Value(hex(expected)), "{name}");
+    }
+}
+
+#[test]
+fn a_border_that_draws_is_displayed_over_no_border() {
+    let drawn = single(rgb(0xFF_00_00));
+    let double = edge(Some(BorderStylesMember::Double), "4", rgb(0));
+    let nil = edge(Some(BorderStylesMember::Nil), "24", rgb(0));
+    let none = edge(Some(BorderStylesMember::None), "24", rgb(0));
+    let absent = edge(None, "24", rgb(0));
+    let mut misspelled = RightBorder::default();
+    misspelled.val = Some(BorderStyles::from("thickest".to_owned()));
+    let unknown = BorderLine::from(&misspelled);
+    for hidden in [&nil, &none, &absent, &unknown] {
+        wins(&side(&drawn, true), &side(hidden, true));
+        wins(&side(&double, true), &side(hidden, true));
+        // Step 1 comes before step 2.
+        wins(&side(&drawn, false), &side(hidden, true));
+    }
+}
+
+#[test]
+fn a_cell_border_is_displayed_over_a_table_border() {
+    let cell = single(rgb(0xFF_00_00));
+    let table = edge(Some(BorderStylesMember::Double), "4", rgb(0));
+    wins(&side(&cell, true), &side(&table, false));
+    let heaviest = edge(Some(BorderStylesMember::ThreeDEngrave), "48", rgb(0));
+    wins(&side(&cell, true), &side(&heaviest, false));
+}
+
+#[test]
+fn the_greater_weight_is_displayed() {
+    use BorderStylesMember as Member;
+    // The heavier border is red and the lighter black, so step 5 alone would choose the lighter.
+    let pairs = [
+        (Member::Double, Member::Single),
+        (Member::Thick, Member::Single),
+        (Member::ThreeDEmboss, Member::Triple),
+        (Member::ThinThickThinLargeGap, Member::Inset),
+        (Member::DoubleWave, Member::DashDotStroked),
+    ];
+    for (shown, hidden) in pairs {
+        assert!(weight(shown) > weight(hidden), "{shown:?} {hidden:?}");
+        let heavier = edge(Some(shown), "4", rgb(0xFF_00_00));
+        let lighter = edge(Some(hidden), "4", rgb(0));
+        wins(&side(&heavier, true), &side(&lighter, true));
+        wins(&side(&heavier, false), &side(&lighter, false));
+    }
+}
+
+#[test]
+fn the_standards_example_displays_the_double_border_over_the_dotted_one() {
+    let left = edge(Some(BorderStylesMember::Dotted), "4", rgb(0));
+    let right = edge(Some(BorderStylesMember::Double), "4", rgb(0xFF_00_00));
+    assert_eq!(weight(BorderStylesMember::Dotted), Some(4));
+    assert_eq!(weight(BorderStylesMember::Double), Some(6));
+    assert_eq!(
+        conflict(&side(&left, true), &side(&right, true)),
+        Winner::Second
+    );
+}
+
+#[test]
+fn of_two_equal_weights_the_style_nearer_the_top_of_the_list_is_displayed() {
+    use BorderStylesMember as Member;
+    let pairs = [
+        (Member::Double, Member::DotDash),
+        (Member::Triple, Member::ThinThickMediumGap),
+        (Member::ThinThickSmallGap, Member::Wave),
+        (Member::ThickThinSmallGap, Member::DashSmallGap),
+    ];
+    for (shown, hidden) in pairs {
+        assert_eq!(weight(shown), weight(hidden), "{shown:?} {hidden:?}");
+        assert!(counted(shown).0 < counted(hidden).0, "{shown:?} {hidden:?}");
+        let higher = edge(Some(shown), "4", rgb(0xFF_00_00));
+        let lower = edge(Some(hidden), "4", rgb(0));
+        wins(&side(&higher, true), &side(&lower, true));
+    }
+}
+
+#[test]
+fn of_one_style_the_colour_of_smaller_brightness_is_displayed() {
+    // R + B + 2 * G: 0 for black, 255 for red.
+    let black = single(rgb(0));
+    let red = single(rgb(0xFF_00_00));
+    wins(&side(&black, true), &side(&red, true));
+    // auto, and a theme colour with no theme to resolve it, are black.
+    let automatic = single(auto());
+    wins(&side(&automatic, true), &side(&red, true));
+    let mut themed = RightBorder::default();
+    themed.val = Some(BorderStyles::from(BorderStylesMember::Single));
+    themed.color = Some(ColorValue::from(rgb(0xFF_FF_FF)));
+    themed.theme_color = Some(ThemeColor::from(ThemeColorMember::Accent2));
+    let unresolved = BorderLine::from(&themed);
+    assert_eq!(side(&unresolved, true).color, None);
+    wins(&side(&unresolved, true), &side(&red, true));
+}
+
+#[test]
+fn of_equal_first_brightness_the_smaller_blue_and_green_is_displayed() {
+    // R + B + 2 * G is 200 for both; B + 2 * G is 0 against 200.
+    let red = single(rgb(0xC8_00_00));
+    let blue = single(rgb(0x00_00_C8));
+    wins(&side(&red, true), &side(&blue, true));
+}
+
+#[test]
+fn of_equal_first_and_second_brightness_the_smaller_green_is_displayed() {
+    // R + B + 2 * G and B + 2 * G are 200 for both; G is 0 against 100.
+    let blue = single(rgb(0x00_00_C8));
+    let green = single(rgb(0x00_64_00));
+    wins(&side(&blue, true), &side(&green, true));
+}
+
+#[test]
+fn of_two_identical_borders_the_first_is_displayed() {
+    let first = edge(Some(BorderStylesMember::Triple), "12", rgb(0x12_34_56));
+    let second = edge(Some(BorderStylesMember::Triple), "12", rgb(0x12_34_56));
+    assert_eq!(
+        conflict(&side(&first, true), &side(&second, true)),
+        Winner::First
+    );
+    assert_eq!(
+        conflict(&side(&second, false), &side(&first, false)),
+        Winner::First
+    );
+    let automatic = single(auto());
+    let black = single(rgb(0));
+    assert_eq!(
+        conflict(&side(&automatic, true), &side(&black, true)),
+        Winner::First
+    );
+    assert_eq!(
+        conflict(&side(&black, true), &side(&automatic, true)),
+        Winner::First
+    );
+}
+
+#[test]
+fn the_width_takes_no_part() {
+    let narrow = edge(Some(BorderStylesMember::Single), "4", rgb(0));
+    let wide = edge(Some(BorderStylesMember::Single), "24", rgb(0));
+    assert_eq!(
+        conflict(&side(&narrow, true), &side(&wide, true)),
+        Winner::First
+    );
+    assert_eq!(
+        conflict(&side(&wide, true), &side(&narrow, true)),
+        Winner::First
+    );
+}
+
+#[test]
+fn every_line_style_has_the_standards_border_number_and_its_count_of_lines() {
+    use BorderStylesMember as Member;
+    let styles = [
+        (Member::Single, 1, 1),
+        (Member::Thick, 2, 1),
+        (Member::Double, 3, 2),
+        (Member::Dotted, 4, 1),
+        (Member::Dashed, 5, 1),
+        (Member::DotDash, 6, 1),
+        (Member::DotDotDash, 7, 1),
+        (Member::Triple, 8, 3),
+        (Member::ThinThickSmallGap, 9, 2),
+        (Member::ThickThinSmallGap, 10, 2),
+        (Member::ThinThickThinSmallGap, 11, 3),
+        (Member::ThinThickMediumGap, 12, 2),
+        (Member::ThickThinMediumGap, 13, 2),
+        (Member::ThinThickThinMediumGap, 14, 3),
+        (Member::ThinThickLargeGap, 15, 2),
+        (Member::ThickThinLargeGap, 16, 2),
+        (Member::ThinThickThinLargeGap, 17, 3),
+        (Member::Wave, 18, 1),
+        (Member::DoubleWave, 19, 2),
+        (Member::DashSmallGap, 20, 1),
+        (Member::DashDotStroked, 21, 1),
+        (Member::ThreeDEmboss, 22, 3),
+        (Member::ThreeDEngrave, 23, 3),
+        (Member::Outset, 24, 2),
+        (Member::Inset, 25, 2),
+    ];
+    for (member, number, lines) in styles {
+        assert_eq!(counted(member), (Some(number), Some(lines)), "{member:?}");
+    }
+    for member in [Member::Nil, Member::None, Member::Apples, Member::Custom] {
+        assert_eq!(counted(member), (None, None), "{member:?}");
     }
 }
