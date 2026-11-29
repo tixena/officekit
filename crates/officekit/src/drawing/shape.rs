@@ -1,5 +1,5 @@
-//! The fill and the line a shape is drawn with: its own properties over its style's references
-//! into the theme (ECMA-376 Part 1, sections 20.1.2.2.24, 20.1.4.2.10 and 20.1.4.2.19).
+//! The fill, the line and the effects a shape is drawn with: its own properties over its style's
+//! references into the theme (ECMA-376 Part 1, sections 20.1.2.2.24 and 20.1.4.2).
 //!
 //! It also gives the fill a group of shapes states (sections 20.1.2.2.22 and 20.1.8.35), the line
 //! a table cell states for each of its edges (section 21.1.3.17), the lengths of a line's dashes
@@ -12,13 +12,19 @@ mod patterns;
 mod tests;
 
 use officekit_markup::drawing::{
-    AlignmentType, BottomBorderLineProperties, BottomLeftToTopRightBorderLineProperties,
-    ColorContent, CompoundLineType, CompoundLineTypeMember, EndLineCap, EndLineCapMember,
-    FillPropertiesContent, FillReference, FormatScheme, GradientFill, GradientFillContent,
+    AlignmentType, BlendMode, BlurEffect, BottomBorderLineProperties,
+    BottomLeftToTopRightBorderLineProperties, ColorContent, CompoundLineType,
+    CompoundLineTypeMember, EffectContainerContent, EffectContainerEffectLst, EffectContainerType,
+    EffectContainerTypeMember, EffectEffectReference, EffectPropertiesContent, EffectReference,
+    EndLineCap, EndLineCapMember, FillOverlayEffect, FillPropertiesContent, FillReference,
+    FixedAngle, FormatScheme, GlowEffect, GradientFill, GradientFillContent, InnerShadowEffect,
     LeftBorderLineProperties, LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent,
-    LineReference, LineWidth, Outline, PatternFill, PictureFill, PositivePercentageValueWithSign,
-    PresetLineDashValueMember, PresetPatternValue, RightBorderLineProperties, SolidFill,
-    StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
+    LineReference, LineWidth, OuterShadowEffect, Outline, PatternFill, Percentage, PictureFill,
+    PositiveCoordinate, PositiveFixedAngle, PositiveFixedPercentage,
+    PositivePercentageValueWithSign, PresetLineDashValueMember, PresetPatternValue, PresetShadow,
+    PresetShadowTypeMember, RectangleAlignments, RectangleAlignmentsMember, ReflectionEffect,
+    RightBorderLineProperties, SoftEdgeEffect, SolidFill, StyleMatrixColumnIndex,
+    TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
     TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
@@ -32,7 +38,7 @@ use officekit_markup::{
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::values::parse::boolean;
 
-use super::color::{Rgba, color, positive_fixed_percentage, positive_percentage};
+use super::color::{Rgba, color, percentage, positive_fixed_percentage, positive_percentage};
 use super::geometry::sine_cosine_of_angle;
 use super::scheme::ThemeColors;
 use patterns::PRESET_PATTERNS;
@@ -73,6 +79,10 @@ macro_rules! line_properties {
 macro_rules! shape_format {
     ($($properties:ty),+ $(,)?) => {$(
         impl ShapeFormat for $properties {
+            fn effects(&self) -> Option<&EffectPropertiesContent> {
+                self.effect_properties_content.as_deref()
+            }
+
             fn fill(&self) -> Option<&FillPropertiesContent> {
                 self.fill_properties_content.as_deref()
             }
@@ -88,6 +98,10 @@ macro_rules! shape_format {
 macro_rules! style_references {
     ($($style:ty),+ $(,)?) => {$(
         impl StyleReferences for $style {
+            fn effect_reference(&self) -> Option<&EffectReference> {
+                Some(&self.effect_reference)
+            }
+
             fn fill_reference(&self) -> Option<&FillReference> {
                 Some(&self.fill_reference)
             }
@@ -117,6 +131,16 @@ pub enum CellEdge {
     TopLeftToBottomRight,
 }
 
+/// How the effects of a container apply, its `type` (section 20.1.10.22).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ContainerKind {
+    /// `sib`: each effect is separately applied to the parent object.
+    Sibling,
+    /// `tree`: each effect is applied to the result of the previous.
+    Tree,
+}
+
 /// One dash of a line and the gap after it, each in thousandths of a percent of the line's
 /// width: 100000 is one line width (sections 20.1.8.22 and 20.1.10.49).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -135,6 +159,138 @@ impl DashStop {
     pub const fn new(dash: u32, gap: u32) -> Self {
         Self { dash, gap }
     }
+}
+
+/// One effect a shape is drawn with (section 20.1.8).
+///
+/// Each length is in English Metric Units, each angle in 60000ths of a degree and each percent in
+/// thousandths of a percent, as the file writes them. An attribute that is absent or no value of
+/// its type has the schema's default.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Effect {
+    /// `a:blur` (section 20.1.8.15).
+    Blur {
+        /// `grow`; `true` by default.
+        grow: bool,
+        /// `rad`; 0 by default.
+        radius: i64,
+    },
+    /// `a:effectDag` or `a:cont`: effects applied side by side or one after the other (sections
+    /// 20.1.8.25, 20.1.8.20 and 20.1.10.22).
+    Container {
+        /// The container's children, in the file's order.
+        effects: Vec<Self>,
+        /// `type`; [`ContainerKind::Sibling`] by default.
+        kind: ContainerKind,
+        /// `name`, as stated.
+        name: Option<String>,
+    },
+    /// `a:fillOverlay`: a fill laid over the shape with a blend (section 20.1.8.29).
+    FillOverlay {
+        /// `blend`, which the schema requires.
+        blend: BlendMode,
+        /// The fill it states, read as a shape's.
+        fill: Fill,
+    },
+    /// `a:glow` (section 20.1.8.32).
+    Glow {
+        /// The colour it states; `None` when nothing gives it.
+        color: Option<Rgba>,
+        /// `rad`; 0 by default.
+        radius: i64,
+    },
+    /// `a:innerShdw` (section 20.1.8.40).
+    InnerShadow {
+        /// `blurRad`; 0 by default.
+        blur: i64,
+        /// The colour it states; `None` when nothing gives it.
+        color: Option<Rgba>,
+        /// `dir`; 0 by default.
+        direction: i64,
+        /// `dist`; 0 by default.
+        distance: i64,
+    },
+    /// A node of an effect graph that changes pixels, as stated (section 20.1.8.25).
+    Operation(EffectContainerContent),
+    /// `a:outerShdw` (section 20.1.8.45).
+    OuterShadow {
+        /// `algn`; `b` by default.
+        alignment: RectangleAlignments,
+        /// `blurRad`; 0 by default.
+        blur: i64,
+        /// The colour it states; `None` when nothing gives it.
+        color: Option<Rgba>,
+        /// `dir`; 0 by default.
+        direction: i64,
+        /// `dist`; 0 by default.
+        distance: i64,
+        /// `rotWithShape`; `true` by default.
+        rotates: bool,
+        /// `sx`; 100000 by default.
+        scale_x: i64,
+        /// `sy`; 100000 by default.
+        scale_y: i64,
+        /// `kx`; 0 by default.
+        skew_x: i64,
+        /// `ky`; 0 by default.
+        skew_y: i64,
+    },
+    /// `a:effect`: a reference to a container or to the shape's fill, line or children (section
+    /// 20.1.8.24).
+    Reference(EffectReferenceTarget),
+    /// `a:reflection` (section 20.1.8.50).
+    Reflection {
+        /// `algn`; `b` by default.
+        alignment: RectangleAlignments,
+        /// `blurRad`; 0 by default.
+        blur: i64,
+        /// `dir`; 0 by default.
+        direction: i64,
+        /// `dist`; 0 by default.
+        distance: i64,
+        /// `endA`; 0 by default.
+        end_opacity: u32,
+        /// `endPos`; 100000 by default.
+        end_position: u32,
+        /// `fadeDir`; 5400000 by default.
+        fade_direction: i64,
+        /// `rotWithShape`; `true` by default.
+        rotates: bool,
+        /// `sx`; 100000 by default.
+        scale_x: i64,
+        /// `sy`; 100000 by default.
+        scale_y: i64,
+        /// `kx`; 0 by default.
+        skew_x: i64,
+        /// `ky`; 0 by default.
+        skew_y: i64,
+        /// `stA`; 100000 by default.
+        start_opacity: u32,
+        /// `stPos`; 0 by default.
+        start_position: u32,
+    },
+    /// `a:softEdge` (section 20.1.8.53).
+    SoftEdge {
+        /// `rad`, which the schema requires.
+        radius: i64,
+    },
+}
+
+/// What an `a:effect` refers to, its `ref` (section 20.1.8.24).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum EffectReferenceTarget {
+    /// `children`: the combined effects of the logical child shapes or text.
+    Children,
+    /// `fill`: the fill effect.
+    Fill,
+    /// `fillLine`: the combined fill and line effects.
+    FillLine,
+    /// `line`: the line effect.
+    Line,
+    /// The `name` of an effect container.
+    Named(String),
 }
 
 /// The fill a shape is drawn with (section 20.1.8).
@@ -234,8 +390,23 @@ pub struct Line {
     pub width: i64,
 }
 
+/// What a preset shadow's row of section 20.1.10.52 gives its outer shadow besides the preset
+/// shadow's own colour, `dist` and `dir`.
+#[derive(Clone, Copy)]
+struct Perspective {
+    alignment: RectangleAlignmentsMember,
+    scale_x: i64,
+    scale_y: i64,
+    skew_x: i64,
+    skew_y: i64,
+}
+
 /// The properties of a shape: an `spPr` of any namespace.
 pub trait ShapeFormat {
+    /// The shape's own `a:effectLst` or `a:effectDag`; `None` unless the type gives it.
+    fn effects(&self) -> Option<&EffectPropertiesContent> {
+        None
+    }
     /// The fill the shape states.
     fn fill(&self) -> Option<&FillPropertiesContent>;
     /// The shape's own `a:ln`.
@@ -258,6 +429,10 @@ struct Stated<'node> {
 
 /// A shape's style: a `style` element of any namespace (section 20.1.2.2.37).
 pub trait StyleReferences {
+    /// The style's `a:effectRef`; `None` unless the type gives it.
+    fn effect_reference(&self) -> Option<&EffectReference> {
+        None
+    }
     /// The style's `a:fillRef`.
     fn fill_reference(&self) -> Option<&FillReference>;
     /// The style's `a:lnRef`.
@@ -317,6 +492,32 @@ style_references!(
     wordprocessing_drawing::ShapeStyle,
 );
 
+/// The member an `ST_RectAlignment` states; `b`, the schema's default, when it is absent or no
+/// value.
+fn alignment(value: Option<&RectangleAlignments>) -> RectangleAlignments {
+    RectangleAlignments::from(
+        value
+            .and_then(|stated| stated.value().ok())
+            .unwrap_or(RectangleAlignmentsMember::B),
+    )
+}
+
+/// The 60000ths of a degree an `ST_PositiveFixedAngle` states; `default` when it is absent or no
+/// value.
+fn angle(value: Option<&PositiveFixedAngle>, default: i64) -> i64 {
+    value
+        .and_then(|stated| stated.value().ok())
+        .unwrap_or(default)
+}
+
+/// The effect of an `a:blur`.
+fn blur_effect(blur: &BlurEffect) -> Effect {
+    Effect::Blur {
+        grow: flag(blur.grow.as_deref()),
+        radius: length(blur.rad.as_ref()),
+    }
+}
+
 /// The line the table cell of `properties` states for `edge`, read as [`line`] reads a shape's
 /// own `a:ln` (sections 21.1.3.5 to 21.1.3.10); `None` when the cell states none. No table style
 /// is read.
@@ -353,6 +554,30 @@ pub fn cell_line(
             .map(Stated::from),
     }?;
     Some(read_line(Some(own), None, formats.colors, None))
+}
+
+/// The container of an `a:effectDag` or an `a:cont` of `kind` and `name` whose children are
+/// `content`, each child read as [`graph_node`] reads it (sections 20.1.8.20 and 20.1.8.25).
+fn container(
+    content: &[EffectContainerContent],
+    kind: Option<&EffectContainerType>,
+    name: Option<&str>,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Effect {
+    let tree = kind.and_then(|stated| stated.value().ok()) == Some(EffectContainerTypeMember::Tree);
+    Effect::Container {
+        effects: content
+            .iter()
+            .flat_map(|node| graph_node(node, colors, placeholder))
+            .collect(),
+        kind: if tree {
+            ContainerKind::Tree
+        } else {
+            ContainerKind::Sibling
+        },
+        name: name.map(String::from),
+    }
 }
 
 /// The dashes of `dash`, each in thousandths of a percent of the line's width (sections 20.1.8.22
@@ -396,6 +621,69 @@ fn dash_length(length: Option<&PositivePercentageValueWithSign>) -> Option<u32> 
     positive_percentage(&length?.spelling(ConformanceClass::Transitional))
 }
 
+/// The effects of an `a:effectLst`, in the order of the schema's sequence: blur, fill overlay,
+/// glow, inner shadow, outer shadow, preset shadow, reflection and soft edge (section 20.1.8.26).
+fn effect_list(
+    list: &EffectContainerEffectLst,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Vec<Effect> {
+    let mut effects = Vec::new();
+    effects.extend(list.blur_effect.as_deref().map(blur_effect));
+    effects.extend(
+        list.fill_overlay_effect
+            .as_deref()
+            .and_then(|overlay| fill_overlay(overlay, colors, placeholder)),
+    );
+    effects.extend(
+        list.glow_effect
+            .as_deref()
+            .map(|glow| glow_effect(glow, colors, placeholder)),
+    );
+    effects.extend(
+        list.inner_shadow_effect
+            .as_deref()
+            .map(|shadow| inner_shadow(shadow, colors, placeholder)),
+    );
+    effects.extend(
+        list.outer_shadow_effect
+            .as_deref()
+            .map(|shadow| outer_shadow(shadow, colors, placeholder)),
+    );
+    if let Some(preset) = list.preset_shadow.as_deref() {
+        effects.extend(preset_shadow(preset, colors, placeholder));
+    }
+    effects.extend(list.reflection_effect.as_deref().map(reflection_effect));
+    effects.extend(list.soft_edge_effect.as_deref().and_then(soft_edge));
+    effects
+}
+
+/// The effects of a shape whose properties are `properties` and whose style is `style`: its own
+/// `a:effectLst` or `a:effectDag`, else the effect style its `a:effectRef` names.
+///
+/// Each effect has the schema's value for what it leaves out (sections 20.1.8.26, 20.1.8.25 and
+/// 20.1.4.2.8). An `a:effectLst` with no child states that the shape has no effect. An
+/// `a:effectDag` is one [`Effect::Container`], and an `a:prstShdw` the outer shadows its preset
+/// stands for (section 20.1.10.52). An effect whose required attribute is absent or no value is
+/// left out.
+#[must_use = "this only returns the value"]
+pub fn effects<P, S>(properties: &P, style: Option<&S>, formats: Formats<'_>) -> Vec<Effect>
+where
+    P: ShapeFormat + ?Sized,
+    S: StyleReferences + ?Sized,
+{
+    if let Some(own) = properties
+        .effects()
+        .and_then(|content| read_effects(content, formats.colors, None))
+    {
+        return own;
+    }
+    style
+        .and_then(StyleReferences::effect_reference)
+        .and_then(|reference| referenced_effects(reference, formats))
+        .unwrap_or_default()
+}
+
 /// The fill of a shape whose properties are `properties` and whose style is `style`: the shape's
 /// own fill, else the fill style its `a:fillRef` names (section 20.1.4.2.10).
 #[must_use = "this only returns the value"]
@@ -411,6 +699,44 @@ where
         .and_then(StyleReferences::fill_reference)
         .and_then(|reference| referenced_fill(reference, formats))
         .unwrap_or(Fill::None)
+}
+
+/// The effect of an `a:fillOverlay`, its fill's colours with `placeholder` for `phClr`; `None`
+/// when its required `blend` is absent or no member.
+fn fill_overlay(
+    overlay: &FillOverlayEffect,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Option<Effect> {
+    let blend = overlay.blend.as_ref()?.value().ok()?;
+    Some(Effect::FillOverlay {
+        blend: BlendMode::from(blend),
+        fill: read_fill(&overlay.content, colors, placeholder),
+    })
+}
+
+/// The `xsd:boolean` `value` states; `true`, the schema's default of `grow` and `rotWithShape`,
+/// when it is absent or no value.
+fn flag(value: Option<&str>) -> bool {
+    value.and_then(boolean).unwrap_or(true)
+}
+
+/// The thousandths of a percent an `ST_PositiveFixedPercentage` states, in either class;
+/// `default` when it is absent or no value.
+fn fraction(value: Option<&PositiveFixedPercentage>, default: u32) -> u32 {
+    value
+        .and_then(|stated| {
+            positive_fixed_percentage(&stated.spelling(ConformanceClass::Transitional))
+        })
+        .unwrap_or(default)
+}
+
+/// The effect of an `a:glow`, its colour with `placeholder` for `phClr`.
+fn glow_effect(glow: &GlowEffect, colors: &ThemeColors, placeholder: Option<Rgba>) -> Effect {
+    Effect::Glow {
+        color: color(&glow.content, colors, placeholder),
+        radius: length(glow.rad.as_ref()),
+    }
 }
 
 /// The fill of an `a:gradFill`, each stop's colour with `placeholder` for `phClr`.
@@ -432,6 +758,72 @@ fn gradient_fill(gradient: &GradientFill, colors: &ThemeColors, placeholder: Opt
     }
 }
 
+/// The effects of one child of an effect graph, with `placeholder` for `phClr` (section 20.1.8.25).
+///
+/// Each child an `a:effectLst` can hold becomes its variant, a fill overlay included, and a preset
+/// shadow its outer shadows; an `a:cont` is a container and an `a:effect` a reference. Any other
+/// node the schemas declare is an [`Effect::Operation`] as stated. A node the schemas do not
+/// declare is left out.
+fn graph_node(
+    node: &EffectContainerContent,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Vec<Effect> {
+    match node {
+        EffectContainerContent::BlurEffect(blur) => vec![blur_effect(blur)],
+        EffectContainerContent::EffectContainerCont(nested) => vec![container(
+            &nested.content,
+            nested.r#type.as_ref(),
+            nested.name.as_deref(),
+            colors,
+            placeholder,
+        )],
+        EffectContainerContent::EffectEffectReference(reference) => reference_target(reference)
+            .map(Effect::Reference)
+            .into_iter()
+            .collect(),
+        EffectContainerContent::FillOverlayEffect(overlay) => {
+            fill_overlay(overlay, colors, placeholder)
+                .into_iter()
+                .collect()
+        }
+        EffectContainerContent::GlowEffect(glow) => vec![glow_effect(glow, colors, placeholder)],
+        EffectContainerContent::InnerShadowEffect(shadow) => {
+            vec![inner_shadow(shadow, colors, placeholder)]
+        }
+        EffectContainerContent::OuterShadowEffect(shadow) => {
+            vec![outer_shadow(shadow, colors, placeholder)]
+        }
+        EffectContainerContent::PresetShadow(preset) => preset_shadow(preset, colors, placeholder),
+        EffectContainerContent::ReflectionEffect(reflection) => {
+            vec![reflection_effect(reflection)]
+        }
+        EffectContainerContent::SoftEdgeEffect(soft) => soft_edge(soft).into_iter().collect(),
+        EffectContainerContent::Other(_) => Vec::new(),
+        EffectContainerContent::AlphaBiLevelEffect(_)
+        | EffectContainerContent::AlphaCeilingEffect(_)
+        | EffectContainerContent::AlphaFloorEffect(_)
+        | EffectContainerContent::AlphaInsetOutsetEffect(_)
+        | EffectContainerContent::AlphaInverseEffect(_)
+        | EffectContainerContent::AlphaModulateEffect(_)
+        | EffectContainerContent::AlphaModulateFixedEffect(_)
+        | EffectContainerContent::AlphaReplaceEffect(_)
+        | EffectContainerContent::BiLevel(_)
+        | EffectContainerContent::BlendEffect(_)
+        | EffectContainerContent::ColorChangeEffect(_)
+        | EffectContainerContent::DuotoneEffect(_)
+        | EffectContainerContent::FillFillEffect(_)
+        | EffectContainerContent::GrayScaleEffect(_)
+        | EffectContainerContent::HueSaturationLuminanceEffect(_)
+        | EffectContainerContent::LuminanceEffect(_)
+        | EffectContainerContent::RelativeOffsetEffect(_)
+        | EffectContainerContent::SolidColorReplacement(_)
+        | EffectContainerContent::TintEffect(_)
+        | EffectContainerContent::TransformEffect(_)
+        | _ => vec![Effect::Operation(node.clone())],
+    }
+}
+
 /// The fill the group of `properties` states, read as a shape's own fill is (section 20.1.8.35).
 ///
 /// It is what a shape of the group that states `a:grpFill` is drawn with. A group that states
@@ -449,6 +841,26 @@ where
 /// The 1-based `index` a style matrix reference states; `None` when it is absent or no value.
 fn index(idx: Option<&StyleMatrixColumnIndex>) -> Option<usize> {
     usize::try_from(idx?.value().ok()?).ok()
+}
+
+/// The effect of an `a:innerShdw`, its colour with `placeholder` for `phClr`.
+fn inner_shadow(
+    shadow: &InnerShadowEffect,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Effect {
+    Effect::InnerShadow {
+        blur: length(shadow.blur_rad.as_ref()),
+        color: color(&shadow.content, colors, placeholder),
+        direction: angle(shadow.dir.as_ref(), 0),
+        distance: length(shadow.dist.as_ref()),
+    }
+}
+
+/// The English Metric Units an `ST_PositiveCoordinate` states; 0, the schema's default of every
+/// such attribute of an effect, when it is absent or no value.
+fn length(value: Option<&PositiveCoordinate>) -> i64 {
+    value.and_then(|stated| stated.value().ok()).unwrap_or(0)
 }
 
 /// The line of a shape: its own `a:ln` over the line style its `a:lnRef` names, one thing at a
@@ -524,6 +936,26 @@ pub fn ordered_stops(stops: &[GradientStop]) -> Vec<GradientStop> {
     ordered
 }
 
+/// The effect of an `a:outerShdw`, its colour with `placeholder` for `phClr`.
+fn outer_shadow(
+    shadow: &OuterShadowEffect,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Effect {
+    Effect::OuterShadow {
+        alignment: alignment(shadow.algn.as_ref()),
+        blur: length(shadow.blur_rad.as_ref()),
+        color: color(&shadow.content, colors, placeholder),
+        direction: angle(shadow.dir.as_ref(), 0),
+        distance: length(shadow.dist.as_ref()),
+        rotates: flag(shadow.rot_with_shape.as_deref()),
+        scale_x: scale(shadow.sx.as_ref()),
+        scale_y: scale(shadow.sy.as_ref()),
+        skew_x: skew(shadow.kx.as_ref()),
+        skew_y: skew(shadow.ky.as_ref()),
+    }
+}
+
 /// The 8 rows of 8 cells of the preset pattern `preset`, from the top (section 20.1.10.51).
 ///
 /// In each row bit 7 is the leftmost cell; a set bit is a cell in the foreground colour, `a:fgClr`,
@@ -550,6 +982,137 @@ fn pattern_fill(pattern: &PatternFill, colors: &ThemeColors, placeholder: Option
             .foreground_color
             .as_ref()
             .and_then(|foreground| color(&foreground.content, colors, placeholder)),
+    }
+}
+
+/// What the row of section 20.1.10.52 for `member` gives its outer shadows; each parameter the row
+/// does not name is the outer shadow's default.
+const fn perspective(member: PresetShadowTypeMember) -> Perspective {
+    use PresetShadowTypeMember as Preset;
+    use RectangleAlignmentsMember::{B, Br, Tl};
+    // 40.89 degrees in 60000ths of a degree.
+    const SKEW: i64 = 2_453_400;
+    let (alignment, scale_x, scale_y, skew_x, skew_y) = match member {
+        // align = "tl", sx = 75%, sy = 75%
+        Preset::Shdw9 => (Tl, 75_000, 75_000, 0, 0),
+        // align = "br", sx = 125%, sy = 125%
+        Preset::Shdw10 => (Br, 125_000, 125_000, 0, 0),
+        // align = "b", ky = 40.89°, sy = 50%
+        Preset::Shdw3 => (B, 100_000, 50_000, 0, SKEW),
+        // align = "b", kx = 40.89°, sy = 50%
+        Preset::Shdw11 => (B, 100_000, 50_000, SKEW, 0),
+        // align = "b", kx = -40.89°, sy = 50%
+        Preset::Shdw4 | Preset::Shdw12 => (B, 100_000, 50_000, -SKEW, 0),
+        // align = "b", kx = 40.89°, sy = -50%
+        Preset::Shdw7 | Preset::Shdw15 => (B, 100_000, -50_000, SKEW, 0),
+        // align = "b", kx = -40.89°, sy = -50%
+        Preset::Shdw8 | Preset::Shdw16 => (B, 100_000, -50_000, -SKEW, 0),
+        // align = "b", sy = 50°: sy is an ST_Percentage, so 50%.
+        Preset::Shdw19 => (B, 100_000, 50_000, 0, 0),
+        // align = "b", sy = -100°: sy is an ST_Percentage, so -100%.
+        Preset::Shdw20 => (B, 100_000, -100_000, 0, 0),
+        // No additional attributes specified, for each shadow of the two of 13, 17 and 18.
+        Preset::Shdw1
+        | Preset::Shdw2
+        | Preset::Shdw5
+        | Preset::Shdw6
+        | Preset::Shdw13
+        | Preset::Shdw14
+        | Preset::Shdw17
+        | Preset::Shdw18
+        | _ => (B, 100_000, 100_000, 0, 0),
+    };
+    Perspective {
+        alignment,
+        scale_x,
+        scale_y,
+        skew_x,
+        skew_y,
+    }
+}
+
+/// An outer shadow of a preset shadow: `color`, `direction` and `distance`, no blur, and
+/// `perspective`.
+fn preset_outer_shadow(
+    perspective: Perspective,
+    color: Option<Rgba>,
+    direction: i64,
+    distance: i64,
+) -> Effect {
+    Effect::OuterShadow {
+        alignment: RectangleAlignments::from(perspective.alignment),
+        blur: 0,
+        color,
+        direction,
+        distance,
+        rotates: true,
+        scale_x: perspective.scale_x,
+        scale_y: perspective.scale_y,
+        skew_x: perspective.skew_x,
+        skew_y: perspective.skew_y,
+    }
+}
+
+/// The outer shadow or the two outer shadows `preset` stands for by its row of section
+/// 20.1.10.52, its colour with `placeholder` for `phClr`; none when its required `prst` is absent
+/// or no member (section 20.1.8.49).
+fn preset_shadow(
+    preset: &PresetShadow,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Vec<Effect> {
+    // 180 and 360 degrees in 60000ths of a degree.
+    const HALF_CIRCLE: i64 = 10_800_000;
+    const FULL_CIRCLE: i64 = 21_600_000;
+    let Some(member) = preset.prst.as_ref().and_then(|prst| prst.value().ok()) else {
+        return Vec::new();
+    };
+    let parameters = perspective(member);
+    let shadow_color = color(&preset.content, colors, placeholder);
+    let direction = angle(preset.dir.as_ref(), 0);
+    let distance = length(preset.dist.as_ref());
+    let first = preset_outer_shadow(parameters, shadow_color, direction, distance);
+    // Shadow 2: "color = min(1, shadow 1's color (0 <= r, g, b <= 1) + 102/255), per r, g, b".
+    let lighter = shadow_color.map(|first_color| {
+        Rgba::new(
+            first_color.red.saturating_add(102),
+            first_color.green.saturating_add(102),
+            first_color.blue.saturating_add(102),
+            first_color.opacity,
+        )
+    });
+    match member {
+        // dist = 2 * shadow 1's distance
+        PresetShadowTypeMember::Shdw13 => vec![
+            first,
+            preset_outer_shadow(parameters, lighter, direction, distance.saturating_mul(2)),
+        ],
+        // dir = shadow 1's direction + 180°
+        PresetShadowTypeMember::Shdw17 | PresetShadowTypeMember::Shdw18 => {
+            let turned = (direction + HALF_CIRCLE).rem_euclid(FULL_CIRCLE);
+            vec![
+                first,
+                preset_outer_shadow(parameters, lighter, turned, distance),
+            ]
+        }
+        PresetShadowTypeMember::Shdw1
+        | PresetShadowTypeMember::Shdw2
+        | PresetShadowTypeMember::Shdw3
+        | PresetShadowTypeMember::Shdw4
+        | PresetShadowTypeMember::Shdw5
+        | PresetShadowTypeMember::Shdw6
+        | PresetShadowTypeMember::Shdw7
+        | PresetShadowTypeMember::Shdw8
+        | PresetShadowTypeMember::Shdw9
+        | PresetShadowTypeMember::Shdw10
+        | PresetShadowTypeMember::Shdw11
+        | PresetShadowTypeMember::Shdw12
+        | PresetShadowTypeMember::Shdw14
+        | PresetShadowTypeMember::Shdw15
+        | PresetShadowTypeMember::Shdw16
+        | PresetShadowTypeMember::Shdw19
+        | PresetShadowTypeMember::Shdw20
+        | _ => vec![first],
     }
 }
 
@@ -583,6 +1146,28 @@ const fn preset_stops(member: PresetLineDashValueMember) -> &'static [DashStop] 
         PresetLineDashValueMember::SysDot => &[SYSTEM_DOT],
         // 1: an unbroken line.
         PresetLineDashValueMember::Solid | _ => &[],
+    }
+}
+
+/// The effects `content` states, with `placeholder` for `phClr`; `None` for a node the schemas do
+/// not declare, which states neither list.
+fn read_effects(
+    content: &EffectPropertiesContent,
+    colors: &ThemeColors,
+    placeholder: Option<Rgba>,
+) -> Option<Vec<Effect>> {
+    match content {
+        EffectPropertiesContent::EffectContainerEffectDag(graph) => Some(vec![container(
+            &graph.content,
+            graph.r#type.as_ref(),
+            graph.name.as_deref(),
+            colors,
+            placeholder,
+        )]),
+        EffectPropertiesContent::EffectContainerEffectLst(list) => {
+            Some(effect_list(list, colors, placeholder))
+        }
+        EffectPropertiesContent::Other(_) | _ => None,
     }
 }
 
@@ -655,6 +1240,29 @@ fn reference_color(content: Option<&ColorContent>, formats: Formats<'_>) -> Opti
     color(content?, formats.colors, None)
 }
 
+/// What an `a:effect` refers to; `None` when its required `ref` is absent.
+fn reference_target(reference: &EffectEffectReference) -> Option<EffectReferenceTarget> {
+    Some(match reference.r#ref.as_deref()? {
+        "children" => EffectReferenceTarget::Children,
+        "fill" => EffectReferenceTarget::Fill,
+        "fillLine" => EffectReferenceTarget::FillLine,
+        "line" => EffectReferenceTarget::Line,
+        name => EffectReferenceTarget::Named(name.to_owned()),
+    })
+}
+
+/// The effects of the effect style `reference` names, the 1-based `idx` into the theme's
+/// `a:effectStyleLst` (section 20.1.4.2.8); `None` for 0, past the list's end or with no theme.
+fn referenced_effects(reference: &EffectReference, formats: Formats<'_>) -> Option<Vec<Effect>> {
+    let style = formats
+        .scheme?
+        .effect_style_list
+        .effect_style
+        .get(index(reference.idx.as_ref())?.checked_sub(1)?)?;
+    let placeholder = reference_color(reference.content.as_deref(), formats);
+    read_effects(&style.content, formats.colors, placeholder)
+}
+
 /// The fill style `reference` names: 0 and 1000 none, 1 to 999 a fill style, 1001 and above a
 /// background fill style (section 20.1.4.2.10). `None` too past the list's end or with no theme.
 fn referenced_fill(reference: &FillReference, formats: Formats<'_>) -> Option<Fill> {
@@ -669,6 +1277,47 @@ fn referenced_fill(reference: &FillReference, formats: Formats<'_>) -> Option<Fi
     }?;
     let placeholder = reference_color(reference.content.as_deref(), formats);
     Some(read_fill(style, formats.colors, placeholder))
+}
+
+/// The effect of an `a:reflection`.
+fn reflection_effect(reflection: &ReflectionEffect) -> Effect {
+    Effect::Reflection {
+        alignment: alignment(reflection.algn.as_ref()),
+        blur: length(reflection.blur_rad.as_ref()),
+        direction: angle(reflection.dir.as_ref(), 0),
+        distance: length(reflection.dist.as_ref()),
+        end_opacity: fraction(reflection.end_a.as_ref(), 0),
+        end_position: fraction(reflection.end_pos.as_ref(), 100_000),
+        fade_direction: angle(reflection.fade_dir.as_ref(), 5_400_000),
+        rotates: flag(reflection.rot_with_shape.as_deref()),
+        scale_x: scale(reflection.sx.as_ref()),
+        scale_y: scale(reflection.sy.as_ref()),
+        skew_x: skew(reflection.kx.as_ref()),
+        skew_y: skew(reflection.ky.as_ref()),
+        start_opacity: fraction(reflection.st_a.as_ref(), 100_000),
+        start_position: fraction(reflection.st_pos.as_ref(), 0),
+    }
+}
+
+/// The thousandths of a percent an `ST_Percentage` states, in either class; 100000, the schema's
+/// default of `sx` and `sy`, when it is absent or no value.
+fn scale(value: Option<&Percentage>) -> i64 {
+    value
+        .and_then(|stated| percentage(&stated.spelling(ConformanceClass::Transitional)))
+        .unwrap_or(100_000)
+}
+
+/// The 60000ths of a degree an `ST_FixedAngle` states; 0, the schema's default of `kx` and `ky`,
+/// when it is absent or no value.
+fn skew(value: Option<&FixedAngle>) -> i64 {
+    value.and_then(|stated| stated.value().ok()).unwrap_or(0)
+}
+
+/// The effect of an `a:softEdge`; `None` when its required `rad` is absent or no value.
+fn soft_edge(soft: &SoftEdgeEffect) -> Option<Effect> {
+    Some(Effect::SoftEdge {
+        radius: soft.rad.as_ref()?.value().ok()?,
+    })
 }
 
 /// The fill of an `a:solidFill`, with `placeholder` for `phClr`.

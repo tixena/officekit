@@ -1,17 +1,24 @@
 use officekit_markup::common_simple_types::HexadecimalColorValue;
 use officekit_markup::drawing::{
-    AlignmentType, AlignmentTypeMember, BackgroundColor, BottomBorderLineProperties,
-    BottomLeftToTopRightBorderLineProperties, ColorContent, ColorScheme, CompoundLineType,
-    CompoundLineTypeMember, CustomDash, EndLineCap, EndLineCapMember, FillPropertiesContent,
-    FillReference, ForegroundColor, FormatScheme, GradientFill, GradientFillContent,
-    GradientStopList, GradientStops, GroupFill, LeftBorderLineProperties, LineDashContent,
-    LineEndType, LineEndTypeMember, LineFillContent, LineHeadEndStyle, LineJoinBevel,
-    LineJoinContent, LineReference, LineWidth, LinearGradientFill, MiterLineJoin, NoFill, Outline,
-    PathGradient, PatternFill, PictureFill, PositiveFixedAngle, PositiveFixedPercentage,
+    AlignmentType, AlignmentTypeMember, Alpha, BackgroundColor, BlendMode, BlendModeMember,
+    BlurEffect, BottomBorderLineProperties, BottomLeftToTopRightBorderLineProperties, ColorContent,
+    ColorScheme, ColorTransformContent, CompoundLineType, CompoundLineTypeMember, CustomDash,
+    EffectContainerCont, EffectContainerContent, EffectContainerEffectDag,
+    EffectContainerEffectLst, EffectContainerType, EffectContainerTypeMember,
+    EffectEffectReference, EffectPropertiesContent, EffectReference, EffectStyle, EndLineCap,
+    EndLineCapMember, FillOverlayEffect, FillPropertiesContent, FillReference, FixedAngle,
+    ForegroundColor, FormatScheme, GlowEffect, GradientFill, GradientFillContent, GradientStopList,
+    GradientStops, GrayScaleEffect, GroupFill, InnerShadowEffect, LeftBorderLineProperties,
+    LineDashContent, LineEndType, LineEndTypeMember, LineFillContent, LineHeadEndStyle,
+    LineJoinBevel, LineJoinContent, LineReference, LineWidth, LinearGradientFill, MiterLineJoin,
+    NoFill, OuterShadowEffect, Outline, PathGradient, PatternFill, Percentage, PictureFill,
+    PositiveCoordinate, PositiveFixedAngle, PositiveFixedPercentage,
     PositivePercentageValueWithSign, PresetDash, PresetLineDashValue, PresetLineDashValueMember,
-    PresetPatternValue, PresetPatternValueMember, RGBColorModelHexVariant,
-    RightBorderLineProperties, SchemeColor, SolidFill, StSchemeColorVal, StSchemeColorValMember,
-    StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
+    PresetPatternValue, PresetPatternValueMember, PresetShadow, PresetShadowType,
+    PresetShadowTypeMember, RGBColorModelHexVariant, RectangleAlignments,
+    RectangleAlignmentsMember, ReflectionEffect, RightBorderLineProperties, SchemeColor,
+    SoftEdgeEffect, SolidFill, StSchemeColorVal, StSchemeColorValMember, StyleMatrixColumnIndex,
+    TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
     TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
@@ -25,12 +32,32 @@ use officekit_markup::{
 use officekit_xml::element::Node;
 
 use super::{
-    CellEdge, DashStop, Fill, Formats, GradientStop, GroupFormat, Line, ShapeFormat,
-    StyleReferences, cell_line, dash_stops, fill, group_fill, line, linear_direction,
-    ordered_stops, pattern_cells,
+    CellEdge, ContainerKind, DashStop, Effect, EffectReferenceTarget, Fill, Formats, GradientStop,
+    GroupFormat, Line, ShapeFormat, StyleReferences, cell_line, dash_stops, effects, fill,
+    group_fill, line, linear_direction, ordered_stops, pattern_cells,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
+
+/// For each `spPr` type given: a node stating the `a:effectLst` of [`glow_list`], checked by
+/// [`effect_properties_answer`].
+macro_rules! check_effect_properties {
+    ($($properties:ty),+ $(,)?) => {$({
+        let mut stating = <$properties>::default();
+        stating.effect_properties_content = Some(Box::new(glow_list()));
+        effect_properties_answer(stringify!($properties), &stating);
+    })+};
+}
+
+/// For each `style` type given: a node whose `a:effectRef` names the theme's second effect style
+/// in `accent1`, checked by [`effect_style_answer`].
+macro_rules! check_effect_styles {
+    ($($style:ty),+ $(,)?) => {$({
+        let mut style = <$style>::default();
+        *style.effect_reference = accent_effect_reference(2);
+        effect_style_answer(stringify!($style), &style);
+    })+};
+}
 
 /// For each `grpSpPr` type given: a node stating a solid fill of `accent2`, checked by
 /// [`group_answer`].
@@ -143,6 +170,30 @@ const EVERY_PATTERN: [PresetPatternValueMember; 54] = [
     PresetPatternValueMember::Trellis,
     PresetPatternValueMember::ZigZag,
 ];
+
+/// The properties and the style of a shape of a type outside officekit, which gives only what a
+/// fill and a line are read from.
+struct Outside;
+
+impl ShapeFormat for Outside {
+    fn fill(&self) -> Option<&FillPropertiesContent> {
+        None
+    }
+
+    fn outline(&self) -> Option<&Outline> {
+        None
+    }
+}
+
+impl StyleReferences for Outside {
+    fn fill_reference(&self) -> Option<&FillReference> {
+        None
+    }
+
+    fn line_reference(&self) -> Option<&LineReference> {
+        None
+    }
+}
 
 /// `group` gives its solid fill of `accent2`, and the group's fill is that colour of the theme.
 fn group_answer<G>(name: &str, group: &G)
@@ -1328,4 +1379,850 @@ fn every_preset_pattern_has_a_foreground_cell_and_a_background_cell() {
         assert_ne!(cells, [0; 8], "{member}");
         assert_ne!(cells, [0xFF; 8], "{member}");
     }
+}
+
+/// `stating` gives its `a:effectLst`, and is drawn with its glow.
+fn effect_properties_answer<P>(name: &str, stating: &P)
+where
+    P: ShapeFormat,
+{
+    assert_eq!(stating.effects(), Some(&glow_list()), "{name}");
+    assert_eq!(
+        effects(
+            stating,
+            None::<&drawing::ShapeStyle>,
+            formats_of(&theme_colors(), &effect_scheme()),
+        ),
+        [accent_glow()],
+        "{name}",
+    );
+}
+
+/// `style` gives its `a:effectRef`, and a shape under it takes the theme's shadow in `accent1`.
+fn effect_style_answer<S>(name: &str, style: &S)
+where
+    S: StyleReferences,
+{
+    assert_eq!(
+        style.effect_reference(),
+        Some(&accent_effect_reference(2)),
+        "{name}"
+    );
+    assert_eq!(
+        effects(
+            &drawing::ShapeProperties::default(),
+            Some(style),
+            formats_of(&theme_colors(), &effect_scheme()),
+        ),
+        [theme_shadow(Some(rgba(0x44, 0x72, 0xC4)))],
+        "{name}",
+    );
+}
+
+/// `text` as an `ST_PositiveCoordinate`.
+fn emu(text: &str) -> PositiveCoordinate {
+    PositiveCoordinate::from(text.to_owned())
+}
+
+/// `text` as an `ST_PositiveFixedAngle`.
+fn angle(text: &str) -> PositiveFixedAngle {
+    PositiveFixedAngle::from(text.to_owned())
+}
+
+/// `algn="b"`, the default of an outer shadow and a reflection.
+fn bottom() -> RectangleAlignments {
+    RectangleAlignments::from(RectangleAlignmentsMember::B)
+}
+
+/// The outer shadow of `color` with every attribute at the schema's default.
+fn default_outer_shadow(color: Option<Rgba>) -> Effect {
+    Effect::OuterShadow {
+        alignment: bottom(),
+        blur: 0,
+        color,
+        direction: 0,
+        distance: 0,
+        rotates: true,
+        scale_x: 100_000,
+        scale_y: 100_000,
+        skew_x: 0,
+        skew_y: 0,
+    }
+}
+
+/// An `a:outerShdw` of `content` that states no attribute.
+fn outer_shadow_of(content: ColorContent) -> OuterShadowEffect {
+    let mut shadow = OuterShadowEffect::default();
+    *shadow.content = content;
+    shadow
+}
+
+/// An `a:glow` of `content` with `rad` 63500.
+fn glow_of(content: ColorContent) -> GlowEffect {
+    let mut glow = GlowEffect::default();
+    glow.rad = Some(emu("63500"));
+    *glow.content = content;
+    glow
+}
+
+/// An `a:effectLst` holding only a glow of `accent2`.
+fn glow_list() -> EffectPropertiesContent {
+    let mut list = EffectContainerEffectLst::default();
+    list.glow_effect = Some(Box::new(glow_of(scheme_color(
+        StSchemeColorValMember::Accent2,
+    ))));
+    EffectPropertiesContent::from(list)
+}
+
+/// The glow of [`glow_list`]: `accent2`, ED7D31, at 63500.
+const fn accent_glow() -> Effect {
+    Effect::Glow {
+        color: Some(rgba(0xED, 0x7D, 0x31)),
+        radius: 63_500,
+    }
+}
+
+/// An `a:effectRef` of `idx` holding `accent1`.
+fn accent_effect_reference(idx: u32) -> EffectReference {
+    let mut reference = EffectReference::default();
+    reference.idx = Some(StyleMatrixColumnIndex::from(idx.to_string()));
+    reference.content = Some(Box::new(scheme_color(StSchemeColorValMember::Accent1)));
+    reference
+}
+
+/// The shadow of the theme's second effect style: `blurRad` 40000, `dist` 23000, `dir` 5400000,
+/// `rotWithShape` 0, in `phClr`.
+fn theme_shadow_node() -> OuterShadowEffect {
+    let mut shadow = outer_shadow_of(placeholder());
+    shadow.blur_rad = Some(emu("40000"));
+    shadow.dist = Some(emu("23000"));
+    shadow.dir = Some(angle("5400000"));
+    shadow.rot_with_shape = Some(Box::from("0"));
+    shadow
+}
+
+/// The effect of [`theme_shadow_node`] in `color`.
+fn theme_shadow(color: Option<Rgba>) -> Effect {
+    Effect::OuterShadow {
+        alignment: bottom(),
+        blur: 40_000,
+        color,
+        direction: 5_400_000,
+        distance: 23_000,
+        rotates: false,
+        scale_x: 100_000,
+        scale_y: 100_000,
+        skew_x: 0,
+        skew_y: 0,
+    }
+}
+
+/// The `a:fmtScheme` of [`scheme`] with two effect styles: an empty `a:effectLst`, then an
+/// `a:effectLst` of [`theme_shadow_node`].
+fn effect_scheme() -> FormatScheme {
+    let mut scheme = scheme();
+    let mut empty = EffectStyle::default();
+    *empty.content = EffectPropertiesContent::from(EffectContainerEffectLst::default());
+    let mut list = EffectContainerEffectLst::default();
+    list.outer_shadow_effect = Some(Box::new(theme_shadow_node()));
+    let mut shadow = EffectStyle::default();
+    *shadow.content = EffectPropertiesContent::from(list);
+    scheme.effect_style_list.effect_style = vec![empty, shadow];
+    scheme
+}
+
+/// An `a:style` whose `a:effectRef` names `idx`, holding `accent1`.
+fn effect_style(idx: u32) -> drawing::ShapeStyle {
+    let mut style = drawing::ShapeStyle::default();
+    *style.effect_reference = accent_effect_reference(idx);
+    style
+}
+
+fn properties_with_effects(content: EffectPropertiesContent) -> drawing::ShapeProperties {
+    let mut properties = drawing::ShapeProperties::default();
+    properties.effect_properties_content = Some(Box::new(content));
+    properties
+}
+
+/// A shape's properties whose `a:effectLst` is `list`.
+fn listing(list: EffectContainerEffectLst) -> drawing::ShapeProperties {
+    properties_with_effects(EffectPropertiesContent::from(list))
+}
+
+/// A shape's properties whose `a:effectDag` is `graph`.
+fn graphing(graph: EffectContainerEffectDag) -> drawing::ShapeProperties {
+    properties_with_effects(EffectPropertiesContent::from(graph))
+}
+
+/// The effects of `properties` under `style` in the theme of [`effect_scheme`].
+fn themed_effects(
+    properties: &drawing::ShapeProperties,
+    style: Option<&drawing::ShapeStyle>,
+) -> Vec<Effect> {
+    effects(
+        properties,
+        style,
+        formats_of(&theme_colors(), &effect_scheme()),
+    )
+}
+
+/// The effects of an `a:effectLst` holding only an `a:prstShdw` of `prst` in 3399CC, with `dist`
+/// 127000 and `dir` as given.
+fn preset_effects(prst: Option<PresetShadowType>, dir: &str) -> Vec<Effect> {
+    let mut preset = PresetShadow::default();
+    preset.prst = prst;
+    preset.dist = Some(emu("127000"));
+    preset.dir = Some(angle(dir));
+    *preset.content = hex("3399CC");
+    let mut list = EffectContainerEffectLst::default();
+    list.preset_shadow = Some(Box::new(preset));
+    themed_effects(&listing(list), None)
+}
+
+/// An `a:effect` whose `ref` is `target`, absent when `None`.
+fn effect_reference_node(target: Option<&str>) -> EffectContainerContent {
+    let mut reference = EffectEffectReference::default();
+    reference.r#ref = target.map(Box::from);
+    EffectContainerContent::from(reference)
+}
+
+#[test]
+fn an_outer_shadow_with_the_six_defaults() {
+    let mut alpha = Alpha::default();
+    alpha.val = Some(PositiveFixedPercentage::from("40000".to_owned()));
+    let mut black = RGBColorModelHexVariant::default();
+    black.val = Some(HexadecimalColorValue::from("000000".to_owned()));
+    black.content = vec![ColorTransformContent::from(alpha)];
+    let mut shadow = outer_shadow_of(ColorContent::from(black));
+    shadow.blur_rad = Some(emu("50800"));
+    shadow.dist = Some(emu("38100"));
+    shadow.dir = Some(angle("2700000"));
+    let mut list = EffectContainerEffectLst::default();
+    list.outer_shadow_effect = Some(Box::new(shadow));
+    assert_eq!(
+        themed_effects(&listing(list), None),
+        [Effect::OuterShadow {
+            alignment: bottom(),
+            blur: 50_800,
+            color: Some(Rgba::new(0, 0, 0, 40_000)),
+            direction: 2_700_000,
+            distance: 38_100,
+            rotates: true,
+            scale_x: 100_000,
+            scale_y: 100_000,
+            skew_x: 0,
+            skew_y: 0,
+        }],
+    );
+}
+
+#[test]
+fn a_bare_reflection_fades_from_full_to_none_downward() {
+    let mut list = EffectContainerEffectLst::default();
+    list.reflection_effect = Some(Box::new(ReflectionEffect::default()));
+    assert_eq!(
+        themed_effects(&listing(list), None),
+        [Effect::Reflection {
+            alignment: bottom(),
+            blur: 0,
+            direction: 0,
+            distance: 0,
+            end_opacity: 0,
+            end_position: 100_000,
+            fade_direction: 5_400_000,
+            rotates: true,
+            scale_x: 100_000,
+            scale_y: 100_000,
+            skew_x: 0,
+            skew_y: 0,
+            start_opacity: 100_000,
+            start_position: 0,
+        }],
+    );
+}
+
+#[test]
+fn the_eight_children_of_a_list_in_the_schemas_order() {
+    let mut blur = BlurEffect::default();
+    blur.rad = Some(emu("12700"));
+    let mut overlay = FillOverlayEffect::default();
+    overlay.blend = Some(BlendMode::from(BlendModeMember::Mult));
+    *overlay.content = FillPropertiesContent::from(solid(hex("FF0000")));
+    let mut inner = InnerShadowEffect::default();
+    inner.blur_rad = Some(emu("63500"));
+    inner.dist = Some(emu("50800"));
+    inner.dir = Some(angle("13500000"));
+    *inner.content = hex("000000");
+    let mut preset = PresetShadow::default();
+    preset.prst = Some(PresetShadowType::from(PresetShadowTypeMember::Shdw1));
+    preset.dist = Some(emu("38100"));
+    preset.dir = Some(angle("2700000"));
+    *preset.content = hex("808080");
+    let mut soft = SoftEdgeEffect::default();
+    soft.rad = Some(emu("31750"));
+    let mut list = EffectContainerEffectLst::default();
+    list.blur_effect = Some(Box::new(blur));
+    list.fill_overlay_effect = Some(Box::new(overlay));
+    list.glow_effect = Some(Box::new(glow_of(scheme_color(
+        StSchemeColorValMember::Accent2,
+    ))));
+    list.inner_shadow_effect = Some(Box::new(inner));
+    list.outer_shadow_effect = Some(Box::new(outer_shadow_of(hex("0000FF"))));
+    list.preset_shadow = Some(Box::new(preset));
+    list.reflection_effect = Some(Box::new(ReflectionEffect::default()));
+    list.soft_edge_effect = Some(Box::new(soft));
+    assert_eq!(
+        themed_effects(&listing(list), None),
+        [
+            Effect::Blur {
+                grow: true,
+                radius: 12_700
+            },
+            Effect::FillOverlay {
+                blend: BlendMode::from(BlendModeMember::Mult),
+                fill: Fill::Solid(Some(rgba(0xFF, 0, 0))),
+            },
+            accent_glow(),
+            Effect::InnerShadow {
+                blur: 63_500,
+                color: Some(rgba(0, 0, 0)),
+                direction: 13_500_000,
+                distance: 50_800,
+            },
+            default_outer_shadow(Some(rgba(0, 0, 0xFF))),
+            Effect::OuterShadow {
+                alignment: bottom(),
+                blur: 0,
+                color: Some(rgba(0x80, 0x80, 0x80)),
+                direction: 2_700_000,
+                distance: 38_100,
+                rotates: true,
+                scale_x: 100_000,
+                scale_y: 100_000,
+                skew_x: 0,
+                skew_y: 0,
+            },
+            Effect::Reflection {
+                alignment: bottom(),
+                blur: 0,
+                direction: 0,
+                distance: 0,
+                end_opacity: 0,
+                end_position: 100_000,
+                fade_direction: 5_400_000,
+                rotates: true,
+                scale_x: 100_000,
+                scale_y: 100_000,
+                skew_x: 0,
+                skew_y: 0,
+                start_opacity: 100_000,
+                start_position: 0,
+            },
+            Effect::SoftEdge { radius: 31_750 },
+        ],
+    );
+}
+
+#[test]
+fn each_preset_shadow_is_the_outer_shadows_of_its_row() {
+    use PresetShadowTypeMember as Preset;
+    use RectangleAlignmentsMember::{B, Br, Tl};
+    // 40.89 degrees in 60000ths of a degree.
+    let skew = 4089 * 600;
+    let shadow = |alignment: RectangleAlignmentsMember,
+                  scale_x: i64,
+                  scale_y: i64,
+                  skew_x: i64,
+                  skew_y: i64| Effect::OuterShadow {
+        alignment: RectangleAlignments::from(alignment),
+        blur: 0,
+        color: Some(rgba(0x33, 0x99, 0xCC)),
+        direction: 2_700_000,
+        distance: 127_000,
+        rotates: true,
+        scale_x,
+        scale_y,
+        skew_x,
+        skew_y,
+    };
+    let plain = || shadow(B, 100_000, 100_000, 0, 0);
+    // Each of red, green and blue raised by 102 of 255 and held at 255.
+    let second = |direction: i64, distance: i64| Effect::OuterShadow {
+        alignment: bottom(),
+        blur: 0,
+        color: Some(rgba(0x33 + 102, 0x99 + 102, 255)),
+        direction,
+        distance,
+        rotates: true,
+        scale_x: 100_000,
+        scale_y: 100_000,
+        skew_x: 0,
+        skew_y: 0,
+    };
+    let turned = 2_700_000 + 180 * 60_000;
+    let rows = [
+        (Preset::Shdw1, vec![plain()]),
+        (Preset::Shdw2, vec![plain()]),
+        (Preset::Shdw3, vec![shadow(B, 100_000, 50_000, 0, skew)]),
+        (Preset::Shdw4, vec![shadow(B, 100_000, 50_000, -skew, 0)]),
+        (Preset::Shdw5, vec![plain()]),
+        (Preset::Shdw6, vec![plain()]),
+        (Preset::Shdw7, vec![shadow(B, 100_000, -50_000, skew, 0)]),
+        (Preset::Shdw8, vec![shadow(B, 100_000, -50_000, -skew, 0)]),
+        (Preset::Shdw9, vec![shadow(Tl, 75_000, 75_000, 0, 0)]),
+        (Preset::Shdw10, vec![shadow(Br, 125_000, 125_000, 0, 0)]),
+        (Preset::Shdw11, vec![shadow(B, 100_000, 50_000, skew, 0)]),
+        (Preset::Shdw12, vec![shadow(B, 100_000, 50_000, -skew, 0)]),
+        (
+            Preset::Shdw13,
+            vec![plain(), second(2_700_000, 2 * 127_000)],
+        ),
+        (Preset::Shdw14, vec![plain()]),
+        (Preset::Shdw15, vec![shadow(B, 100_000, -50_000, skew, 0)]),
+        (Preset::Shdw16, vec![shadow(B, 100_000, -50_000, -skew, 0)]),
+        (Preset::Shdw17, vec![plain(), second(turned, 127_000)]),
+        (Preset::Shdw18, vec![plain(), second(turned, 127_000)]),
+        (Preset::Shdw19, vec![shadow(B, 100_000, 50_000, 0, 0)]),
+        (Preset::Shdw20, vec![shadow(B, 100_000, -100_000, 0, 0)]),
+    ];
+    for (member, expected) in rows {
+        assert_eq!(
+            preset_effects(Some(PresetShadowType::from(member)), "2700000"),
+            expected,
+            "{member}"
+        );
+    }
+}
+
+#[test]
+fn a_box_shadows_second_direction_turns_past_a_full_circle() {
+    let found = preset_effects(
+        Some(PresetShadowType::from(PresetShadowTypeMember::Shdw18)),
+        "16200000",
+    );
+    assert_eq!(
+        found.last(),
+        Some(&Effect::OuterShadow {
+            alignment: bottom(),
+            blur: 0,
+            color: Some(rgba(0x33 + 102, 0x99 + 102, 255)),
+            direction: (270 + 180 - 360) * 60_000,
+            distance: 127_000,
+            rotates: true,
+            scale_x: 100_000,
+            scale_y: 100_000,
+            skew_x: 0,
+            skew_y: 0,
+        }),
+    );
+}
+
+#[test]
+fn a_preset_shadows_second_colour_is_none_when_nothing_gives_the_first() {
+    let mut preset = PresetShadow::default();
+    preset.prst = Some(PresetShadowType::from(PresetShadowTypeMember::Shdw13));
+    *preset.content = placeholder();
+    let mut list = EffectContainerEffectLst::default();
+    list.preset_shadow = Some(Box::new(preset));
+    assert_eq!(
+        themed_effects(&listing(list), None),
+        [default_outer_shadow(None), default_outer_shadow(None)],
+    );
+}
+
+#[test]
+fn an_empty_list_states_that_the_shape_has_no_effect() {
+    let properties = listing(EffectContainerEffectLst::default());
+    assert_eq!(themed_effects(&properties, Some(&effect_style(2))), []);
+}
+
+#[test]
+fn the_shapes_own_list_replaces_its_styles() {
+    let properties = properties_with_effects(glow_list());
+    assert_eq!(
+        themed_effects(&properties, Some(&effect_style(2))),
+        [accent_glow()]
+    );
+}
+
+#[test]
+fn a_shape_with_no_effects_takes_the_themes_effect_style_in_the_references_colour() {
+    assert_eq!(
+        themed_effects(&drawing::ShapeProperties::default(), Some(&effect_style(2))),
+        [theme_shadow(Some(rgba(0x44, 0x72, 0xC4)))],
+    );
+    assert_eq!(
+        themed_effects(&drawing::ShapeProperties::default(), Some(&effect_style(1))),
+        [],
+    );
+}
+
+#[test]
+fn a_node_the_schemas_do_not_declare_states_no_effects_of_its_own() {
+    let other = EffectPropertiesContent::Other(Box::new(Node::Comment("effects".to_owned())));
+    assert_eq!(
+        themed_effects(&properties_with_effects(other), Some(&effect_style(2))),
+        [theme_shadow(Some(rgba(0x44, 0x72, 0xC4)))],
+    );
+}
+
+#[test]
+fn the_shapes_own_effect_placeholder_has_no_colour() {
+    let mut list = EffectContainerEffectLst::default();
+    list.glow_effect = Some(Box::new(glow_of(placeholder())));
+    assert_eq!(
+        themed_effects(&listing(list), Some(&effect_style(2))),
+        [Effect::Glow {
+            color: None,
+            radius: 63_500
+        }],
+    );
+}
+
+#[test]
+fn an_index_of_0_past_the_list_or_with_no_theme_is_no_effect() {
+    let properties = drawing::ShapeProperties::default();
+    assert_eq!(themed_effects(&properties, Some(&effect_style(0))), []);
+    assert_eq!(themed_effects(&properties, Some(&effect_style(9))), []);
+    let colors = theme_colors();
+    assert_eq!(
+        effects(
+            &properties,
+            Some(&effect_style(2)),
+            Formats::new(&colors, None)
+        ),
+        [],
+    );
+    assert_eq!(themed_effects(&properties, None), []);
+    let mut no_index = effect_style(2);
+    no_index.effect_reference.idx = None;
+    assert_eq!(themed_effects(&properties, Some(&no_index)), []);
+}
+
+#[test]
+fn a_graph_keeps_its_containers_and_its_order() {
+    let mut both = EffectContainerCont::default();
+    both.r#type = Some(EffectContainerType::from(EffectContainerTypeMember::Sib));
+    both.name = Some(Box::from("both"));
+    both.content = vec![
+        EffectContainerContent::from(glow_of(hex("FFFF00"))),
+        EffectContainerContent::from(GrayScaleEffect::default()),
+    ];
+    let mut graph = EffectContainerEffectDag::default();
+    graph.r#type = Some(EffectContainerType::from(EffectContainerTypeMember::Tree));
+    graph.content = vec![
+        EffectContainerContent::from(both),
+        EffectContainerContent::from(outer_shadow_of(hex("000000"))),
+        effect_reference_node(Some("fillLine")),
+    ];
+    assert_eq!(
+        themed_effects(&graphing(graph), None),
+        [Effect::Container {
+            effects: vec![
+                Effect::Container {
+                    effects: vec![
+                        Effect::Glow {
+                            color: Some(rgba(0xFF, 0xFF, 0)),
+                            radius: 63_500,
+                        },
+                        Effect::Operation(EffectContainerContent::from(GrayScaleEffect::default())),
+                    ],
+                    kind: ContainerKind::Sibling,
+                    name: Some("both".to_owned()),
+                },
+                default_outer_shadow(Some(rgba(0, 0, 0))),
+                Effect::Reference(EffectReferenceTarget::FillLine),
+            ],
+            kind: ContainerKind::Tree,
+            name: None,
+        }],
+    );
+}
+
+#[test]
+fn each_reference_of_a_graph_and_a_container_with_no_type() {
+    let mut graph = EffectContainerEffectDag::default();
+    graph.name = Some(Box::from("outer"));
+    graph.content = vec![
+        effect_reference_node(Some("children")),
+        effect_reference_node(Some("fill")),
+        effect_reference_node(Some("line")),
+        effect_reference_node(Some("outer")),
+        effect_reference_node(None),
+    ];
+    assert_eq!(
+        themed_effects(&graphing(graph), None),
+        [Effect::Container {
+            effects: vec![
+                Effect::Reference(EffectReferenceTarget::Children),
+                Effect::Reference(EffectReferenceTarget::Fill),
+                Effect::Reference(EffectReferenceTarget::Line),
+                Effect::Reference(EffectReferenceTarget::Named("outer".to_owned())),
+            ],
+            kind: ContainerKind::Sibling,
+            name: Some("outer".to_owned()),
+        }],
+    );
+}
+
+#[test]
+fn a_graph_gives_a_preset_shadows_outer_shadows_and_each_other_node_as_stated() {
+    let mut preset = PresetShadow::default();
+    preset.prst = Some(PresetShadowType::from(PresetShadowTypeMember::Shdw17));
+    *preset.content = hex("000000");
+    let mut graph = EffectContainerEffectDag::default();
+    graph.content = vec![
+        EffectContainerContent::from(preset),
+        EffectContainerContent::from(drawing::TintEffect::default()),
+        EffectContainerContent::from(SoftEdgeEffect::default()),
+        EffectContainerContent::Other(Box::new(Node::Comment("an effect".to_owned()))),
+    ];
+    assert_eq!(
+        themed_effects(&graphing(graph), None),
+        [Effect::Container {
+            effects: vec![
+                default_outer_shadow(Some(rgba(0, 0, 0))),
+                Effect::OuterShadow {
+                    alignment: bottom(),
+                    blur: 0,
+                    color: Some(rgba(102, 102, 102)),
+                    direction: 180 * 60_000,
+                    distance: 0,
+                    rotates: true,
+                    scale_x: 100_000,
+                    scale_y: 100_000,
+                    skew_x: 0,
+                    skew_y: 0,
+                },
+                Effect::Operation(EffectContainerContent::from(drawing::TintEffect::default())),
+            ],
+            kind: ContainerKind::Sibling,
+            name: None,
+        }],
+    );
+}
+
+#[test]
+fn a_graphs_fill_overlay_is_a_fill_overlay_in_the_references_colour() {
+    let mut overlay = FillOverlayEffect::default();
+    overlay.blend = Some(BlendMode::from(BlendModeMember::Screen));
+    *overlay.content = FillPropertiesContent::from(solid(placeholder()));
+    let mut nested = EffectContainerCont::default();
+    nested.content = vec![
+        EffectContainerContent::from(overlay.clone()),
+        EffectContainerContent::from(FillOverlayEffect::default()),
+    ];
+    let mut graph = EffectContainerEffectDag::default();
+    graph.content = vec![
+        EffectContainerContent::from(overlay),
+        EffectContainerContent::from(nested),
+    ];
+    let mut style = EffectStyle::default();
+    *style.content = EffectPropertiesContent::from(graph.clone());
+    let mut scheme = effect_scheme();
+    scheme.effect_style_list.effect_style = vec![style];
+    let overlaid = |color| {
+        let expected = Effect::FillOverlay {
+            blend: BlendMode::from(BlendModeMember::Screen),
+            fill: Fill::Solid(color),
+        };
+        [Effect::Container {
+            effects: vec![
+                expected.clone(),
+                Effect::Container {
+                    effects: vec![expected],
+                    kind: ContainerKind::Sibling,
+                    name: None,
+                },
+            ],
+            kind: ContainerKind::Sibling,
+            name: None,
+        }]
+    };
+    assert_eq!(
+        effects(
+            &drawing::ShapeProperties::default(),
+            Some(&effect_style(1)),
+            formats_of(&theme_colors(), &scheme),
+        ),
+        overlaid(Some(rgba(0x44, 0x72, 0xC4))),
+    );
+    assert_eq!(themed_effects(&graphing(graph), None), overlaid(None));
+}
+
+#[test]
+fn a_themes_graph_takes_the_references_colour() {
+    let mut graph = EffectContainerEffectDag::default();
+    graph.content = vec![EffectContainerContent::from(glow_of(placeholder()))];
+    let mut style = EffectStyle::default();
+    *style.content = EffectPropertiesContent::from(graph);
+    let mut scheme = effect_scheme();
+    scheme.effect_style_list.effect_style = vec![style];
+    assert_eq!(
+        effects(
+            &drawing::ShapeProperties::default(),
+            Some(&effect_style(1)),
+            formats_of(&theme_colors(), &scheme),
+        ),
+        [Effect::Container {
+            effects: vec![Effect::Glow {
+                color: Some(rgba(0x44, 0x72, 0xC4)),
+                radius: 63_500,
+            }],
+            kind: ContainerKind::Sibling,
+            name: None,
+        }],
+    );
+}
+
+#[test]
+fn an_effect_without_its_required_attribute_is_left_out() {
+    let mut wide = SoftEdgeEffect::default();
+    wide.rad = Some(emu("wide"));
+    for soft in [SoftEdgeEffect::default(), wide] {
+        let mut list = EffectContainerEffectLst::default();
+        list.soft_edge_effect = Some(Box::new(soft));
+        assert_eq!(themed_effects(&listing(list), None), []);
+    }
+    assert_eq!(preset_effects(None, "2700000"), []);
+    assert_eq!(
+        preset_effects(Some(PresetShadowType::from("shdw21".to_owned())), "2700000"),
+        []
+    );
+    let mut overlay_list = EffectContainerEffectLst::default();
+    overlay_list.fill_overlay_effect = Some(Box::new(FillOverlayEffect::default()));
+    assert_eq!(themed_effects(&listing(overlay_list), None), []);
+}
+
+#[test]
+fn a_colour_nothing_gives_is_none() {
+    let mut list = EffectContainerEffectLst::default();
+    list.glow_effect = Some(Box::new(glow_of(scheme_color(
+        StSchemeColorValMember::Accent1,
+    ))));
+    let colors = ThemeColors::default();
+    assert_eq!(
+        effects(
+            &listing(list),
+            None::<&drawing::ShapeStyle>,
+            Formats::new(&colors, None),
+        ),
+        [Effect::Glow {
+            color: None,
+            radius: 63_500
+        }],
+    );
+}
+
+#[test]
+fn values_in_either_class_and_values_that_are_none() {
+    let mut shadow = outer_shadow_of(hex("000000"));
+    shadow.algn = Some(RectangleAlignments::from("middle".to_owned()));
+    shadow.blur_rad = Some(emu("-1"));
+    shadow.dir = Some(angle("21600000"));
+    shadow.kx = Some(FixedAngle::from("-2453400".to_owned()));
+    shadow.ky = Some(FixedAngle::from("steep".to_owned()));
+    shadow.rot_with_shape = Some(Box::from("no"));
+    shadow.sx = Some(Percentage::from("75%".to_owned()));
+    shadow.sy = Some(Percentage::from("-50000".to_owned()));
+    let mut reflection = ReflectionEffect::default();
+    reflection.st_a = Some(PositiveFixedPercentage::from("50%".to_owned()));
+    reflection.end_pos = Some(PositiveFixedPercentage::from("90.5%".to_owned()));
+    reflection.end_a = Some(PositiveFixedPercentage::from("150000".to_owned()));
+    reflection.rot_with_shape = Some(Box::from("false"));
+    let mut blur = BlurEffect::default();
+    blur.grow = Some(Box::from("0"));
+    let mut list = EffectContainerEffectLst::default();
+    list.blur_effect = Some(Box::new(blur));
+    list.outer_shadow_effect = Some(Box::new(shadow));
+    list.reflection_effect = Some(Box::new(reflection));
+    assert_eq!(
+        themed_effects(&listing(list), None),
+        [
+            Effect::Blur {
+                grow: false,
+                radius: 0
+            },
+            Effect::OuterShadow {
+                alignment: bottom(),
+                blur: 0,
+                color: Some(rgba(0, 0, 0)),
+                direction: 0,
+                distance: 0,
+                rotates: true,
+                scale_x: 75_000,
+                scale_y: -50_000,
+                skew_x: -2_453_400,
+                skew_y: 0,
+            },
+            Effect::Reflection {
+                alignment: bottom(),
+                blur: 0,
+                direction: 0,
+                distance: 0,
+                end_opacity: 0,
+                end_position: 90_500,
+                fade_direction: 5_400_000,
+                rotates: false,
+                scale_x: 100_000,
+                scale_y: 100_000,
+                skew_x: 0,
+                skew_y: 0,
+                start_opacity: 50_000,
+                start_position: 0,
+            },
+        ],
+    );
+}
+
+#[test]
+fn every_shape_properties_type_gives_its_effects() {
+    check_effect_properties!(
+        chart::ShapeProperties,
+        chart_drawing::ShapeProperties,
+        diagram::ShapeProperties,
+        drawing::ShapeProperties,
+        office_drawing_2007_8_2_chart::SpPr,
+        office_drawing_2008_diagram::SpPr,
+        office_drawing_2012_chart::SpPr,
+        office_drawing_2012_chart_style::SpPr,
+        office_drawing_2014_chart::SpPr,
+        office_drawing_2014_chartex::SpPr,
+        office_drawing_2016_12_diagram::SpPr,
+        office_drawing_2017_model3d::SpPr,
+        office_word_2010_wordprocessing_shape::SpPr,
+        picture::ShapeProperties,
+        presentation::ShapeProperties,
+        spreadsheet_drawing::ShapeProperties,
+        wordprocessing_drawing::ShapeProperties,
+    );
+}
+
+#[test]
+fn every_style_type_gives_its_effect_reference() {
+    check_effect_styles!(
+        chart_drawing::ShapeStyle,
+        diagram::ShapeStyle,
+        drawing::ShapeStyle,
+        office_drawing_2008_diagram::Style,
+        office_drawing_2010_picture::Style,
+        office_word_2010_wordprocessing_shape::Style,
+        presentation::ShapeStyle,
+        spreadsheet_drawing::ShapeStyle,
+        wordprocessing_drawing::ShapeStyle,
+    );
+}
+
+#[test]
+fn a_type_that_gives_only_its_fill_and_line_has_no_effects() {
+    assert_eq!(Outside.effects(), None);
+    assert_eq!(Outside.effect_reference(), None);
+    assert_eq!(
+        effects(
+            &Outside,
+            Some(&Outside),
+            formats_of(&theme_colors(), &effect_scheme())
+        ),
+        [],
+    );
 }

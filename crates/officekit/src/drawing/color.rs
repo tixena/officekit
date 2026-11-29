@@ -468,6 +468,12 @@ const fn linear(value: i128) -> i128 {
     product(square, fifth_root(square))
 }
 
+/// The thousandths of a percent an `ST_Percentage` states, in either class (section 20.1.10.40);
+/// `None` when `text` is no value of the type.
+pub(super) fn percentage(text: &str) -> Option<i64> {
+    i64::try_from(PercentKind::Any.thousandths(text)?).ok()
+}
+
 /// The thousandths of a percent an `ST_PositiveFixedPercentage` states, in either class (section
 /// 20.1.10.45); `None` when `text` is no value of the type.
 pub(super) fn positive_fixed_percentage(text: &str) -> Option<u32> {
