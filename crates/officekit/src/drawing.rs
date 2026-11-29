@@ -1,6 +1,7 @@
 //! What ECMA-376 writes about `DrawingML`, for every file type that holds it.
 
 pub mod chart;
+pub mod chart_style;
 pub mod color;
 pub mod geometry;
 pub mod scheme;

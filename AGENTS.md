@@ -65,6 +65,7 @@ vml                what ECMA-376 Part 4 writes about VML, for every file type th
   `dates.rs` and the unit tests; `crates/officekit/src/parts.rs` and everything
   under `crates/officekit/src/parts` but `part_root.rs` and the unit tests;
   `crates/officekit/src/validation/generated/` (and `generated.rs`);
+  `crates/officekit/src/drawing/chart_style/tables.rs`;
   `crates/officekit/src/drawing/color/preset.rs`;
   `crates/officekit/src/drawing/geometry/presets.rs`;
   `crates/officekit/src/docx/numbering/rule_based/locales.rs`;

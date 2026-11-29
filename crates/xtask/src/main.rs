@@ -12,7 +12,8 @@
 //!   conformance classes' impls and tables, and the tables of preset colours,
 //!   paper sizes, built-in number formats, indexed colours, preset shapes,
 //!   the zeros of the decimal digit families, the number formats in the
-//!   run's language, the likely subtags and the case mappings of a language.
+//!   run's language, the likely subtags, the case mappings of a language and
+//!   the default formatting of a chart's elements under each chart style.
 //! - `schema-counts` -- read the schema sets under `inputs/` into the schema
 //!   model and print its counts and the comparison of the two classes.
 //! - `parity` -- print every error of the given kinds that the parity
@@ -28,9 +29,9 @@ use clap::{Parser, Subcommand};
 use os_shim::real::RealSystem;
 use xtask::generate_schema::compare;
 use xtask::generate_schema::emit::{
-    builtin_number_formats, calendars, classes, date_names, digits, geometry, indexed_colors,
-    language_ids, likely_subtags, markup, namespaces, paper_sizes, parts, preset_colors,
-    rule_based, semantic, special_casing, validation,
+    builtin_number_formats, calendars, chart_styles, classes, date_names, digits, geometry,
+    indexed_colors, language_ids, likely_subtags, markup, namespaces, paper_sizes, parts,
+    preset_colors, rule_based, semantic, special_casing, validation,
 };
 use xtask::generate_schema::inputs::Inputs;
 use xtask::generate_schema::model::{Content, Name, ParticleKind, SchemaSet, SimpleType};
@@ -342,8 +343,8 @@ fn parts_summary(out: &mut dyn Write, summary: &parts::Summary) -> Result<()> {
     Ok(())
 }
 
-/// Write the tables read from the standard's text and from Unicode's data, each with its
-/// summary line.
+/// Write the tables read from the standard's text, from Unicode's data and from the standard's
+/// chart style tables in `crates/xtask/data/`, each with its summary line.
 fn tables(out: &mut dyn Write, system: &RealSystem, inputs: &Inputs) -> Result<()> {
     let colors = preset_colors::emit(system, inputs)?;
     writeln!(
@@ -409,6 +410,12 @@ fn tables(out: &mut dyn Write, system: &RealSystem, inputs: &Inputs) -> Result<(
     )?;
     let ids = language_ids::emit(system, inputs)?;
     writeln!(out, "wrote {}: {ids} language ids", language_ids::PATH)?;
+    let (elements, patterns) = chart_styles::emit(system, inputs)?;
+    writeln!(
+        out,
+        "wrote {}: {elements} kinds of chart element under each chart style, {patterns} patterns",
+        chart_styles::PATH
+    )?;
     Ok(())
 }
 

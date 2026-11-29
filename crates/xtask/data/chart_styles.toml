@@ -1,0 +1,205 @@
+# The default formatting of a chart's elements under each of the 48 chart styles: ECMA-376
+# Part 1, section 21.2.3.46 (ST_Style), Tables 1 to 6, printed pages 3461 to 3469. The generator
+# writes `crates/officekit/src/drawing/chart_style/tables.rs` from it.
+#
+# Each cell is written as the standard writes it. The rows were read from the standard's text and
+# each was checked against the PDF's page, since the text breaks the tables' columns. A cell the
+# standard merges across two columns is written once, in the first of them, and the second is "".
+#
+# Each table lists its `columns` after the first, each with its `heading` and the words under it
+# (`under`); `elements` names the rows of Table 1 a column serves, as its heading names them.
+
+# Table 1: Chart element defaults (pages 3461 and 3462). The line, the fill and the effect each
+# have a themed entry and a colour; "Table 2" to "Table 5" refer to the tables below.
+[table1]
+columns = [
+    { heading = "Line", under = "Themed Line" },
+    { heading = "Line", under = "Color" },
+    { heading = "Fill", under = "Themed Fill" },
+    { heading = "Fill", under = "Color" },
+    { heading = "Effect", under = "Themed Effect" },
+    { heading = "Effect", under = "Color" },
+]
+rows = [
+    ["Axis", "Subtle", "Table 2", "No Fill", "", "No Effect", ""],
+    ["Axis Title", "No Line", "", "No Fill", "", "No Effect", ""],
+    ["Chart Area", "Table 2", "", "Subtle", "Table 3", "No Effect", ""],
+    ["Chart Title", "No Line", "", "No Fill", "", "No Effect", ""],
+    ["Data Labels", "No Line", "", "No Fill", "", "No Effect", ""],
+    ["Data Table", "Subtle", "Table 2", "No Fill", "", "No Effect", ""],
+    ["Down Bars", "Table 4", "", "Table 4", "", "Table 4", "dk1"],
+    ["Fills for Data Points (2-D)", "Subtle", "Table 5", "Table 5", "", "Table 5", "dk1"],
+    ["Fills for Data Points (3-D)", "Subtle", "Table 5", "Table 5", "", "Table 5", "dk1"],
+    ["Floor", "Table 2", "", "Table 3", "", "No Effect", ""],
+    ["Legend", "No Line", "", "No Fill", "", "No Effect", ""],
+    ["Lines for Data Points", "Subtle", "Table 5", "N/A", "", "No Effect", ""],
+    ["Major Gridlines", "Subtle", "Table 2", "N/A", "", "No Effect", ""],
+    ["Markers for Data Points", "Subtle", "Table 5", "Table 5", "", "Table 5", "dk1"],
+    ["Minor Gridlines", "Subtle", "Table 2", "N/A", "", "No Effect", ""],
+    ["Other Lines", "Subtle", "Table 2", "N/A", "", "No Effect", ""],
+    ["Plot Area (2-D charts)", "No Line", "", "Subtle", "Table 3", "No Effect", ""],
+    ["Plot Area (3-D charts)", "No Line", "", "No Fill", "", "No Effect", ""],
+    ["Trendline Labels", "No Line", "", "No Fill", "", "No Effect", ""],
+    ["Up Bars", "Table 4", "", "Table 4", "", "Table 4", "dk1"],
+    ["Walls", "No Line", "", "Table 3", "", "No Effect", ""],
+]
+
+# Table 2: Default line formatting per chart style (page 3462).
+[table2]
+columns = [
+    { heading = "Axis & Major Gridlines", under = "Color", elements = ["Axis", "Major Gridlines"] },
+    { heading = "Minor Gridlines", under = "Color", elements = ["Minor Gridlines"] },
+    { heading = "Chart Area, Data Table, & Floor", under = "Color", elements = ["Chart Area", "Data Table", "Floor"] },
+    { heading = "Other Lines", under = "Color", elements = ["Other Lines"] },
+    { heading = "Floor & Chart Area", under = "Themed Line", elements = ["Floor", "Chart Area"] },
+]
+rows = [
+    ["1-32", "tx1", "50% tint of tx1", "75% tint of tx1", "tx1", "Subtle"],
+    ["33-34", "dk1", "50% tint of tx1", "75% tint of dk1", "dk1", "Subtle"],
+    ["35-40", "dk1", "50% tint of tx1", "75% tint of dk1", "25% shade of dk1", "Subtle"],
+    ["41-48", "dk1", "90% tint of tx1", "lt1", "lt1", "No Line"],
+]
+
+# Table 3: Default fill formatting per chart style (page 3463). "accent1-6" is read as Table 4's
+# heading defines it: the first style of the range uses accent1, the next accent2, up to accent6.
+[table3]
+columns = [
+    { heading = "Chart Area", under = "Color", elements = ["Chart Area"] },
+    { heading = "Floor, Walls & Plot Area (2-D)", under = "Color", elements = ["Floor", "Walls", "Plot Area (2-D charts)"] },
+    { heading = "Floor & Walls", under = "Themed Fill", elements = ["Floor", "Walls"] },
+]
+rows = [
+    ["1-32", "bg1", "bg1", "No Fill"],
+    ["33-34", "lt1", "20% tint of dk1", "Subtle"],
+    ["35-40", "lt1", "accent1-6", "Subtle"],
+    ["41-48", "dk1", "95% tint of dk1", "Subtle"],
+]
+
+# Table 4: Up and down bars default formatting per chart style (pages 3463 and 3464): "The color
+# listed as accent1-6 means that the first style uses accent1, the next uses accent2, up to the
+# sixth uses accent6." The four columns under "Up & Down Bars" are headed "Themed" over "Fill",
+# "Effect" and "Line". The page prints the line of style 17 as "No ne", written here "None".
+[table4]
+columns = [
+    { heading = "Up Bars", under = "Fill Color", elements = ["Up Bars"] },
+    { heading = "Down Bars", under = "Fill Color", elements = ["Down Bars"] },
+    { heading = "Up & Down Bars", under = "Themed Fill", elements = ["Up Bars", "Down Bars"] },
+    { heading = "Up & Down Bars", under = "Themed Effect", elements = ["Up Bars", "Down Bars"] },
+    { heading = "Up & Down Bars", under = "Themed Line", elements = ["Up Bars", "Down Bars"] },
+    { heading = "Up & Down Bars", under = "Line Color", elements = ["Up Bars", "Down Bars"] },
+]
+rows = [
+    ["1", "25% tint of dk1", "85% tint of dk1", "Subtle", "None", "Subtle", "tx1"],
+    ["2", "5% tint of dk1", "95% tint of dk1", "Subtle", "None", "Subtle", "tx1"],
+    ["3-8", "25% tint of accent1-6", "25% shade of accent1-6", "Subtle", "None", "Subtle", "tx1"],
+    ["9", "25% tint of dk1", "85% tint of dk1", "Subtle", "Subtle", "Subtle", "tx1"],
+    ["10", "5% tint of dk1", "95% tint of dk1", "Subtle", "Subtle", "Subtle", "tx1"],
+    ["11-16", "25% tint of accent1-6", "25% shade of accent1-6", "Subtle", "Subtle", "Subtle", "tx1"],
+    ["17", "25% tint of dk1", "85% tint of dk1", "Intense", "Moderate", "None", "None"],
+    ["18", "5% tint of dk1", "95% tint of dk1", "Intense", "Moderate", "None", "None"],
+    ["19-24", "25% tint of accent1-6", "25% shade of accent1-6", "Intense", "Moderate", "None", "None"],
+    ["25", "25% tint of dk1", "85% tint of dk1", "Intense", "Intense", "None", "None"],
+    ["26", "5% tint of dk1", "95% tint of dk1", "Intense", "Intense", "None", "None"],
+    ["27-32", "25% tint of accent1-6", "25% shade of accent1-6", "Intense", "Intense", "None", "None"],
+    ["33", "lt1", "85% tint of dk1", "Subtle", "None", "Subtle", "dk1"],
+    ["34", "lt1", "95% tint of dk1", "Subtle", "None", "Subtle", "dk1"],
+    ["35-40", "lt1", "25% shade of accent1-6", "Subtle", "None", "Subtle", "25% shade of accent1-6"],
+    ["41", "25% tint of dk1", "85% tint of dk1", "Intense", "Intense", "None", "None"],
+    ["42", "lt1", "dk1", "Intense", "Intense", "None", "None"],
+    ["43-48", "25% tint of accent1-6", "25% shade of accent1-6", "Intense", "Intense", "None", "None"],
+]
+
+# Table 5: Default data point formatting per chart style (pages 3464 to 3467). A number in a
+# pattern column is a pattern of Table 6; "accent1 fade" is the fade the table's text describes
+# over accent1; "Pattern 3" is Table 6's pattern 3.
+#
+# `arrows` gives, for each of the four rows of data points, the columns the arrows above the table
+# stand over, counted from 1 for the first column after "Style": "The arrows across the top of the
+# table indicate which columns apply for that row". Each arrow is printed at the left edge of its
+# column; no arrow stands over the first, "Themed Effect", whose rows Table 1 names in its own
+# effect column.
+[table5]
+columns = [
+    { heading = "Effect", under = "Themed Effect" },
+    { heading = "Fill", under = "Themed Fill" },
+    { heading = "Fill", under = "Pattern" },
+    { heading = "Fill", under = "Themed Fill" },
+    { heading = "Line", under = "Themed Line" },
+    { heading = "Line", under = "Color or Pattern" },
+    { heading = "Line", under = "Width" },
+    { heading = "Line", under = "Pattern" },
+]
+arrows = [
+    { element = "Fills for Data Points (2-D)", columns = [2, 3, 5, 6] },
+    { element = "Fills for Data Points (3-D)", columns = [3, 4, 5, 6] },
+    { element = "Lines for Data Points", columns = [7, 8] },
+    { element = "Markers for Data Points", columns = [2, 3, 8] },
+]
+rows = [
+    ["1", "No Effect", "Subtle", "1", "Subtle", "No Line", "", "3", "1"],
+    ["2", "No Effect", "Subtle", "2", "Subtle", "No Line", "", "3", "2"],
+    ["3", "No Effect", "Subtle", "accent1 fade", "Subtle", "No Line", "", "3", "accent1 fade"],
+    ["4", "No Effect", "Subtle", "accent2 fade", "Subtle", "No Line", "", "3", "accent2 fade"],
+    ["5", "No Effect", "Subtle", "accent3 fade", "Subtle", "No Line", "", "3", "accent3 fade"],
+    ["6", "No Effect", "Subtle", "accent4 fade", "Subtle", "No Line", "", "3", "accent4 fade"],
+    ["7", "No Effect", "Subtle", "accent5 fade", "Subtle", "No Line", "", "3", "accent5 fade"],
+    ["8", "No Effect", "Subtle", "accent6 fade", "Subtle", "No Line", "", "3", "accent6 fade"],
+    ["9", "Subtle", "Subtle", "1", "Subtle", "Subtle", "lt1", "5", "1"],
+    ["10", "Subtle", "Subtle", "2", "Subtle", "Subtle", "lt1", "5", "2"],
+    ["11", "Subtle", "Subtle", "accent1 fade", "Subtle", "Subtle", "lt1", "5", "accent1 fade"],
+    ["12", "Subtle", "Subtle", "accent2 fade", "Subtle", "Subtle", "lt1", "5", "accent2 fade"],
+    ["13", "Subtle", "Subtle", "accent3 fade", "Subtle", "Subtle", "lt1", "5", "accent3 fade"],
+    ["14", "Subtle", "Subtle", "accent4 fade", "Subtle", "Subtle", "lt1", "5", "accent4 fade"],
+    ["15", "Subtle", "Subtle", "accent5 fade", "Subtle", "Subtle", "lt1", "5", "accent5 fade"],
+    ["16", "Subtle", "Subtle", "accent6 fade", "Subtle", "Subtle", "lt1", "5", "accent6 fade"],
+    ["17", "Moderate", "Intense", "1", "Subtle", "No Line", "", "5", "1"],
+    ["18", "Moderate", "Intense", "2", "Intense", "No Line", "", "5", "2"],
+    ["19", "Moderate", "Intense", "accent1 fade", "Subtle", "No Line", "", "5", "accent1 fade"],
+    ["20", "Moderate", "Intense", "accent2 fade", "Subtle", "No Line", "", "5", "accent2 fade"],
+    ["21", "Moderate", "Intense", "accent3 fade", "Subtle", "No Line", "", "5", "accent3 fade"],
+    ["22", "Moderate", "Intense", "accent4 fade", "Subtle", "No Line", "", "5", "accent4 fade"],
+    ["23", "Moderate", "Intense", "accent5 fade", "Subtle", "No Line", "", "5", "accent5 fade"],
+    ["24", "Moderate", "Intense", "accent6 fade", "Subtle", "No Line", "", "5", "accent6 fade"],
+    ["25", "Intense", "Intense", "1", "Subtle", "No Line", "", "7", "1"],
+    ["26", "Intense", "Intense", "2", "Intense", "No Line", "", "7", "2"],
+    ["27", "Intense", "Intense", "accent1 fade", "Subtle", "No Line", "", "7", "accent1 fade"],
+    ["28", "Intense", "Intense", "accent2 fade", "Subtle", "No Line", "", "7", "accent2 fade"],
+    ["29", "Intense", "Intense", "accent3 fade", "Subtle", "No Line", "", "7", "accent3 fade"],
+    ["30", "Intense", "Intense", "accent4 fade", "Subtle", "No Line", "", "7", "accent4 fade"],
+    ["31", "Intense", "Intense", "accent5 fade", "Subtle", "No Line", "", "7", "accent5 fade"],
+    ["32", "Intense", "Intense", "accent6 fade", "Subtle", "No Line", "", "7", "accent6 fade"],
+    ["33", "No Effect", "Subtle", "1", "Subtle", "Subtle", "50% shade of dk1", "5", "1"],
+    ["34", "No Effect", "Subtle", "2", "Subtle", "Subtle", "Pattern 3", "5", "2"],
+    ["35", "No Effect", "Subtle", "accent1 fade", "Subtle", "Subtle", "50% shade of accent1", "5", "accent1 fade"],
+    ["36", "No Effect", "Subtle", "accent2 fade", "Subtle", "Subtle", "50% shade of accent2", "5", "accent2 fade"],
+    ["37", "No Effect", "Subtle", "accent3 fade", "Subtle", "Subtle", "50% shade of accent3", "5", "accent3 fade"],
+    ["38", "No Effect", "Subtle", "accent4 fade", "Subtle", "Subtle", "50% shade of accent4", "5", "accent4 fade"],
+    ["39", "No Effect", "Subtle", "accent5 fade", "Subtle", "Subtle", "50% shade of accent5", "5", "accent5 fade"],
+    ["40", "No Effect", "Subtle", "accent6 fade", "Subtle", "Subtle", "50% shade of accent6", "5", "accent6 fade"],
+    ["41", "Intense", "Intense", "4", "Subtle", "No Line", "", "5", "4"],
+    ["42", "Intense", "Intense", "2", "Intense", "No Line", "", "5", "2"],
+    ["43", "Intense", "Intense", "accent1 fade", "Subtle", "No Line", "", "5", "accent1 fade"],
+    ["44", "Intense", "Intense", "accent2 fade", "Subtle", "No Line", "", "5", "accent2 fade"],
+    ["45", "Intense", "Intense", "accent3 fade", "Subtle", "No Line", "", "5", "accent3 fade"],
+    ["46", "Intense", "Intense", "accent4 fade", "Subtle", "No Line", "", "5", "accent4 fade"],
+    ["47", "Intense", "Intense", "accent5 fade", "Subtle", "No Line", "", "5", "accent5 fade"],
+    ["48", "Intense", "Intense", "accent6 fade", "Subtle", "No Line", "", "5", "accent6 fade"],
+]
+
+# Table 6: Default data point formatting per data point (page 3468): the colour of data points 1
+# to 6 in each pattern. The page prints pattern 2's fifth colour "Accent5".
+[table6]
+columns = [
+    { heading = "Data Point 1" },
+    { heading = "Data Point 2" },
+    { heading = "Data Point 3" },
+    { heading = "Data Point 4" },
+    { heading = "Data Point 5" },
+    { heading = "Data Point 6" },
+]
+rows = [
+    ["1", "88.5% tint of dk1", "55% tint of dk1", "78% tint of dk1", "92.5% tint of dk1", "70% tint of dk1", "30% tint of dk1"],
+    ["2", "accent1", "accent2", "accent3", "accent4", "Accent5", "accent6"],
+    ["3", "50% shade of accent1", "50% shade of accent2", "50% shade of accent3", "50% shade of accent4", "50% shade of accent5", "50% shade of accent6"],
+    ["4", "5% tint of dk1", "55% tint of dk1", "78% tint of dk1", "15% tint of dk1", "70% tint of dk1", "30% tint of dk1"],
+]
