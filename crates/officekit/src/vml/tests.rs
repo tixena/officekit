@@ -1,19 +1,32 @@
-use alloc::borrow::ToOwned as _;
+use alloc::borrow::{Cow, ToOwned as _};
 use alloc::boxed::Box;
+use alloc::format;
+use alloc::string::String;
 
+use officekit_markup::Spelling;
 use officekit_markup::common_simple_types::BooleanValue;
+use officekit_markup::drawing::{
+    LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
+    LineEndWidthMember,
+};
 use officekit_markup::vml::{
     DocumentBackground, LineStrokeSettings, MultiplePathLine, MultiplePathLineContent, Oval,
     Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition, ShapeDefinitionContent,
-    ShapeElementContent, ShapeFillProperties, ShapeGroup, ShapeGroupContent, ShapePath,
-    ShapeTemplate, SingleFormula,
+    ShapeElementContent, ShapeFillProperties, ShapeFillType, ShapeFillTypeMember, ShapeGroup,
+    ShapeGroupContent, ShapePath, ShapeTemplate, SingleFormula, StrokeArrowheadLength,
+    StrokeArrowheadLengthMember, StrokeArrowheadType, StrokeArrowheadTypeMember,
+    StrokeArrowheadWidth, StrokeArrowheadWidthMember,
 };
+use officekit_xml::conformance::ConformanceClass;
 
 use super::{
-    Command, Inputs, Parameter, Stated, Step, Toggle, TypedShape, VmlOutline, filled, formulas,
-    miter_limit, opacity, outline, path_steps, shapetype, stroked,
+    Command, Inputs, LineEnd, Parameter, Stated, Step, Toggle, TypedShape, VmlGradient, VmlOutline,
+    arrow, color, dash_stops, filled, formulas, gradient, miter_limit, opacity, outline,
+    path_steps, shapetype, stroked,
 };
+use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
+use crate::drawing::shape::{DashStop, GradientStop};
 
 fn truth(text: &str) -> BooleanValue {
     BooleanValue::from(text.to_owned())
@@ -1368,4 +1381,568 @@ fn hasfill_and_hasstroke_follow_the_shapes_fill_and_stroke() {
         .push(ShapeDefinitionContent::from(stroke(None)));
     let found = alone(&shape).unwrap();
     assert_eq!(found.paths[0].commands, [PathCommand::MoveTo(at(0, 1))]);
+}
+
+/// The text of a value of the typed tree, as a Transitional file spells it.
+fn spelled<T>(value: &T) -> Cow<'_, str>
+where
+    T: Spelling,
+{
+    value.spelling(ConformanceClass::Transitional)
+}
+
+/// The stops of `(dash, gap)` pairs.
+fn dashes(pairs: &[(u32, u32)]) -> Vec<DashStop> {
+    pairs
+        .iter()
+        .map(|&(dash, gap)| DashStop::new(dash, gap))
+        .collect()
+}
+
+#[test]
+fn a_series_gives_one_stop_for_each_pair_of_line_widths() {
+    let mut line = LineStrokeSettings::default();
+    line.dashstyle = Some(Box::from("0 2"));
+    assert_eq!(
+        dash_stops(line.dashstyle.as_deref()),
+        dashes(&[(0, 200_000)])
+    );
+    line.dashstyle = Some(Box::from("4 2 1 2"));
+    assert_eq!(
+        dash_stops(line.dashstyle.as_deref()),
+        dashes(&[(400_000, 200_000), (100_000, 200_000)])
+    );
+    assert_eq!(dash_stops(Some("1.5 .5")), dashes(&[(150_000, 50_000)]));
+    assert_eq!(dash_stops(Some(" 3  1 ")), dashes(&[(300_000, 100_000)]));
+}
+
+#[test]
+fn each_named_dash_style_gives_the_runs_of_its_msolinedashing_pattern() {
+    let named: [(&str, &[(u32, u32)]); 11] = [
+        ("solid", &[]),
+        ("shortdash", &[(300_000, 100_000)]),
+        ("shortdot", &[(100_000, 100_000)]),
+        ("shortdashdot", &[(300_000, 100_000), (100_000, 100_000)]),
+        (
+            "shortdashdotdot",
+            &[(300_000, 100_000), (100_000, 100_000), (100_000, 100_000)],
+        ),
+        ("dot", &[(100_000, 300_000)]),
+        ("dash", &[(400_000, 300_000)]),
+        ("longdash", &[(800_000, 300_000)]),
+        ("dashdot", &[(400_000, 300_000), (100_000, 300_000)]),
+        ("longdashdot", &[(800_000, 300_000), (100_000, 300_000)]),
+        (
+            "longdashdotdot",
+            &[(800_000, 300_000), (100_000, 300_000), (100_000, 300_000)],
+        ),
+    ];
+    for (name, expected) in named {
+        let capital = format!("{}{}", name[..1].to_ascii_uppercase(), &name[1..]);
+        for written in [name.to_owned(), name.to_ascii_uppercase(), capital] {
+            let mut line = LineStrokeSettings::default();
+            line.dashstyle = Some(Box::from(written.as_str()));
+            assert_eq!(
+                dash_stops(line.dashstyle.as_deref()),
+                dashes(expected),
+                "{written}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_odd_series_disregards_its_last_number() {
+    assert_eq!(dash_stops(Some("1 2 3")), dashes(&[(100_000, 200_000)]));
+    assert_eq!(dash_stops(Some("5")), []);
+}
+
+#[test]
+fn no_style_an_unlisted_name_or_a_number_that_cannot_be_read_gives_no_dash() {
+    assert_eq!(
+        dash_stops(LineStrokeSettings::default().dashstyle.as_deref()),
+        []
+    );
+    for text in ["wavy", "1 x", "1 2 x", "-1 2", "1,2", ""] {
+        assert_eq!(dash_stops(Some(text)), [], "{text}");
+    }
+}
+
+#[test]
+fn a_colour_is_a_name_six_or_three_hexadecimal_digits_and_an_ignored_index() {
+    let red = Some(Rgba::new(0xFF, 0, 0, 100_000));
+    for text in [
+        "red", "Red", "RED", "#ff0000", "#FF0000", "#f00", "red [10]",
+    ] {
+        assert_eq!(color(text), red, "{text}");
+    }
+    assert_eq!(
+        color("#4f81bd [3204]"),
+        Some(Rgba::new(0x4F, 0x81, 0xBD, 100_000))
+    );
+    for text in [
+        "buttonFace [67]",
+        "#ff00",
+        "#ff00000",
+        "#gg0000",
+        "#+f+f+f",
+        "ff0000",
+        "fill darken(118)",
+        "",
+        "orange",
+    ] {
+        assert_eq!(color(text), None, "{text}");
+    }
+}
+
+#[test]
+fn each_of_the_sixteen_named_colours_has_the_value_part_4_gives_it() {
+    let named = [
+        ("black", [0x00, 0x00, 0x00]),
+        ("silver", [0xC0, 0xC0, 0xC0]),
+        ("gray", [0x80, 0x80, 0x80]),
+        ("white", [0xFF, 0xFF, 0xFF]),
+        ("maroon", [0x80, 0x00, 0x00]),
+        ("red", [0xFF, 0x00, 0x00]),
+        ("purple", [0x80, 0x00, 0x80]),
+        ("fuchsia", [0xFF, 0x00, 0xFF]),
+        ("green", [0x00, 0x80, 0x00]),
+        ("lime", [0x00, 0xFF, 0x00]),
+        ("olive", [0x80, 0x80, 0x00]),
+        ("yellow", [0xFF, 0xFF, 0x00]),
+        ("navy", [0x00, 0x00, 0x80]),
+        ("blue", [0x00, 0x00, 0xFF]),
+        ("teal", [0x00, 0x80, 0x80]),
+        ("aqua", [0x00, 0xFF, 0xFF]),
+    ];
+    for (name, [red, green, blue]) in named {
+        assert_eq!(
+            color(name),
+            Some(Rgba::new(red, green, blue, 100_000)),
+            "{name}"
+        );
+    }
+}
+
+/// A `v:stroke` with the `endarrow`, `endarrowwidth` and `endarrowlength` given.
+fn end_arrow(
+    kind: Option<StrokeArrowheadType>,
+    width: Option<StrokeArrowheadWidth>,
+    length: Option<StrokeArrowheadLength>,
+) -> LineStrokeSettings {
+    let mut line = LineStrokeSettings::default();
+    line.endarrow = kind;
+    line.endarrowwidth = width;
+    line.endarrowlength = length;
+    line
+}
+
+/// What `arrow` gives for the end arrow of `line`.
+fn end_of(line: &LineStrokeSettings) -> Option<LineEnd> {
+    arrow(
+        line.endarrow.as_ref().map(spelled).as_deref(),
+        line.endarrowwidth.as_ref().map(spelled).as_deref(),
+        line.endarrowlength.as_ref().map(spelled).as_deref(),
+    )
+}
+
+/// The line end of `kind`, `width` and `length`.
+fn line_end(
+    kind: LineEndTypeMember,
+    width: LineEndWidthMember,
+    length: LineEndLengthMember,
+) -> LineEnd {
+    LineEnd {
+        kind: LineEndType::from(kind),
+        length: LineEndLength::from(length),
+        width: LineEndWidth::from(width),
+    }
+}
+
+#[test]
+fn each_arrow_is_the_drawingml_end_of_its_name_with_each_width_and_length() {
+    let kinds = [
+        (
+            StrokeArrowheadTypeMember::Block,
+            LineEndTypeMember::Triangle,
+        ),
+        (
+            StrokeArrowheadTypeMember::Classic,
+            LineEndTypeMember::Stealth,
+        ),
+        (
+            StrokeArrowheadTypeMember::Diamond,
+            LineEndTypeMember::Diamond,
+        ),
+        (StrokeArrowheadTypeMember::Oval, LineEndTypeMember::Oval),
+        (StrokeArrowheadTypeMember::Open, LineEndTypeMember::Arrow),
+    ];
+    let widths = [
+        (StrokeArrowheadWidthMember::Narrow, LineEndWidthMember::Sm),
+        (StrokeArrowheadWidthMember::Medium, LineEndWidthMember::Med),
+        (StrokeArrowheadWidthMember::Wide, LineEndWidthMember::Lg),
+    ];
+    let lengths = [
+        (StrokeArrowheadLengthMember::Short, LineEndLengthMember::Sm),
+        (
+            StrokeArrowheadLengthMember::Medium,
+            LineEndLengthMember::Med,
+        ),
+        (StrokeArrowheadLengthMember::Long, LineEndLengthMember::Lg),
+    ];
+    for (vml_kind, kind) in kinds {
+        for (vml_width, width) in widths {
+            for (vml_length, length) in lengths {
+                let line = end_arrow(
+                    Some(StrokeArrowheadType::from(vml_kind)),
+                    Some(StrokeArrowheadWidth::from(vml_width)),
+                    Some(StrokeArrowheadLength::from(vml_length)),
+                );
+                assert_eq!(
+                    end_of(&line),
+                    Some(line_end(kind, width, length)),
+                    "{vml_kind} {vml_width} {vml_length}"
+                );
+            }
+        }
+        let bare = end_arrow(Some(StrokeArrowheadType::from(vml_kind)), None, None);
+        assert_eq!(
+            end_of(&bare),
+            Some(line_end(
+                kind,
+                LineEndWidthMember::Med,
+                LineEndLengthMember::Med
+            )),
+            "{vml_kind}"
+        );
+    }
+}
+
+#[test]
+fn an_arrow_reads_its_names_in_any_case_and_a_size_that_is_no_value_as_medium() {
+    let line = end_arrow(
+        Some(StrokeArrowheadType::from(String::from("Block"))),
+        Some(StrokeArrowheadWidth::from(String::from("WIDE"))),
+        Some(StrokeArrowheadLength::from(String::from("huge"))),
+    );
+    assert_eq!(
+        end_of(&line),
+        Some(line_end(
+            LineEndTypeMember::Triangle,
+            LineEndWidthMember::Lg,
+            LineEndLengthMember::Med
+        ))
+    );
+    let mut start = LineStrokeSettings::default();
+    start.startarrow = Some(StrokeArrowheadType::from(
+        StrokeArrowheadTypeMember::Classic,
+    ));
+    start.startarrowlength = Some(StrokeArrowheadLength::from(
+        StrokeArrowheadLengthMember::Short,
+    ));
+    assert_eq!(
+        arrow(
+            start.startarrow.as_ref().map(spelled).as_deref(),
+            start.startarrowwidth.as_ref().map(spelled).as_deref(),
+            start.startarrowlength.as_ref().map(spelled).as_deref(),
+        ),
+        Some(line_end(
+            LineEndTypeMember::Stealth,
+            LineEndWidthMember::Med,
+            LineEndLengthMember::Sm
+        ))
+    );
+}
+
+#[test]
+fn none_no_type_and_a_type_that_is_no_value_give_no_arrow() {
+    let none = end_arrow(
+        Some(StrokeArrowheadType::from(StrokeArrowheadTypeMember::None)),
+        Some(StrokeArrowheadWidth::from(StrokeArrowheadWidthMember::Wide)),
+        None,
+    );
+    assert_eq!(end_of(&none), None);
+    let absent = end_arrow(
+        None,
+        Some(StrokeArrowheadWidth::from(StrokeArrowheadWidthMember::Wide)),
+        Some(StrokeArrowheadLength::from(
+            StrokeArrowheadLengthMember::Long,
+        )),
+    );
+    assert_eq!(end_of(&absent), None);
+    let unknown = end_arrow(
+        Some(StrokeArrowheadType::from(String::from("wavy"))),
+        None,
+        None,
+    );
+    assert_eq!(end_of(&unknown), None);
+}
+
+/// A `v:fill` of the `type` given.
+fn gradient_fill(kind: Option<ShapeFillType>) -> ShapeFillProperties {
+    let mut fill = ShapeFillProperties::default();
+    fill.r#type = kind;
+    fill
+}
+
+/// The gradient of a `v:shape` with `fill` and no shapetype.
+fn gradient_of(fill: Option<ShapeFillProperties>) -> Option<VmlGradient> {
+    let shape = typed(None, [None; 2], fill, None);
+    gradient(&TypedShape::new(&shape, &[]))
+}
+
+/// The stop of `red`, `green`, `blue` and `opacity` at `position`.
+const fn stop([red, green, blue]: [u8; 3], opacity_value: u32, position: u32) -> GradientStop {
+    GradientStop::new(
+        Some(Rgba::new(red, green, blue, opacity_value)),
+        Some(position),
+    )
+}
+
+#[test]
+fn a_gradient_gives_its_two_colours_its_angle_and_its_focus() {
+    let mut fill = gradient_fill(Some(ShapeFillType::from(ShapeFillTypeMember::Gradient)));
+    fill.color = Some(Box::from("red"));
+    fill.color2 = Some(Box::from("blue"));
+    fill.angle = Some(Box::from("45"));
+    fill.focus = Some(Box::from("50%"));
+    let found = gradient_of(Some(fill)).unwrap();
+    assert_eq!(
+        found.stops,
+        [
+            stop([0xFF, 0, 0], 100_000, 0),
+            stop([0, 0, 0xFF], 100_000, 100_000)
+        ]
+    );
+    assert_eq!(found.angle, 45 * 60_000);
+    assert_eq!(found.focus, 50_i32);
+    assert!(!found.radial);
+}
+
+#[test]
+fn a_gradient_places_its_list_of_colours_between_its_two_colours() {
+    let mut fill = gradient_fill(Some(ShapeFillType::from(ShapeFillTypeMember::Gradient)));
+    fill.color = Some(Box::from("red"));
+    fill.color2 = Some(Box::from("blue"));
+    fill.colors = Some(Box::from("30% yellow,32768f green"));
+    fill.opacity = Some(Box::from("50%"));
+    let found = gradient_of(Some(fill.clone())).unwrap();
+    assert_eq!(
+        found.stops,
+        [
+            stop([0xFF, 0, 0], 50_000, 0),
+            stop([0xFF, 0xFF, 0], 100_000, 30_000),
+            stop([0, 0x80, 0], 100_000, 50_000),
+            stop([0, 0, 0xFF], 100_000, 100_000),
+        ]
+    );
+
+    fill.colors = Some(Box::from(
+        "70% green, 20% #ffff00 [5],150% lime,x aqua,40%,.5 buttonFace",
+    ));
+    fill.opacity2 = Some(Box::from(".25"));
+    let unordered = gradient_of(Some(fill)).unwrap();
+    assert_eq!(
+        unordered.stops,
+        [
+            stop([0xFF, 0, 0], 50_000, 0),
+            stop([0xFF, 0xFF, 0], 100_000, 20_000),
+            GradientStop::new(None, Some(40_000)),
+            GradientStop::new(None, Some(50_000)),
+            stop([0, 0x80, 0], 100_000, 70_000),
+            stop([0, 0, 0xFF], 25_000, 100_000),
+        ]
+    );
+}
+
+#[test]
+fn a_gradient_is_white_where_it_states_no_colour_and_colourless_where_one_cannot_be_read() {
+    let white = [0xFF; 3];
+    let bare = gradient_of(Some(gradient_fill(Some(ShapeFillType::from(
+        ShapeFillTypeMember::GradientRadial,
+    )))))
+    .unwrap();
+    assert_eq!(
+        bare.stops,
+        [stop(white, 100_000, 0), stop(white, 100_000, 100_000)]
+    );
+    assert_eq!((bare.angle, bare.focus), (0_i64, 0_i32));
+    assert!(bare.radial);
+
+    let mut fill = gradient_fill(Some(ShapeFillType::from(String::from("gradientradial"))));
+    fill.color = Some(Box::from("buttonFace [67]"));
+    fill.opacity = Some(Box::from("150%"));
+    fill.angle = Some(Box::from("-22.5"));
+    fill.focus = Some(Box::from("-100%"));
+    let found = gradient_of(Some(fill.clone())).unwrap();
+    assert!(found.radial);
+    assert_eq!(
+        found.stops,
+        [
+            GradientStop::new(None, Some(0)),
+            stop(white, 100_000, 100_000)
+        ]
+    );
+    assert_eq!((found.angle, found.focus), (-1_350_000_i64, -100_i32));
+
+    for (angle, focus) in [("x", "150%"), ("1e3", "50 %"), ("", "abc")] {
+        fill.angle = Some(Box::from(angle));
+        fill.focus = Some(Box::from(focus));
+        let unread = gradient_of(Some(fill.clone())).unwrap();
+        assert_eq!(
+            (unread.angle, unread.focus),
+            (0_i64, 0_i32),
+            "{angle} {focus}"
+        );
+    }
+    fill.focus = Some(Box::from("33.5"));
+    assert_eq!(gradient_of(Some(fill)).unwrap().focus, 34_i32);
+}
+
+#[test]
+fn a_fill_of_another_type_or_no_fill_is_no_gradient() {
+    for kind in [
+        ShapeFillTypeMember::Solid,
+        ShapeFillTypeMember::Tile,
+        ShapeFillTypeMember::Pattern,
+        ShapeFillTypeMember::Frame,
+    ] {
+        let mut fill = gradient_fill(Some(ShapeFillType::from(kind)));
+        fill.color2 = Some(Box::from("blue"));
+        assert_eq!(gradient_of(Some(fill)), None, "{kind}");
+    }
+    assert_eq!(gradient_of(Some(gradient_fill(None))), None);
+    assert_eq!(
+        gradient_of(Some(gradient_fill(Some(ShapeFillType::from(
+            String::from("radial")
+        ))))),
+        None
+    );
+    assert_eq!(gradient_of(None), None);
+}
+
+#[test]
+fn a_gradient_takes_each_attribute_the_shape_does_not_state_from_its_shapetype() {
+    let mut type_fill = gradient_fill(Some(ShapeFillType::from(ShapeFillTypeMember::Gradient)));
+    type_fill.color = Some(Box::from("red"));
+    type_fill.color2 = Some(Box::from("blue"));
+    type_fill.angle = Some(Box::from("90"));
+    let types = [template("t", [None; 2], Some(type_fill), None)];
+
+    let bare = typed(Some("#t"), [None; 2], None, None);
+    let found = gradient(&TypedShape::new(&bare, &types)).unwrap();
+    assert_eq!(
+        found.stops,
+        [
+            stop([0xFF, 0, 0], 100_000, 0),
+            stop([0, 0, 0xFF], 100_000, 100_000)
+        ]
+    );
+    assert_eq!(found.angle, 90 * 60_000);
+    assert!(!found.radial);
+
+    let mut own_fill = ShapeFillProperties::default();
+    own_fill.color2 = Some(Box::from("lime"));
+    let own = typed(Some("#t"), [None; 2], Some(own_fill), None);
+    let mixed = gradient(&TypedShape::new(&own, &types)).unwrap();
+    assert_eq!(
+        mixed.stops,
+        [
+            stop([0xFF, 0, 0], 100_000, 0),
+            stop([0, 0xFF, 0], 100_000, 100_000)
+        ]
+    );
+    assert_eq!(mixed.angle, 90 * 60_000);
+
+    let mut solid = ShapeFillProperties::default();
+    solid.r#type = Some(ShapeFillType::from(ShapeFillTypeMember::Solid));
+    let overridden = typed(Some("#t"), [None; 2], Some(solid), None);
+    assert_eq!(gradient(&TypedShape::new(&overridden, &types)), None);
+}
+
+#[test]
+fn a_dash_style_and_an_arrow_come_from_the_shapetypes_stroke_where_the_shape_states_none() {
+    let mut type_stroke = stroke(None);
+    type_stroke.dashstyle = Some(Box::from("dash"));
+    type_stroke.endarrow = Some(StrokeArrowheadType::from(StrokeArrowheadTypeMember::Oval));
+    type_stroke.endarrowwidth = Some(StrokeArrowheadWidth::from(
+        StrokeArrowheadWidthMember::Narrow,
+    ));
+    let types = [template("t", [None; 2], None, Some(type_stroke))];
+
+    let mut own_stroke = stroke(None);
+    own_stroke.endarrowwidth = Some(StrokeArrowheadWidth::from(StrokeArrowheadWidthMember::Wide));
+    let own = typed(Some("#t"), [None; 2], None, Some(own_stroke));
+    let shape = TypedShape::new(&own, &types);
+    assert_eq!(
+        dash_stops(shape.stroke_attribute(|line| line.dashstyle.as_deref())),
+        dashes(&[(400_000, 300_000)])
+    );
+    assert_eq!(
+        arrow(
+            shape
+                .stroke_attribute(|line| line.endarrow.as_ref())
+                .map(spelled)
+                .as_deref(),
+            shape
+                .stroke_attribute(|line| line.endarrowwidth.as_ref())
+                .map(spelled)
+                .as_deref(),
+            shape
+                .stroke_attribute(|line| line.endarrowlength.as_ref())
+                .map(spelled)
+                .as_deref(),
+        ),
+        Some(line_end(
+            LineEndTypeMember::Oval,
+            LineEndWidthMember::Lg,
+            LineEndLengthMember::Med
+        ))
+    );
+}
+
+#[test]
+fn a_gradient_with_no_color_starts_at_the_shapes_fillcolor() {
+    let mut fill = gradient_fill(Some(ShapeFillType::from(ShapeFillTypeMember::Gradient)));
+    fill.color2 = Some(Box::from("blue"));
+    fill.opacity = Some(Box::from("50%"));
+    let mut own = typed(None, [None; 2], Some(fill.clone()), None);
+    own.fillcolor = Some(Box::from("red"));
+    let found = gradient(&TypedShape::new(&own, &[])).unwrap();
+    assert_eq!(
+        found.stops,
+        [
+            stop([0xFF, 0, 0], 50_000, 0),
+            stop([0, 0, 0xFF], 100_000, 100_000)
+        ]
+    );
+
+    fill.color = Some(Box::from("lime"));
+    own.content = vec![ShapeDefinitionContent::from(fill)];
+    let overridden = gradient(&TypedShape::new(&own, &[])).unwrap();
+    assert_eq!(overridden.stops[0], stop([0, 0xFF, 0], 50_000, 0));
+}
+
+#[test]
+fn a_gradient_with_no_color_takes_the_shapetypes_fillcolor_where_the_shape_states_none() {
+    let mut type_fill = gradient_fill(Some(ShapeFillType::from(ShapeFillTypeMember::Gradient)));
+    type_fill.color2 = Some(Box::from("blue"));
+    let mut template_type = template("t", [None; 2], Some(type_fill), None);
+    template_type.fillcolor = Some(Box::from("#008080"));
+    let types = [template_type];
+
+    let bare = typed(Some("#t"), [None; 2], None, None);
+    let found = gradient(&TypedShape::new(&bare, &types)).unwrap();
+    assert_eq!(
+        found.stops,
+        [
+            stop([0, 0x80, 0x80], 100_000, 0),
+            stop([0, 0, 0xFF], 100_000, 100_000)
+        ]
+    );
+
+    let mut own = typed(Some("#t"), [None; 2], None, None);
+    own.fillcolor = Some(Box::from("maroon"));
+    let stated = gradient(&TypedShape::new(&own, &types)).unwrap();
+    assert_eq!(stated.stops[0], stop([0x80, 0, 0], 100_000, 0));
 }

@@ -1,15 +1,20 @@
-//! What a VML opacity and a VML miter limit state, whether a VML shape is filled and stroked, what
-//! a shape takes from its shapetype, and the outline its path draws.
+//! What a VML opacity, miter limit, colour, dash style, arrow and gradient fill state, each in the
+//! terms officekit uses for the `DrawingML` one.
 //!
-//! ECMA-376 Part 4, sections 19.1.2.4 to 19.1.2.6, 19.1.2.14 and 19.1.2.19 to 19.1.2.21.
+//! Also whether a VML shape is filled and stroked, what a shape takes from its shapetype, and the
+//! outline its path draws: ECMA-376 Part 4, sections 19.1.2.4 to 19.1.2.6, 19.1.2.14, 19.1.2.19 to
+//! 19.1.2.21 and 20.1.2.3.
 
 #[cfg(test)]
 mod tests;
 
 use core::{iter, mem};
 
-use officekit_markup::UserData;
 use officekit_markup::common_simple_types::{BooleanValue, BooleanValueMember};
+use officekit_markup::drawing::{
+    LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
+    LineEndWidthMember,
+};
 use officekit_markup::vml::{
     ArcSegmentWith, BezierCurveWith, DocumentBackgroundWith, ImageFileWith, LineStrokeSettingsWith,
     LineWith, MultiplePathLineContentWith, MultiplePathLineWith, OvalWith, RectangleWith,
@@ -17,12 +22,16 @@ use officekit_markup::vml::{
     ShapeElementContentWith, ShapeFillPropertiesWith, ShapeGroupContentWith, ShapeGroupWith,
     ShapePathWith, ShapeTemplateWith,
 };
+use officekit_markup::{Spelling as _, UserData};
+use officekit_xml::conformance::ConformanceClass;
 
 use crate::docx::lines::Stated;
+use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{
     ONE, OutlinePath, PathCommand, PathFill, Place, Point, SCALE, TURN, angle, ellipse_arc,
     ellipse_point, modulus, parameter, sine_cosine, square_root, unit,
 };
+use crate::drawing::shape::{DashStop, GradientStop};
 
 /// `FillToggle` for elements whose `v:fill` children are items of `$content`.
 macro_rules! fill_toggles {
@@ -63,12 +72,78 @@ macro_rules! stroke_toggles {
 /// The adjust values a formula can name, `#0` to `#7` (Part 4, section 19.1.2.4).
 const ADJUST_VALUES: usize = 8;
 
+/// Each arrow type of `ST_StrokeArrowType` but `none` with the `ST_LineEndType` it is drawn as.
+const ARROW_KINDS: [(&str, LineEndTypeMember); 5] = [
+    ("block", LineEndTypeMember::Triangle),
+    ("classic", LineEndTypeMember::Stealth),
+    ("diamond", LineEndTypeMember::Diamond),
+    ("oval", LineEndTypeMember::Oval),
+    ("open", LineEndTypeMember::Arrow),
+];
+
+/// Each value of `ST_StrokeArrowLength` with its `ST_LineEndLength`.
+const ARROW_LENGTHS: [(&str, LineEndLengthMember); 3] = [
+    ("short", LineEndLengthMember::Sm),
+    ("medium", LineEndLengthMember::Med),
+    ("long", LineEndLengthMember::Lg),
+];
+
+/// Each value of `ST_StrokeArrowWidth` with its `ST_LineEndWidth`.
+const ARROW_WIDTHS: [(&str, LineEndWidthMember); 3] = [
+    ("narrow", LineEndWidthMember::Sm),
+    ("medium", LineEndWidthMember::Med),
+    ("wide", LineEndWidthMember::Lg),
+];
+
+/// The sixteen named colours of `ST_ColorType` with the value Part 4 gives each, in its order
+/// (section 20.1.2.3).
+const COLOR_NAMES: [(&str, &str); 16] = [
+    ("Black", "#000000"),
+    ("Silver", "#C0C0C0"),
+    ("Gray", "#808080"),
+    ("White", "#FFFFFF"),
+    ("Maroon", "#800000"),
+    ("Red", "#FF0000"),
+    ("Purple", "#800080"),
+    ("Fuchsia", "#FF00FF"),
+    ("Green", "#008000"),
+    ("Lime", "#00FF00"),
+    ("Olive", "#808000"),
+    ("Yellow", "#FFFF00"),
+    ("Navy", "#000080"),
+    ("Blue", "#0000FF"),
+    ("Teal", "#008080"),
+    ("Aqua", "#00FFFF"),
+];
+
+/// The eleven `dashstyle` names in Part 4's order, each with the pattern of the `MSOLINEDASHING`
+/// value of its place, 0 to 10 ([MS-ODRAW] section 2.4.15).
+const DASH_PATTERNS: [(&str, &str); 11] = [
+    ("solid", "1"),
+    ("shortdash", "1110"),
+    ("shortdot", "10"),
+    ("shortdashdot", "111010"),
+    ("shortdashdotdot", "11101010"),
+    ("dot", "1000"),
+    ("dash", "1111000"),
+    ("longdash", "11111111000"),
+    ("dashdot", "11110001000"),
+    ("longdashdot", "111111110001000"),
+    ("longdashdotdot", "1111111100010001000"),
+];
+
 /// One in the 16.16 fixed form of an opacity with "a trailing f".
 const FIXED_ONE: i128 = 1 << 16;
 
 /// An `fd`, a 65536th of a degree, in the angle units of a guide's value: 65536ths of a 60000th of
 /// a degree.
 const FRACTIONAL_DEGREE: i128 = 60_000;
+
+/// The place of a gradient's last stop, `color2`'s, in thousandths of a percent.
+const GRADIENT_END: u32 = 100_000;
+
+/// One line width, in the thousandths of a percent of the line's width a [`DashStop`] is in.
+const LINE_WIDTH: u32 = 100_000;
 
 /// An opaque opacity, in the thousandths of a percent `Rgba::opacity` gives a `DrawingML` one in.
 const OPAQUE: u32 = 100_000;
@@ -142,6 +217,19 @@ struct Inputs<'text> {
     stroked: bool,
 }
 
+/// A line's end in the terms of `DrawingML`: what `a:headEnd` and `a:tailEnd` state (Part 1,
+/// section 20.1.8.38).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct LineEnd {
+    /// The shape of the end.
+    pub kind: LineEndType,
+    /// The end's length against the line's width.
+    pub length: LineEndLength,
+    /// The end's width against the line's width.
+    pub width: LineEndWidth,
+}
+
 /// A parameter of a path or a text rectangle, before the formulas are worked out.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Parameter {
@@ -197,6 +285,21 @@ pub enum Toggle {
 pub struct TypedShape<'node, X: UserData> {
     shape: &'node ShapeDefinitionWith<X>,
     shapetype: Option<&'node ShapeTemplateWith<X>>,
+}
+
+/// A VML gradient fill in the terms of a `DrawingML` one (Part 4, section 19.1.2.5).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlGradient {
+    /// `angle` in 60000ths of a degree, counter-clockwise from a vector from left to right; 0 when
+    /// absent.
+    pub angle: i64,
+    /// `focus` in percent, from -100 to 100; 0 when absent. It is not applied to `stops`.
+    pub focus: i32,
+    /// Whether the type is `gradientRadial`.
+    pub radial: bool,
+    /// The colours in the order of their places, from `color` at 0 to `color2` at 100000.
+    pub stops: Vec<GradientStop>,
 }
 
 /// The outline of a VML shape in its own coordinate space (Part 4, sections 19.1.2.4, 19.1.2.6 and
@@ -700,6 +803,81 @@ fn adjust_values(own: Option<&str>, template: Option<&str>) -> Option<[i64; ADJU
     Some(values)
 }
 
+/// The end a VML `startarrow` or `endarrow` states with its width and its length (Part 4, section
+/// 19.1.2.21); `None` for `none`, for no arrow and for a type that is no value.
+///
+/// Each name is read in any letter case. The standard says in words neither which VML arrow is
+/// which `DrawingML` end nor which size is which; the pairs are by name and by the pictures of
+/// Part 4 and of Part 1, section 20.1.10.33: `block` is `triangle`, `classic` `stealth`, `diamond`
+/// `diamond`, `oval` `oval` and `open` `arrow`; `narrow`, `medium` and `wide` are `sm`, `med` and
+/// `lg`, and `short`, `medium` and `long` the same. An absent width or length is `medium`, its
+/// default, and so is one that is no value.
+#[must_use = "this only returns the value"]
+pub fn arrow(kind: Option<&str>, width: Option<&str>, length: Option<&str>) -> Option<LineEnd> {
+    let shape = named(&ARROW_KINDS, kind?)?;
+    Some(LineEnd {
+        kind: LineEndType::from(shape),
+        length: LineEndLength::from(
+            length
+                .and_then(|text| named(&ARROW_LENGTHS, text))
+                .unwrap_or(LineEndLengthMember::Med),
+        ),
+        width: LineEndWidth::from(
+            width
+                .and_then(|text| named(&ARROW_WIDTHS, text))
+                .unwrap_or(LineEndWidthMember::Med),
+        ),
+    })
+}
+
+/// A VML colour, opaque, as Part 4 writes `ST_ColorType` (section 20.1.2.3).
+///
+/// "Colors are specified in one of three ways - named color, hexadecimal RGB or color palette
+/// entry. An optional index can be stored in square brackets following the color and a space."
+/// A named colour is one of the section's sixteen, in any letter case. A hexadecimal one is
+/// `#rrggbb`, or `#rgb` with each digit doubled. What follows the colour and a space is not read.
+/// A palette entry such as `buttonFace [67]`, whose value the file does not hold, and any other
+/// text are `None`.
+#[must_use = "this only returns the value"]
+pub fn color(text: &str) -> Option<Rgba> {
+    let word = text.split_whitespace().next()?;
+    let digits = named(&COLOR_NAMES, word)
+        .unwrap_or(word)
+        .strip_prefix('#')?;
+    if !digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return None;
+    }
+    let six = match digits.len() {
+        3 => digits.chars().flat_map(|digit| [digit, digit]).collect(),
+        6 => String::from(digits),
+        _ => return None,
+    };
+    let channel = |from: usize| u8::from_str_radix(six.get(from..from + 2)?, 16).ok();
+    Some(Rgba::new(channel(0)?, channel(2)?, channel(4)?, OPAQUE))
+}
+
+/// The dashes of a VML `dashstyle`, in thousandths of a percent of the line's width (Part 4,
+/// section 19.1.2.21).
+///
+/// None for an absent style, `solid`, a name Part 4 does not list, and a series with a number that
+/// cannot be read. A name, in any letter case, takes the pattern of `MSOLINEDASHING` ([MS-ODRAW]
+/// section 2.4.15), whose values 0 to 10 are Part 4's eleven names in its order: "Each style
+/// corresponds to a precise binary representation of the repeating dash style. Each 1 corresponds
+/// to a line segment, and each 0 corresponds to a space." Each digit is one line width, each run
+/// of 1s a dash and the run of 0s after it its space.
+///
+/// A series is unsigned decimals separated by spaces, each a number of line widths, read in pairs
+/// of a dash and its space: "if it contains an odd number of numbers the last is disregarded", and
+/// a dash of 0 is a dot.
+#[must_use = "this only returns the value"]
+pub fn dash_stops(text: Option<&str>) -> Vec<DashStop> {
+    let Some(written) = text.map(str::trim) else {
+        return Vec::new();
+    };
+    named(&DASH_PATTERNS, written)
+        .map_or_else(|| series_stops(written).unwrap_or_default(), pattern_stops)
+}
+
 /// The sets of sub-paths `steps` draw, each parameter worked out by `value`; `None` when one has
 /// no value. Repeated `qx` and `qy` groups turn between the axes, as each quarter ends along the
 /// other axis.
@@ -838,6 +1016,89 @@ fn formulas(equations: &[&str], inputs: &Inputs<'_>) -> Option<Vec<i64>> {
     Some(values)
 }
 
+/// The VML gradient `shape` fills with, each attribute its own, else its shapetype's (Part 4,
+/// sections 19.1.2.5 and 19.1.2.20).
+///
+/// `None` unless the `type` is `gradient` or `gradientRadial`, in any letter case, as the
+/// section's own examples write `gradientradial`. The stops are the primary colour at 0 with the
+/// opacity of `opacity`, the entries of the `colors` list, opaque, in the order of their places,
+/// and `color2` at 100000 with the opacity of `o:opacity2`.
+///
+/// The primary colour is `color`, else the shape's `fillcolor`, else white. Of `color` the section
+/// says "This attribute overrides the shape's fillcolor", and of `colors`, "The primary color,
+/// specified either by the fillcolor attribute of the shape element (§19.1.2.19) or the color
+/// attribute of the fill element (§19.1.2.5), is used at the 0% endpoint." `color2` is white when
+/// absent, the section's default. A colour that cannot be read makes a stop with no colour, a list
+/// entry with no place from 0 to 100% is left out, and an `angle`, `focus` or opacity that cannot
+/// be read counts as absent.
+#[must_use = "this only returns the value"]
+pub fn gradient<X>(shape: &TypedShape<'_, X>) -> Option<VmlGradient>
+where
+    X: UserData,
+{
+    let kind = shape
+        .fill_attribute(|fill| fill.r#type.as_ref())?
+        .spelling(ConformanceClass::Transitional);
+    let radial = if kind.eq_ignore_ascii_case("gradientRadial") {
+        true
+    } else if kind.eq_ignore_ascii_case("gradient") {
+        false
+    } else {
+        return None;
+    };
+    let end = |written: Option<&str>, opacity_text: Option<&str>, place: u32| {
+        let stated_opacity = match opacity(opacity_text) {
+            Stated::Value(value) => value,
+            Stated::Unstated => OPAQUE,
+        };
+        let rgba = color(written.unwrap_or("white"))
+            .map(|found| Rgba::new(found.red, found.green, found.blue, stated_opacity));
+        GradientStop::new(rgba, Some(place))
+    };
+    let primary = shape
+        .fill_attribute(|fill| fill.color.as_deref())
+        .or_else(|| shape.shape().fillcolor.as_deref())
+        .or_else(|| shape.shapetype()?.fillcolor.as_deref());
+    let mut stops = vec![end(
+        primary,
+        shape.fill_attribute(|fill| fill.opacity.as_deref()),
+        0,
+    )];
+    if let Some(list) = shape.fill_attribute(|fill| fill.colors.as_deref()) {
+        stops.extend(listed_stops(list));
+    }
+    stops.push(end(
+        shape.fill_attribute(|fill| fill.color2.as_deref()),
+        shape.fill_attribute(|fill| fill.opacity2.as_deref()),
+        GRADIENT_END,
+    ));
+    Some(VmlGradient {
+        angle: shape
+            .fill_attribute(|fill| fill.angle.as_deref())
+            .and_then(gradient_angle)
+            .unwrap_or_default(),
+        focus: shape
+            .fill_attribute(|fill| fill.focus.as_deref())
+            .and_then(gradient_focus)
+            .unwrap_or_default(),
+        radial,
+        stops,
+    })
+}
+
+/// A gradient's `angle`, an `xsd:decimal` of degrees, in 60000ths of a degree, worked out to the
+/// nearest ten-thousandth of a degree.
+fn gradient_angle(text: &str) -> Option<i64> {
+    i64::try_from(signed_scaled(text, 4)?.checked_mul(6)?).ok()
+}
+
+/// A gradient's `focus` in whole percent, with or without its `%`, to the nearest; `None` past
+/// "the range 100% to -100%".
+fn gradient_focus(text: &str) -> Option<i32> {
+    let percent = i32::try_from(signed_scaled(text.strip_suffix('%').unwrap_or(text), 0)?).ok()?;
+    (-100..=100).contains(&percent).then_some(percent)
+}
+
 /// `numerator` / `denominator` to the nearest whole number, an exact half up, as section 19.1.2.4
 /// requires of `product`; `None` for a denominator of 0.
 fn half_up(numerator: i128, denominator: i128) -> Option<i128> {
@@ -865,6 +1126,27 @@ fn layered_toggle<C, const N: usize>(
     toggle(attribute, child)
 }
 
+/// The stops of a `colors` list, opaque, in the order of their places: "comma-separated
+/// percentage-color pairs" (section 19.1.2.5). A place is a percent, a fraction of one, or 65536ths
+/// with a trailing `f`, as an opacity is; an entry with no place from 0 to 100% is left out.
+fn listed_stops(text: &str) -> Vec<GradientStop> {
+    let mut stops: Vec<GradientStop> = text
+        .split(',')
+        .filter_map(|entry| {
+            let trimmed = entry.trim();
+            let (place, written) = trimmed
+                .split_once(char::is_whitespace)
+                .unwrap_or((trimmed, ""));
+            let position = u32::try_from(opacity_thousandths(place)?)
+                .ok()
+                .filter(|&found| found <= GRADIENT_END)?;
+            Some(GradientStop::new(color(written), Some(position)))
+        })
+        .collect();
+    stops.sort_by_key(|stop| stop.position);
+    stops
+}
+
 /// The VML `miterlimit` of `v:stroke` in thousandths of the line's thickness, an `xsd:decimal`;
 /// absent, "Default is 8" (Part 4, section 19.1.2.21); `Unstated` when the text is no decimal.
 #[must_use = "this only returns the value"]
@@ -872,6 +1154,17 @@ pub fn miter_limit(text: Option<&str>) -> Stated<i64> {
     text.map_or(Stated::Value(8000), |written| {
         stated(signed_thousandths(written))
     })
+}
+
+/// The value `table` gives the name `text`, in any letter case.
+fn named<T>(table: &[(&str, T)], text: &str) -> Option<T>
+where
+    T: Copy,
+{
+    table
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case(text))
+        .map(|&(_, value)| value)
 }
 
 /// `from` moved by `x` and `y` units.
@@ -1076,6 +1369,21 @@ fn path_steps(text: &str) -> Option<Vec<Step>> {
     Some(steps)
 }
 
+/// The dashes of a pattern of 1s and 0s, each digit one line width; a run of 1s with no 0 after
+/// it is an unbroken line.
+fn pattern_stops(pattern: &str) -> Vec<DashStop> {
+    let widths = |run: &[u8]| -> u32 { run.iter().map(|_| LINE_WIDTH).sum() };
+    let runs: Vec<&[u8]> = pattern
+        .as_bytes()
+        .chunk_by(|left, right| left == right)
+        .collect();
+    let (pairs, _) = runs.as_chunks::<2>();
+    pairs
+        .iter()
+        .map(|&[dash, space]| DashStop::new(widths(dash), widths(space)))
+        .collect()
+}
+
 /// The place of the coordinate `x`, `y`.
 const fn place(x: i128, y: i128) -> Place {
     (x * SCALE, y * SCALE)
@@ -1140,6 +1448,22 @@ fn scaled(text: &str, places: usize) -> Option<i128> {
         .get(places)
         .is_some_and(|&byte| byte >= b'5');
     number.checked_add(i128::from(round_up))
+}
+
+/// The dashes of a series of numbers, each a number of line widths, read in pairs of a dash and its
+/// space, an odd last number disregarded; `None` when a number cannot be read.
+fn series_stops(text: &str) -> Option<Vec<DashStop>> {
+    let lengths = text
+        .split_whitespace()
+        .map(|number| u32::try_from(scaled(number, 5)?).ok())
+        .collect::<Option<Vec<_>>>()?;
+    let (pairs, _) = lengths.as_chunks::<2>();
+    Some(
+        pairs
+            .iter()
+            .map(|&[dash, space]| DashStop::new(dash, space))
+            .collect(),
+    )
 }
 
 /// The first `v:formulas` of a `v:shape`.
@@ -1272,14 +1596,19 @@ where
     })
 }
 
-/// The `xsd:decimal` `text`, signed, in thousandths, to the nearest whole number.
-fn signed_thousandths(text: &str) -> Option<i64> {
+/// The `xsd:decimal` `text`, signed, times ten to `places`, to the nearest whole number.
+fn signed_scaled(text: &str, places: usize) -> Option<i128> {
     let (negative, digits) = text.strip_prefix('-').map_or_else(
         || (false, text.strip_prefix('+').unwrap_or(text)),
         |rest| (true, rest),
     );
-    let magnitude = scaled(digits, 3)?;
-    i64::try_from(if negative { -magnitude } else { magnitude }).ok()
+    let magnitude = scaled(digits, places)?;
+    Some(if negative { -magnitude } else { magnitude })
+}
+
+/// The `xsd:decimal` `text`, signed, in thousandths, to the nearest whole number.
+fn signed_thousandths(text: &str) -> Option<i64> {
+    i64::try_from(signed_scaled(text, 3)?).ok()
 }
 
 /// `Value` of what was read, `Unstated` when nothing was.
