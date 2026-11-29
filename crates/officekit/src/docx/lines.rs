@@ -831,3 +831,17 @@ pub(super) fn universal_twentieths(text: &str, unit: MeasureUnit) -> Option<i64>
     };
     scaled(text.get(..text.len().checked_sub(2)?)?, per_unit, below)
 }
+
+/// A universal measure (section 22.9.2.15) in English Metric Units: 914400 an inch, 12700 a point,
+/// 152400 a pica, 360000 a centimeter and 36000 a millimeter.
+pub(super) fn universal_emu(text: &str, unit: MeasureUnit) -> Option<i64> {
+    let per_unit = match unit {
+        MeasureUnit::Centimeters => 360_000,
+        MeasureUnit::Inches => 914_400,
+        MeasureUnit::Millimeters => 36_000,
+        MeasureUnit::Picas => 152_400,
+        MeasureUnit::Points => 12_700,
+        _ => return None,
+    };
+    scaled(text.get(..text.len().checked_sub(2)?)?, per_unit, 1)
+}

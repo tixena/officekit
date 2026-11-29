@@ -1,5 +1,6 @@
 //! The `.docx` file type, and hand-written operations over the generated `WordprocessingML` types.
 
+pub mod anchor;
 pub mod chart;
 pub mod effective;
 pub mod field;
