@@ -18,7 +18,7 @@ use officekit_markup::spreadsheet::{
 
 use super::{
     AlignmentProperties, CellFormat, CellFormats, CellLook, FillProperties, FontProperties,
-    LineProperties, PatternProperties,
+    LineProperties, PatternProperties, pattern_cells,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
@@ -34,6 +34,27 @@ macro_rules! edge {
         Some(Box::new(line))
     }};
 }
+
+/// Every value of `ST_PatternType` but `none` and `solid`, in the order of section 18.18.55.
+const EVERY_PATTERN: [PatternTypeMember; 17] = [
+    PatternTypeMember::DarkDown,
+    PatternTypeMember::DarkGray,
+    PatternTypeMember::DarkGrid,
+    PatternTypeMember::DarkHorizontal,
+    PatternTypeMember::DarkTrellis,
+    PatternTypeMember::DarkUp,
+    PatternTypeMember::DarkVertical,
+    PatternTypeMember::Gray0625,
+    PatternTypeMember::Gray125,
+    PatternTypeMember::LightDown,
+    PatternTypeMember::LightGray,
+    PatternTypeMember::LightGrid,
+    PatternTypeMember::LightHorizontal,
+    PatternTypeMember::LightTrellis,
+    PatternTypeMember::LightUp,
+    PatternTypeMember::LightVertical,
+    PatternTypeMember::MediumGray,
+];
 
 /// A font that states only its name.
 fn font_named(name: &str) -> Font {
@@ -783,4 +804,87 @@ fn a_differential_past_the_end_of_dxfs_or_in_a_workbook_with_none_is_none() {
     let none = CellFormats::new(Some(&styles(vec![entry("0", "0", "0", "0")])));
     assert!(none.differential(0).is_none());
     assert!(CellFormats::default().differential(0).is_none());
+}
+
+/// The cells of the pattern `member`, taken from the value a fill's `patternType` keeps.
+fn cells_of(member: PatternTypeMember) -> [u8; 8] {
+    pattern_cells(PatternType::from(member).value().unwrap()).unwrap()
+}
+
+/// How many of the 64 cells of `member` are in the pattern's own colour.
+fn set_cells(member: PatternTypeMember) -> u32 {
+    cells_of(member).iter().map(|row| row.count_ones()).sum()
+}
+
+#[test]
+fn every_pattern_of_a_cell_fill_has_its_cells() {
+    for member in EVERY_PATTERN {
+        assert!(pattern_cells(member).is_some(), "{member}");
+    }
+}
+
+#[test]
+fn none_solid_and_a_value_that_is_no_member_have_no_cells() {
+    assert_eq!(pattern_cells(PatternTypeMember::None), None);
+    assert_eq!(pattern_cells(PatternTypeMember::Solid), None);
+    let unknown = PatternType::from("zigzag".to_owned());
+    assert_eq!(unknown.value().ok().and_then(pattern_cells), None);
+}
+
+#[test]
+fn the_horizontal_patterns_are_whole_rows_and_the_vertical_ones_whole_columns() {
+    assert_eq!(
+        cells_of(PatternTypeMember::DarkHorizontal),
+        [0xFF, 0xFF, 0, 0, 0xFF, 0xFF, 0, 0]
+    );
+    assert_eq!(
+        cells_of(PatternTypeMember::LightHorizontal),
+        [0xFF, 0, 0, 0, 0xFF, 0, 0, 0]
+    );
+    assert_eq!(cells_of(PatternTypeMember::DarkVertical), [0b0011_0011; 8]);
+    assert_eq!(cells_of(PatternTypeMember::LightVertical), [0b0010_0010; 8]);
+}
+
+#[test]
+fn each_up_pattern_is_its_down_one_mirrored_left_to_right() {
+    for (up, down) in [
+        (PatternTypeMember::DarkUp, PatternTypeMember::DarkDown),
+        (PatternTypeMember::LightUp, PatternTypeMember::LightDown),
+    ] {
+        assert_eq!(cells_of(up), cells_of(down).map(u8::reverse_bits), "{up}");
+    }
+}
+
+#[test]
+fn each_light_pattern_has_fewer_set_cells_than_its_dark_one() {
+    for (light, dark) in [
+        (PatternTypeMember::LightDown, PatternTypeMember::DarkDown),
+        (PatternTypeMember::LightGray, PatternTypeMember::DarkGray),
+        (PatternTypeMember::LightGrid, PatternTypeMember::DarkGrid),
+        (
+            PatternTypeMember::LightHorizontal,
+            PatternTypeMember::DarkHorizontal,
+        ),
+        (
+            PatternTypeMember::LightTrellis,
+            PatternTypeMember::DarkTrellis,
+        ),
+        (PatternTypeMember::LightUp, PatternTypeMember::DarkUp),
+        (
+            PatternTypeMember::LightVertical,
+            PatternTypeMember::DarkVertical,
+        ),
+    ] {
+        assert!(set_cells(light) < set_cells(dark), "{light}");
+    }
+}
+
+#[test]
+fn the_grey_patterns_have_the_shares_their_names_give() {
+    // 12.5 and 6.25 percent of 64 cells, and the greys in the order of their names.
+    assert_eq!(set_cells(PatternTypeMember::Gray125), 8);
+    assert_eq!(set_cells(PatternTypeMember::Gray0625), 4);
+    assert_eq!(set_cells(PatternTypeMember::DarkGray), 48);
+    assert_eq!(set_cells(PatternTypeMember::MediumGray), 32);
+    assert_eq!(set_cells(PatternTypeMember::LightGray), 16);
 }

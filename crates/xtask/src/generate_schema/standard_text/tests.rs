@@ -1,6 +1,6 @@
 use super::{
-    Paper, PaperUnit, builtin_number_formats, element_headings, indexed_colors, language_ids,
-    paper_sizes, part_definitions, part_summary, preset_colors, preset_patterns,
+    Paper, PaperUnit, builtin_number_formats, cell_patterns, element_headings, indexed_colors,
+    language_ids, paper_sizes, part_definitions, part_summary, preset_colors, preset_patterns,
     relationship_sections, shading_patterns, simple_type_headings, transitional_parts,
     transitional_relationships,
 };
@@ -354,6 +354,31 @@ fn the_shading_patterns_are_the_rows_of_their_section_with_their_titles() {
         ]
         .map(|(name, title)| (name.to_owned(), title.to_owned()))
     );
+}
+
+#[test]
+fn the_cell_patterns_are_the_rows_of_their_section_across_a_page_break() {
+    let text = concat!(
+        "18.18.55   ST_PatternType (Pattern Type) ...................................... 2470\n",
+        "18.18.54 ST_ParameterType (Parameter Type)\n",
+        "cell (Parameter From Cell)                                    Get the parameter value from a cell on each refresh.\n",
+        "18.18.55 ST_PatternType (Pattern Type)\n",
+        "Indicates the style of fill pattern being used for a cell format.\n",
+        "The examples below use yellow background and black foreground colors.\n",
+        "                   Enumeration Value                                                  Description\n",
+        "darkDown (Dark Down)                                          The fill style is 'dark down'.\n",
+        "                                                              [Example:\n",
+        "\n\n2470\n",
+        "\u{c}                                                         18. SpreadsheetML Reference Material\n",
+        "                                      end example]\n",
+        "gray0625 (Gray 0.0625)                The fill style is grayscale of 0.0625 (1/16) value.\n",
+        "solid (Solid)                                                The fill style is solid. When solid is specified, the\n",
+        "                                                             foreground color (fgColor) is the only color rendered,\n",
+        "[Note: The W3C XML Schema definition of this simple type’s content model (ST_PatternType) is located in §A.2.\n",
+        "18.18.56 ST_PhoneticAlignment (Phonetic Alignment Types)\n",
+        "center (Center Alignment)                                    Center alignment.\n",
+    );
+    assert_eq!(cell_patterns(text), ["darkDown", "gray0625", "solid"]);
 }
 
 fn paper(code: u32, width: (&str, PaperUnit), height: (&str, PaperUnit)) -> Paper {

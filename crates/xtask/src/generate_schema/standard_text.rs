@@ -844,6 +844,31 @@ pub fn indexed_colors(text: &str) -> Vec<(u32, u32)> {
         .collect()
 }
 
+/// Each value section 18.18.55 of Part 1 lists for `ST_PatternType`, in the text's order: the row
+/// `darkDown (Dark Down)   The fill style is 'dark down'.` gives `darkDown`.
+#[must_use = "this only returns the value"]
+pub fn cell_patterns(text: &str) -> Vec<String> {
+    let lines = lines(text);
+    let Some(start) = lines
+        .iter()
+        .position(|line| heading(line, true).is_some_and(|found| found.local == "ST_PatternType"))
+    else {
+        return Vec::new();
+    };
+    lines[start + 1..]
+        .iter()
+        .take_while(|line| heading(line, true).is_none())
+        .filter_map(|line| {
+            let (name, rest) = line.trim().split_once(' ')?;
+            let named = name.starts_with(|first: char| first.is_ascii_lowercase())
+                && name.bytes().all(|byte| byte.is_ascii_alphanumeric());
+            let title = rest.strip_prefix('(')?.split_once(')')?.0;
+            let titled = title.starts_with(|first: char| first.is_ascii_uppercase());
+            (named && titled).then(|| name.to_owned())
+        })
+        .collect()
+}
+
 /// The counts the generator reports over the two texts, on one line.
 #[must_use = "this only returns the value"]
 pub fn summary(part_1: &str, part_4: &str) -> String {

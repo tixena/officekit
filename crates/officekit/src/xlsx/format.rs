@@ -2,7 +2,8 @@
 //!
 //! The cell format its index names, with the font, the fill, the border and the number format
 //! that entry names (ECMA-376 Part 1, sections 18.3.1.4, 18.3.1.13, 18.3.1.73, 18.8.45 and 18.8.30),
-//! and that format as one look a differential format is laid over (sections 18.8.14 and 18.8.15).
+//! that format as one look a differential format is laid over (sections 18.8.14 and 18.8.15), and
+//! the cells of a cell fill's pattern (section 18.18.55).
 //!
 //! ```
 //! use officekit::parts::kinds::SpreadsheetKind;
@@ -26,6 +27,7 @@
 //! ```
 
 mod builtin;
+mod patterns;
 #[cfg(test)]
 mod tests;
 
@@ -41,6 +43,7 @@ use officekit_xml::values::parse::boolean;
 
 use crate::xlsx::color::SheetColor;
 use builtin::BUILTIN_FORMATS;
+use patterns::CELL_PATTERNS;
 
 /// The line the edge element `$edge`, an `Option<Box<_>>` of a border, states; nothing when the
 /// border has no such element.
@@ -695,6 +698,22 @@ pub struct PatternProperties<'styles> {
     pub foreground: Option<SheetColor<'styles>>,
     /// `patternType`.
     pub pattern_type: Option<PatternTypeMember>,
+}
+
+/// The 8 rows of 8 cells of the cell fill pattern `pattern`, from the top (ECMA-376 Part 1, section
+/// 18.18.55); `None` for `none` and `solid`, which have no pattern.
+///
+/// In each row bit 7 is the leftmost cell. A set bit is a cell in the pattern's own colour,
+/// `fgColor`, and a clear bit a cell in the colour behind it, `bgColor`: "For solid cell fills (no
+/// pattern), fgColor is used. For cell fills with patterns specified, then the cell fill color is
+/// specified by the bgColor element" (section 18.8.32), and the section's pictures, which "use
+/// yellow background and black foreground colors", draw the pattern's lines black.
+#[must_use = "this only returns the value"]
+pub fn pattern_cells(pattern: PatternTypeMember) -> Option<[u8; 8]> {
+    let index = CELL_PATTERNS
+        .binary_search_by_key(&pattern.as_str(), |&(name, _)| name)
+        .ok()?;
+    CELL_PATTERNS.get(index).map(|&(_, cells)| cells)
 }
 
 /// The item of `list` at `id`; `None` for no id and for an id past the list.

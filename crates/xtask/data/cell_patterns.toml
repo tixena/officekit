@@ -1,0 +1,218 @@
+# The cells of each pattern of a cell fill, `patternFill`, read from its picture in ECMA-376 Part 1,
+# section 18.18.55. The generator writes them to `crates/officekit/src/xlsx/format/patterns.rs`,
+# and stops when a value the section lists, but `none` and `solid`, has no pattern here or a
+# pattern here is no value the section lists.
+#
+# Each `[name]` is a value of `ST_PatternType`, in the section's order, and its `rows` are the
+# pattern's 8 rows from the top, each 8 cells from the left: `#` a cell in the foreground colour,
+# `fgColor`, which the pictures draw black, and `.` a cell in the background colour, `bgColor`,
+# which they draw yellow: "The examples below use yellow background and black foreground colors."
+#
+# A picture is a cell of a worksheet whose fill also covers the gridlines on its four sides, each
+# gridline one cell wide; the rows are the tile that starts at the first cell inside the top and
+# left gridlines. The section draws no picture for lightVertical: its rows are the two columns
+# that the picture of lightGrid draws whole, the third and the seventh.
+
+[darkDown]
+rows = [
+    "..##..##",
+    "#..##..#",
+    "##..##..",
+    ".##..##.",
+    "..##..##",
+    "#..##..#",
+    "##..##..",
+    ".##..##.",
+]
+
+[darkGray]
+rows = [
+    "#.###.##",
+    "###.###.",
+    "#.###.##",
+    "###.###.",
+    "#.###.##",
+    "###.###.",
+    "#.###.##",
+    "###.###.",
+]
+
+[darkGrid]
+rows = [
+    ".##..##.",
+    "#..##..#",
+    "#..##..#",
+    ".##..##.",
+    ".##..##.",
+    "#..##..#",
+    "#..##..#",
+    ".##..##.",
+]
+
+[darkHorizontal]
+rows = [
+    "########",
+    "########",
+    "........",
+    "........",
+    "########",
+    "########",
+    "........",
+    "........",
+]
+
+[darkTrellis]
+rows = [
+    "########",
+    "#..##..#",
+    "########",
+    ".##..##.",
+    "########",
+    "#..##..#",
+    "########",
+    ".##..##.",
+]
+
+[darkUp]
+rows = [
+    "##..##..",
+    "#..##..#",
+    "..##..##",
+    ".##..##.",
+    "##..##..",
+    "#..##..#",
+    "..##..##",
+    ".##..##.",
+]
+
+[darkVertical]
+rows = [
+    "..##..##",
+    "..##..##",
+    "..##..##",
+    "..##..##",
+    "..##..##",
+    "..##..##",
+    "..##..##",
+    "..##..##",
+]
+
+[gray0625]
+rows = [
+    "......#.",
+    "........",
+    "..#.....",
+    "........",
+    "......#.",
+    "........",
+    "..#.....",
+    "........",
+]
+
+[gray125]
+rows = [
+    "..#...#.",
+    "........",
+    "#...#...",
+    "........",
+    "..#...#.",
+    "........",
+    "#...#...",
+    "........",
+]
+
+[lightDown]
+rows = [
+    "..#...#.",
+    "...#...#",
+    "#...#...",
+    ".#...#..",
+    "..#...#.",
+    "...#...#",
+    "#...#...",
+    ".#...#..",
+]
+
+[lightGray]
+rows = [
+    "..#...#.",
+    "#...#...",
+    "..#...#.",
+    "#...#...",
+    "..#...#.",
+    "#...#...",
+    "..#...#.",
+    "#...#...",
+]
+
+[lightGrid]
+rows = [
+    "########",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+    "########",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+]
+
+[lightHorizontal]
+rows = [
+    "########",
+    "........",
+    "........",
+    "........",
+    "########",
+    "........",
+    "........",
+    "........",
+]
+
+[lightTrellis]
+rows = [
+    "..#...#.",
+    ".#.#.#.#",
+    "#...#...",
+    ".#.#.#.#",
+    "..#...#.",
+    ".#.#.#.#",
+    "#...#...",
+    ".#.#.#.#",
+]
+
+[lightUp]
+rows = [
+    ".#...#..",
+    "#...#...",
+    "...#...#",
+    "..#...#.",
+    ".#...#..",
+    "#...#...",
+    "...#...#",
+    "..#...#.",
+]
+
+[lightVertical]
+rows = [
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+    "..#...#.",
+]
+
+[mediumGray]
+rows = [
+    "#.#.#.#.",
+    ".#.#.#.#",
+    "#.#.#.#.",
+    ".#.#.#.#",
+    "#.#.#.#.",
+    ".#.#.#.#",
+    "#.#.#.#.",
+    ".#.#.#.#",
+]
