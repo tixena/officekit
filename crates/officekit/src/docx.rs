@@ -8,6 +8,7 @@ pub mod fonts;
 mod header_footer;
 pub mod image;
 pub mod lines;
+pub mod math;
 mod merge;
 pub mod notes;
 pub mod numbering;
