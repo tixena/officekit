@@ -247,7 +247,7 @@ fn the_style_of_a_chart_space_is_its_c14_style_less_100_or_its_style() {
     let mut microsoft = office_drawing_2007_8_2_chart::Style::default();
     microsoft.val = Some(Box::from("134"));
     let mut space = ChartSpace::default();
-    assert_eq!(style_of(&space), ABSENT);
+    assert_eq!(style_of(&space), None);
     space.style = Some(Box::new(style));
     assert_eq!(style_of(&space), Some(2));
     space.c14_style = Some(Box::new(microsoft));
@@ -257,4 +257,15 @@ fn the_style_of_a_chart_space_is_its_c14_style_less_100_or_its_style() {
     outside.val = Some(Box::from("34"));
     space.c14_style = Some(Box::new(outside));
     assert_eq!(style_of(&space), Some(2));
+}
+
+#[test]
+fn a_chart_with_no_style_takes_style_2() {
+    assert_eq!(ABSENT, Some(2));
+    let space = ChartSpace::default();
+    let taken = style_of(&space).or(ABSENT).unwrap();
+    assert_eq!(
+        look(taken, Element::Axis, Place::NONE),
+        look(2, Element::Axis, Place::NONE)
+    );
 }

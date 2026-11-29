@@ -17,9 +17,10 @@ use officekit_markup::drawing::StSchemeColorValMember;
 
 /// The style of a chart space that states none.
 ///
-/// The standard does not say which style a chart with no `c:style` takes, so a caller decides. It
-/// is set when the style a renderer gives such a chart has been measured.
-pub const ABSENT: Option<u8> = None;
+/// The standard does not say which style a chart space with no `c:style` takes; a renderer draws
+/// such a chart as style 2, measured with Aspose.Cells 24.6.0 (a chart with no `c:style` drawn the
+/// same as one with `c:style` 2, and unlike styles 1 and 10).
+pub const ABSENT: Option<u8> = Some(2);
 
 /// The font size in points of a chart that states none: "If the chart does not have a font size
 /// set, then the default font size is 10".
@@ -377,6 +378,8 @@ pub fn shade_tint(place: Place) -> i32 {
 
 /// The chart style of `space` as the standard numbers it, 1 to 48: from `c14:style` where it has
 /// one of 101 to 148, else from `c:style`. `None` when neither gives a style.
+///
+/// A caller takes `style_of(space).or(ABSENT)`.
 ///
 /// [MS-ODRAWXML] section 2.7.3.5: where `c14:style` is present, `c:style` "MUST exist, SHOULD be
 /// ignored, and MUST have a val attribute equal to the val attribute of this element minus 100";
