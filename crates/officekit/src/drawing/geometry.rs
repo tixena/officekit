@@ -1,9 +1,13 @@
 //! The outline of a shape: a preset or a custom geometry as paths in a frame (ECMA-376 Part 1,
 //! sections 20.1.9.4, 20.1.9.11, 20.1.9.15, 20.1.9.18 and 20.1.9.22).
+//!
+//! The guide paths of a preset text warp, and where a warp's steps put a point between two of
+//! them (section 20.1.9.19).
 
 mod presets;
 #[cfg(test)]
 mod tests;
+mod text_warps;
 
 use alloc::borrow::Cow;
 use alloc::collections::BTreeMap;
@@ -15,6 +19,17 @@ use officekit_markup::drawing::{
 use officekit_xml::conformance::ConformanceClass;
 
 use presets::PRESETS;
+use text_warps::TEXT_WARPS;
+
+/// The most pieces a cut of a curve has, whatever a finer cut would change.
+const FINEST_CUT: i128 = 1 << 16;
+
+/// The pieces of a curve's first cut: enough that a curve which turns back across its chord is
+/// not measured as the chord.
+const FIRST_CUT: i128 = 8;
+
+/// The millionths that make a whole share of `between`.
+const MILLION: u32 = 1_000_000;
 
 /// The share that stands for 1 in a sine, a cosine or a tangent.
 pub(crate) const ONE: i128 = 1 << 60;
@@ -169,11 +184,48 @@ pub struct TextRectangle {
     pub top: i64,
 }
 
-/// A preset name the standard's definitions do not hold (section 20.1.9.18).
+/// The guide paths of a preset text warp in a frame (section 20.1.9.19).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct TextWarp {
+    /// Each `path` of the warp, in the definition's order: its steps, their points in the frame's
+    /// units.
+    pub paths: Vec<Vec<PathCommand>>,
+}
+
+/// A preset name the standard's definitions do not hold: a preset shape's (section 20.1.9.18) or
+/// a preset text warp's (section 20.1.9.19).
 #[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 #[error("the standard defines no preset shape named {0}")]
 #[non_exhaustive]
 pub struct UnknownPreset(pub String);
+
+/// The place `share` millionths of the way along the length of `path`, as guide's values; `None`
+/// for a path with no step that draws, or a value that does not fit.
+fn along(path: &[PathCommand], share: i128) -> Option<Place> {
+    let pieces = pieces(path)?;
+    let lengths = pieces
+        .iter()
+        .map(|&[from, to]| distance(from, to))
+        .collect::<Option<Vec<i128>>>()?;
+    let total = lengths
+        .iter()
+        .try_fold(0_i128, |sum, length| sum.checked_add(*length))?;
+    let mut left = divide(total.checked_mul(share)?, i128::from(MILLION))?;
+    for (&[from, to], &length) in pieces.iter().zip(&lengths) {
+        if left <= length {
+            if length == 0 {
+                return Some(from);
+            }
+            return Some((
+                partway(from.0, to.0, left, length)?,
+                partway(from.1, to.1, left, length)?,
+            ));
+        }
+        left -= length;
+    }
+    pieces.last().map(|&[_, to]| to)
+}
 
 /// The angle whose tangent is `y` / `x`, by the signs of both (`at2`, section 20.1.9.11), as a
 /// guide's value in 60000ths of a degree above minus half a turn and up to half a turn; 0 when
@@ -240,6 +292,34 @@ fn arc(pen: Place, radii: (i128, i128), start: i128, swing: i128) -> Option<(Vec
     );
     let curves = ellipse_arc(centre, radii, begin, end)?;
     Some((curves, ellipse_point(centre, radii, end)?))
+}
+
+/// Where the steps of section 20.1.9.19 put a point of unwarped text between the guide paths
+/// `top` and `bottom` of a text warp.
+///
+/// The point is `across` millionths of the way along the length of each path, then `down`
+/// millionths of the way on the straight line from the point on `top` to the point on `bottom`.
+/// `across` is 0 at the left of the unwarped text's rectangle and 1,000,000 at its right, `down`
+/// 0 at its top and 1,000,000 at its bottom; a share past 1,000,000 is held at 1,000,000. A
+/// path's length is the sum of its straight pieces and of its curves, each curve cut into pieces
+/// until a finer cut changes its length by less than one unit of the frame. `None` for a path
+/// with no step that draws, or a value that does not fit.
+#[must_use = "this only returns the value"]
+pub fn between(
+    top: &[PathCommand],
+    bottom: &[PathCommand],
+    across: u32,
+    down: u32,
+) -> Option<Point> {
+    let whole = i128::from(MILLION);
+    let along_each = i128::from(across.min(MILLION));
+    let upper = along(top, along_each)?;
+    let lower = along(bottom, along_each)?;
+    let below = i128::from(down.min(MILLION));
+    Some(Point {
+        x: unit(partway(upper.0, lower.0, below, whole)?),
+        y: unit(partway(upper.1, lower.1, below, whole)?),
+    })
 }
 
 /// The outline of the custom geometry `geometry`, an `a:custGeom` (section 20.1.9.8), in a frame
@@ -309,6 +389,41 @@ pub fn custom(geometry: &CustomGeometry, width: i64, height: i64) -> Outline {
         rect,
     };
     outline(&definition, &[], width, height)
+}
+
+/// The places that cut the quadratic or cubic curve `curve`, its start, control points and end,
+/// into pieces at equal steps of its parameter: first [`FIRST_CUT`] pieces, then each cut twice as
+/// fine as the one before, until a finer cut changes the length by less than one unit or the cut
+/// has [`FINEST_CUT`] pieces. `None` when a value does not fit.
+fn cut(curve: &[Place]) -> Option<Vec<Place>> {
+    let mut count = FIRST_CUT;
+    let mut places = (0..=count)
+        .map(|index| on_curve(curve, index, count))
+        .collect::<Option<Vec<Place>>>()?;
+    let mut length = polyline_length(&places)?;
+    while count < FINEST_CUT {
+        count *= 2;
+        let mut finer = Vec::with_capacity(places.len() * 2);
+        finer.extend(places.first());
+        for (index, &place) in (1..).step_by(2).zip(places.iter().skip(1)) {
+            finer.push(on_curve(curve, index, count)?);
+            finer.push(place);
+        }
+        let finer_length = polyline_length(&finer)?;
+        let changed = (finer_length - length).abs();
+        places = finer;
+        length = finer_length;
+        if changed < SCALE {
+            break;
+        }
+    }
+    Some(places)
+}
+
+/// The length of the straight line from `from` to `to`, as a guide's value; `None` when it does
+/// not fit.
+fn distance(from: Place, to: Place) -> Option<i128> {
+    modulus([to.0.checked_sub(from.0)?, to.1.checked_sub(from.1)?, 0])
 }
 
 /// `numerator / denominator` rounded to the nearest whole number, a half away from zero; `None`
@@ -538,6 +653,37 @@ fn named(guides: &[ShapeGuide]) -> Vec<(&str, &str)> {
         .collect()
 }
 
+/// The place `index` / `count` of the way along the parameter of the quadratic or cubic curve
+/// `curve`, its start, control points and end, as guide's values: its Bernstein terms summed over
+/// one denominator and divided once. `None` when a value does not fit.
+fn on_curve(curve: &[Place], index: i128, count: i128) -> Option<Place> {
+    let rest = count - index;
+    let (weights, whole) = if curve.len() == 3 {
+        (
+            [rest * rest, 2 * rest * index, index * index, 0],
+            count * count,
+        )
+    } else {
+        (
+            [
+                rest * rest * rest,
+                3 * rest * rest * index,
+                3 * rest * index * index,
+                index * index * index,
+            ],
+            count * count * count,
+        )
+    };
+    let mut sum: Place = (0, 0);
+    for (&(x, y), weight) in curve.iter().zip(weights) {
+        sum = (
+            sum.0.checked_add(x.checked_mul(weight)?)?,
+            sum.1.checked_add(y.checked_mul(weight)?)?,
+        );
+    }
+    Some((divide(sum.0, whole)?, divide(sum.1, whole)?))
+}
+
 /// The outline of `definition` in a frame of `width` by `height`, each adjust value replaced by
 /// the last of `own` of the same name.
 fn outline(definition: &Preset<'_>, own: &[(&str, &str)], width: i64, height: i64) -> Outline {
@@ -679,10 +825,58 @@ pub(crate) fn parameter(ray: i128, (w_r, h_r): (i128, i128)) -> Option<i128> {
     Some(own + divide(ray - own, TURN)? * TURN)
 }
 
+/// The value `share` / `whole` of the way from `from` to `to`, rounded; `None` for a `whole` of 0
+/// or a value that does not fit.
+fn partway(from: i128, to: i128, share: i128, whole: i128) -> Option<i128> {
+    from.checked_add(divide(to.checked_sub(from)?.checked_mul(share)?, whole)?)
+}
+
+/// The straight pieces of `path`, the ends of each as guide's values: each line and each close as
+/// it is, each curve as [`cut`] cuts it. The pen starts at the frame's top left corner, as in an
+/// outline. `None` when a value does not fit.
+fn pieces(path: &[PathCommand]) -> Option<Vec<[Place; 2]>> {
+    let parts = |point: Point| (i128::from(point.x) * SCALE, i128::from(point.y) * SCALE);
+    let mut pieces = Vec::new();
+    let mut pen = (0, 0);
+    let mut start = (0, 0);
+    for command in path {
+        let drawn = match *command {
+            PathCommand::Close => vec![pen, start],
+            PathCommand::CubicTo {
+                control_1,
+                control_2,
+                end,
+            } => cut(&[pen, parts(control_1), parts(control_2), parts(end)])?,
+            PathCommand::LineTo(to) => vec![pen, parts(to)],
+            PathCommand::MoveTo(to) => {
+                start = parts(to);
+                vec![start]
+            }
+            PathCommand::QuadTo { control, end } => cut(&[pen, parts(control), parts(end)])?,
+        };
+        pieces.extend(
+            drawn
+                .windows(2)
+                .filter_map(|pair| <[Place; 2]>::try_from(pair).ok()),
+        );
+        pen = drawn.last().copied().unwrap_or(pen);
+    }
+    Some(pieces)
+}
+
 /// The `x` and `y` of a typed point, each empty when absent.
 fn place(point: Option<&ShapePathPoint>) -> [Cow<'_, str>; 2] {
     point.map_or([Cow::Borrowed(""), Cow::Borrowed("")], |found| {
         [text(found.x.as_ref()), text(found.y.as_ref())]
+    })
+}
+
+/// The sum of the lengths of the straight lines from each of `places` to the next, as a guide's
+/// value; `None` when it does not fit.
+fn polyline_length(places: &[Place]) -> Option<i128> {
+    places.windows(2).try_fold(0_i128, |sum, pair| match *pair {
+        [from, to] => sum.checked_add(distance(from, to)?),
+        _ => Some(sum),
     })
 }
 
@@ -841,6 +1035,33 @@ where
     T: Spelling,
 {
     value.map_or(Cow::Borrowed(""), spelled)
+}
+
+/// The guide paths of the text warp `name` in a frame of `width` by `height` (section 20.1.9.19).
+///
+/// `adjust`, the warp's own `a:avLst`, replaces the definition's adjust values of the same name.
+///
+/// # Errors
+///
+/// [`UnknownPreset`] for a name `presetTextWarpDefinitions.xml` does not define.
+pub fn text_warp(
+    name: &str,
+    adjust: Option<&ListOfShapeAdjustValues>,
+    width: i64,
+    height: i64,
+) -> Result<TextWarp, UnknownPreset> {
+    let own = adjust.map_or_else(Vec::new, |list| named(&list.shape_guide));
+    let definition = TEXT_WARPS
+        .binary_search_by(|candidate| candidate.name.cmp(name))
+        .ok()
+        .and_then(|index| TEXT_WARPS.get(index))
+        .ok_or_else(|| UnknownPreset(name.to_owned()))?;
+    let paths = outline(definition, &own, width, height)
+        .paths
+        .into_iter()
+        .map(|path| path.commands)
+        .collect();
+    Ok(TextWarp { paths })
 }
 
 /// `outline` turned top to bottom in a frame `height` high: every y replaced by `height - y`.

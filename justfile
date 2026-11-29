@@ -174,11 +174,14 @@ inputs:
         [ -s $ecma/$part.txt ] || pdftotext -layout $ecma/$part.pdf $ecma/$part.txt
     done
 
-    # The preset shape definitions, from the DrawingML geometries zip inside Part 1.
-    if [ ! -s $ecma/geometries/presetShapeDefinitions.xml ]; then
-        unzip -p $ecma/part1.zip OfficeOpenXML-DrawingMLGeometries.zip > "$work/geometries.zip"
-        unzip -p "$work/geometries.zip" presetShapeDefinitions.xml > $ecma/geometries/presetShapeDefinitions.xml
-    fi
+    # The preset shape and text warp definitions, from the DrawingML geometries zip inside Part 1.
+    for definitions in presetShapeDefinitions presetTextWarpDefinitions; do
+        if [ ! -s $ecma/geometries/$definitions.xml ]; then
+            [ -s "$work/geometries.zip" ] \
+                || unzip -p $ecma/part1.zip OfficeOpenXML-DrawingMLGeometries.zip > "$work/geometries.zip"
+            unzip -p "$work/geometries.zip" $definitions.xml > $ecma/geometries/$definitions.xml
+        fi
+    done
 
     # The schemas: Strict from Part 1, Transitional from Part 4, OPC from Part 2.
     schemas() { # schemas <part zip> <inner zip> <destination folder>

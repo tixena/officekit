@@ -6,9 +6,10 @@ use officekit_markup::drawing::{
 };
 
 use super::presets::PRESETS;
+use super::text_warps::TEXT_WARPS;
 use super::{
-    ONE, Outline, OutlinePath, PathCommand, PathFill, Point, SCALE, TURN, TextRectangle,
-    UnknownPreset, angle, custom, preset, sine_cosine, square_root,
+    ONE, Outline, OutlinePath, PathCommand, PathFill, Point, SCALE, TURN, TextRectangle, TextWarp,
+    UnknownPreset, angle, between, custom, preset, sine_cosine, square_root, text_warp,
 };
 
 /// A 60000th of a degree as a guide's value.
@@ -16,6 +17,55 @@ const DEGREE: i128 = 60_000 * SCALE;
 
 /// How far a sine or a cosine may be from the true value: 2^-54.
 const SHARE_ERROR: i128 = ONE >> 54;
+/// The width of the frame the text warps are tried in.
+const WARP_WIDTH: i64 = 2_000_000;
+
+/// The height of the frame the text warps are tried in.
+const WARP_HEIGHT: i64 = 1_000_000;
+
+/// The names `presetTextWarpDefinitions.xml` defines, sorted.
+const TEXT_WARP_NAMES: [&str; 40] = [
+    "textArchDown",
+    "textArchDownPour",
+    "textArchUp",
+    "textArchUpPour",
+    "textButton",
+    "textButtonPour",
+    "textCanDown",
+    "textCanUp",
+    "textCascadeDown",
+    "textCascadeUp",
+    "textChevron",
+    "textChevronInverted",
+    "textCircle",
+    "textCirclePour",
+    "textCurveDown",
+    "textCurveUp",
+    "textDeflate",
+    "textDeflateBottom",
+    "textDeflateInflate",
+    "textDeflateInflateDeflate",
+    "textDeflateTop",
+    "textDoubleWave1",
+    "textFadeDown",
+    "textFadeLeft",
+    "textFadeRight",
+    "textFadeUp",
+    "textInflate",
+    "textInflateBottom",
+    "textInflateTop",
+    "textPlain",
+    "textRingInside",
+    "textRingOutside",
+    "textSlantDown",
+    "textSlantUp",
+    "textStop",
+    "textTriangle",
+    "textTriangleInverted",
+    "textWave1",
+    "textWave2",
+    "textWave4",
+];
 
 /// The point at `x` and `y`.
 const fn at(x: i64, y: i64) -> Point {
@@ -574,4 +624,261 @@ fn the_square_roots_of_0_1_2_and_10_to_the_18() {
     assert_eq!(square_root(-4), 0);
     // sqrt 2 as a guide's value: 1.41421356 units are 92681.9 parts.
     assert_eq!(square_root(2 * SCALE * SCALE), 92_681);
+}
+
+/// Where each step of `commands` ends.
+fn ends(commands: &[PathCommand]) -> Vec<Point> {
+    commands
+        .iter()
+        .filter_map(|command| step_points(*command).last().copied())
+        .collect()
+}
+
+/// The points of one step: a curve's control points, then where the step ends.
+fn step_points(command: PathCommand) -> Vec<Point> {
+    match command {
+        PathCommand::CubicTo {
+            control_1,
+            control_2,
+            end,
+        } => vec![control_1, control_2, end],
+        PathCommand::LineTo(to) | PathCommand::MoveTo(to) => vec![to],
+        PathCommand::QuadTo { control, end } => vec![control, end],
+        PathCommand::Close => Vec::new(),
+    }
+}
+
+/// A path of one line from `from` to `to`.
+const fn line(from: Point, to: Point) -> [PathCommand; 2] {
+    [PathCommand::MoveTo(from), PathCommand::LineTo(to)]
+}
+
+/// The adjust values of `guides`, as an `a:avLst` of a text warp.
+fn warp_adjust(guides: Vec<ShapeGuide>) -> ListOfShapeAdjustValues {
+    let mut list = ListOfShapeAdjustValues::default();
+    list.shape_guide = guides;
+    list
+}
+
+/// Every point of a text warp's paths.
+fn warp_points(warp: &TextWarp) -> Vec<Point> {
+    warp.paths
+        .iter()
+        .flatten()
+        .flat_map(|command| step_points(*command))
+        .collect()
+}
+
+#[test]
+fn the_text_warp_table_holds_the_40_names_of_the_file_sorted() {
+    let names: Vec<&str> = TEXT_WARPS.iter().map(|found| found.name).collect();
+    assert_eq!(names, TEXT_WARP_NAMES);
+}
+
+#[test]
+fn every_text_warp_gives_paths_that_each_start_with_a_move() {
+    for name in TEXT_WARP_NAMES {
+        let warp = text_warp(name, None, WARP_WIDTH, WARP_HEIGHT).unwrap();
+        assert!(!warp.paths.is_empty(), "{name} has no path");
+        for path in &warp.paths {
+            assert!(
+                matches!(path.first(), Some(PathCommand::MoveTo(_))),
+                "{name} has the path {path:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn arch_down_starts_at_the_left_end_of_the_frames_ellipse() {
+    // adj is 0, so adval is 0 and v1 is 10,800,000; nv1 is not above 0, so stAng is v1, half a
+    // turn. w2, v1 and w1 are above 0, so c0 is d1, adval - stAng, and stAng above 0 makes it
+    // swAng: minus half a turn. wt2 is wd2 sin 180 degrees, 0, and ht2 is hd2 cos 180 degrees, -hd2;
+    // so dx2, cat2 wd2 ht2 wt2, is wd2 ht2 / |ht2|, -wd2, and dy2, sat2 hd2 ht2 wt2, is 0. The path
+    // moves to (hc - wd2, vc) and swings back half a turn through the bottom of the ellipse of
+    // radii wd2 and hd2 to its right end, in two curves.
+    let warp = text_warp("textArchDown", None, WARP_WIDTH, WARP_HEIGHT).unwrap();
+    assert_eq!(warp.paths.len(), 1);
+    assert_eq!(letters(&warp.paths[0]), "MCC");
+    assert_eq!(
+        ends(&warp.paths[0]),
+        [
+            at(WARP_WIDTH / 2 - WARP_WIDTH / 2, WARP_HEIGHT / 2),
+            at(WARP_WIDTH / 2, WARP_HEIGHT / 2 + WARP_HEIGHT / 2),
+            at(WARP_WIDTH / 2 + WARP_WIDTH / 2, WARP_HEIGHT / 2),
+        ]
+    );
+}
+
+#[test]
+fn plain_is_the_frames_top_edge_and_its_bottom_edge() {
+    // adj is 50,000, so a is 50,000, mid is w / 2 and midDir, mid - hc, is 0. dx is dl2, twice
+    // mid - l: w. xr is l + dx, w, and xl is r - dx, 0. midDir is not above 0, so tlx is xl, trx
+    // is r, blx is l and brx is xr.
+    let warp = text_warp("textPlain", None, WARP_WIDTH, WARP_HEIGHT).unwrap();
+    assert_eq!(
+        warp.paths,
+        [
+            line(at(0, 0), at(WARP_WIDTH, 0)).to_vec(),
+            line(at(0, WARP_HEIGHT), at(WARP_WIDTH, WARP_HEIGHT)).to_vec(),
+        ]
+    );
+}
+
+#[test]
+fn the_warps_own_adjust_value_replaces_the_definitions() {
+    // adj 60,000: mid is 6/10 of w and midDir is above 0, so dx is dr2, twice r - mid: 8/10 of w.
+    // tlx is l, trx is xr, l + dx, blx is xl, r - dx, and brx is r.
+    let own = warp_adjust(vec![guide("adj", "val 60000")]);
+    let warp = text_warp("textPlain", Some(&own), WARP_WIDTH, WARP_HEIGHT).unwrap();
+    assert_ne!(
+        warp,
+        text_warp("textPlain", None, WARP_WIDTH, WARP_HEIGHT).unwrap()
+    );
+    assert_eq!(
+        warp.paths,
+        [
+            line(at(0, 0), at(WARP_WIDTH * 8 / 10, 0)).to_vec(),
+            line(
+                at(WARP_WIDTH * 2 / 10, WARP_HEIGHT),
+                at(WARP_WIDTH, WARP_HEIGHT)
+            )
+            .to_vec(),
+        ]
+    );
+}
+
+#[test]
+fn an_unknown_text_warp_is_an_error() {
+    for name in ["textNoShape", "textNothing"] {
+        assert_eq!(
+            text_warp(name, None, WARP_WIDTH, WARP_HEIGHT),
+            Err(UnknownPreset(name.to_owned()))
+        );
+    }
+}
+
+#[test]
+fn a_wave_in_a_frame_twice_as_wide_has_every_x_twice_as_large() {
+    let narrow = warp_points(&text_warp("textWave1", None, WARP_WIDTH, WARP_HEIGHT).unwrap());
+    let wide = warp_points(&text_warp("textWave1", None, 2 * WARP_WIDTH, WARP_HEIGHT).unwrap());
+    assert_eq!(narrow.len(), wide.len());
+    for (left, right) in narrow.iter().zip(&wide) {
+        assert!(
+            (right.x - 2 * left.x).abs() <= 1 && right.y == left.y,
+            "{left:?} and {right:?}"
+        );
+    }
+}
+
+#[test]
+fn between_two_level_lines_is_a_share_of_the_way_down() {
+    let top = line(at(0, 0), at(1000, 0));
+    let bottom = line(at(0, 400), at(1000, 400));
+    assert_eq!(
+        between(&top, &bottom, 500_000, 250_000),
+        Some(at(1000 / 2, 400 / 4))
+    );
+}
+
+#[test]
+fn between_paths_of_different_lengths_measures_each_along_its_own() {
+    // A quarter of the way along the bottom line, which runs from 200 to 800.
+    let top = line(at(0, 0), at(1000, 0));
+    let bottom = line(at(200, 400), at(800, 400));
+    assert_eq!(
+        between(&top, &bottom, 250_000, 1_000_000),
+        Some(at(200 + (800 - 200) / 4, 400))
+    );
+}
+
+#[test]
+fn halfway_along_a_quarter_circle_is_at_45_degrees() {
+    // The quarter circle of radius 1000 about the origin as one cubic curve, its handles 4/3
+    // tan(22.5 degrees) of the radius long: 552. Its point at 45 degrees is 1000 / sqrt 2 along
+    // each axis.
+    let top = [
+        PathCommand::MoveTo(at(1000, 0)),
+        PathCommand::CubicTo {
+            control_1: at(1000, 552),
+            control_2: at(552, 1000),
+            end: at(0, 1000),
+        },
+    ];
+    let bottom = line(at(0, 0), at(1000, 0));
+    let found = between(&top, &bottom, 500_000, 0).unwrap();
+    let diagonal = i64::try_from(square_root(1000 * 1000 / 2)).unwrap();
+    assert!(
+        (found.x - diagonal).abs() <= 2 && (found.y - diagonal).abs() <= 2,
+        "{found:?}"
+    );
+}
+
+#[test]
+fn between_holds_a_share_past_the_whole_at_the_whole() {
+    let top = line(at(0, 0), at(1000, 0));
+    let bottom = line(at(0, 400), at(1000, 400));
+    assert_eq!(
+        between(&top, &bottom, 3_000_000, 2_000_000),
+        Some(at(1000, 400))
+    );
+}
+
+#[test]
+fn between_a_path_that_draws_nothing_is_none() {
+    let drawn = line(at(0, 0), at(1000, 0));
+    assert_eq!(
+        between(&[PathCommand::MoveTo(at(5, 5))], &drawn, 0, 0),
+        None
+    );
+    assert_eq!(between(&drawn, &[], 0, 0), None);
+}
+
+#[test]
+fn a_close_draws_back_to_where_the_path_moved_to() {
+    // 2000 long: 1000 out and 1000 back; three quarters of it is halfway back.
+    let out_and_back = [
+        PathCommand::MoveTo(at(0, 0)),
+        PathCommand::LineTo(at(1000, 0)),
+        PathCommand::Close,
+    ];
+    assert_eq!(
+        between(&out_and_back, &out_and_back, 750_000, 0),
+        Some(at(1000 / 2, 0))
+    );
+}
+
+#[test]
+fn a_straight_curve_is_measured_as_its_line() {
+    let quadratic = [
+        PathCommand::MoveTo(at(0, 0)),
+        PathCommand::QuadTo {
+            control: at(500, 0),
+            end: at(1000, 0),
+        },
+    ];
+    let cubic = [
+        PathCommand::MoveTo(at(0, 400)),
+        PathCommand::CubicTo {
+            control_1: at(1000 / 3, 400),
+            control_2: at(2000 / 3, 400),
+            end: at(1000, 400),
+        },
+    ];
+    for down in [0, 1_000_000] {
+        let found = between(&quadratic, &cubic, 300_000, down).unwrap();
+        assert!(
+            (found.x - 1000 * 3 / 10).abs() <= 1 && found.y == 400 * i64::from(down / 1_000_000),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+fn between_the_plain_warps_paths_is_the_place_in_the_frame() {
+    let warp = text_warp("textPlain", None, WARP_WIDTH, WARP_HEIGHT).unwrap();
+    assert_eq!(
+        between(&warp.paths[0], &warp.paths[1], 250_000, 500_000),
+        Some(at(WARP_WIDTH / 4, WARP_HEIGHT / 2))
+    );
 }

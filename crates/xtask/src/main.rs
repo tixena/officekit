@@ -11,10 +11,10 @@
 //!   validation tables, the semantic constraint table, the typed tree, the
 //!   conformance classes' impls and tables, and the tables of preset colours,
 //!   paper sizes, built-in number formats, indexed colours, preset shapes,
-//!   the zeros of the decimal digit families, the number formats in the
-//!   run's language, the likely subtags, the case mappings of a language,
-//!   the default formatting of a chart's elements under each chart style and
-//!   the cells of each preset pattern of a pattern fill.
+//!   preset text warps, the zeros of the decimal digit families, the number
+//!   formats in the run's language, the likely subtags, the case mappings of
+//!   a language, the default formatting of a chart's elements under each
+//!   chart style and the cells of each preset pattern of a pattern fill.
 //! - `schema-counts` -- read the schema sets under `inputs/` into the schema
 //!   model and print its counts and the comparison of the two classes.
 //! - `parity` -- print every error of the given kinds that the parity
@@ -367,11 +367,17 @@ fn tables(out: &mut dyn Write, system: &RealSystem, inputs: &Inputs) -> Result<(
         "wrote {}: {indexed} indexed colours",
         indexed_colors::PATH
     )?;
-    let shapes = geometry::emit(system, inputs, Path::new(geometry::PRESETS_PATH))?;
+    let shapes = geometry::emit(system, inputs, geometry::Table::Shapes)?;
     writeln!(
         out,
         "wrote {}: {shapes} preset shapes",
         geometry::PRESETS_PATH
+    )?;
+    let warps = geometry::emit(system, inputs, geometry::Table::TextWarps)?;
+    writeln!(
+        out,
+        "wrote {}: {warps} preset text warps",
+        geometry::TEXT_WARPS_PATH
     )?;
     let families = digits::emit(system, inputs)?;
     writeln!(

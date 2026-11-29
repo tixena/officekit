@@ -1,8 +1,10 @@
-//! The preset shapes: ECMA-376 Part 1's `presetShapeDefinitions.xml`, written as the table
-//! `crates/officekit/src/drawing/geometry/presets.rs`.
+//! The preset shapes and the preset text warps of ECMA-376 Part 1, each written as a table.
+//!
+//! `presetShapeDefinitions.xml` is written as `crates/officekit/src/drawing/geometry/presets.rs`,
+//! and `presetTextWarpDefinitions.xml` as `crates/officekit/src/drawing/geometry/text_warps.rs`.
 
 use core::slice;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use officekit_xml::element::Element;
@@ -19,7 +21,7 @@ use crate::generate_schema::inputs::Inputs;
 #[cfg(test)]
 mod tests;
 
-/// The number of definitions the file holds; `upDownArrow` has two, alike.
+/// The number of definitions `presetShapeDefinitions.xml` holds; `upDownArrow` has two, alike.
 pub const COUNT: usize = 187;
 
 /// The 17 formulas of section 20.1.9.11.
@@ -28,8 +30,14 @@ const FORMULAS: [&str; 17] = [
     "sqrt", "tan", "val",
 ];
 
-/// Where the table is written, from the workspace root.
+/// Where the table of preset shapes is written, from the workspace root.
 pub const PRESETS_PATH: &str = "crates/officekit/src/drawing/geometry/presets.rs";
+
+/// The number of definitions `presetTextWarpDefinitions.xml` holds.
+pub const TEXT_WARP_COUNT: usize = 40;
+
+/// Where the table of preset text warps is written, from the workspace root.
+pub const TEXT_WARPS_PATH: &str = "crates/officekit/src/drawing/geometry/text_warps.rs";
 
 /// One step of a path, each value as the file writes it.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -81,50 +89,115 @@ pub struct PresetPath {
     pub w: Option<String>,
 }
 
-/// Read the presets, write the table to `out`, and give the number written.
+/// One of the two files of definitions, each written as a table of its own.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Table {
+    /// `presetShapeDefinitions.xml`, section 20.1.10.56, written as `PRESETS`.
+    Shapes,
+    /// `presetTextWarpDefinitions.xml`, section 20.1.10.76, written as `TEXT_WARPS`.
+    TextWarps,
+}
+
+impl Table {
+    /// The number of definitions the file holds.
+    #[must_use = "this only returns the value"]
+    pub const fn count(self) -> usize {
+        match self {
+            Self::Shapes => COUNT,
+            Self::TextWarps => TEXT_WARP_COUNT,
+        }
+    }
+
+    /// Where the file is under `inputs/`.
+    #[must_use = "this only returns the value"]
+    pub const fn input(self, inputs: &Inputs) -> &PathBuf {
+        match self {
+            Self::Shapes => &inputs.preset_shapes,
+            Self::TextWarps => &inputs.preset_text_warps,
+        }
+    }
+
+    /// Where the table is written, from the workspace root.
+    #[must_use = "this only returns the value"]
+    pub const fn path(self) -> &'static str {
+        match self {
+            Self::Shapes => PRESETS_PATH,
+            Self::TextWarps => TEXT_WARPS_PATH,
+        }
+    }
+
+    /// The file's name, what it defines, the section of `ST_ShapeType` or `ST_TextShapeType`
+    /// that lists the names, and the table's name.
+    const fn words(self) -> [&'static str; 4] {
+        match self {
+            Self::Shapes => [
+                "presetShapeDefinitions.xml",
+                "preset shapes",
+                "20.1.10.56",
+                "PRESETS",
+            ],
+            Self::TextWarps => [
+                "presetTextWarpDefinitions.xml",
+                "preset text warps",
+                "20.1.10.76",
+                "TEXT_WARPS",
+            ],
+        }
+    }
+}
+
+/// Read the definitions of `table`, write the table to [`Table::path`], and give the number
+/// written.
 ///
 /// # Errors
 ///
 /// An input that cannot be read, a file [`read`] refuses, or an output that cannot be written.
-pub fn emit<S>(system: &S, inputs: &Inputs, out: &Path) -> Result<usize>
+pub fn emit<S>(system: &S, inputs: &Inputs, table: Table) -> Result<usize>
 where
     S: System + ?Sized,
 {
-    let (bytes, _) = ready_now(system.read(&inputs.preset_shapes))
-        .with_context(|| format!("cannot read {}", inputs.preset_shapes.display()))?;
-    let presets = read(&bytes).with_context(|| format!("in {}", inputs.preset_shapes.display()))?;
+    let input = table.input(inputs);
+    let (bytes, _) = ready_now(system.read(input))
+        .with_context(|| format!("cannot read {}", input.display()))?;
+    let presets = read(&bytes, table).with_context(|| format!("in {}", input.display()))?;
     let header = namespaces::header(
         inputs.checksums(),
         inputs.tools(),
-        slice::from_ref(&inputs.preset_shapes),
+        slice::from_ref(input),
         &[],
     )?;
+    let out = Path::new(table.path());
     if let Some(parent) = out.parent() {
         ready_now(system.create_dir_all(parent))
             .with_context(|| format!("cannot create {}", parent.display()))?;
     }
-    ready_now(system.write(out, render(&header, &presets).as_bytes(), Condition::None))
-        .with_context(|| format!("cannot write {}", out.display()))?;
+    ready_now(system.write(
+        out,
+        render(&header, table, &presets).as_bytes(),
+        Condition::None,
+    ))
+    .with_context(|| format!("cannot write {}", out.display()))?;
     Ok(presets.len())
 }
 
-/// The presets of `presetShapeDefinitions.xml`, sorted by name, a name defined twice alike
-/// once.
+/// The definitions of `table`'s file, sorted by name, a name defined twice alike once.
 ///
 /// # Errors
 ///
 /// Bytes that are not XML, a formula that is none of the 17, a child or a path command the
-/// generator does not know, a count of definitions other than [`COUNT`], or a name defined twice
-/// differently.
-pub fn read(bytes: &[u8]) -> Result<Vec<Preset>> {
+/// generator does not know, a count of definitions other than [`Table::count`], or a name defined
+/// twice differently.
+pub fn read(bytes: &[u8], table: Table) -> Result<Vec<Preset>> {
     let document = parse(bytes).context("not XML")?;
     let mut presets = document
         .root
         .child_elements()
         .map(preset)
         .collect::<Result<Vec<Preset>>>()?;
-    if presets.len() != COUNT {
-        bail!("{} presets, not {COUNT}", presets.len());
+    let count = table.count();
+    if presets.len() != count {
+        bail!("{} presets, not {count}", presets.len());
     }
     presets.sort_by(|left, right| left.name.cmp(&right.name));
     for pair in presets.windows(2) {
@@ -139,15 +212,15 @@ pub fn read(bytes: &[u8]) -> Result<Vec<Preset>> {
     Ok(presets)
 }
 
-/// The table's text: `header`, then the presets.
+/// The text of `table`: `header`, then the presets.
 #[must_use = "this only returns the value"]
-pub fn render(header: &str, presets: &[Preset]) -> String {
+pub fn render(header: &str, table: Table, presets: &[Preset]) -> String {
+    let [file, kind, section, name] = table.words();
     let mut out = format!(
-        "{header}\n//! The preset shapes of ECMA-376 Part 1's `presetShapeDefinitions.xml`, \
-         section 20.1.10.56.\n\nuse super::{{Command, Preset, PresetPath}};\n\n\
-         /// The {count} preset shapes the standard's `presetShapeDefinitions.xml` defines, sorted by \
-         name.\n\
-         pub(super) static PRESETS: [Preset<'static>; {count}] = [\n",
+        "{header}\n//! The {kind} of ECMA-376 Part 1's `{file}`, section {section}.\n\n\
+         use super::{{Command, Preset, PresetPath}};\n\n\
+         /// The {count} {kind} the standard's `{file}` defines, sorted by name.\n\
+         pub(super) static {name}: [Preset<'static>; {count}] = [\n",
         count = presets.len(),
     );
     for found in presets {
