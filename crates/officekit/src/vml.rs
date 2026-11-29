@@ -392,7 +392,9 @@ impl Inputs<'_> {
     }
 
     /// The value of a name section 19.1.2.4 lists, in any case, as the standard's own examples
-    /// write `pixelWidth`. The outline has no device and no frame: a pixel and an EMU are each one
+    /// write `pixelWidth`, and of `lineDrawn`, which the list does not hold but the standard's
+    /// own shapetype `_x0000_t75` writes: it says whether the line is drawn, as `hasstroke` does,
+    /// so it is `hasstroke`'s value. The outline has no device and no frame: a pixel and an EMU are each one
     /// unit of the coordinate space, a line is one pixel wide, and a half rounds down.
     fn name(&self, written: &str) -> Option<i64> {
         let half = |length: i64| length.div_euclid(2);
@@ -403,7 +405,7 @@ impl Inputs<'_> {
             "emuwidth" | "pixelwidth" | "width" => self.size.x,
             "emuwidth2" => half(self.size.x),
             "hasfill" => i64::from(self.filled),
-            "hasstroke" => i64::from(self.stroked),
+            "hasstroke" | "linedrawn" => i64::from(self.stroked),
             "pixellinewidth" => 1,
             "xcenter" => self.origin.x + half(self.size.x),
             "xlimo" => limo()?.x,
@@ -916,9 +918,11 @@ fn operation(name: &str, [value, first, second]: [i128; 3]) -> Option<i128> {
 /// when it states no path, or its path, a formula, `coordsize`, `coordorigin` or `adj` cannot be
 /// read or worked out.
 ///
-/// The path is the shape's `path`, else the `v` of its first `v:path`, else its shapetype's
-/// `path`, else the `v` of the shapetype's first `v:path`: section 19.1.2.20 puts the shape's
-/// attributes over its shapetype's, and section 19.1.2.14 gives no order between `path` and `v`.
+/// The path is the `v` of the shape's first `v:path`, else the shape's `path`, else the `v` of
+/// the shapetype's first `v:path`, else its `path`: section 19.1.2.20 puts the shape's attributes
+/// over its shapetype's, and sections 19.1.2.14 and 19.1.2.19 give no order between `path` and
+/// `v`, so Microsoft's VML reference decides: "If a shape contains the Path element, the path
+/// commands of the Path element take precedence over the shape attribute value."
 /// `coordsize`, `coordorigin` and `v:formulas` are the shape's, else its shapetype's; each adjust
 /// value is the shape's, else its shapetype's, else 0.
 #[must_use = "this only returns the value"]
@@ -930,12 +934,11 @@ where
     let template = shape.shapetype();
     let own_path = shape_path(own);
     let template_path = template.and_then(shapetype_path);
-    let text = own
-        .path
-        .as_deref()
-        .or_else(|| own_path?.v.as_deref())
-        .or_else(|| template?.path.as_deref())
-        .or_else(|| template_path?.v.as_deref())?;
+    let text = own_path
+        .and_then(|path| path.v.as_deref())
+        .or(own.path.as_deref())
+        .or_else(|| template_path?.v.as_deref())
+        .or_else(|| template?.path.as_deref())?;
     let steps = path_steps(text)?;
     let size = own
         .coordsize

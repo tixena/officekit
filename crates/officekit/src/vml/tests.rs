@@ -769,33 +769,100 @@ fn each_adjust_value_is_the_shapes_else_the_shapetypes_else_zero() {
 }
 
 #[test]
-fn the_path_is_the_shapes_attribute_then_its_path_element_then_the_shapetypes() {
+fn the_path_is_the_shapes_path_element_then_its_attribute_then_the_shapetypes_the_same_way() {
     let mut template = ShapeTemplate::default();
     template.id = Some(Box::from("t"));
-    template.content = vec![ShapeElementContent::from(path_element(Some("m4,4e"), None))];
-    let element_only = [template.clone()];
     let mut own = ShapeDefinition::default();
     own.r#type = Some(Box::from("#t"));
     let first_move = |shape: &ShapeDefinition, templates: &[ShapeTemplate]| {
         outline(&TypedShape::new(shape, templates)).unwrap().paths[0].commands[0]
     };
+
+    template.content = vec![ShapeElementContent::from(path_element(Some("m4,4e"), None))];
     assert_eq!(
-        first_move(&own, &element_only),
+        first_move(&own, &[template.clone()]),
         PathCommand::MoveTo(at(4, 4))
     );
 
     template.path = Some(Box::from("m3,3e"));
     let types = [template];
-    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(3, 3)));
+    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(4, 4)));
+
+    own.path = Some(Box::from("m1,1e"));
+    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(1, 1)));
 
     own.content = vec![ShapeDefinitionContent::from(path_element(
         Some("m2,2e"),
         None,
     ))];
     assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(2, 2)));
+}
 
-    own.path = Some(Box::from("m1,1e"));
-    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(1, 1)));
+#[test]
+fn a_path_element_without_v_leaves_the_path_attribute_of_its_own_element() {
+    let mut own = drawn_shape(Some("m1,1e"), None, None, &[]);
+    own.content = vec![ShapeDefinitionContent::from(path_element(None, None))];
+    assert_eq!(
+        alone(&own).unwrap().paths[0].commands[0],
+        PathCommand::MoveTo(at(1, 1))
+    );
+}
+
+#[test]
+fn a_picture_shapetype_works_out_its_line_width_from_whether_the_line_is_drawn() {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("_x0000_t75"));
+    template.coordsize = Some(Box::from("21600,21600"));
+    template.path = Some(Box::from("m@4@5l@4@11@9@11@9@5xe"));
+    template.filled = Some(truth("f"));
+    template.stroked = Some(truth("f"));
+    template.content = vec![
+        ShapeElementContent::from(stroke(None)),
+        ShapeElementContent::from(formula_list(&[
+            "if lineDrawn pixelLineWidth 0",
+            "sum @0 1 0",
+            "sum 0 0 @1",
+            "prod @2 1 2",
+            "prod @3 21600 pixelWidth",
+            "prod @3 21600 pixelHeight",
+            "sum @0 0 1",
+            "prod @6 1 2",
+            "prod @7 21600 pixelWidth",
+            "sum @8 21600 0",
+            "prod @7 21600 pixelHeight",
+            "sum @10 21600 0",
+        ])),
+        ShapeElementContent::from(path_element(None, None)),
+    ];
+    let types = [template];
+    let mut own = ShapeDefinition::default();
+    own.r#type = Some(Box::from("#_x0000_t75"));
+
+    let rectangle_of = |drawn: i64| {
+        let third = (-(drawn + 1) + 1).div_euclid(2);
+        let seventh = (drawn - 1 + 1).div_euclid(2);
+        let (low, high) = (third, seventh + 21_600);
+        plain(vec![
+            PathCommand::MoveTo(at(low, low)),
+            PathCommand::LineTo(at(low, high)),
+            PathCommand::LineTo(at(high, high)),
+            PathCommand::LineTo(at(high, low)),
+            PathCommand::Close,
+        ])
+    };
+
+    own.stroked = Some(truth("t"));
+    assert_eq!(
+        outline(&TypedShape::new(&own, &types)).unwrap().paths,
+        [rectangle_of(1)]
+    );
+
+    own.stroked = Some(truth("f"));
+    own.content = vec![ShapeDefinitionContent::from(stroke(Some("f")))];
+    assert_eq!(
+        outline(&TypedShape::new(&own, &types)).unwrap().paths,
+        [rectangle_of(0)]
+    );
 }
 
 #[test]
@@ -957,6 +1024,8 @@ fn a_formula_names_width_height_and_the_other_names_in_any_case() {
         ("val ycenter", 0),
         ("val hasfill", 0),
         ("val hasstroke", 1),
+        ("val lineDrawn", 1),
+        ("val LINEDRAWN", 1),
         ("val pixelWidth", 201),
         ("val PIXELHEIGHT", 100),
         ("val pixelLineWidth", 1),
@@ -972,14 +1041,7 @@ fn a_formula_names_width_height_and_the_other_names_in_any_case() {
     for ((equation, expected), found) in cases.iter().zip(values) {
         assert_eq!(found, *expected, "{equation}");
     }
-    for unread in [
-        "val lineDrawn",
-        "val #8",
-        "sum 1 2 3 4",
-        "sum 1,2",
-        "",
-        "add 1 2",
-    ] {
+    for unread in ["val #8", "sum 1 2 3 4", "sum 1,2", "", "add 1 2"] {
         assert_eq!(formulas(&[unread], &inputs), None, "{unread}");
     }
     let unread_limo = Inputs {
