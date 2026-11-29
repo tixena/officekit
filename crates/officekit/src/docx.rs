@@ -7,6 +7,7 @@ mod header_footer;
 pub mod image;
 pub mod lines;
 mod merge;
+pub mod notes;
 pub mod numbering;
 pub mod protection;
 pub mod table;
