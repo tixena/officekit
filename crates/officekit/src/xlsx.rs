@@ -1,6 +1,7 @@
 //! The `.xlsx` file type.
 
 pub mod color;
+pub mod conditional;
 pub mod format;
 pub mod header_footer;
 pub mod number_format;

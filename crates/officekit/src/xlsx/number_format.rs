@@ -36,7 +36,6 @@ mod parse;
 mod tests;
 mod write;
 
-#[cfg(feature = "transitional")]
 pub(crate) use date::{DAY, days_from_civil};
 pub use date::{DateSystem, date_time};
 pub use general::general;
