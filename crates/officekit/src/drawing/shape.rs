@@ -873,13 +873,7 @@ where
 {
     let own = properties.outline();
     let reference = style.and_then(StyleReferences::line_reference);
-    let base = reference.and_then(|line_reference| {
-        formats
-            .scheme?
-            .line_style_list
-            .outline
-            .get(index(line_reference.idx.as_ref())?.checked_sub(1)?)
-    });
+    let base = reference.and_then(|line_reference| line_style(line_reference, formats));
     if own.is_none() && base.is_none() {
         return None;
     }
@@ -893,6 +887,19 @@ where
         formats.colors,
         placeholder,
     ))
+}
+
+/// The line style `reference` names, the 1-based `idx` into the theme's `a:lnStyleLst` (section
+/// 20.1.4.2.19); `None` for 0, past the list's end or with no theme.
+fn line_style<'theme>(
+    reference: &LineReference,
+    formats: Formats<'theme>,
+) -> Option<&'theme Outline> {
+    formats
+        .scheme?
+        .line_style_list
+        .outline
+        .get(index(reference.idx.as_ref())?.checked_sub(1)?)
 }
 
 /// A vector along which the colour of `fill`'s `a:lin` changes in a region `width` by `height`
@@ -1151,7 +1158,7 @@ const fn preset_stops(member: PresetLineDashValueMember) -> &'static [DashStop] 
 
 /// The effects `content` states, with `placeholder` for `phClr`; `None` for a node the schemas do
 /// not declare, which states neither list.
-fn read_effects(
+pub(super) fn read_effects(
     content: &EffectPropertiesContent,
     colors: &ThemeColors,
     placeholder: Option<Rgba>,
@@ -1173,7 +1180,7 @@ fn read_effects(
 
 /// The fill `content` states, with `placeholder` for `phClr`; a node the schemas do not declare
 /// is no fill.
-fn read_fill(
+pub(super) fn read_fill(
     content: &FillPropertiesContent,
     colors: &ThemeColors,
     placeholder: Option<Rgba>,
@@ -1253,7 +1260,10 @@ fn reference_target(reference: &EffectEffectReference) -> Option<EffectReference
 
 /// The effects of the effect style `reference` names, the 1-based `idx` into the theme's
 /// `a:effectStyleLst` (section 20.1.4.2.8); `None` for 0, past the list's end or with no theme.
-fn referenced_effects(reference: &EffectReference, formats: Formats<'_>) -> Option<Vec<Effect>> {
+pub(super) fn referenced_effects(
+    reference: &EffectReference,
+    formats: Formats<'_>,
+) -> Option<Vec<Effect>> {
     let style = formats
         .scheme?
         .effect_style_list
@@ -1265,7 +1275,7 @@ fn referenced_effects(reference: &EffectReference, formats: Formats<'_>) -> Opti
 
 /// The fill style `reference` names: 0 and 1000 none, 1 to 999 a fill style, 1001 and above a
 /// background fill style (section 20.1.4.2.10). `None` too past the list's end or with no theme.
-fn referenced_fill(reference: &FillReference, formats: Formats<'_>) -> Option<Fill> {
+pub(super) fn referenced_fill(reference: &FillReference, formats: Formats<'_>) -> Option<Fill> {
     let scheme = formats.scheme?;
     let style = match index(reference.idx.as_ref())? {
         0 | 1000 => return None,
@@ -1277,6 +1287,19 @@ fn referenced_fill(reference: &FillReference, formats: Formats<'_>) -> Option<Fi
     }?;
     let placeholder = reference_color(reference.content.as_deref(), formats);
     Some(read_fill(style, formats.colors, placeholder))
+}
+
+/// The line style `reference` names, read as [`line`] reads a shape's with the reference's colour
+/// for `phClr`; `None` when it names no line style of the theme.
+pub(super) fn referenced_line(reference: &LineReference, formats: Formats<'_>) -> Option<Line> {
+    let base = line_style(reference, formats)?;
+    let placeholder = reference_color(reference.content.as_deref(), formats);
+    Some(read_line(
+        None,
+        Some(Stated::from(base)),
+        formats.colors,
+        placeholder,
+    ))
 }
 
 /// The effect of an `a:reflection`.
@@ -1337,4 +1360,9 @@ fn stated<'node, T>(
     field: impl Fn(Stated<'node>) -> Option<T>,
 ) -> Option<T> {
     own.and_then(&field).or_else(|| base.and_then(field))
+}
+
+/// The line an `a:ln` states, read as [`line`] reads a shape's own.
+pub(super) fn stated_line(outline: &Outline, colors: &ThemeColors) -> Line {
+    read_line(Some(Stated::from(outline)), None, colors, None)
 }
