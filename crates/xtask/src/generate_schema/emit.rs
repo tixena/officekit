@@ -18,5 +18,6 @@ pub mod preset_colors;
 pub mod preset_patterns;
 pub mod rule_based;
 pub mod semantic;
+pub mod shading_masks;
 pub mod special_casing;
 pub mod validation;

@@ -650,6 +650,37 @@ pub fn preset_patterns(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// Each value section 17.18.78 of Part 1 lists for `ST_Shd`, with its title, in the text's order.
+///
+/// The row `pct12 (12.5% Fill Pattern)` gives `pct12` and `12.5% Fill Pattern`. A title that runs
+/// onto the next line is cut at the end of its first.
+#[must_use = "this only returns the value"]
+pub fn shading_patterns(text: &str) -> Vec<(String, String)> {
+    let lines = lines(text);
+    let Some(start) = lines
+        .iter()
+        .position(|line| heading(line, true).is_some_and(|found| found.local == "ST_Shd"))
+    else {
+        return Vec::new();
+    };
+    lines[start + 1..]
+        .iter()
+        .take_while(|line| heading(line, true).is_none())
+        .filter_map(|line| {
+            let (name, rest) = line.trim().split_once(' ')?;
+            let named = name.starts_with(|first: char| first.is_ascii_lowercase())
+                && name.bytes().all(|byte| byte.is_ascii_alphanumeric());
+            // The row's first column ends where two spaces part it from the description.
+            let column = rest.trim_start().split("  ").next()?;
+            let title = column.strip_prefix('(')?;
+            named.then(|| {
+                let closed = title.strip_suffix(')').unwrap_or(title);
+                (name.to_owned(), closed.to_owned())
+            })
+        })
+        .collect()
+}
+
 /// Each paper section 18.3.1.63 of Part 1 lists under `paperSize` with a size, in the text's
 /// order: the lines `1 = Letter paper (8.5 in. by 11 in.)` and `70 = A6 (105 mm x 148 mm)`.
 #[must_use = "this only returns the value"]

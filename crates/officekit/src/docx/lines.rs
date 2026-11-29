@@ -2,7 +2,11 @@
 //! (ECMA-376 Part 1, sections 17.3.4, 17.3.5 and 17.4.87).
 //!
 //! Which of two cell borders on one edge is displayed: [`conflict`], by section 17.4.66.
+//!
+//! It also gives the mask of a shading pattern and the percent a `pct` pattern's title names
+//! (section 17.18.78).
 
+mod shading_masks;
 #[cfg(test)]
 mod tests;
 
@@ -34,6 +38,7 @@ use officekit_xml::values::MeasureUnit;
 
 use crate::drawing::color::{color, word_shade, word_tint};
 use crate::drawing::scheme::ThemeColors;
+use shading_masks::SHADING_MASKS;
 
 /// One reading of a border for every border element type of the typed tree.
 macro_rules! borders {
@@ -806,6 +811,40 @@ const fn scheme_name(name: ThemeColorMember) -> Option<StSchemeColorValMember> {
         ThemeColorMember::Hyperlink => Some(StSchemeColorValMember::Hlink),
         ThemeColorMember::None | _ => None,
     }
+}
+
+/// The 8 rows of 8 cells of the mask of the shading pattern `pattern`, from the top (section
+/// 17.18.78): the section draws each mask 8 by 8 cells, and "the mask is tiled as necessary".
+///
+/// In each row bit 7 is the leftmost cell; a set bit is a cell in the pattern colour, `w:color`,
+/// and a clear bit one in the background colour, `w:fill`. `None` for a value the section draws
+/// no mask for.
+///
+/// The standard's figure for `reverseDiagStripe` draws one cell of its last row otherwise; the
+/// mask follows the stripe's period of four rows.
+#[must_use = "this only returns the value"]
+pub fn shading_mask(pattern: ShadingPatternsMember) -> Option<[u8; 8]> {
+    shading_row(pattern).map(|&(_, _, mask)| mask)
+}
+
+/// The row of `pattern` in the table of shading masks.
+fn shading_row(
+    pattern: ShadingPatternsMember,
+) -> Option<&'static (&'static str, Option<u16>, [u8; 8])> {
+    let name = pattern.as_str();
+    let index = SHADING_MASKS
+        .binary_search_by_key(&name, |&(text, _, _)| text)
+        .ok()?;
+    SHADING_MASKS.get(index)
+}
+
+/// The percent the title of the `pct` pattern `pattern` names in section 17.18.78, in tenths of a
+/// percent: 125 for `pct12`, titled "12.5% Fill Pattern". `None` for a pattern that is no `pct`
+/// one.
+#[must_use = "this only returns the value"]
+pub fn shading_share(pattern: ShadingPatternsMember) -> Option<u16> {
+    let &(_, share, _) = shading_row(pattern)?;
+    share
 }
 
 /// `Value` of what was read, `Unstated` when nothing was.

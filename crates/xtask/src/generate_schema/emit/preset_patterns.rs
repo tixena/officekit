@@ -44,21 +44,26 @@ pub fn patterns(text: &str) -> Result<Vec<(String, [u8; 8])>> {
     }
     let mut rows = table
         .iter()
-        .map(|(name, pattern)| Ok((name.clone(), cells(name, pattern)?)))
+        .map(|(name, pattern)| Ok((name.clone(), cells(name, pattern, DATA_PATH)?)))
         .collect::<Result<Vec<_>>>()?;
     rows.sort_unstable();
     Ok(rows)
 }
 
-/// The rows of the pattern `name`, each a byte whose bit 7 is its leftmost cell.
-fn cells(name: &str, pattern: &toml::Value) -> Result<[u8; 8]> {
+/// The rows of the pattern `name` of the data at `path`, each a byte whose bit 7 is its leftmost
+/// cell.
+///
+/// # Errors
+///
+/// A pattern whose `rows` are not 8 texts of 8 `#` or `.`.
+pub fn cells(name: &str, pattern: &toml::Value, path: &str) -> Result<[u8; 8]> {
     let rows = pattern
         .get("rows")
         .and_then(toml::Value::as_array)
-        .with_context(|| format!("the pattern {name} of {DATA_PATH} has no `rows`"))?;
+        .with_context(|| format!("the pattern {name} of {path} has no `rows`"))?;
     if rows.len() != SIDE {
         bail!(
-            "the pattern {name} of {DATA_PATH} has {} rows, not 8",
+            "the pattern {name} of {path} has {} rows, not 8",
             rows.len()
         );
     }
@@ -66,16 +71,16 @@ fn cells(name: &str, pattern: &toml::Value) -> Result<[u8; 8]> {
     for (byte, row) in bytes.iter_mut().zip(rows) {
         let text = row
             .as_str()
-            .with_context(|| format!("a row of the pattern {name} of {DATA_PATH} is no text"))?;
+            .with_context(|| format!("a row of the pattern {name} of {path} is no text"))?;
         if text.chars().count() != SIDE {
-            bail!("the row {text:?} of the pattern {name} of {DATA_PATH} is not 8 cells");
+            bail!("the row {text:?} of the pattern {name} of {path} is not 8 cells");
         }
         for cell in text.chars() {
             let set = match cell {
                 '#' => 1,
                 '.' => 0,
                 other => {
-                    bail!("the row {text:?} of the pattern {name} of {DATA_PATH} has {other:?}")
+                    bail!("the row {text:?} of the pattern {name} of {path} has {other:?}")
                 }
             };
             *byte = (*byte << 1_u8) | set;

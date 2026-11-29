@@ -1,7 +1,8 @@
 use super::{
     Paper, PaperUnit, builtin_number_formats, element_headings, indexed_colors, language_ids,
     paper_sizes, part_definitions, part_summary, preset_colors, preset_patterns,
-    relationship_sections, simple_type_headings, transitional_parts, transitional_relationships,
+    relationship_sections, shading_patterns, simple_type_headings, transitional_parts,
+    transitional_relationships,
 };
 
 #[test]
@@ -322,6 +323,37 @@ fn the_preset_patterns_are_the_rows_of_their_section_across_a_page_break() {
         "shdw1 (Top Left Drop Shadow)\n",
     );
     assert_eq!(preset_patterns(text), ["cross", "dashUpDiag", "pct10"]);
+}
+
+#[test]
+fn the_shading_patterns_are_the_rows_of_their_section_with_their_titles() {
+    let text = concat!(
+        " 17.18.78    ST_Shd (Shading Patterns)........................................ 1474\n",
+        "17.18.78 ST_Shd (Shading Patterns)\n",
+        "pattern color should be shown. Each of these possible masks is shown in the enumeration values below. In each\n",
+        "fill attribute), and white has been used as the pattern color (the parent element’s color attribute). When the\n",
+        "   <w:shd w:val=\"pct10\" …/>\n",
+        "                  Enumeration Value                                                Description\n",
+        "clear (No Pattern)                                           Specifies that the following mask shall be applied as\n",
+        "                                                             the shading pattern:\n",
+        "\n\n                                                                                                              1475\n",
+        "\u{c}ECMA-376 Part 1\n",
+        "pct12 (12.5% Fill Pattern)             Specifies that the following mask shall be applied as\n",
+        "thinReverseDiagStripe (Thin Reverse Diagonal Stripe   Specifies that the following mask shall be applied as\n",
+        "Pattern)                                              the shading pattern:\n",
+        "[Note: The W3C XML Schema definition of this simple type’s content model (ST_Shd) is located in §A.1. end\n",
+        "17.18.79 ST_ShortHexNumber (Four Digit Hexadecimal Value)\n",
+        "solid (Solid)                         Specifies a value\n",
+    );
+    assert_eq!(
+        shading_patterns(text),
+        [
+            ("clear", "No Pattern"),
+            ("pct12", "12.5% Fill Pattern"),
+            ("thinReverseDiagStripe", "Thin Reverse Diagonal Stripe"),
+        ]
+        .map(|(name, title)| (name.to_owned(), title.to_owned()))
+    );
 }
 
 fn paper(code: u32, width: (&str, PaperUnit), height: (&str, PaperUnit)) -> Paper {

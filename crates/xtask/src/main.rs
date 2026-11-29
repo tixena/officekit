@@ -14,7 +14,8 @@
 //!   preset text warps, the zeros of the decimal digit families, the number
 //!   formats in the run's language, the likely subtags, the case mappings of
 //!   a language, the default formatting of a chart's elements under each
-//!   chart style and the cells of each preset pattern of a pattern fill.
+//!   chart style, the cells of each preset pattern of a pattern fill and
+//!   the mask of each Word shading pattern.
 //! - `schema-counts` -- read the schema sets under `inputs/` into the schema
 //!   model and print its counts and the comparison of the two classes.
 //! - `parity` -- print every error of the given kinds that the parity
@@ -32,7 +33,8 @@ use xtask::generate_schema::compare;
 use xtask::generate_schema::emit::{
     builtin_number_formats, calendars, chart_styles, classes, date_names, digits, geometry,
     indexed_colors, language_ids, likely_subtags, markup, namespaces, paper_sizes, parts,
-    preset_colors, preset_patterns, rule_based, semantic, special_casing, validation,
+    preset_colors, preset_patterns, rule_based, semantic, shading_masks, special_casing,
+    validation,
 };
 use xtask::generate_schema::inputs::Inputs;
 use xtask::generate_schema::model::{Content, Name, ParticleKind, SchemaSet, SimpleType};
@@ -428,6 +430,12 @@ fn tables(out: &mut dyn Write, system: &RealSystem, inputs: &Inputs) -> Result<(
         out,
         "wrote {}: {presets} preset patterns",
         preset_patterns::PATH
+    )?;
+    let shadings = shading_masks::emit(system, inputs)?;
+    writeln!(
+        out,
+        "wrote {}: {shadings} shading masks",
+        shading_masks::PATH
     )?;
     Ok(())
 }

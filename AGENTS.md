@@ -70,6 +70,7 @@ vml                what ECMA-376 Part 4 writes about VML, for every file type th
   `crates/officekit/src/drawing/geometry/presets.rs`;
   `crates/officekit/src/drawing/geometry/text_warps.rs`;
   `crates/officekit/src/drawing/shape/patterns.rs`;
+  `crates/officekit/src/docx/lines/shading_masks.rs`;
   `crates/officekit/src/docx/numbering/rule_based/locales.rs`;
   `crates/officekit/src/xlsx/size/paper.rs`;
   `crates/officekit/src/xlsx/format/builtin.rs`;

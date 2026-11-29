@@ -21,7 +21,7 @@ use officekit_markup::wordprocessing::{
 
 use super::{
     BorderLine, BorderStyle, Conflicting, HexColor, Rgb, ShadingFill, Stated, TableLength,
-    ThemeChange, ThemeReference, Winner, WordColor, conflict,
+    ThemeChange, ThemeReference, Winner, WordColor, conflict, shading_mask, shading_share,
 };
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
 
@@ -45,6 +45,75 @@ macro_rules! measurement {
         measurement
     }};
 }
+
+/// The 38 values of `ST_Shd`, in the order of section 17.18.78.
+const EVERY_SHADING: [ShadingPatternsMember; 38] = [
+    ShadingPatternsMember::Clear,
+    ShadingPatternsMember::DiagCross,
+    ShadingPatternsMember::DiagStripe,
+    ShadingPatternsMember::HorzCross,
+    ShadingPatternsMember::HorzStripe,
+    ShadingPatternsMember::Nil,
+    ShadingPatternsMember::Pct10,
+    ShadingPatternsMember::Pct12,
+    ShadingPatternsMember::Pct15,
+    ShadingPatternsMember::Pct20,
+    ShadingPatternsMember::Pct25,
+    ShadingPatternsMember::Pct30,
+    ShadingPatternsMember::Pct35,
+    ShadingPatternsMember::Pct37,
+    ShadingPatternsMember::Pct40,
+    ShadingPatternsMember::Pct45,
+    ShadingPatternsMember::Pct5,
+    ShadingPatternsMember::Pct50,
+    ShadingPatternsMember::Pct55,
+    ShadingPatternsMember::Pct60,
+    ShadingPatternsMember::Pct62,
+    ShadingPatternsMember::Pct65,
+    ShadingPatternsMember::Pct70,
+    ShadingPatternsMember::Pct75,
+    ShadingPatternsMember::Pct80,
+    ShadingPatternsMember::Pct85,
+    ShadingPatternsMember::Pct87,
+    ShadingPatternsMember::Pct90,
+    ShadingPatternsMember::Pct95,
+    ShadingPatternsMember::ReverseDiagStripe,
+    ShadingPatternsMember::Solid,
+    ShadingPatternsMember::ThinDiagCross,
+    ShadingPatternsMember::ThinDiagStripe,
+    ShadingPatternsMember::ThinHorzCross,
+    ShadingPatternsMember::ThinHorzStripe,
+    ShadingPatternsMember::ThinReverseDiagStripe,
+    ShadingPatternsMember::ThinVertStripe,
+    ShadingPatternsMember::VertStripe,
+];
+
+/// The 23 `pct` values of `ST_Shd`, each with the percent its title names, in tenths.
+const PERCENTS: [(ShadingPatternsMember, u16); 23] = [
+    (ShadingPatternsMember::Pct10, 100),
+    (ShadingPatternsMember::Pct12, 125),
+    (ShadingPatternsMember::Pct15, 150),
+    (ShadingPatternsMember::Pct20, 200),
+    (ShadingPatternsMember::Pct25, 250),
+    (ShadingPatternsMember::Pct30, 300),
+    (ShadingPatternsMember::Pct35, 350),
+    (ShadingPatternsMember::Pct37, 375),
+    (ShadingPatternsMember::Pct40, 400),
+    (ShadingPatternsMember::Pct45, 450),
+    (ShadingPatternsMember::Pct5, 50),
+    (ShadingPatternsMember::Pct50, 500),
+    (ShadingPatternsMember::Pct55, 550),
+    (ShadingPatternsMember::Pct60, 600),
+    (ShadingPatternsMember::Pct62, 625),
+    (ShadingPatternsMember::Pct65, 650),
+    (ShadingPatternsMember::Pct70, 700),
+    (ShadingPatternsMember::Pct75, 750),
+    (ShadingPatternsMember::Pct80, 800),
+    (ShadingPatternsMember::Pct85, 850),
+    (ShadingPatternsMember::Pct87, 875),
+    (ShadingPatternsMember::Pct90, 900),
+    (ShadingPatternsMember::Pct95, 950),
+];
 
 fn line(val: Option<&str>, sz: Option<&str>, color: Option<&str>) -> BorderLine {
     BorderLine::from(&border!(TopLeftBottomRightDiagonalBorder, val, sz, color))
@@ -371,6 +440,146 @@ fn nil_is_its_own_case_and_a_missing_or_unknown_pattern_is_unstated() {
         let found = ShadingFill::from(&shading(val, None, Some("FFFF00")));
         assert_eq!(found, ShadingFill::Unstated);
     }
+}
+
+/// The mask of `pattern`.
+fn mask_of(pattern: ShadingPatternsMember) -> [u8; 8] {
+    shading_mask(pattern).unwrap()
+}
+
+/// The count of the cells of `pattern`'s mask in the pattern colour.
+fn set_cells(pattern: ShadingPatternsMember) -> u32 {
+    mask_of(pattern).iter().map(|row| row.count_ones()).sum()
+}
+
+#[test]
+fn every_shading_pattern_has_a_mask() {
+    for pattern in EVERY_SHADING {
+        assert!(shading_mask(pattern).is_some(), "{pattern}");
+    }
+}
+
+#[test]
+fn a_value_that_is_no_shading_pattern_has_no_mask_and_no_share() {
+    let value = ShadingPatterns::from("pct21".to_owned());
+    assert_eq!(value.value().ok().and_then(shading_mask), None);
+    assert_eq!(value.value().ok().and_then(shading_share), None);
+}
+
+#[test]
+fn clear_is_all_background_and_nil_and_solid_are_all_pattern_colour() {
+    assert_eq!(shading_mask(ShadingPatternsMember::Clear), Some([0; 8]));
+    assert_eq!(shading_mask(ShadingPatternsMember::Nil), Some([0xFF; 8]));
+    assert_eq!(shading_mask(ShadingPatternsMember::Solid), Some([0xFF; 8]));
+}
+
+#[test]
+fn pct50_sets_half_its_cells_in_a_checker() {
+    assert_eq!(
+        shading_mask(ShadingPatternsMember::Pct50),
+        Some([0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA])
+    );
+}
+
+#[test]
+fn each_pct_pattern_has_the_share_its_title_names_and_no_other_pattern_has_one() {
+    for pattern in EVERY_SHADING {
+        let named = PERCENTS
+            .iter()
+            .find(|&&(pct, _)| pct == pattern)
+            .map(|&(_, share)| share);
+        assert_eq!(shading_share(pattern), named, "{pattern}");
+    }
+    assert_eq!(shading_share(ShadingPatternsMember::Pct12), Some(125));
+    assert_eq!(shading_share(ShadingPatternsMember::HorzStripe), None);
+}
+
+#[test]
+fn horz_stripe_sets_whole_rows_and_vert_stripe_whole_columns() {
+    let rows = mask_of(ShadingPatternsMember::HorzStripe);
+    assert!(rows.iter().all(|&row| row == 0 || row == 0xFF), "{rows:?}");
+    assert!(rows.contains(&0) && rows.contains(&0xFF), "{rows:?}");
+    let columns = mask_of(ShadingPatternsMember::VertStripe);
+    assert!(columns.iter().all(|&row| row == columns[0]), "{columns:?}");
+    assert!(columns[0] != 0 && columns[0] != 0xFF, "{columns:?}");
+}
+
+#[test]
+fn the_thin_reverse_diagonal_stripe_is_the_thin_diagonal_stripe_mirrored() {
+    // The thick pair is left out: the standard draws diagStripe three cells of pattern colour to one
+    // of background, and reverseDiagStripe two to two.
+    assert_eq!(
+        mask_of(ShadingPatternsMember::ThinReverseDiagStripe),
+        mask_of(ShadingPatternsMember::ThinDiagStripe).map(u8::reverse_bits)
+    );
+}
+
+#[test]
+fn each_thin_pattern_sets_fewer_cells_than_its_thick_one() {
+    for (thin, thick) in [
+        (
+            ShadingPatternsMember::ThinDiagCross,
+            ShadingPatternsMember::DiagCross,
+        ),
+        (
+            ShadingPatternsMember::ThinDiagStripe,
+            ShadingPatternsMember::DiagStripe,
+        ),
+        (
+            ShadingPatternsMember::ThinHorzCross,
+            ShadingPatternsMember::HorzCross,
+        ),
+        (
+            ShadingPatternsMember::ThinHorzStripe,
+            ShadingPatternsMember::HorzStripe,
+        ),
+        (
+            ShadingPatternsMember::ThinReverseDiagStripe,
+            ShadingPatternsMember::ReverseDiagStripe,
+        ),
+        (
+            ShadingPatternsMember::ThinVertStripe,
+            ShadingPatternsMember::VertStripe,
+        ),
+    ] {
+        assert!(set_cells(thin) < set_cells(thick), "{thin}");
+    }
+}
+
+#[test]
+fn the_set_cells_of_a_pct_mask_never_fall_as_its_share_rises() {
+    let mut shares: Vec<(u16, u32)> = EVERY_SHADING
+        .iter()
+        .filter_map(|&pattern| Some((shading_share(pattern)?, set_cells(pattern))))
+        .collect();
+    shares.sort_unstable();
+    assert_eq!(shares.len(), 23);
+    assert!(shares.is_sorted_by_key(|&(_, cells)| cells), "{shares:?}");
+}
+
+#[test]
+fn the_pct_masks_more_than_a_cell_off_their_share_are_all_but_pct25_pct50_and_pct62() {
+    // A cell is 1000 / 64 tenths of a percent: a mask is within a cell of its share when its set
+    // cells times 1000 are within 1000 of its share times 64.
+    let off: Vec<ShadingPatternsMember> = EVERY_SHADING
+        .into_iter()
+        .filter(|&pattern| {
+            shading_share(pattern).is_some_and(|share| {
+                (set_cells(pattern) * 1000).abs_diff(u32::from(share) * 64) > 1000
+            })
+        })
+        .collect();
+    let within = [
+        ShadingPatternsMember::Pct25,
+        ShadingPatternsMember::Pct50,
+        ShadingPatternsMember::Pct62,
+    ];
+    let expected: Vec<ShadingPatternsMember> = PERCENTS
+        .iter()
+        .map(|&(pattern, _)| pattern)
+        .filter(|pattern| !within.contains(pattern))
+        .collect();
+    assert_eq!(off, expected);
 }
 
 #[test]
