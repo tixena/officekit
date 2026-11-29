@@ -16,19 +16,30 @@ use officekit_markup::drawing::{
 use officekit_markup::{
     chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
     office_drawing_2008_diagram, office_drawing_2010_picture, office_drawing_2012_chart,
-    office_drawing_2012_chart_style, office_drawing_2014_chart, office_drawing_2014_chartex,
-    office_drawing_2016_12_diagram, office_drawing_2017_model3d,
-    office_word_2010_wordprocessing_shape, picture, presentation, spreadsheet_drawing,
-    wordprocessing_drawing,
+    office_drawing_2012_chart_style, office_drawing_2013_main_command, office_drawing_2014_chart,
+    office_drawing_2014_chartex, office_drawing_2016_12_diagram, office_drawing_2017_model3d,
+    office_word_2010_wordprocessing_group, office_word_2010_wordprocessing_shape, picture,
+    presentation, spreadsheet_drawing, wordprocessing_drawing,
 };
 use officekit_xml::element::Node;
 
 use super::{
-    CellEdge, DashStop, Fill, Formats, GradientStop, Line, ShapeFormat, StyleReferences, cell_line,
-    dash_stops, fill, line, linear_direction, ordered_stops,
+    CellEdge, DashStop, Fill, Formats, GradientStop, GroupFormat, Line, ShapeFormat,
+    StyleReferences, cell_line, dash_stops, fill, group_fill, line, linear_direction,
+    ordered_stops,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
+
+/// For each `grpSpPr` type given: a node stating a solid fill of `accent2`, checked by
+/// [`group_answer`].
+macro_rules! check_groups {
+    ($($group:ty),+ $(,)?) => {$({
+        let mut group = <$group>::default();
+        group.fill_properties_content = Some(Box::new(accent_solid_fill()));
+        group_answer(stringify!($group), &group);
+    })+};
+}
 
 /// For each `spPr` type given: a node stating `a:noFill` and an `a:ln`, checked by
 /// [`properties_answer`].
@@ -73,6 +84,19 @@ const EDGES: [CellEdge; 6] = [
 
 /// The share that stands for 1 in the sine and the cosine of a gradient's direction.
 const ONE: i128 = 1 << 60;
+
+/// `group` gives its solid fill of `accent2`, and the group's fill is that colour of the theme.
+fn group_answer<G>(name: &str, group: &G)
+where
+    G: GroupFormat,
+{
+    assert_eq!(group.fill(), Some(&accent_solid_fill()), "{name}");
+    assert_eq!(
+        group_fill(group, formats_of(&theme_colors(), &scheme())),
+        Fill::Solid(Some(rgba(0xED, 0x7D, 0x31))),
+        "{name}",
+    );
+}
 
 /// `stating` gives its `a:noFill` and its `a:ln`, and a default node of its type takes the fill
 /// of scenario 1.
@@ -161,6 +185,11 @@ fn solid(content: ColorContent) -> SolidFill {
 
 fn no_fill() -> FillPropertiesContent {
     FillPropertiesContent::from(NoFill::default())
+}
+
+/// An `a:solidFill` of `accent2`.
+fn accent_solid_fill() -> FillPropertiesContent {
+    FillPropertiesContent::from(solid(scheme_color(StSchemeColorValMember::Accent2)))
 }
 
 /// An `a:gs` at `position` of `content`.
@@ -278,6 +307,13 @@ fn properties_with_fill(content: FillPropertiesContent) -> drawing::ShapePropert
     let mut properties = drawing::ShapeProperties::default();
     properties.fill_properties_content = Some(Box::new(content));
     properties
+}
+
+/// The fill of a `p:grpSpPr` stating `content`, in the theme of [`scheme`].
+fn group_fill_of(content: Option<FillPropertiesContent>) -> Fill {
+    let mut group = presentation::GroupShapeProperties::default();
+    group.fill_properties_content = content.map(Box::new);
+    group_fill(&group, formats_of(&theme_colors(), &scheme()))
 }
 
 fn properties_with_line(outline: Outline) -> drawing::ShapeProperties {
@@ -665,6 +701,96 @@ fn every_style_type_gives_the_same_answer() {
         presentation::ShapeStyle,
         spreadsheet_drawing::ShapeStyle,
         wordprocessing_drawing::ShapeStyle,
+    );
+}
+
+#[test]
+fn a_groups_solid_fill_in_its_own_colour_or_the_themes() {
+    let red = FillPropertiesContent::from(solid(hex("FF0000")));
+    assert_eq!(
+        group_fill_of(Some(red)),
+        Fill::Solid(Some(rgba(0xFF, 0, 0)))
+    );
+    assert_eq!(
+        group_fill_of(Some(accent_solid_fill())),
+        Fill::Solid(Some(rgba(0xED, 0x7D, 0x31))),
+    );
+}
+
+#[test]
+fn a_groups_placeholder_has_no_colour() {
+    let placeholder_fill = FillPropertiesContent::from(solid(placeholder()));
+    assert_eq!(group_fill_of(Some(placeholder_fill)), Fill::Solid(None));
+}
+
+#[test]
+fn a_groups_gradient_gives_its_two_stops_and_their_colours() {
+    let mut list = GradientStopList::default();
+    list.gradient_stops = vec![
+        stop("0", hex("FF0000")),
+        stop("100000", scheme_color(StSchemeColorValMember::Accent2)),
+    ];
+    let mut gradient = GradientFill::default();
+    gradient.gradient_stop_list = Some(Box::new(list));
+    assert_eq!(
+        group_fill_of(Some(FillPropertiesContent::from(gradient.clone()))),
+        Fill::Gradient {
+            fill: gradient,
+            stops: vec![
+                GradientStop::new(Some(rgba(0xFF, 0, 0)), Some(0)),
+                GradientStop::new(Some(rgba(0xED, 0x7D, 0x31)), Some(100_000)),
+            ],
+        },
+    );
+}
+
+#[test]
+fn a_groups_pattern_and_picture() {
+    let mut foreground = ForegroundColor::default();
+    *foreground.content = hex("FF0000");
+    let mut background = BackgroundColor::default();
+    *background.content = scheme_color(StSchemeColorValMember::Accent2);
+    let mut pattern = PatternFill::default();
+    pattern.foreground_color = Some(Box::new(foreground));
+    pattern.background_color = Some(Box::new(background));
+    assert_eq!(
+        group_fill_of(Some(FillPropertiesContent::from(pattern.clone()))),
+        Fill::Pattern {
+            background: Some(rgba(0xED, 0x7D, 0x31)),
+            fill: pattern,
+            foreground: Some(rgba(0xFF, 0, 0)),
+        },
+    );
+    let picture = FillPropertiesContent::from(PictureFill::default());
+    assert_eq!(
+        group_fill_of(Some(picture)),
+        Fill::Picture(PictureFill::default())
+    );
+}
+
+#[test]
+fn a_group_with_no_fill_or_none_stated_is_no_fill() {
+    assert_eq!(group_fill_of(Some(no_fill())), Fill::None);
+    assert_eq!(group_fill_of(None), Fill::None);
+}
+
+#[test]
+fn a_group_that_takes_its_own_groups_fill() {
+    let group = FillPropertiesContent::from(GroupFill::default());
+    assert_eq!(group_fill_of(Some(group)), Fill::Group);
+}
+
+#[test]
+fn every_group_properties_type_gives_the_same_answer() {
+    check_groups!(
+        chart_drawing::GroupShapeProperties,
+        drawing::VisualGroupShapeProperties,
+        office_drawing_2008_diagram::GrpSpPr,
+        office_drawing_2013_main_command::GrpSpPrGroupShapeProperties,
+        office_word_2010_wordprocessing_group::GrpSpPr,
+        presentation::GroupShapeProperties,
+        spreadsheet_drawing::GroupShapeProperties,
+        wordprocessing_drawing::GroupShapeProperties,
     );
 }
 

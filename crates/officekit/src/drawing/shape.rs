@@ -1,9 +1,10 @@
 //! The fill and the line a shape is drawn with: its own properties over its style's references
 //! into the theme (ECMA-376 Part 1, sections 20.1.2.2.24, 20.1.4.2.10 and 20.1.4.2.19).
 //!
-//! It also gives the line a table cell states for each of its edges (section 21.1.3.17), the
-//! lengths of a line's dashes (sections 20.1.8.21 and 20.1.10.49), and a gradient's stops in the
-//! order of their places and the direction of its `a:lin` (sections 20.1.8.36 and 20.1.8.41).
+//! It also gives the fill a group of shapes states (sections 20.1.2.2.22 and 20.1.8.35), the line
+//! a table cell states for each of its edges (section 21.1.3.17), the lengths of a line's dashes
+//! (sections 20.1.8.21 and 20.1.10.49), and a gradient's stops in the order of their places and the
+//! direction of its `a:lin` (sections 20.1.8.36 and 20.1.8.41).
 
 #[cfg(test)]
 mod tests;
@@ -21,10 +22,10 @@ use officekit_markup::drawing::{
 use officekit_markup::{
     Spelling as _, chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
     office_drawing_2008_diagram, office_drawing_2010_picture, office_drawing_2012_chart,
-    office_drawing_2012_chart_style, office_drawing_2014_chart, office_drawing_2014_chartex,
-    office_drawing_2016_12_diagram, office_drawing_2017_model3d,
-    office_word_2010_wordprocessing_shape, picture, presentation, spreadsheet_drawing,
-    wordprocessing_drawing,
+    office_drawing_2012_chart_style, office_drawing_2013_main_command, office_drawing_2014_chart,
+    office_drawing_2014_chartex, office_drawing_2016_12_diagram, office_drawing_2017_model3d,
+    office_word_2010_wordprocessing_group, office_word_2010_wordprocessing_shape, picture,
+    presentation, spreadsheet_drawing, wordprocessing_drawing,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::values::parse::boolean;
@@ -32,6 +33,17 @@ use officekit_xml::values::parse::boolean;
 use super::color::{Rgba, color, positive_fixed_percentage, positive_percentage};
 use super::geometry::sine_cosine_of_angle;
 use super::scheme::ThemeColors;
+
+/// Implements [`GroupFormat`] for each `CT_GroupShapeProperties` node given.
+macro_rules! group_format {
+    ($($properties:ty),+ $(,)?) => {$(
+        impl GroupFormat for $properties {
+            fn fill(&self) -> Option<&FillPropertiesContent> {
+                self.fill_properties_content.as_deref()
+            }
+        }
+    )+};
+}
 
 /// Implements `From<&node>` for [`Stated`] for each `CT_LineProperties` node given.
 macro_rules! line_properties {
@@ -188,6 +200,12 @@ impl GradientStop {
     }
 }
 
+/// The properties of a group of shapes: a `grpSpPr` of any namespace (section 20.1.2.2.22).
+pub trait GroupFormat {
+    /// The fill the group states.
+    fn fill(&self) -> Option<&FillPropertiesContent>;
+}
+
 /// The line a shape is drawn with: each thing from the shape's own `a:ln`, else from the theme's
 /// line style its `a:lnRef` names (section 20.1.2.2.24).
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -242,6 +260,17 @@ pub trait StyleReferences {
     /// The style's `a:lnRef`.
     fn line_reference(&self) -> Option<&LineReference>;
 }
+
+group_format!(
+    chart_drawing::GroupShapeProperties,
+    drawing::VisualGroupShapeProperties,
+    office_drawing_2008_diagram::GrpSpPr,
+    office_drawing_2013_main_command::GrpSpPrGroupShapeProperties,
+    office_word_2010_wordprocessing_group::GrpSpPr,
+    presentation::GroupShapeProperties,
+    spreadsheet_drawing::GroupShapeProperties,
+    wordprocessing_drawing::GroupShapeProperties,
+);
 
 line_properties!(
     Outline,
@@ -398,6 +427,20 @@ fn gradient_fill(gradient: &GradientFill, colors: &ThemeColors, placeholder: Opt
         fill: gradient.clone(),
         stops,
     }
+}
+
+/// The fill the group of `properties` states, read as a shape's own fill is (section 20.1.8.35).
+///
+/// It is what a shape of the group that states `a:grpFill` is drawn with. A group that states
+/// `a:grpFill` itself gives [`Fill::Group`].
+#[must_use = "this only returns the value"]
+pub fn group_fill<G>(properties: &G, formats: Formats<'_>) -> Fill
+where
+    G: GroupFormat + ?Sized,
+{
+    properties
+        .fill()
+        .map_or(Fill::None, |own| read_fill(own, formats.colors, None))
 }
 
 /// The 1-based `index` a style matrix reference states; `None` when it is absent or no value.
