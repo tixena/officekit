@@ -5,9 +5,9 @@ use officekit_markup::drawing::{
     ListLevel1TextStyle, ListLevel2TextStyle, ListLevel3TextStyle, ListLevel4TextStyle,
     ListLevel5TextStyle, ListLevel6TextStyle, ListLevel7TextStyle, ListLevel8TextStyle,
     ListLevel9TextStyle, NoBullet, RGBColorModelHexVariant, SolidFill, TextAlignmentTypes,
-    TextAlignmentTypesMember, TextBulletColorContent, TextBulletContent, TextFontSize,
-    TextIndentLevelType, TextIndentation, TextListStyles, TextMargin, TextParagraphProperties,
-    TextRunProperties, write,
+    TextAlignmentTypesMember, TextAutoNumberSchemes, TextAutoNumberSchemesMember as S,
+    TextBulletColorContent, TextBulletContent, TextFontSize, TextIndentLevelType, TextIndentation,
+    TextListStyles, TextMargin, TextParagraphProperties, TextRunProperties, write,
 };
 use officekit_markup::presentation::{
     NotesTextStyle, PresentationDefaultTextStyle, SlideMasterBodyTextStyle,
@@ -15,7 +15,10 @@ use officekit_markup::presentation::{
 };
 use officekit_xml::write::Scope;
 
-use super::{ParagraphLevel as _, RunLevel, StyleList as _, TextLevels, paragraph_over, run_over};
+use super::{
+    ParagraphLevel as _, RunLevel, StyleList as _, TextLevels, auto_number_font, auto_number_label,
+    paragraph_over, run_over,
+};
 
 /// A node of `$node`'s type stating `marL="457200"`, `algn="ctr"` and an `a:buChar`.
 macro_rules! paragraph_node {
@@ -50,6 +53,72 @@ macro_rules! list_with_level_3 {
     }};
 }
 
+/// Each scheme the standard gives by example, with the example's first three labels (ECMA-376
+/// Part 1, section 20.1.10.61).
+const EXAMPLES: [(S, &str); 16] = [
+    (S::AlphaLcParenBoth, "(a), (b), (c)"),
+    (S::AlphaLcParenR, "a), b), c)"),
+    (S::AlphaLcPeriod, "a., b., c."),
+    (S::AlphaUcParenBoth, "(A), (B), (C)"),
+    (S::AlphaUcParenR, "A), B), C)"),
+    (S::AlphaUcPeriod, "A., B., C."),
+    (S::ArabicParenBoth, "(1), (2), (3)"),
+    (S::ArabicParenR, "1), 2), 3)"),
+    (S::ArabicPeriod, "1., 2., 3."),
+    (S::ArabicPlain, "1, 2, 3"),
+    (S::RomanLcParenBoth, "(i), (ii), (iii)"),
+    (S::RomanLcParenR, "i), ii), iii)"),
+    (S::RomanLcPeriod, "i., ii., iii."),
+    (S::RomanUcParenBoth, "(I), (II), (III)"),
+    (S::RomanUcParenR, "I), II), III)"),
+    (S::RomanUcPeriod, "I., II., III."),
+];
+
+/// Every value of `ST_TextAutonumberScheme`, as the schema lists them (section 20.1.10.61).
+const SCHEMES: [&str; 41] = [
+    "alphaLcParenBoth",
+    "alphaUcParenBoth",
+    "alphaLcParenR",
+    "alphaUcParenR",
+    "alphaLcPeriod",
+    "alphaUcPeriod",
+    "arabicParenBoth",
+    "arabicParenR",
+    "arabicPeriod",
+    "arabicPlain",
+    "romanLcParenBoth",
+    "romanUcParenBoth",
+    "romanLcParenR",
+    "romanUcParenR",
+    "romanLcPeriod",
+    "romanUcPeriod",
+    "circleNumDbPlain",
+    "circleNumWdBlackPlain",
+    "circleNumWdWhitePlain",
+    "arabicDbPeriod",
+    "arabicDbPlain",
+    "ea1ChsPeriod",
+    "ea1ChsPlain",
+    "ea1ChtPeriod",
+    "ea1ChtPlain",
+    "ea1JpnChsDbPeriod",
+    "ea1JpnKorPlain",
+    "ea1JpnKorPeriod",
+    "arabic1Minus",
+    "arabic2Minus",
+    "hebrew2Minus",
+    "thaiAlphaPeriod",
+    "thaiAlphaParenR",
+    "thaiAlphaParenBoth",
+    "thaiNumPeriod",
+    "thaiNumParenR",
+    "thaiNumParenBoth",
+    "hindiAlphaPeriod",
+    "hindiNumPeriod",
+    "hindiNumParenR",
+    "hindiAlpha1Period",
+];
+
 fn alignment(member: TextAlignmentTypesMember) -> TextAlignmentTypes {
     TextAlignmentTypes::from(member)
 }
@@ -58,6 +127,13 @@ fn character_bullet() -> TextBulletContent {
     let mut bullet = CharacterBullet::default();
     bullet.char = Some(Box::from("*"));
     TextBulletContent::from(bullet)
+}
+
+/// The labels 1, 2 and 3 of `scheme`, separated as the standard separates its examples.
+fn first_three(scheme: S) -> String {
+    [1, 2, 3]
+        .map(|number| auto_number_label(scheme, number).unwrap())
+        .join(", ")
 }
 
 fn hex(text: &str) -> ColorContent {
@@ -70,6 +146,14 @@ fn latin(typeface: &str) -> LatinFont {
     let mut font = LatinFont::default();
     font.typeface = Some(Box::from(typeface));
     font
+}
+
+/// The member each value of [`SCHEMES`] spells.
+fn members() -> Vec<S> {
+    SCHEMES
+        .iter()
+        .map(|text| TextAutoNumberSchemes::parse(text).unwrap())
+        .collect()
 }
 
 fn margin(text: &str) -> TextMargin {
@@ -411,4 +495,273 @@ fn a_run_over_the_default_is_the_run() {
 
     assert_eq!(run_over(&run, &TextRunProperties::default()), run);
     assert_eq!(run_over(&TextRunProperties::default(), &run), run);
+}
+
+#[test]
+fn every_example_of_the_standard_is_written_character_for_character() {
+    for (scheme, example) in EXAMPLES {
+        assert_eq!(first_three(scheme), example, "{}", scheme.as_str());
+    }
+}
+
+#[test]
+fn the_labels_of_the_design_are_written_as_it_shows() {
+    assert_eq!(auto_number_label(S::ArabicPeriod, 3).as_deref(), Some("3."));
+    assert_eq!(
+        auto_number_label(S::AlphaLcParenR, 2).as_deref(),
+        Some("b)")
+    );
+    assert_eq!(
+        auto_number_label(S::AlphaLcParenR, 27).as_deref(),
+        Some("aa)")
+    );
+    assert_eq!(
+        auto_number_label(S::AlphaUcPeriod, 53).as_deref(),
+        Some("AAA.")
+    );
+    assert_eq!(
+        auto_number_label(S::RomanUcParenBoth, 4).as_deref(),
+        Some("(IV)")
+    );
+    assert_eq!(
+        auto_number_label(S::CircleNumDbPlain, 1).as_deref(),
+        Some("\u{2460}")
+    );
+    assert_eq!(
+        auto_number_label(S::CircleNumDbPlain, 11).as_deref(),
+        Some("11")
+    );
+}
+
+#[test]
+fn letters_past_26_repeat_the_letter() {
+    let labels = [26, 27, 52, 53].map(|number| auto_number_label(S::AlphaLcPeriod, number));
+    assert_eq!(
+        labels,
+        ["z.", "aa.", "zz.", "aaa."].map(|text| Some(text.to_owned()))
+    );
+}
+
+#[test]
+fn roman_numerals_take_the_punctuation_of_each_scheme() {
+    let numerals = [
+        (4, "iv"),
+        (9, "ix"),
+        (14, "xiv"),
+        (40, "xl"),
+        (1994, "mcmxciv"),
+    ];
+    for (scheme, before, after, upper) in [
+        (S::RomanLcParenBoth, "(", ")", false),
+        (S::RomanLcParenR, "", ")", false),
+        (S::RomanLcPeriod, "", ".", false),
+        (S::RomanUcParenBoth, "(", ")", true),
+        (S::RomanUcParenR, "", ")", true),
+        (S::RomanUcPeriod, "", ".", true),
+    ] {
+        for (number, numeral) in numerals {
+            let written = if upper {
+                numeral.to_uppercase()
+            } else {
+                numeral.to_owned()
+            };
+            assert_eq!(
+                auto_number_label(scheme, number),
+                Some(format!("{before}{written}{after}")),
+                "{} {number}",
+                scheme.as_str()
+            );
+        }
+    }
+}
+
+#[test]
+fn double_byte_circles_end_at_10() {
+    let labels = [1, 10, 11].map(|number| auto_number_label(S::CircleNumDbPlain, number));
+    assert_eq!(
+        labels,
+        ["\u{2460}", "\u{2469}", "11"].map(|text| Some(text.to_owned()))
+    );
+}
+
+#[test]
+fn wingdings_circles_are_the_characters_past_the_fonts_circled_zero() {
+    // Black: 0x8B is the font's black circled zero, which the standard does not name.
+    let white = [1, 10, 11].map(|number| auto_number_label(S::CircleNumWdWhitePlain, number));
+    assert_eq!(
+        white,
+        ["\u{81}", "\u{8A}", "11"].map(|text| Some(text.to_owned()))
+    );
+    let black = [1, 10, 11].map(|number| auto_number_label(S::CircleNumWdBlackPlain, number));
+    assert_eq!(
+        black,
+        ["\u{8C}", "\u{95}", "11"].map(|text| Some(text.to_owned()))
+    );
+}
+
+#[test]
+fn only_the_two_wingdings_schemes_name_a_font() {
+    for scheme in members() {
+        let wingdings = matches!(scheme, S::CircleNumWdBlackPlain | S::CircleNumWdWhitePlain);
+        assert_eq!(
+            auto_number_font(scheme),
+            wingdings.then_some("Wingdings"),
+            "{}",
+            scheme.as_str()
+        );
+    }
+}
+
+#[test]
+fn double_byte_arabic_numbers_are_full_width_with_a_full_width_period() {
+    assert_eq!(
+        auto_number_label(S::ArabicDbPeriod, 12).as_deref(),
+        Some("\u{FF11}\u{FF12}\u{FF0E}")
+    );
+    assert_eq!(
+        auto_number_label(S::ArabicDbPlain, 12).as_deref(),
+        Some("\u{FF11}\u{FF12}")
+    );
+}
+
+#[test]
+fn chinese_type_a_counts_with_ten_and_type_c_writes_each_digit() {
+    for (number, label) in [
+        (10, "\u{5341}"),
+        (20, "\u{4E8C}\u{5341}"),
+        (99, "\u{4E5D}\u{5341}\u{4E5D}"),
+        (100, "\u{4E00}\u{3007}\u{3007}"),
+        (102, "\u{4E00}\u{3007}\u{4E8C}"),
+    ] {
+        assert_eq!(
+            auto_number_label(S::Ea1ChsPlain, number).as_deref(),
+            Some(label)
+        );
+    }
+    assert_eq!(
+        auto_number_label(S::Ea1ChsPeriod, 3).as_deref(),
+        Some("\u{4E09}.")
+    );
+    for (number, label) in [
+        (19, "\u{5341}\u{4E5D}"),
+        (20, "\u{4E8C}\u{3007}"),
+        (99, "\u{4E5D}\u{4E5D}"),
+    ] {
+        assert_eq!(
+            auto_number_label(S::Ea1ChtPlain, number).as_deref(),
+            Some(label)
+        );
+    }
+    assert_eq!(
+        auto_number_label(S::Ea1ChtPeriod, 20).as_deref(),
+        Some("\u{4E8C}\u{3007}.")
+    );
+}
+
+#[test]
+fn japanese_and_korean_write_each_digit() {
+    assert_eq!(
+        auto_number_label(S::Ea1JpnKorPlain, 10).as_deref(),
+        Some("\u{4E00}\u{3007}")
+    );
+    assert_eq!(
+        auto_number_label(S::Ea1JpnKorPeriod, 3).as_deref(),
+        Some("\u{4E09}.")
+    );
+    assert_eq!(
+        auto_number_label(S::Ea1JpnChsDbPeriod, 3).as_deref(),
+        Some("\u{4E09}\u{FF0E}")
+    );
+}
+
+#[test]
+fn bidi_schemes_put_an_ansi_minus_after_the_letter() {
+    assert_eq!(
+        auto_number_label(S::Arabic1Minus, 3).as_deref(),
+        Some("\u{62A}-")
+    );
+    assert_eq!(
+        auto_number_label(S::Arabic2Minus, 3).as_deref(),
+        Some("\u{62C}-")
+    );
+    assert_eq!(
+        auto_number_label(S::Hebrew2Minus, 2).as_deref(),
+        Some("\u{5D1}-")
+    );
+}
+
+#[test]
+fn hindi_schemes_take_the_word_formats_of_their_names() {
+    assert_eq!(
+        auto_number_label(S::HindiAlphaPeriod, 1).as_deref(),
+        Some("\u{915}.")
+    );
+    assert_eq!(
+        auto_number_label(S::HindiAlpha1Period, 1).as_deref(),
+        Some("\u{905}.")
+    );
+    assert_eq!(
+        auto_number_label(S::HindiNumPeriod, 10).as_deref(),
+        Some("\u{967}\u{966}.")
+    );
+    assert_eq!(
+        auto_number_label(S::HindiNumParenR, 2).as_deref(),
+        Some("\u{968})")
+    );
+}
+
+#[test]
+fn thai_schemes_take_thai_letters_and_numbers() {
+    for (scheme, number, label) in [
+        (S::ThaiAlphaParenBoth, 1, "(\u{E01})"),
+        (S::ThaiAlphaParenR, 3, "\u{E04})"),
+        (S::ThaiAlphaPeriod, 2, "\u{E02}."),
+        (S::ThaiNumParenBoth, 12, "(\u{E51}\u{E52})"),
+        (S::ThaiNumParenR, 1, "\u{E51})"),
+        (S::ThaiNumPeriod, 10, "\u{E51}\u{E50}."),
+    ] {
+        assert_eq!(auto_number_label(scheme, number).as_deref(), Some(label));
+    }
+}
+
+#[test]
+fn every_scheme_labels_1() {
+    let schemes = members();
+    assert_eq!(schemes.len(), 41);
+    for scheme in schemes {
+        assert!(
+            auto_number_label(scheme, 1).is_some(),
+            "{}",
+            scheme.as_str()
+        );
+    }
+}
+
+#[test]
+fn no_scheme_labels_0() {
+    for scheme in members() {
+        assert_eq!(auto_number_label(scheme, 0), None, "{}", scheme.as_str());
+    }
+}
+
+#[test]
+fn a_number_past_the_largest_start_is_written_as_any_other() {
+    assert_eq!(
+        auto_number_label(S::ArabicPeriod, 40_000).as_deref(),
+        Some("40000.")
+    );
+    assert_eq!(
+        auto_number_label(S::RomanUcPeriod, 40_001),
+        Some(format!("{}I.", "M".repeat(40)))
+    );
+}
+
+#[test]
+fn a_value_outside_the_type_has_no_label() {
+    let outside = TextAutoNumberSchemes::Spelled(Box::from("arabicDash"));
+    let label = outside
+        .value()
+        .ok()
+        .and_then(|scheme| auto_number_label(scheme, 1));
+    assert_eq!(label, None);
 }

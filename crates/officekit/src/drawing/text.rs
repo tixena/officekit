@@ -1,11 +1,13 @@
-//! The properties of a level of `DrawingML` text, from any node that holds them, and one set of
-//! levels laid over another.
+//! The properties of a level of `DrawingML` text, from any node that holds them, one set of levels
+//! laid over another, and the label of an auto-numbered bullet.
 //!
-//! ECMA-376 Part 1, sections 21.1.2.2.2, 21.1.2.2.7, 21.1.2.3.9 and 21.1.2.4.12 to 21.1.2.4.21.
+//! ECMA-376 Part 1, sections 21.1.2.2.2, 21.1.2.2.7, 21.1.2.3.9, 21.1.2.4.1, 21.1.2.4.12 to
+//! 21.1.2.4.21 and 20.1.10.61.
 
 #[cfg(test)]
 mod tests;
 
+use alloc::string::String;
 use core::array;
 
 use officekit_markup::drawing::{
@@ -13,16 +15,20 @@ use officekit_markup::drawing::{
     EndParagraphRunProperties, ListLevel1TextStyle, ListLevel2TextStyle, ListLevel3TextStyle,
     ListLevel4TextStyle, ListLevel5TextStyle, ListLevel6TextStyle, ListLevel7TextStyle,
     ListLevel8TextStyle, ListLevel9TextStyle, TEXT_PARAGRAPH_PROPERTIES_SHAPE,
-    TEXT_RUN_PROPERTIES_SHAPE, TextListStyles, TextParagraphProperties, TextRunProperties, write,
+    TEXT_RUN_PROPERTIES_SHAPE, TextAutoNumberSchemesMember, TextListStyles,
+    TextParagraphProperties, TextRunProperties, write,
 };
 use officekit_markup::presentation::{
     NotesTextStyle, PresentationDefaultTextStyle, SlideMasterBodyTextStyle,
     SlideMasterOtherTextStyle, SlideMasterTitleTextStyle,
 };
+use officekit_markup::wordprocessing::StNumberFormatMember;
 use officekit_markup::{Read, Shape, Tag, Unknown};
 use officekit_xml::element::{Element, NamespaceDeclaration, Node};
 use officekit_xml::name::{Namespace, QName};
 use officekit_xml::write::Scope;
+
+use crate::docx::numbering::format_number;
 
 /// Implements [`ParagraphLevel`] for each `CT_TextParagraphProperties` node given with the
 /// function that writes it: its element read as an `a:pPr`, under `a:pPr`'s own name.
@@ -79,6 +85,17 @@ macro_rules! style_list {
     )+};
 }
 
+/// The last number a circled scheme writes as a circled character, the numbers past it in decimal.
+const CIRCLED: u32 = 10;
+
+/// A double-byte period: the full-width full stop.
+const DOUBLE_BYTE_PERIOD: Punctuation = ("", "\u{FF0E}");
+
+/// `ea1JpnKorPlain`, "`TypeC` 1-": each digit written alone, with 〇 for zero.
+const JAPANESE: Sequence = Sequence::Format(StNumberFormatMember::IdeographDigital);
+
+const MINUS: Punctuation = ("", "-");
+
 /// The namespaces of the nodes under `a:pPr` and `a:rPr`: `DrawingML`'s, and the relationships' of
 /// `r:id`, `r:embed` and `r:link`.
 const NAMESPACES: [(&str, &str); 2] = [
@@ -88,6 +105,36 @@ const NAMESPACES: [(&str, &str); 2] = [
         "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
     ),
 ];
+
+const PAREN_BOTH: Punctuation = ("(", ")");
+
+const PAREN_R: Punctuation = ("", ")");
+
+const PERIOD: Punctuation = ("", ".");
+
+const PLAIN: Punctuation = ("", "");
+
+/// `ea1ChsPlain`, "`TypeA` 1-99, `TypeC` 100-".
+const SIMPLIFIED_CHINESE: Sequence = Sequence::Until(
+    StNumberFormatMember::ChineseCounting,
+    99,
+    StNumberFormatMember::IdeographDigital,
+);
+
+/// `ea1ChtPlain`, "`TypeA` 1-19, `TypeC` 20-".
+const TRADITIONAL_CHINESE: Sequence = Sequence::Until(
+    StNumberFormatMember::TaiwaneseCounting,
+    19,
+    StNumberFormatMember::IdeographDigital,
+);
+
+const WINGDINGS: &str = "Wingdings";
+
+/// Wingdings' black circled zero, followed by its black circled 1 to 10.
+const WINGDINGS_BLACK_ZERO: u32 = 0x8B;
+
+/// Wingdings' white circled zero, "circle[0x0080-]", followed by its white circled 1 to 10.
+const WINGDINGS_WHITE_ZERO: u32 = 0x80;
 
 /// A node that holds a paragraph's properties: `a:pPr`, `a:defPPr`, `a:lvl1pPr` to `a:lvl9pPr`
 /// (sections 21.1.2.2.7, 21.1.2.2.2 and 21.1.2.4.13 to 21.1.2.4.21).
@@ -124,6 +171,19 @@ pub trait StyleList {
 pub struct TextLevels {
     /// The properties of the paragraphs of each level, `lvl="0"` first.
     pub levels: [TextParagraphProperties; 9],
+}
+
+/// The text before an auto-numbered bullet's number and the text after it.
+type Punctuation = (&'static str, &'static str);
+
+/// How an auto-number scheme writes its numbers.
+enum Sequence {
+    Format(StNumberFormatMember),
+    /// The numbers to the given one in the first Word number format, those past it in the second.
+    Until(StNumberFormatMember, u32, StNumberFormatMember),
+    /// The numbers to [`CIRCLED`] as the Wingdings character that many places past the given
+    /// zero, those past it in decimal.
+    Wingdings(u32),
 }
 
 impl ParagraphLevel for TextParagraphProperties {
@@ -208,6 +268,87 @@ style_list!(
     PresentationDefaultTextStyle,
     NotesTextStyle,
 );
+
+/// The font the labels 1 to 10 of `scheme` are characters of: `Wingdings` for
+/// `circleNumWdBlackPlain` and `circleNumWdWhitePlain`, `None` for the other schemes (section
+/// 20.1.10.61).
+#[must_use = "this only returns the value"]
+pub fn auto_number_font(scheme: TextAutoNumberSchemesMember) -> Option<&'static str> {
+    matches!(scheme_parts(scheme), Some((Sequence::Wingdings(_), _))).then_some(WINGDINGS)
+}
+
+/// The label of the auto-numbered bullet `number` in `scheme` (ECMA-376 Part 1, sections
+/// 21.1.2.4.1 and 20.1.10.61): its digits or letters with the scheme's punctuation.
+///
+/// `number` is the caller's count. One past 32767, the largest `startAt` (section 20.1.10.63), is
+/// written as any other; `None` for a number below 1 and for a member this code does not know.
+///
+/// The digits and letters are those of the Word number format of the same name (section
+/// 17.18.59). `TypeA` and `TypeC`, which the standard does not define, are read as [MS-OI29500]
+/// 2.1.1338 gives them: ten written 十, and each digit written alone with 〇 for zero.
+///
+/// | Scheme | The standard's words | Word number format | Punctuation |
+/// | --- | --- | --- | --- |
+/// | `alphaLcParenBoth` | (a), (b), (c), … | `lowerLetter` | `(` and `)` |
+/// | `alphaLcParenR` | a), b), c), … | `lowerLetter` | `)` |
+/// | `alphaLcPeriod` | a., b., c., … | `lowerLetter` | `.` |
+/// | `alphaUcParenBoth` | (A), (B), (C), … | `upperLetter` | `(` and `)` |
+/// | `alphaUcParenR` | A), B), C), … | `upperLetter` | `)` |
+/// | `alphaUcPeriod` | A., B., C., … | `upperLetter` | `.` |
+/// | `arabic1Minus` | Bidi Arabic 1 (`AraAlpha`) with ANSI minus symbol | `arabicAlpha` | `-` |
+/// | `arabic2Minus` | Bidi Arabic 2 (`AraAbjad`) with ANSI minus symbol | `arabicAbjad` | `-` |
+/// | `arabicDbPeriod` | Dbl-byte Arabic numbers w/ double-byte period | `decimalFullWidth` | `．` (U+FF0E) |
+/// | `arabicDbPlain` | Dbl-byte Arabic numbers | `decimalFullWidth` | none |
+/// | `arabicParenBoth` | (1), (2), (3), … | `decimal` | `(` and `)` |
+/// | `arabicParenR` | 1), 2), 3), … | `decimal` | `)` |
+/// | `arabicPeriod` | 1., 2., 3., … | `decimal` | `.` |
+/// | `arabicPlain` | 1, 2, 3, … | `decimal` | none |
+/// | `circleNumDbPlain` | Dbl-byte circle numbers (1-10 circle[0x2460-], 11- arabic numbers) | `decimalEnclosedCircle` to 10, `decimal` past it | none |
+/// | `circleNumWdBlackPlain` | Wingdings black circle numbers | none: to 10, U+008B, Wingdings' black circled zero, plus the number; `decimal` past it | none |
+/// | `circleNumWdWhitePlain` | Wingdings white circle numbers (0-10 circle[0x0080-], 11- arabic numbers) | none: to 10, U+0080 plus the number; `decimal` past it | none |
+/// | `ea1ChsPeriod` | EA: Simplified Chinese w/ single-byte period | `chineseCounting` to 99, `ideographDigital` past it | `.` |
+/// | `ea1ChsPlain` | EA: Simplified Chinese (`TypeA` 1-99, `TypeC` 100-) | `chineseCounting` to 99, `ideographDigital` past it | none |
+/// | `ea1ChtPeriod` | EA: Traditional Chinese w/ single-byte period | `taiwaneseCounting` to 19, `ideographDigital` past it | `.` |
+/// | `ea1ChtPlain` | EA: Traditional Chinese (`TypeA` 1-19, `TypeC` 20-) | `taiwaneseCounting` to 19, `ideographDigital` past it | none |
+/// | `ea1JpnChsDbPeriod` | EA: Japanese w/ double-byte period | `ideographDigital`, the Japanese `TypeC 1-` of `ea1JpnKorPlain` | `．` (U+FF0E) |
+/// | `ea1JpnKorPeriod` | EA: Japanese/Korean w/ single-byte period | `ideographDigital` | `.` |
+/// | `ea1JpnKorPlain` | EA: Japanese/Korean (`TypeC` 1-) | `ideographDigital` | none |
+/// | `hebrew2Minus` | Bidi Hebrew 2 with ANSI minus symbol | `hebrew2` | `-` |
+/// | `hindiAlpha1Period` | Hindi alphabet period - consonants | `hindiConsonants` | `.` |
+/// | `hindiAlphaPeriod` | Hindi alphabet period - vowels | `hindiVowels` | `.` |
+/// | `hindiNumParenR` | Hindi numerical parentheses - right | `hindiNumbers` | `)` |
+/// | `hindiNumPeriod` | Hindi numerical period | `hindiNumbers` | `.` |
+/// | `romanLcParenBoth` | (i), (ii), (iii), … | `lowerRoman` | `(` and `)` |
+/// | `romanLcParenR` | i), ii), iii), … | `lowerRoman` | `)` |
+/// | `romanLcPeriod` | i., ii., iii., … | `lowerRoman` | `.` |
+/// | `romanUcParenBoth` | (I), (II), (III), … | `upperRoman` | `(` and `)` |
+/// | `romanUcParenR` | I), II), III), … | `upperRoman` | `)` |
+/// | `romanUcPeriod` | I., II., III., … | `upperRoman` | `.` |
+/// | `thaiAlphaParenBoth` | Thai alphabet parentheses - both | `thaiLetters` | `(` and `)` |
+/// | `thaiAlphaParenR` | Thai alphabet parentheses - right | `thaiLetters` | `)` |
+/// | `thaiAlphaPeriod` | Thai alphabet period | `thaiLetters` | `.` |
+/// | `thaiNumParenBoth` | Thai numerical parentheses - both | `thaiNumbers` | `(` and `)` |
+/// | `thaiNumParenR` | Thai numerical parentheses - right | `thaiNumbers` | `)` |
+/// | `thaiNumPeriod` | Thai numerical period | `thaiNumbers` | `.` |
+#[must_use = "this only returns the value"]
+pub fn auto_number_label(scheme: TextAutoNumberSchemesMember, number: u32) -> Option<String> {
+    let (sequence, (before, after)) = scheme_parts(scheme)?;
+    if number == 0 {
+        return None;
+    }
+    let value = i64::from(number);
+    let digits = match sequence {
+        Sequence::Format(format) => format_number(value, format),
+        Sequence::Until(first, last, rest) => {
+            format_number(value, if number <= last { first } else { rest })
+        }
+        Sequence::Wingdings(zero) if number <= CIRCLED => {
+            char::from_u32(zero + number).map(String::from)
+        }
+        Sequence::Wingdings(_) => format_number(value, StNumberFormatMember::Decimal),
+    }?;
+    Some(format!("{before}{digits}{after}"))
+}
 
 /// `over` laid on `base`, two elements of `shape`, as [`paragraph_over`] says; a child named as
 /// `inner`'s element is laid over the one `base` holds by `inner`, not replaced.
@@ -346,6 +487,62 @@ fn with_name(held: Option<Box<Unknown>>, name: Option<Box<QName>>) -> Option<Box
     let mut unknown = held.unwrap_or_default();
     unknown.name = name;
     (!unknown.is_empty()).then_some(unknown)
+}
+
+/// The sequence and the punctuation of `scheme`, as [`auto_number_label`]'s table gives them;
+/// `None` for a member this code does not know.
+const fn scheme_parts(scheme: TextAutoNumberSchemesMember) -> Option<(Sequence, Punctuation)> {
+    use StNumberFormatMember as F;
+    use TextAutoNumberSchemesMember as S;
+
+    let parts = match scheme {
+        S::AlphaLcParenBoth => (Sequence::Format(F::LowerLetter), PAREN_BOTH),
+        S::AlphaLcParenR => (Sequence::Format(F::LowerLetter), PAREN_R),
+        S::AlphaLcPeriod => (Sequence::Format(F::LowerLetter), PERIOD),
+        S::AlphaUcParenBoth => (Sequence::Format(F::UpperLetter), PAREN_BOTH),
+        S::AlphaUcParenR => (Sequence::Format(F::UpperLetter), PAREN_R),
+        S::AlphaUcPeriod => (Sequence::Format(F::UpperLetter), PERIOD),
+        S::Arabic1Minus => (Sequence::Format(F::ArabicAlpha), MINUS),
+        S::Arabic2Minus => (Sequence::Format(F::ArabicAbjad), MINUS),
+        S::ArabicDbPeriod => (Sequence::Format(F::DecimalFullWidth), DOUBLE_BYTE_PERIOD),
+        S::ArabicDbPlain => (Sequence::Format(F::DecimalFullWidth), PLAIN),
+        S::ArabicParenBoth => (Sequence::Format(F::Decimal), PAREN_BOTH),
+        S::ArabicParenR => (Sequence::Format(F::Decimal), PAREN_R),
+        S::ArabicPeriod => (Sequence::Format(F::Decimal), PERIOD),
+        S::ArabicPlain => (Sequence::Format(F::Decimal), PLAIN),
+        S::CircleNumDbPlain => (
+            Sequence::Until(F::DecimalEnclosedCircle, CIRCLED, F::Decimal),
+            PLAIN,
+        ),
+        S::CircleNumWdBlackPlain => (Sequence::Wingdings(WINGDINGS_BLACK_ZERO), PLAIN),
+        S::CircleNumWdWhitePlain => (Sequence::Wingdings(WINGDINGS_WHITE_ZERO), PLAIN),
+        S::Ea1ChsPeriod => (SIMPLIFIED_CHINESE, PERIOD),
+        S::Ea1ChsPlain => (SIMPLIFIED_CHINESE, PLAIN),
+        S::Ea1ChtPeriod => (TRADITIONAL_CHINESE, PERIOD),
+        S::Ea1ChtPlain => (TRADITIONAL_CHINESE, PLAIN),
+        S::Ea1JpnChsDbPeriod => (JAPANESE, DOUBLE_BYTE_PERIOD),
+        S::Ea1JpnKorPeriod => (JAPANESE, PERIOD),
+        S::Ea1JpnKorPlain => (JAPANESE, PLAIN),
+        S::Hebrew2Minus => (Sequence::Format(F::Hebrew2), MINUS),
+        S::HindiAlpha1Period => (Sequence::Format(F::HindiConsonants), PERIOD),
+        S::HindiAlphaPeriod => (Sequence::Format(F::HindiVowels), PERIOD),
+        S::HindiNumParenR => (Sequence::Format(F::HindiNumbers), PAREN_R),
+        S::HindiNumPeriod => (Sequence::Format(F::HindiNumbers), PERIOD),
+        S::RomanLcParenBoth => (Sequence::Format(F::LowerRoman), PAREN_BOTH),
+        S::RomanLcParenR => (Sequence::Format(F::LowerRoman), PAREN_R),
+        S::RomanLcPeriod => (Sequence::Format(F::LowerRoman), PERIOD),
+        S::RomanUcParenBoth => (Sequence::Format(F::UpperRoman), PAREN_BOTH),
+        S::RomanUcParenR => (Sequence::Format(F::UpperRoman), PAREN_R),
+        S::RomanUcPeriod => (Sequence::Format(F::UpperRoman), PERIOD),
+        S::ThaiAlphaParenBoth => (Sequence::Format(F::ThaiLetters), PAREN_BOTH),
+        S::ThaiAlphaParenR => (Sequence::Format(F::ThaiLetters), PAREN_R),
+        S::ThaiAlphaPeriod => (Sequence::Format(F::ThaiLetters), PERIOD),
+        S::ThaiNumParenBoth => (Sequence::Format(F::ThaiNumbers), PAREN_BOTH),
+        S::ThaiNumParenR => (Sequence::Format(F::ThaiNumbers), PAREN_R),
+        S::ThaiNumPeriod => (Sequence::Format(F::ThaiNumbers), PERIOD),
+        _ => return None,
+    };
+    Some(parts)
 }
 
 /// A scope that binds [`NAMESPACES`], so that an element written in it carries only its node's own
