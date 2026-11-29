@@ -3,6 +3,7 @@
 pub mod chart;
 pub mod chart_style;
 pub mod color;
+pub mod diagram;
 pub mod geometry;
 pub mod scheme;
 pub mod shape;
