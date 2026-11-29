@@ -20,9 +20,10 @@ use officekit_markup::vml::{
 use officekit_xml::conformance::ConformanceClass;
 
 use super::{
-    Command, Inputs, LineEnd, Parameter, Stated, Step, Toggle, TypedShape, VmlGradient, VmlOutline,
-    arrow, color, dash_stops, filled, formulas, gradient, miter_limit, opacity, outline,
-    path_steps, shapetype, stroked,
+    Command, Inputs, LineEnd, Parameter, Stated, Step, Toggle, TypedShape, VmlCoordinate,
+    VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc, arrow, color, curve,
+    dash_stops, filled, formulas, gradient, line, miter_limit, opacity, outline, oval, path_steps,
+    polyline, round_rectangle, shapetype, stroked,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -1945,4 +1946,451 @@ fn a_gradient_with_no_color_takes_the_shapetypes_fillcolor_where_the_shape_state
     own.fillcolor = Some(Box::from("maroon"));
     let stated = gradient(&TypedShape::new(&own, &types)).unwrap();
     assert_eq!(stated.stops[0], stop([0x80, 0, 0], 100_000, 0));
+}
+
+/// Whether the middle of the cubic curve from `start` lies between the ellipses of `centre` one
+/// unit inside and one unit outside `radii`: eight times the middle is P0 + 3 P1 + 3 P2 + P3.
+fn middle_on_ellipse(start: Point, curve: [Point; 3], centre: Point, radii: (i64, i64)) -> bool {
+    let [control_1, control_2, end] = curve;
+    let across = start.x + 3 * control_1.x + 3 * control_2.x + end.x - 8 * centre.x;
+    let down = start.y + 3 * control_1.y + 3 * control_2.y + end.y - 8 * centre.y;
+    let (wide, high) = radii;
+    let within = |offset: i64| {
+        let (a, b) = (wide + offset, high + offset);
+        (across * b).pow(2) + (down * a).pow(2) - (8 * a * b).pow(2)
+    };
+    within(-1) >= 0 && within(1) <= 0
+}
+
+/// The curves of `commands`, each from where the one before it ends, the first from `start`, with
+/// where each starts.
+fn curves_from(start: Point, commands: &[PathCommand]) -> Vec<(Point, [Point; 3])> {
+    let mut from = start;
+    commands
+        .iter()
+        .map(|&command| {
+            let curve = cubic(command).unwrap();
+            let started = from;
+            from = curve[2];
+            (started, curve)
+        })
+        .collect()
+}
+
+/// The ends of the curves of `commands`.
+fn ends(commands: &[PathCommand]) -> Vec<Point> {
+    commands
+        .iter()
+        .map(|&command| cubic(command).unwrap()[2])
+        .collect()
+}
+
+/// Checks that `commands` are a rounded rectangle of `width` by `height` whose corners have
+/// `radius`: from the end of the top left corner, an edge then a corner, clockwise, closed.
+fn assert_rounded(found: &[PathCommand], width: i64, height: i64, radius: i64) {
+    let commands = <&[PathCommand; 1 + 4 * 2 + 1]>::try_from(found).unwrap();
+    assert_eq!(commands[0], PathCommand::MoveTo(at(radius, 0)));
+    assert_eq!(
+        [commands[1], commands[3], commands[5], commands[7]],
+        [
+            PathCommand::LineTo(at(width - radius, 0)),
+            PathCommand::LineTo(at(width, height - radius)),
+            PathCommand::LineTo(at(radius, height)),
+            PathCommand::LineTo(at(0, radius)),
+        ]
+    );
+    let corners = [
+        (
+            at(width - radius, 0),
+            at(width, radius),
+            at(width - radius, radius),
+        ),
+        (
+            at(width, height - radius),
+            at(width - radius, height),
+            at(width - radius, height - radius),
+        ),
+        (
+            at(radius, height),
+            at(0, height - radius),
+            at(radius, height - radius),
+        ),
+        (at(0, radius), at(radius, 0), at(radius, radius)),
+    ];
+    for ((from, end, centre), corner) in corners.into_iter().zip([2, 4, 6, 8]) {
+        let curve = cubic(commands[corner]).unwrap();
+        assert_eq!(curve[2], end);
+        assert!(middle_on_circle(from, curve, centre, radius));
+    }
+    assert_eq!(commands[9], PathCommand::Close);
+}
+
+/// Where `command` moves the pen to; `None` for any other command.
+const fn moved_to(command: PathCommand) -> Option<Point> {
+    if let PathCommand::MoveTo(to) = command {
+        Some(to)
+    } else {
+        None
+    }
+}
+
+/// A coordinate of `thousandths` of `unit`.
+const fn length(thousandths: i64, unit: VmlUnit) -> VmlCoordinate {
+    VmlCoordinate { thousandths, unit }
+}
+
+/// A point of the numbers `x` and `y` with no unit.
+const fn bare(x: i64, y: i64) -> VmlPoint {
+    VmlPoint {
+        x: length(x * 1000, VmlUnit::None),
+        y: length(y * 1000, VmlUnit::None),
+    }
+}
+
+/// Points of `steps`.
+const fn points(steps: Vec<VmlStep>) -> VmlPoints {
+    VmlPoints { steps }
+}
+
+#[test]
+fn an_oval_is_four_cubic_curves_round_its_box_closed() {
+    let (width, height) = (200, 100);
+    let centre = at(width / 2, height / 2);
+    let found = oval(width, height);
+    assert_eq!(found.fill, PathFill::Norm);
+    assert!(found.stroke);
+    assert_eq!(found.commands.len(), 1 + 4 + 1);
+    let start = at(width, height / 2);
+    assert_eq!(found.commands[0], PathCommand::MoveTo(start));
+    assert_eq!(
+        ends(&found.commands[1..5]),
+        [
+            at(width / 2, height),
+            at(0, height / 2),
+            at(width / 2, 0),
+            at(width, height / 2)
+        ]
+    );
+    assert_eq!(found.commands[5], PathCommand::Close);
+    let curves = curves_from(start, &found.commands[1..5]);
+    let [control_1, control_2, _] = curves[0].1;
+    assert_eq!(control_1.x, width);
+    assert_eq!(control_2.y, height);
+    for (from, curve) in curves {
+        assert!(middle_on_ellipse(
+            from,
+            curve,
+            centre,
+            (width / 2, height / 2)
+        ));
+    }
+}
+
+#[test]
+fn a_rounded_rectangle_takes_twenty_percent_of_half_its_smaller_side_by_default() {
+    let (width, height) = (200, 100);
+    let radius = 20 * (height / 2) / 100;
+    let found = round_rectangle(None, width, height);
+    assert_eq!(found.fill, PathFill::Norm);
+    assert!(found.stroke);
+    assert_rounded(&found.commands, width, height, radius);
+
+    let sample = round_rectangle(Some("0.5"), 20_000, 10_000);
+    let half_radius = 10_000 / 2 / 2;
+    assert_eq!(sample.commands[0], PathCommand::MoveTo(at(half_radius, 0)));
+    assert_eq!(
+        sample.commands[1],
+        PathCommand::LineTo(at(20_000 - half_radius, 0))
+    );
+    assert_rounded(&sample.commands, 20_000, 10_000, half_radius);
+    for written in [".5", "50%", "32768f"] {
+        assert_eq!(
+            round_rectangle(Some(written), 20_000, 10_000),
+            sample,
+            "{written}"
+        );
+    }
+}
+
+#[test]
+fn an_arc_size_in_65536ths_is_its_share_of_half_the_smaller_side() {
+    let (width, height) = (200, 100);
+    let found = round_rectangle(Some("52429f"), width, height);
+    let radius = moved_to(found.commands[0]).unwrap().x;
+    assert!((radius - 52_429 * (height / 2) / (1 << 16)).abs() <= 1);
+    assert_rounded(&found.commands, width, height, radius);
+}
+
+#[test]
+fn no_arc_size_gives_square_corners_and_a_whole_one_a_circle_in_a_square() {
+    let (width, height) = (200, 100);
+    assert_eq!(
+        round_rectangle(Some("0"), width, height).commands,
+        [
+            PathCommand::MoveTo(at(0, 0)),
+            PathCommand::LineTo(at(width, 0)),
+            PathCommand::LineTo(at(width, height)),
+            PathCommand::LineTo(at(0, height)),
+            PathCommand::LineTo(at(0, 0)),
+            PathCommand::Close,
+        ]
+    );
+
+    let side = 100;
+    let radius = side / 2;
+    let circle = round_rectangle(Some("1"), side, side);
+    assert_eq!(circle.commands.len(), 1 + 4 + 1);
+    let start = at(radius, 0);
+    assert_eq!(circle.commands[0], PathCommand::MoveTo(start));
+    assert_eq!(
+        ends(&circle.commands[1..5]),
+        [
+            at(side, radius),
+            at(radius, side),
+            at(0, radius),
+            at(radius, 0)
+        ]
+    );
+    for (from, curve) in curves_from(start, &circle.commands[1..5]) {
+        assert!(middle_on_circle(from, curve, at(radius, radius), radius));
+    }
+    assert_eq!(circle.commands[5], PathCommand::Close);
+}
+
+#[test]
+fn an_arc_size_past_a_whole_is_a_whole_and_one_in_no_form_is_the_default() {
+    let circle = round_rectangle(Some("100%"), 100, 100);
+    for past in ["150%", "2", "65537f"] {
+        assert_eq!(round_rectangle(Some(past), 100, 100), circle, "{past}");
+    }
+    let default = round_rectangle(None, 200, 100);
+    for unread in ["", "abc", "-10%", "20 %", "1e-1", "0.2pt"] {
+        assert_eq!(round_rectangle(Some(unread), 200, 100), default, "{unread}");
+    }
+}
+
+#[test]
+fn the_standards_half_circle_runs_clockwise_from_the_right_through_the_bottom_to_the_left() {
+    let side = 200;
+    let radius = side / 2;
+    let found = arc(Some("90"), Some("270"), side, side);
+    assert_eq!(found.fill, PathFill::None);
+    assert!(found.stroke);
+    assert_eq!(found.commands.len(), 1 + 2);
+    let start = at(side, radius);
+    assert_eq!(found.commands[0], PathCommand::MoveTo(start));
+    assert_eq!(
+        ends(&found.commands[1..]),
+        [at(radius, side), at(0, radius)]
+    );
+    for (from, curve) in curves_from(start, &found.commands[1..]) {
+        assert!(middle_on_circle(from, curve, at(radius, radius), radius));
+    }
+}
+
+#[test]
+fn an_arc_with_no_angles_runs_from_the_top_to_the_right() {
+    let side = 200;
+    let radius = side / 2;
+    let found = arc(None, None, side, side);
+    let start = at(radius, 0);
+    assert_eq!(found.commands.len(), 2);
+    assert_eq!(found.commands[0], PathCommand::MoveTo(start));
+    let curve = cubic(found.commands[1]).unwrap();
+    assert_eq!(curve[2], at(side, radius));
+    assert!(middle_on_circle(start, curve, at(radius, radius), radius));
+    assert_eq!(arc(Some("abc"), Some("90deg"), side, side), found);
+    assert_eq!(arc(Some("0.0"), Some("+90"), side, side), found);
+}
+
+#[test]
+fn an_arcs_angles_are_a_circles_scaled_to_its_box() {
+    let (width, height) = (200, 100);
+    let half = arc(Some("0"), Some("180"), width, height);
+    assert_eq!(half.commands[0], PathCommand::MoveTo(at(width / 2, 0)));
+    assert_eq!(
+        ends(&half.commands[1..]),
+        [at(width, height / 2), at(width / 2, height)]
+    );
+    // The sine of 36.870 degrees is 3/5 and its cosine 4/5, each to within a millionth.
+    let found = arc(Some("36.870"), Some("90"), width, height);
+    assert_eq!(
+        found.commands[0],
+        PathCommand::MoveTo(at(
+            width / 2 + (width / 2) * 3 / 5,
+            height / 2 - (height / 2) * 4 / 5
+        ))
+    );
+    assert_eq!(ends(&found.commands[1..]), [at(width, height / 2)]);
+}
+
+#[test]
+fn an_arc_runs_clockwise_past_the_top_and_round_the_whole_oval_when_its_angles_meet() {
+    let side = 200;
+    let radius = side / 2;
+    let over_the_top = arc(Some("270"), Some("90"), side, side);
+    assert_eq!(over_the_top.commands[0], PathCommand::MoveTo(at(0, radius)));
+    assert_eq!(
+        ends(&over_the_top.commands[1..]),
+        [at(radius, 0), at(side, radius)]
+    );
+    assert_eq!(arc(Some("-90"), Some("90"), side, side), over_the_top);
+
+    let whole = arc(Some("0"), Some("0"), side, side);
+    assert_eq!(whole.commands[0], PathCommand::MoveTo(at(radius, 0)));
+    assert_eq!(
+        ends(&whole.commands[1..]),
+        [
+            at(side, radius),
+            at(radius, side),
+            at(0, radius),
+            at(radius, 0)
+        ]
+    );
+    assert_eq!(arc(Some("0"), Some("360"), side, side), whole);
+}
+
+#[test]
+fn a_line_keeps_the_unit_of_each_coordinate() {
+    assert_eq!(
+        line(Some("10,10"), Some("1in,20pt")),
+        Some(points(vec![
+            VmlStep::Move(bare(10, 10)),
+            VmlStep::Line(VmlPoint {
+                x: length(1000, VmlUnit::In),
+                y: length(20 * 1000, VmlUnit::Pt),
+            }),
+        ]))
+    );
+    assert_eq!(
+        line(None, None),
+        Some(points(vec![
+            VmlStep::Move(bare(0, 0)),
+            VmlStep::Line(bare(10, 10))
+        ]))
+    );
+    assert_eq!(
+        line(Some("-1.5cm 2.25mm"), Some("3pc,.5px")),
+        Some(points(vec![
+            VmlStep::Move(VmlPoint {
+                x: length(-1500, VmlUnit::Cm),
+                y: length(2250, VmlUnit::Mm),
+            }),
+            VmlStep::Line(VmlPoint {
+                x: length(3000, VmlUnit::Pc),
+                y: length(500, VmlUnit::Px),
+            }),
+        ]))
+    );
+    for unread in [
+        "10em,10", "10%,10", "10 pt,0", "10", "1,2,3", "", ",1,2", "1,2,", "1e3,0", "10PT,0",
+    ] {
+        assert_eq!(line(Some(unread), None), None, "{unread}");
+        assert_eq!(line(None, Some(unread)), None, "{unread}");
+    }
+}
+
+#[test]
+fn a_polyline_reads_pairs_with_or_without_commas() {
+    assert_eq!(
+        polyline(Some("0,0 10,10 20 0")),
+        Some(points(vec![
+            VmlStep::Move(bare(0, 0)),
+            VmlStep::Line(bare(10, 10)),
+            VmlStep::Line(bare(20, 0)),
+        ]))
+    );
+    assert_eq!(polyline(Some("0,0 10")), None);
+    assert_eq!(
+        polyline(None),
+        Some(points(vec![
+            VmlStep::Move(bare(0, 0)),
+            VmlStep::Line(bare(10, 10))
+        ]))
+    );
+    assert_eq!(
+        polyline(Some("50pt,0pt,120pt,50pt")),
+        Some(points(vec![
+            VmlStep::Move(VmlPoint {
+                x: length(50 * 1000, VmlUnit::Pt),
+                y: length(0, VmlUnit::Pt),
+            }),
+            VmlStep::Line(VmlPoint {
+                x: length(120 * 1000, VmlUnit::Pt),
+                y: length(50 * 1000, VmlUnit::Pt),
+            }),
+        ]))
+    );
+    for unread in ["", " ", "0,,0 1,1", "0,0 1,1,", "0,0 1,1 2,x"] {
+        assert_eq!(polyline(Some(unread)), None, "{unread}");
+    }
+}
+
+#[test]
+fn a_curve_with_no_points_takes_each_default() {
+    assert_eq!(
+        curve(None, None, None, None),
+        Some(points(vec![
+            VmlStep::Move(bare(0, 0)),
+            VmlStep::Cubic {
+                control_1: bare(10, 10),
+                control_2: bare(20, 0),
+                end: bare(30, 20),
+            },
+        ]))
+    );
+    let pt = |x: i64, y: i64| VmlPoint {
+        x: length(x * 1000, VmlUnit::Pt),
+        y: length(y * 1000, VmlUnit::Pt),
+    };
+    assert_eq!(
+        curve(
+            Some("10pt,10pt"),
+            Some("40pt,30pt"),
+            Some("85pt,30pt"),
+            Some("100pt,10pt")
+        ),
+        Some(points(vec![
+            VmlStep::Move(pt(10, 10)),
+            VmlStep::Cubic {
+                control_1: pt(40, 30),
+                control_2: pt(85, 30),
+                end: pt(100, 10),
+            },
+        ]))
+    );
+    assert_eq!(curve(None, Some("10"), None, None), None);
+    assert_eq!(curve(None, None, Some("1,2 3,4"), None), None);
+    assert_eq!(curve(None, None, None, Some("1em,2")), None);
+}
+
+#[test]
+fn a_box_too_large_to_work_out_gives_no_commands() {
+    assert_eq!(oval(i64::MAX, i64::MIN).commands, Vec::new());
+    assert_eq!(arc(None, None, i64::MAX, i64::MAX).commands, Vec::new());
+    assert_eq!(
+        round_rectangle(Some("1"), i64::MAX, i64::MAX).commands,
+        Vec::new()
+    );
+    assert_eq!(
+        round_rectangle(Some("0"), i64::MAX, 0).commands,
+        [
+            PathCommand::MoveTo(at(0, 0)),
+            PathCommand::LineTo(at(i64::MAX, 0)),
+            PathCommand::LineTo(at(0, 0)),
+            PathCommand::Close,
+        ]
+    );
+    let far = arc(
+        Some("9223372036854775.807"),
+        Some("-9223372036854775.808"),
+        200,
+        200,
+    );
+    assert_ne!(far.commands, Vec::new());
+    assert_eq!(
+        line(Some("9223372036854775.808,0"), None),
+        None,
+        "past an i64 of thousandths"
+    );
 }

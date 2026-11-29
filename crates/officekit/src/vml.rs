@@ -1,9 +1,12 @@
 //! What a VML opacity, miter limit, colour, dash style, arrow and gradient fill state, each in the
 //! terms officekit uses for the `DrawingML` one.
 //!
-//! Also whether a VML shape is filled and stroked, what a shape takes from its shapetype, and the
-//! outline its path draws: ECMA-376 Part 4, sections 19.1.2.4 to 19.1.2.6, 19.1.2.14, 19.1.2.19 to
-//! 19.1.2.21 and 20.1.2.3.
+//! Also whether a VML shape is filled and stroked, what a shape takes from its shapetype, the
+//! outline its path draws, and the outline or the points of each element that draws one of its
+//! own: an oval, a rounded rectangle, an arc, a line, a polyline and a curve.
+//!
+//! ECMA-376 Part 4, sections 19.1.2.1, 19.1.2.3 to 19.1.2.6, 19.1.2.12 to 19.1.2.15, 19.1.2.17,
+//! 19.1.2.19 to 19.1.2.21 and 20.1.2.3.
 
 #[cfg(test)]
 mod tests;
@@ -95,6 +98,9 @@ const ARROW_WIDTHS: [(&str, LineEndWidthMember); 3] = [
     ("wide", LineEndWidthMember::Lg),
 ];
 
+/// An `arcsize` of 100%, which "forms circular corners", in thousandths of a percent.
+const CIRCULAR_ARC_SIZE: i128 = 100_000;
+
 /// The sixteen named colours of `ST_ColorType` with the value Part 4 gives each, in its order
 /// (section 20.1.2.3).
 const COLOR_NAMES: [(&str, &str); 16] = [
@@ -131,6 +137,13 @@ const DASH_PATTERNS: [(&str, &str); 11] = [
     ("longdashdot", "111111110001000"),
     ("longdashdotdot", "1111111100010001000"),
 ];
+
+/// The `arcsize` of a rounded rectangle that states none, "Default is 20%", in thousandths of a
+/// percent (Part 4, section 19.1.2.17).
+const DEFAULT_ARC_SIZE: i128 = 20_000;
+
+/// A thousandth of a degree as a guide's value.
+const DEGREE_THOUSANDTH: i128 = TURN / 360_000;
 
 /// One in the 16.16 fixed form of an opacity with "a trailing f".
 const FIXED_ONE: i128 = 1 << 16;
@@ -287,6 +300,17 @@ pub struct TypedShape<'node, X: UserData> {
     shapetype: Option<&'node ShapeTemplateWith<X>>,
 }
 
+/// A coordinate of a point of a VML line, polyline or curve: a number with the unit it was written
+/// with.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlCoordinate {
+    /// The number in thousandths of `unit`, to the nearest: `1.5in` is 1500.
+    pub thousandths: i64,
+    /// The unit written after the number.
+    pub unit: VmlUnit,
+}
+
 /// A VML gradient fill in the terms of a `DrawingML` one (Part 4, section 19.1.2.5).
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -319,6 +343,70 @@ pub struct VmlOutline {
     /// semicolons (section 19.1.2.14). With no `textboxrect`, the one rectangle of the coordinate
     /// space, `origin` to `origin` plus `size`; none when it cannot be read.
     pub text_rectangles: Vec<[i64; 4]>,
+}
+
+/// A point of a VML line, polyline or curve, as the file writes it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlPoint {
+    /// The distance across.
+    pub x: VmlCoordinate,
+    /// The distance down.
+    pub y: VmlCoordinate,
+}
+
+/// The points a VML line, polyline or curve states, each coordinate with the unit it was written
+/// with, and how they are joined (Part 4, sections 19.1.2.3, 19.1.2.12 and 19.1.2.15).
+///
+/// A unit is kept as written: "If the parent is not a VML element, the default unit is a pixel",
+/// so a number with no unit is a pixel or a unit of the parent's coordinate space, which the
+/// caller knows.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlPoints {
+    /// A move to the first point, then a line to each next point, or one cubic curve.
+    pub steps: Vec<VmlStep>,
+}
+
+/// One step of a VML line, polyline or curve.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlStep {
+    /// A cubic curve from the pen.
+    Cubic {
+        /// The first control point.
+        control_1: VmlPoint,
+        /// The second control point.
+        control_2: VmlPoint,
+        /// Where the curve ends.
+        end: VmlPoint,
+    },
+    /// A line from the pen.
+    Line(VmlPoint),
+    /// Where the pen starts.
+    Move(VmlPoint),
+}
+
+/// The unit of a coordinate of a VML line, polyline or curve: "Allowed units are in, cm, mm, pt,
+/// pc and px" (Part 4, sections 19.1.2.3, 19.1.2.12 and 19.1.2.15).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlUnit {
+    /// `cm`.
+    Cm,
+    /// `in`.
+    In,
+    /// `mm`.
+    Mm,
+    /// No unit: a pixel, or a unit of the parent's coordinate space when the parent is a VML
+    /// element.
+    None,
+    /// `pc`.
+    Pc,
+    /// `pt`.
+    Pt,
+    /// `px`.
+    Px,
 }
 
 /// A VML element with `filled` and `v:fill` children; the first `v:fill` is the one read.
@@ -803,6 +891,38 @@ fn adjust_values(own: Option<&str>, template: Option<&str>) -> Option<[i64; ADJU
     Some(values)
 }
 
+/// The outline of a `v:arc` in a box of `width` by `height` (Part 4, section 19.1.2.1): an open
+/// path, not filled and stroked.
+///
+/// The arc is "a segment of an oval" whose "angles are calculated on the basis of a circle (width
+/// equal to height) which is then scaled anisotropically to the desired width and height". `start`
+/// and `end` are `startAngle` and `endAngle`, each "measured in degrees clockwise from the
+/// vertical"; absent or no decimal, the start angle "Default is 0" and the end angle "Default is
+/// 90". The path is cubic curves from the start angle clockwise to the end angle, the whole oval
+/// when the two are one; no commands for a size too large to work out.
+#[must_use = "this only returns the value"]
+pub fn arc(start: Option<&str>, end: Option<&str>, width: i64, height: i64) -> OutlinePath {
+    let first = arc_angle(start, 0);
+    let span = match (arc_angle(end, 90_000) - first).rem_euclid(TURN) {
+        0 => TURN,
+        within => within,
+    };
+    let begin = first.rem_euclid(TURN) - TURN / 4;
+    let radii = (
+        i128::from(width) * SCALE / 2,
+        i128::from(height) * SCALE / 2,
+    );
+    pen_path(false, |pen| {
+        pen.arc(radii, radii, (begin, begin + span), true)
+    })
+}
+
+/// The angle an arc's `text` states, an `xsd:decimal` of degrees, as a guide's value; `default`
+/// thousandths of a degree when absent or no decimal.
+fn arc_angle(text: Option<&str>, default: i64) -> i128 {
+    i128::from(text.and_then(signed_thousandths).unwrap_or(default)) * DEGREE_THOUSANDTH
+}
+
 /// The end a VML `startarrow` or `endarrow` states with its width and its length (Part 4, section
 /// 19.1.2.21); `None` for `none`, for no arrow and for a type that is no value.
 ///
@@ -854,6 +974,78 @@ pub fn color(text: &str) -> Option<Rgba> {
     };
     let channel = |from: usize| u8::from_str_radix(six.get(from..from + 2)?, 16).ok();
     Some(Rgba::new(channel(0)?, channel(2)?, channel(4)?, OPAQUE))
+}
+
+/// A number with an optional unit, such as `10`, `-1.5in` or `20pt`; `None` for a number that is
+/// no decimal or a unit not in the list.
+fn coordinate(token: &str) -> Option<VmlCoordinate> {
+    let split = token
+        .find(|character: char| character.is_ascii_alphabetic())
+        .unwrap_or(token.len());
+    let unit = match token.get(split..)? {
+        "" => VmlUnit::None,
+        "cm" => VmlUnit::Cm,
+        "in" => VmlUnit::In,
+        "mm" => VmlUnit::Mm,
+        "pc" => VmlUnit::Pc,
+        "pt" => VmlUnit::Pt,
+        "px" => VmlUnit::Px,
+        _ => return None,
+    };
+    Some(VmlCoordinate {
+        thousandths: signed_thousandths(token.get(..split)?)?,
+        unit,
+    })
+}
+
+/// The points of `text`, two coordinates each; `None` for an odd count or a coordinate that cannot
+/// be read.
+fn coordinate_pairs(text: &str) -> Option<Vec<VmlPoint>> {
+    let found = coordinates(text)?;
+    let (pairs, rest) = found.as_chunks::<2>();
+    rest.is_empty()
+        .then(|| pairs.iter().map(|&[x, y]| VmlPoint { x, y }).collect())
+}
+
+/// The coordinates of `text`, separated by commas or spaces: "While commas are not required, they
+/// should be used for easier readability"; `None` when a place between commas holds no number or a
+/// coordinate cannot be read.
+fn coordinates(text: &str) -> Option<Vec<VmlCoordinate>> {
+    let mut found = Vec::new();
+    for field in text.split(',') {
+        let before = found.len();
+        for token in field.split_whitespace() {
+            found.push(coordinate(token)?);
+        }
+        if found.len() == before {
+            return None;
+        }
+    }
+    Some(found)
+}
+
+/// The points of a `v:curve` (Part 4, section 19.1.2.3): a move to `from`, then one cubic curve
+/// through `control_1` and `control_2` to `to`; `None` when one is not two coordinates.
+///
+/// Absent, `from` "Default is "0,0"", `control1` "Default is "10,10"", `control2` "Default is
+/// "20,0"" and `to` "Default is "30,20"".
+#[must_use = "this only returns the value"]
+pub fn curve(
+    from: Option<&str>,
+    control_1: Option<&str>,
+    control_2: Option<&str>,
+    to: Option<&str>,
+) -> Option<VmlPoints> {
+    Some(VmlPoints {
+        steps: vec![
+            VmlStep::Move(single_point(from.unwrap_or("0,0"))?),
+            VmlStep::Cubic {
+                control_1: single_point(control_1.unwrap_or("10,10"))?,
+                control_2: single_point(control_2.unwrap_or("20,0"))?,
+                end: single_point(to.unwrap_or("30,20"))?,
+            },
+        ],
+    })
 }
 
 /// The dashes of a VML `dashstyle`, in thousandths of a percent of the line's width (Part 4,
@@ -1126,6 +1318,19 @@ fn layered_toggle<C, const N: usize>(
     toggle(attribute, child)
 }
 
+/// The points of a `v:line` (Part 4, section 19.1.2.12): a move to `from`, then a line to `to`;
+/// `None` when one is not two coordinates. Absent, `from` "Default is "0,0"" and `to` "Default is
+/// "10,10"".
+#[must_use = "this only returns the value"]
+pub fn line(from: Option<&str>, to: Option<&str>) -> Option<VmlPoints> {
+    Some(VmlPoints {
+        steps: vec![
+            VmlStep::Move(single_point(from.unwrap_or("0,0"))?),
+            VmlStep::Line(single_point(to.unwrap_or("10,10"))?),
+        ],
+    })
+}
+
 /// The stops of a `colors` list, opaque, in the order of their places: "comma-separated
 /// percentage-color pairs" (section 19.1.2.5). A place is a percent, a fraction of one, or 65536ths
 /// with a trailing `f`, as an opacity is; an entry with no place from 0 to 100% is left out.
@@ -1290,6 +1495,25 @@ fn over_root(numerator: i128, square: i128) -> Option<i128> {
     floor_divide(numerator.checked_mul(ROOT_PARTS)?, root)
 }
 
+/// The outline of a `v:oval` in a box of `width` by `height` (Part 4, section 19.1.2.13), filled
+/// and stroked.
+///
+/// The oval is "sized according to the CSS2 style content width and height": four cubic curves
+/// clockwise from the middle of the right edge, closed; no commands for a size too large to work
+/// out.
+#[must_use = "this only returns the value"]
+pub fn oval(width: i64, height: i64) -> OutlinePath {
+    let radii = (
+        i128::from(width) * SCALE / 2,
+        i128::from(height) * SCALE / 2,
+    );
+    pen_path(true, |pen| {
+        pen.arc(radii, radii, (0, TURN), true)?;
+        pen.close();
+        Some(())
+    })
+}
+
 /// The two numbers of a `coordsize`, a `coordorigin` or a `limo`, read as a path's parameters.
 fn pair(text: &str) -> Option<Point> {
     let found = path_parameters(text)?;
@@ -1384,6 +1608,24 @@ fn pattern_stops(pattern: &str) -> Vec<DashStop> {
         .collect()
 }
 
+/// The one path `draw` gives a pen, filled when `filled`, and stroked; no commands when `draw`
+/// meets a value that does not fit.
+fn pen_path<F>(filled: bool, draw: F) -> OutlinePath
+where
+    F: FnOnce(&mut Pen) -> Option<()>,
+{
+    let mut pen = Pen::new();
+    OutlinePath {
+        commands: draw(&mut pen).map_or_else(Vec::new, |()| pen.commands),
+        fill: if filled {
+            PathFill::Norm
+        } else {
+            PathFill::None
+        },
+        stroke: true,
+    }
+}
+
 /// The place of the coordinate `x`, `y`.
 const fn place(x: i128, y: i128) -> Place {
     (x * SCALE, y * SCALE)
@@ -1395,6 +1637,22 @@ fn point((x, y): Place) -> Point {
         x: unit(x),
         y: unit(y),
     }
+}
+
+/// The points of a `v:polyline` (Part 4, section 19.1.2.15): a move to the first of `points`, then
+/// a line to each next one.
+///
+/// Absent, `points` "Default is "0,0 10,10"". `None` for an odd count of coordinates, an empty
+/// place between commas or a coordinate that cannot be read.
+#[must_use = "this only returns the value"]
+pub fn polyline(points: Option<&str>) -> Option<VmlPoints> {
+    let found = coordinate_pairs(points.unwrap_or("0,0 10,10"))?;
+    let (&first, rest) = found.split_first()?;
+    Some(VmlPoints {
+        steps: iter::once(VmlStep::Move(first))
+            .chain(rest.iter().copied().map(VmlStep::Line))
+            .collect(),
+    })
 }
 
 /// A VML `opacity` in thousandths of a percent, from ".25", "50%" or "52429f" (65536ths); absent,
@@ -1426,6 +1684,43 @@ fn opacity_thousandths(text: &str) -> Option<i128> {
         .checked_mul(i128::from(OPAQUE))?
         .checked_add(half)?
         .checked_div(FIXED_ONE)
+}
+
+/// The outline of a `v:roundrect` in a box of `width` by `height` (Part 4, section 19.1.2.17),
+/// filled and stroked.
+///
+/// The path runs from the end of the top left corner clockwise, closed, each corner a quarter
+/// circle whose radius is `arcsize` of half the smaller of `width` and `height`. `arcsize` is "a
+/// percentage of half the smaller dimension", read as an opacity is, as a fraction, a percent or
+/// 65536ths with "a trailing "f""; absent or in no form, "Default is 20%"; past 100%, which "forms
+/// circular corners", 100%. An edge or a corner of no length is left out; no commands for a size
+/// too large to work out.
+#[must_use = "this only returns the value"]
+pub fn round_rectangle(arcsize: Option<&str>, width: i64, height: i64) -> OutlinePath {
+    let size = arcsize
+        .and_then(opacity_thousandths)
+        .map_or(DEFAULT_ARC_SIZE, |found| found.min(CIRCULAR_ARC_SIZE));
+    let right = i128::from(width) * SCALE;
+    let bottom = i128::from(height) * SCALE;
+    let radius = half_up(size * right.min(bottom), 2 * CIRCULAR_ARC_SIZE).unwrap_or_default();
+    pen_path(true, |pen| {
+        pen.move_to((radius, 0));
+        for (edge_end, corner_end, horizontal) in [
+            ((right - radius, 0), (right, radius), true),
+            ((right, bottom - radius), (right - radius, bottom), false),
+            ((radius, bottom), (0, bottom - radius), true),
+            ((0, radius), (radius, 0), false),
+        ] {
+            if pen.place != edge_end {
+                pen.line_to(edge_end);
+            }
+            if radius != 0 {
+                pen.quadrant(corner_end, horizontal)?;
+            }
+        }
+        pen.close();
+        Some(())
+    })
 }
 
 /// The unsigned decimal `text`, `[0-9]*(\.[0-9]*)?` with a digit, times ten to `places`, to the
@@ -1609,6 +1904,12 @@ fn signed_scaled(text: &str, places: usize) -> Option<i128> {
 /// The `xsd:decimal` `text`, signed, in thousandths, to the nearest whole number.
 fn signed_thousandths(text: &str) -> Option<i64> {
     i64::try_from(signed_scaled(text, 3)?).ok()
+}
+
+/// The one point of `text`; `None` when it is not two coordinates.
+fn single_point(text: &str) -> Option<VmlPoint> {
+    let [found] = <[VmlPoint; 1]>::try_from(coordinate_pairs(text)?).ok()?;
+    Some(found)
 }
 
 /// `Value` of what was read, `Unstated` when nothing was.
