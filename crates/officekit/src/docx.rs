@@ -10,6 +10,7 @@ mod merge;
 pub mod notes;
 pub mod numbering;
 pub mod protection;
+pub mod section;
 pub mod table;
 pub mod table_style;
 #[cfg(test)]

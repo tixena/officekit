@@ -594,7 +594,7 @@ fn unsigned(value: Option<i64>) -> Stated<u64> {
 
 /// A universal measure (section 22.9.2.15) in twentieths of a point: 1440 an inch, 20 a point,
 /// 240 a pica, and an inch of 2.54 cm.
-fn universal_twentieths(text: &str, unit: MeasureUnit) -> Option<i64> {
+pub(super) fn universal_twentieths(text: &str, unit: MeasureUnit) -> Option<i64> {
     let (per_unit, below) = match unit {
         MeasureUnit::Centimeters => (72_000, 127),
         MeasureUnit::Inches => (1440, 1),
