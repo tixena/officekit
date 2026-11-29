@@ -1,7 +1,8 @@
 //! The fill and the line a shape is drawn with: its own properties over its style's references
 //! into the theme (ECMA-376 Part 1, sections 20.1.2.2.24, 20.1.4.2.10 and 20.1.4.2.19).
 //!
-//! It also gives the line a table cell states for each of its edges (section 21.1.3.17).
+//! It also gives the line a table cell states for each of its edges (section 21.1.3.17), and the
+//! lengths of a line's dashes (sections 20.1.8.21 and 20.1.10.49).
 
 #[cfg(test)]
 mod tests;
@@ -11,9 +12,9 @@ use officekit_markup::drawing::{
     ColorContent, CompoundLineType, CompoundLineTypeMember, EndLineCap, EndLineCapMember,
     FillPropertiesContent, FillReference, FormatScheme, GradientFill, LeftBorderLineProperties,
     LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent, LineReference, LineWidth,
-    Outline, PatternFill, PictureFill, RightBorderLineProperties, SolidFill,
-    StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
-    TopLeftToBottomRightBorderLineProperties,
+    Outline, PatternFill, PictureFill, PositivePercentageValueWithSign, PresetLineDashValueMember,
+    RightBorderLineProperties, SolidFill, StyleMatrixColumnIndex, TableCellProperties,
+    TailLineEndStyle, TopBorderLineProperties, TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
     Spelling as _, chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
@@ -25,7 +26,7 @@ use officekit_markup::{
 };
 use officekit_xml::conformance::ConformanceClass;
 
-use super::color::{Rgba, color, positive_fixed_percentage};
+use super::color::{Rgba, color, positive_fixed_percentage, positive_percentage};
 use super::scheme::ThemeColors;
 
 /// Implements `From<&node>` for [`Stated`] for each `CT_LineProperties` node given.
@@ -95,6 +96,26 @@ pub enum CellEdge {
     Top,
     /// `a:lnTlToBr`, the diagonal from the top left to the bottom right.
     TopLeftToBottomRight,
+}
+
+/// One dash of a line and the gap after it, each in thousandths of a percent of the line's
+/// width: 100000 is one line width (sections 20.1.8.22 and 20.1.10.49).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct DashStop {
+    /// The length of the dash.
+    pub dash: u32,
+    /// The length of the gap after it.
+    pub gap: u32,
+}
+
+impl DashStop {
+    /// A dash `dash` long and the gap `gap` long after it, in thousandths of a percent of the
+    /// line's width.
+    #[must_use = "this only builds the value"]
+    pub const fn new(dash: u32, gap: u32) -> Self {
+        Self { dash, gap }
+    }
 }
 
 /// The fill a shape is drawn with (section 20.1.8).
@@ -298,6 +319,47 @@ pub fn cell_line(
     Some(read_line(Some(own), None, formats.colors, None))
 }
 
+/// The dashes of `dash`, each in thousandths of a percent of the line's width (sections 20.1.8.22
+/// and 20.1.10.49).
+///
+/// An `a:custDash` gives its `a:ds` in order, leaving out one whose `d` or `sp` is absent or no
+/// value. An `a:prstDash` gives the runs of the standard's row for its `val`: each run of ones a
+/// dash and the run of zeros after it its gap, each one and each zero 100000. A solid line has
+/// none, nor has an `a:prstDash` whose `val` is absent or no member, nor a node the schemas do not
+/// declare.
+///
+/// The standard's rows: `dash` 1111000, `dashDot` 11110001000, `dot` 1000, `lgDash` 11111111000,
+/// `lgDashDot` 111111110001000, `lgDashDotDot` 1111111100010001000, `solid` 1, `sysDash` 1110,
+/// `sysDashDot` 111010, `sysDashDotDot` 11101010 and `sysDot` 10.
+#[must_use = "this only returns the value"]
+pub fn dash_stops(dash: &LineDashContent) -> Vec<DashStop> {
+    match dash {
+        LineDashContent::CustomDash(custom) => custom
+            .stop
+            .iter()
+            .filter_map(|stop| {
+                Some(DashStop::new(
+                    dash_length(stop.d.as_ref())?,
+                    dash_length(stop.sp.as_ref())?,
+                ))
+            })
+            .collect(),
+        LineDashContent::PresetDash(preset) => preset
+            .val
+            .as_ref()
+            .and_then(|val| val.value().ok())
+            .map_or_default(preset_stops)
+            .to_vec(),
+        LineDashContent::Other(_) | _ => Vec::new(),
+    }
+}
+
+/// The thousandths of a percent an `a:ds`'s `d` or `sp` states; `None` when it is absent or no
+/// value.
+fn dash_length(length: Option<&PositivePercentageValueWithSign>) -> Option<u32> {
+    positive_percentage(&length?.spelling(ConformanceClass::Transitional))
+}
+
 /// The fill of a shape whose properties are `properties` and whose style is `style`: the shape's
 /// own fill, else the fill style its `a:fillRef` names (section 20.1.4.2.10).
 #[must_use = "this only returns the value"]
@@ -383,6 +445,39 @@ fn pattern_fill(pattern: &PatternFill, colors: &ThemeColors, placeholder: Option
             .foreground_color
             .as_ref()
             .and_then(|foreground| color(&foreground.content, colors, placeholder)),
+    }
+}
+
+/// The dashes of the standard's row for `member`, each beside its row (section 20.1.10.49).
+const fn preset_stops(member: PresetLineDashValueMember) -> &'static [DashStop] {
+    const DASH: DashStop = DashStop::new(400_000, 300_000);
+    const DOT: DashStop = DashStop::new(100_000, 300_000);
+    const LARGE_DASH: DashStop = DashStop::new(800_000, 300_000);
+    const SYSTEM_DASH: DashStop = DashStop::new(300_000, 100_000);
+    const SYSTEM_DOT: DashStop = DashStop::new(100_000, 100_000);
+    match member {
+        // 1111000
+        PresetLineDashValueMember::Dash => &[DASH],
+        // 11110001000
+        PresetLineDashValueMember::DashDot => &[DASH, DOT],
+        // 1000
+        PresetLineDashValueMember::Dot => &[DOT],
+        // 11111111000
+        PresetLineDashValueMember::LgDash => &[LARGE_DASH],
+        // 111111110001000
+        PresetLineDashValueMember::LgDashDot => &[LARGE_DASH, DOT],
+        // 1111111100010001000
+        PresetLineDashValueMember::LgDashDotDot => &[LARGE_DASH, DOT, DOT],
+        // 1110
+        PresetLineDashValueMember::SysDash => &[SYSTEM_DASH],
+        // 111010
+        PresetLineDashValueMember::SysDashDot => &[SYSTEM_DASH, SYSTEM_DOT],
+        // 11101010
+        PresetLineDashValueMember::SysDashDotDot => &[SYSTEM_DASH, SYSTEM_DOT, SYSTEM_DOT],
+        // 10
+        PresetLineDashValueMember::SysDot => &[SYSTEM_DOT],
+        // 1: an unbroken line.
+        PresetLineDashValueMember::Solid | _ => &[],
     }
 }
 

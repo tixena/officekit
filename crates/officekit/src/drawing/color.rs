@@ -474,6 +474,13 @@ pub(super) fn positive_fixed_percentage(text: &str) -> Option<u32> {
     u32::try_from(PercentKind::PositiveFixed.thousandths(text)?).ok()
 }
 
+/// The thousandths of a percent an `ST_PositivePercentage` states, in either class (section
+/// 20.1.10.46), `u32::MAX` for one past it; `None` when `text` is no value of the type.
+pub(super) fn positive_percentage(text: &str) -> Option<u32> {
+    let thousandths = PercentKind::Positive.thousandths(text)?;
+    Some(u32::try_from(thousandths).unwrap_or(u32::MAX))
+}
+
 /// `rgb` with its luminance changed by `change`, in hue, saturation and luminance.
 fn with_luminance(rgb: [u8; 3], change: impl FnOnce(i128) -> i128) -> [u8; 3] {
     let changed = Shares::opaque(rgb)

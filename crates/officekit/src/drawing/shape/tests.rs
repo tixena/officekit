@@ -2,11 +2,11 @@ use officekit_markup::common_simple_types::HexadecimalColorValue;
 use officekit_markup::drawing::{
     AlignmentType, AlignmentTypeMember, BackgroundColor, BottomBorderLineProperties,
     BottomLeftToTopRightBorderLineProperties, ColorContent, ColorScheme, CompoundLineType,
-    CompoundLineTypeMember, EndLineCap, EndLineCapMember, FillPropertiesContent, FillReference,
-    ForegroundColor, FormatScheme, GradientFill, GradientStopList, GradientStops, GroupFill,
-    LeftBorderLineProperties, LineDashContent, LineEndType, LineEndTypeMember, LineFillContent,
-    LineHeadEndStyle, LineJoinBevel, LineJoinContent, LineReference, LineWidth, MiterLineJoin,
-    NoFill, Outline, PatternFill, PictureFill, PositiveFixedPercentage,
+    CompoundLineTypeMember, CustomDash, EndLineCap, EndLineCapMember, FillPropertiesContent,
+    FillReference, ForegroundColor, FormatScheme, GradientFill, GradientStopList, GradientStops,
+    GroupFill, LeftBorderLineProperties, LineDashContent, LineEndType, LineEndTypeMember,
+    LineFillContent, LineHeadEndStyle, LineJoinBevel, LineJoinContent, LineReference, LineWidth,
+    MiterLineJoin, NoFill, Outline, PatternFill, PictureFill, PositiveFixedPercentage,
     PositivePercentageValueWithSign, PresetDash, PresetLineDashValue, PresetLineDashValueMember,
     RGBColorModelHexVariant, RightBorderLineProperties, SchemeColor, SolidFill, StSchemeColorVal,
     StSchemeColorValMember, StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle,
@@ -20,10 +20,11 @@ use officekit_markup::{
     office_word_2010_wordprocessing_shape, picture, presentation, spreadsheet_drawing,
     wordprocessing_drawing,
 };
+use officekit_xml::element::Node;
 
 use super::{
-    CellEdge, Fill, Formats, GradientStop, Line, ShapeFormat, StyleReferences, cell_line, fill,
-    line,
+    CellEdge, DashStop, Fill, Formats, GradientStop, Line, ShapeFormat, StyleReferences, cell_line,
+    dash_stops, fill, line,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
@@ -291,6 +292,34 @@ fn bottom_fill(content: LineFillContent) -> Fill {
     let mut cell = TableCellProperties::default();
     cell.bottom_border_line_properties = Some(Box::new(bottom));
     edge_line(&cell, CellEdge::Bottom).unwrap().fill
+}
+
+/// The stops of an `a:prstDash` whose `val` is `val`.
+fn preset_stops_of(val: Option<PresetLineDashValue>) -> Vec<DashStop> {
+    let mut preset = PresetDash::default();
+    preset.val = val;
+    dash_stops(&LineDashContent::from(preset))
+}
+
+/// The stops of an `a:prstDash` of `member`.
+fn preset(member: PresetLineDashValueMember) -> Vec<DashStop> {
+    preset_stops_of(Some(PresetLineDashValue::from(member)))
+}
+
+/// An `a:ds` of `d` and `sp`, each absent when `None`.
+fn custom_stop(d: Option<&str>, sp: Option<&str>) -> drawing::DashStop {
+    let length = |text: &str| PositivePercentageValueWithSign::from(text.to_owned());
+    let mut stop = drawing::DashStop::default();
+    stop.d = d.map(length);
+    stop.sp = sp.map(length);
+    stop
+}
+
+/// The stops of an `a:custDash` of `stops`.
+fn custom(stops: Vec<drawing::DashStop>) -> Vec<DashStop> {
+    let mut dash = CustomDash::default();
+    dash.stop = stops;
+    dash_stops(&LineDashContent::from(dash))
 }
 
 #[test]
@@ -721,4 +750,170 @@ fn a_cell_lines_width_that_is_no_value_is_0() {
     let mut cell = TableCellProperties::default();
     cell.right_border_line_properties = width_line!(RightBorderLineProperties, "wide");
     assert_eq!(edge_line(&cell, CellEdge::Right).unwrap().width, 0);
+}
+
+#[test]
+fn a_dash_is_four_widths_and_a_gap_of_three() {
+    // 1111000
+    assert_eq!(
+        preset(PresetLineDashValueMember::Dash),
+        [DashStop::new(400_000, 300_000)]
+    );
+}
+
+#[test]
+fn a_dash_dot_is_a_dash_then_a_dot() {
+    // 11110001000
+    assert_eq!(
+        preset(PresetLineDashValueMember::DashDot),
+        [
+            DashStop::new(400_000, 300_000),
+            DashStop::new(100_000, 300_000)
+        ]
+    );
+}
+
+#[test]
+fn a_dot_is_one_width_and_a_gap_of_three() {
+    // 1000
+    assert_eq!(
+        preset(PresetLineDashValueMember::Dot),
+        [DashStop::new(100_000, 300_000)]
+    );
+}
+
+#[test]
+fn a_large_dash_is_eight_widths_and_a_gap_of_three() {
+    // 11111111000
+    assert_eq!(
+        preset(PresetLineDashValueMember::LgDash),
+        [DashStop::new(800_000, 300_000)]
+    );
+}
+
+#[test]
+fn a_large_dash_dot_is_a_large_dash_then_a_dot() {
+    // 111111110001000
+    assert_eq!(
+        preset(PresetLineDashValueMember::LgDashDot),
+        [
+            DashStop::new(800_000, 300_000),
+            DashStop::new(100_000, 300_000)
+        ]
+    );
+}
+
+#[test]
+fn a_large_dash_dot_dot_is_a_large_dash_then_two_dots() {
+    // 1111111100010001000
+    assert_eq!(
+        preset(PresetLineDashValueMember::LgDashDotDot),
+        [
+            DashStop::new(800_000, 300_000),
+            DashStop::new(100_000, 300_000),
+            DashStop::new(100_000, 300_000)
+        ]
+    );
+}
+
+#[test]
+fn a_solid_line_has_no_stop() {
+    // 1
+    assert_eq!(preset(PresetLineDashValueMember::Solid), []);
+}
+
+#[test]
+fn a_system_dash_is_three_widths_and_a_gap_of_one() {
+    // 1110
+    assert_eq!(
+        preset(PresetLineDashValueMember::SysDash),
+        [DashStop::new(300_000, 100_000)]
+    );
+}
+
+#[test]
+fn a_system_dash_dot_is_a_system_dash_then_a_dot() {
+    // 111010
+    assert_eq!(
+        preset(PresetLineDashValueMember::SysDashDot),
+        [
+            DashStop::new(300_000, 100_000),
+            DashStop::new(100_000, 100_000)
+        ]
+    );
+}
+
+#[test]
+fn a_system_dash_dot_dot_is_a_system_dash_then_two_dots() {
+    // 11101010
+    assert_eq!(
+        preset(PresetLineDashValueMember::SysDashDotDot),
+        [
+            DashStop::new(300_000, 100_000),
+            DashStop::new(100_000, 100_000),
+            DashStop::new(100_000, 100_000)
+        ]
+    );
+}
+
+#[test]
+fn a_system_dot_is_one_width_and_a_gap_of_one() {
+    // 10
+    assert_eq!(
+        preset(PresetLineDashValueMember::SysDot),
+        [DashStop::new(100_000, 100_000)]
+    );
+}
+
+#[test]
+fn a_preset_dash_with_no_value_or_no_member_has_no_stop() {
+    assert_eq!(preset_stops_of(None), []);
+    assert_eq!(
+        preset_stops_of(Some(PresetLineDashValue::from("dotted".to_owned()))),
+        []
+    );
+}
+
+#[test]
+fn a_custom_dash_gives_its_stops_in_order() {
+    assert_eq!(
+        custom(vec![
+            custom_stop(Some("300000"), Some("100000")),
+            custom_stop(Some("100000"), Some("100000")),
+        ]),
+        [
+            DashStop::new(300_000, 100_000),
+            DashStop::new(100_000, 100_000)
+        ]
+    );
+}
+
+#[test]
+fn a_custom_stop_with_no_gap_or_a_length_that_is_no_value_is_left_out() {
+    assert_eq!(
+        custom(vec![
+            custom_stop(Some("300000"), None),
+            custom_stop(None, Some("100000")),
+            custom_stop(Some("long"), Some("100000")),
+            custom_stop(Some("200000"), Some("100000")),
+        ]),
+        [DashStop::new(200_000, 100_000)]
+    );
+}
+
+#[test]
+fn a_custom_dash_in_the_strict_class_and_past_the_largest_length() {
+    assert_eq!(
+        custom(vec![
+            custom_stop(Some("300%"), Some("12.5%")),
+            custom_stop(Some("5000000%"), Some("0")),
+        ]),
+        [DashStop::new(300_000, 12_500), DashStop::new(u32::MAX, 0)]
+    );
+}
+
+#[test]
+fn a_dash_node_the_schemas_do_not_declare_has_no_stop() {
+    let other = LineDashContent::Other(Box::new(Node::Comment("a dash".to_owned())));
+    assert_eq!(dash_stops(&other), []);
 }
