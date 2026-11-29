@@ -4,11 +4,16 @@ use alloc::boxed::Box;
 use officekit_markup::common_simple_types::BooleanValue;
 use officekit_markup::vml::{
     DocumentBackground, LineStrokeSettings, MultiplePathLine, MultiplePathLineContent, Oval,
-    Rectangle, ShadowEffect, ShapeDefinition, ShapeDefinitionContent, ShapeElementContent,
-    ShapeFillProperties, ShapeGroup, ShapeGroupContent, ShapeTemplate,
+    Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition, ShapeDefinitionContent,
+    ShapeElementContent, ShapeFillProperties, ShapeGroup, ShapeGroupContent, ShapePath,
+    ShapeTemplate, SingleFormula,
 };
 
-use super::{Stated, Toggle, TypedShape, filled, miter_limit, opacity, shapetype, stroked};
+use super::{
+    Command, Inputs, Parameter, Stated, Step, Toggle, TypedShape, VmlOutline, filled, formulas,
+    miter_limit, opacity, outline, path_steps, shapetype, stroked,
+};
+use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
 
 fn truth(text: &str) -> BooleanValue {
     BooleanValue::from(text.to_owned())
@@ -565,4 +570,740 @@ fn a_shape_with_no_type_or_an_undefined_one_reads_as_it_does_alone() {
             }
         }
     }
+}
+
+/// The point at `x` and `y`.
+const fn at(x: i64, y: i64) -> Point {
+    Point { x, y }
+}
+
+/// A `v:formulas` with a `v:f` of each of `equations`.
+fn formula_list(equations: &[&str]) -> SetOfFormulas {
+    let mut list = SetOfFormulas::default();
+    list.single_formula = equations
+        .iter()
+        .map(|&equation| {
+            let mut formula = SingleFormula::default();
+            formula.eqn = Some(Box::from(equation));
+            formula
+        })
+        .collect();
+    list
+}
+
+/// A `v:path` with `v` and `textboxrect`.
+fn path_element(v: Option<&str>, textboxrect: Option<&str>) -> ShapePath {
+    let mut path = ShapePath::default();
+    path.v = v.map(Box::from);
+    path.textboxrect = textboxrect.map(Box::from);
+    path
+}
+
+/// A `v:shape` of `path`, `coordsize` and `adj`, with the formulas `equations` when there are any.
+fn drawn_shape(
+    path: Option<&str>,
+    coordsize: Option<&str>,
+    adj: Option<&str>,
+    equations: &[&str],
+) -> ShapeDefinition {
+    let mut shape = ShapeDefinition::default();
+    shape.path = path.map(Box::from);
+    shape.coordsize = coordsize.map(Box::from);
+    shape.adj = adj.map(Box::from);
+    if !equations.is_empty() {
+        shape
+            .content
+            .push(ShapeDefinitionContent::from(formula_list(equations)));
+    }
+    shape
+}
+
+/// The outline of `shape` with no shapetype.
+fn alone(shape: &ShapeDefinition) -> Option<VmlOutline> {
+    outline(&TypedShape::new(shape, &[]))
+}
+
+/// The outline of a shape of `path` alone, in a coordinate space of 21600 by 21600.
+fn of_path(path: &str) -> Option<VmlOutline> {
+    alone(&drawn_shape(Some(path), Some("21600,21600"), None, &[]))
+}
+
+/// The commands of the first path of a shape of `path` alone.
+fn commands_of(path: &str) -> Vec<PathCommand> {
+    of_path(path).unwrap().paths.remove(0).commands
+}
+
+/// A path of `commands`, filled and stroked.
+const fn plain(commands: Vec<PathCommand>) -> OutlinePath {
+    OutlinePath {
+        commands,
+        fill: PathFill::Norm,
+        stroke: true,
+    }
+}
+
+/// The controls and the end of a cubic curve; `None` for any other command.
+const fn cubic(command: PathCommand) -> Option<[Point; 3]> {
+    match command {
+        PathCommand::CubicTo {
+            control_1,
+            control_2,
+            end,
+        } => Some([control_1, control_2, end]),
+        PathCommand::QuadTo {
+            control: _control,
+            end: _end,
+        } => None,
+        PathCommand::Close | PathCommand::LineTo(_) | PathCommand::MoveTo(_) => None,
+    }
+}
+
+/// Whether the middle of the cubic curve from `start` is within one unit of the circle of
+/// `centre` and `radius`: eight times the middle is P0 + 3 P1 + 3 P2 + P3.
+fn middle_on_circle(start: Point, curve: [Point; 3], centre: Point, radius: i64) -> bool {
+    let [control_1, control_2, end] = curve;
+    let across = start.x + 3 * control_1.x + 3 * control_2.x + end.x - 8 * centre.x;
+    let down = start.y + 3 * control_1.y + 3 * control_2.y + end.y - 8 * centre.y;
+    let distance = across * across + down * down;
+    (8 * (radius - 1)).pow(2) <= distance && distance <= (8 * (radius + 1)).pow(2)
+}
+
+/// The inputs of a shape of 21600 by 21600 with no adjust value.
+const fn plain_inputs() -> Inputs<'static> {
+    Inputs {
+        adjust: [0; 8],
+        filled: true,
+        limo: None,
+        origin: at(0, 0),
+        size: at(21_600, 21_600),
+        stroked: true,
+    }
+}
+
+#[test]
+fn the_sample_works_out_its_formulas_and_its_omitted_parameters() {
+    let shape = drawn_shape(
+        Some("m@0,l@1,,21600,21600,,21600xe"),
+        Some("21600,21600"),
+        Some("5400"),
+        &["val #0", "sum 21600 0 @0"],
+    );
+    let found = alone(&shape).unwrap();
+    let first = 5400;
+    let second = 21_600 - first;
+    assert_eq!(found.size, at(21_600, 21_600));
+    assert_eq!(found.origin, at(0, 0));
+    assert_eq!(
+        found.paths,
+        [plain(vec![
+            PathCommand::MoveTo(at(first, 0)),
+            PathCommand::LineTo(at(second, 0)),
+            PathCommand::LineTo(at(21_600, 21_600)),
+            PathCommand::LineTo(at(0, 21_600)),
+            PathCommand::Close,
+        ])]
+    );
+    assert_eq!(found.text_rectangles, [[0, 0, 21_600, 21_600]]);
+}
+
+#[test]
+fn a_shape_takes_the_path_the_formulas_and_the_coordsize_of_its_shapetype() {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("arrow"));
+    template.coordsize = Some(Box::from("21600,21600"));
+    template.adj = Some(Box::from("5400"));
+    template.path = Some(Box::from("m@0,l@1,,21600,21600,,21600xe"));
+    template.content = vec![ShapeElementContent::from(formula_list(&[
+        "val #0",
+        "sum 21600 0 @0",
+    ]))];
+    let types = [template];
+
+    let mut own = ShapeDefinition::default();
+    own.r#type = Some(Box::from("#arrow"));
+    own.adj = Some(Box::from("7000"));
+    let found = outline(&TypedShape::new(&own, &types)).unwrap();
+    let first = 7000;
+    assert_eq!(found.size, at(21_600, 21_600));
+    assert_eq!(
+        found.paths,
+        [plain(vec![
+            PathCommand::MoveTo(at(first, 0)),
+            PathCommand::LineTo(at(21_600 - first, 0)),
+            PathCommand::LineTo(at(21_600, 21_600)),
+            PathCommand::LineTo(at(0, 21_600)),
+            PathCommand::Close,
+        ])]
+    );
+
+    let mut bare = ShapeDefinition::default();
+    bare.r#type = Some(Box::from("#arrow"));
+    let from_template = outline(&TypedShape::new(&bare, &types)).unwrap();
+    assert_eq!(
+        from_template.paths[0].commands[1],
+        PathCommand::LineTo(at(21_600 - 5400, 0))
+    );
+}
+
+#[test]
+fn each_adjust_value_is_the_shapes_else_the_shapetypes_else_zero() {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("t"));
+    template.adj = Some(Box::from("5400,100"));
+    template.path = Some(Box::from("m#0,#1l#2,0e"));
+    let types = [template];
+    let mut own = ShapeDefinition::default();
+    own.r#type = Some(Box::from("#t"));
+    own.adj = Some(Box::from(" , 200"));
+    let found = outline(&TypedShape::new(&own, &types)).unwrap();
+    assert_eq!(
+        found.paths[0].commands,
+        [
+            PathCommand::MoveTo(at(5400, 200)),
+            PathCommand::LineTo(at(0, 0))
+        ]
+    );
+
+    own.adj = Some(Box::from("1.5"));
+    assert_eq!(outline(&TypedShape::new(&own, &types)), None);
+}
+
+#[test]
+fn the_path_is_the_shapes_attribute_then_its_path_element_then_the_shapetypes() {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("t"));
+    template.content = vec![ShapeElementContent::from(path_element(Some("m4,4e"), None))];
+    let element_only = [template.clone()];
+    let mut own = ShapeDefinition::default();
+    own.r#type = Some(Box::from("#t"));
+    let first_move = |shape: &ShapeDefinition, templates: &[ShapeTemplate]| {
+        outline(&TypedShape::new(shape, templates)).unwrap().paths[0].commands[0]
+    };
+    assert_eq!(
+        first_move(&own, &element_only),
+        PathCommand::MoveTo(at(4, 4))
+    );
+
+    template.path = Some(Box::from("m3,3e"));
+    let types = [template];
+    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(3, 3)));
+
+    own.content = vec![ShapeDefinitionContent::from(path_element(
+        Some("m2,2e"),
+        None,
+    ))];
+    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(2, 2)));
+
+    own.path = Some(Box::from("m1,1e"));
+    assert_eq!(first_move(&own, &types), PathCommand::MoveTo(at(1, 1)));
+}
+
+#[test]
+fn an_absent_coordsize_is_1000_by_1000_and_an_absent_coordorigin_0_0() {
+    let shape = drawn_shape(Some("m0,0e"), None, None, &[]);
+    let found = alone(&shape).unwrap();
+    assert_eq!(found.size, at(1000, 1000));
+    assert_eq!(found.origin, at(0, 0));
+    assert_eq!(found.text_rectangles, [[0, 0, 1000, 1000]]);
+
+    let mut placed = drawn_shape(Some("m0,0e"), Some("200 100"), None, &[]);
+    placed.coordorigin = Some(Box::from("-100,-50"));
+    let moved = alone(&placed).unwrap();
+    assert_eq!(moved.size, at(200, 100));
+    assert_eq!(moved.origin, at(-100, -50));
+    assert_eq!(moved.text_rectangles, [[-100, -50, -100 + 200, -50 + 100]]);
+
+    for coordsize in ["21600", "21600,21600,1", "@0,1", "21600pt,1"] {
+        let unread = drawn_shape(Some("m0,0e"), Some(coordsize), None, &[]);
+        assert_eq!(alone(&unread), None, "{coordsize}");
+    }
+}
+
+#[test]
+fn relative_commands_move_from_the_current_point() {
+    assert_eq!(
+        commands_of("m10,10r5,0,0,5xe"),
+        [
+            PathCommand::MoveTo(at(10, 10)),
+            PathCommand::LineTo(at(10 + 5, 10)),
+            PathCommand::LineTo(at(10 + 5, 10 + 5)),
+            PathCommand::Close,
+        ]
+    );
+    assert_eq!(
+        commands_of("t5,5,5,5 l 0,0"),
+        [
+            PathCommand::MoveTo(at(5, 5)),
+            PathCommand::MoveTo(at(5 + 5, 5 + 5)),
+            PathCommand::LineTo(at(0, 0)),
+        ]
+    );
+    assert_eq!(
+        commands_of("m10,10c20,10,30,20,30,30v0,10,10,10,10,0e"),
+        [
+            PathCommand::MoveTo(at(10, 10)),
+            PathCommand::CubicTo {
+                control_1: at(20, 10),
+                control_2: at(30, 20),
+                end: at(30, 30),
+            },
+            PathCommand::CubicTo {
+                control_1: at(30, 30 + 10),
+                control_2: at(30 + 10, 30 + 10),
+                end: at(30 + 10, 30),
+            },
+        ]
+    );
+}
+
+#[test]
+fn no_fill_and_no_stroke_mark_their_own_set_of_sub_paths() {
+    let found = of_path("m,l10,nfe m,l,10nse").unwrap();
+    assert_eq!(
+        found.paths,
+        [
+            OutlinePath {
+                commands: vec![
+                    PathCommand::MoveTo(at(0, 0)),
+                    PathCommand::LineTo(at(10, 0))
+                ],
+                fill: PathFill::None,
+                stroke: true,
+            },
+            OutlinePath {
+                commands: vec![
+                    PathCommand::MoveTo(at(0, 0)),
+                    PathCommand::LineTo(at(0, 10))
+                ],
+                fill: PathFill::Norm,
+                stroke: false,
+            },
+        ]
+    );
+}
+
+#[test]
+fn each_operation_is_worked_out_with_its_rounding() {
+    let degree: i64 = 1 << 16;
+    let cases = [
+        ("val 7", 7),
+        ("sum 0 0 7", -7),
+        // 7 * 1 / 2 is 3.5, a half up.
+        ("prod 7 1 2", 4),
+        ("prod @1 1 2", -3),
+        // 4 / 3 is 1.33 and 5 / 3 is 1.67: to the nearest.
+        ("prod 4 1 3", 1),
+        ("product 5 1 3", 2),
+        // 3.5 and -3.5, toward zero.
+        ("mid 7 0", 3),
+        ("mid @1 0", -3),
+        ("abs @1", 7),
+        ("min 3 @1", -7),
+        ("max 3 @1", 3),
+        ("if @1 1 2", 2),
+        ("if 7 1 2", 1),
+        // The square root of 9 + 16 + 144 is 13; of 2, 1.41.
+        ("mod 3 4 12", 13),
+        ("mod 1 1 0", 1),
+        ("atan2 0 1", 90 * degree),
+        ("atan2 @1 0", 180 * degree),
+        // atan(1 / 2) is 26.565051 degrees, 1740967.19 fd.
+        ("atan2 2 1", 1_740_967),
+        ("sin 100 5898240", 100),
+        // 10000 sin 45 degrees is 7071.07.
+        ("sin 10000 2949120", 7071),
+        ("sumangle 0 0 45", -45 * degree),
+        ("sin 10000 @20", -7072),
+        ("cos 100 11796480", -100),
+        // 10000 cos 30 degrees is 8660.25.
+        ("cos 10000 1966080", 8660),
+        // 1000 * 3 / 5 and 1000 * 4 / 5; 1000 / the square root of 2 is 707.11.
+        ("cosatan2 1000 3 4", 600),
+        ("sinatan2 1000 3 4", 800),
+        ("cosatan2 1000 1 1", 707),
+        ("sqrt 16", 4),
+        ("sqrt 17", 4),
+        ("sumangle 5898240 90 45", 5_898_240 + (90 - 45) * degree),
+        // 100 times the square root of 1 - 9 / 25 is 80; of 1 - 1 / 9, 94.28.
+        ("ellipse 3 5 100", 80),
+        ("ellipse 1 3 100", 94),
+        // 1000 tan 30 degrees is 577.35.
+        ("tan 1000 1966080", 577),
+        ("sumangle 0 0 30", -30 * degree),
+        ("tan 1000 @33", -578),
+    ];
+    let equations = cases.map(|(equation, _)| equation);
+    let values = formulas(&equations, &plain_inputs()).unwrap();
+    for ((equation, expected), found) in cases.iter().zip(values) {
+        assert_eq!(found, *expected, "{equation}");
+    }
+}
+
+#[test]
+fn a_formula_names_width_height_and_the_other_names_in_any_case() {
+    let inputs = Inputs {
+        adjust: [0; 8],
+        filled: false,
+        limo: Some("30,40"),
+        origin: at(-100, -50),
+        size: at(201, 100),
+        stroked: true,
+    };
+    let cases = [
+        ("val width", 201),
+        ("val height", 100),
+        // -100 + 201 / 2 and -50 + 100 / 2, a half down.
+        ("val xcenter", 0),
+        ("val ycenter", 0),
+        ("val hasfill", 0),
+        ("val hasstroke", 1),
+        ("val pixelWidth", 201),
+        ("val PIXELHEIGHT", 100),
+        ("val pixelLineWidth", 1),
+        ("val emuwidth", 201),
+        ("val emuheight", 100),
+        ("val emuwidth2", 100),
+        ("val emuheight2", 50),
+        ("val xlimo", 30),
+        ("val ylimo", 40),
+    ];
+    let equations = cases.map(|(equation, _)| equation);
+    let values = formulas(&equations, &inputs).unwrap();
+    for ((equation, expected), found) in cases.iter().zip(values) {
+        assert_eq!(found, *expected, "{equation}");
+    }
+    for unread in [
+        "val lineDrawn",
+        "val #8",
+        "sum 1 2 3 4",
+        "sum 1,2",
+        "",
+        "add 1 2",
+    ] {
+        assert_eq!(formulas(&[unread], &inputs), None, "{unread}");
+    }
+    let unread_limo = Inputs {
+        limo: Some("60pt,20pt"),
+        ..inputs
+    };
+    assert_eq!(formulas(&["val xlimo"], &unread_limo), None);
+    assert_eq!(formulas(&["val xlimo"], &plain_inputs()), Some(vec![0]));
+}
+
+#[test]
+fn a_formula_that_names_itself_or_one_after_it_gives_no_outline() {
+    assert_eq!(formulas(&["sum @0 1 0"], &plain_inputs()), None);
+    assert_eq!(formulas(&["val @1", "val 1"], &plain_inputs()), None);
+    assert_eq!(formulas(&["prod 1 1 0"], &plain_inputs()), None);
+    assert_eq!(formulas(&["tan 1 5898240"], &plain_inputs()), None);
+    assert_eq!(formulas(&["prod 65535 65535 1"], &plain_inputs()), None);
+    let named_itself = drawn_shape(Some("m@0,0e"), None, None, &["sum @0 1 0"]);
+    assert_eq!(alone(&named_itself), None);
+    let past_the_list = drawn_shape(Some("m@2,0e"), None, None, &["val 1", "val 2"]);
+    assert_eq!(alone(&past_the_list), None);
+    let past_the_adjust_values = drawn_shape(Some("m#8,0e"), None, None, &[]);
+    assert_eq!(alone(&past_the_adjust_values), None);
+}
+
+#[test]
+fn a_path_that_cannot_be_read_gives_no_outline() {
+    for path in [
+        "m10",
+        "z",
+        "m0,0,0",
+        "l1,2,3",
+        "m1.5,2",
+        "m1-2",
+        "c1,2,3,4,5",
+        "qb1,2",
+        "qb1,2,3",
+        "x,",
+        "5 m0,0",
+        "m@,0",
+        "m0,0 \u{e9}",
+    ] {
+        assert_eq!(of_path(path), None, "{path}");
+    }
+}
+
+#[test]
+fn a_shape_with_no_path_has_no_outline() {
+    assert_eq!(alone(&ShapeDefinition::default()), None);
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("t"));
+    let mut typed_shape = ShapeDefinition::default();
+    typed_shape.r#type = Some(Box::from("#t"));
+    assert_eq!(outline(&TypedShape::new(&typed_shape, &[template])), None);
+}
+
+#[test]
+fn a_path_reads_commas_spaces_at_signs_and_omitted_parameters() {
+    assert_eq!(
+        path_steps("c 10,10,,,25,13"),
+        path_steps("c 10,10,0,0,25,13")
+    );
+    assert_eq!(
+        path_steps("m @1@4 l#0 -5"),
+        Some(vec![
+            Step {
+                command: Command::MoveTo,
+                parameters: vec![Parameter::Formula(1), Parameter::Formula(4)],
+            },
+            Step {
+                command: Command::LineTo,
+                parameters: vec![Parameter::Adjust(0), Parameter::Number(-5)],
+            },
+        ])
+    );
+    assert_eq!(
+        path_steps("m 1,1 l 1,200, 200,200, 200,1 x e"),
+        path_steps("m1,1l1,200,200,200,200,1xe")
+    );
+    assert_eq!(
+        path_steps("nfnsxe"),
+        Some(
+            [
+                Command::NoFill,
+                Command::NoStroke,
+                Command::Close,
+                Command::End
+            ]
+            .map(|command| Step {
+                command,
+                parameters: Vec::new(),
+            })
+            .to_vec()
+        )
+    );
+    assert_eq!(
+        commands_of("m0,0hhl10,10Hie"),
+        [
+            PathCommand::MoveTo(at(0, 0)),
+            PathCommand::LineTo(at(10, 10))
+        ]
+    );
+}
+
+#[test]
+fn an_arc_is_cubic_curves_from_its_start_to_its_end_on_the_ellipse() {
+    let radius = 10_800;
+    let centre = at(radius, radius);
+    let right = at(2 * radius, radius);
+    let top = at(radius, 0);
+    let left = at(0, radius);
+    let bottom = at(radius, 2 * radius);
+
+    let counterclockwise = commands_of("ar0,0,21600,21600,21600,10800,10800,0e");
+    assert_eq!(counterclockwise.len(), 2);
+    assert_eq!(counterclockwise[0], PathCommand::MoveTo(right));
+    let [control_1, control_2, end] = cubic(counterclockwise[1]).unwrap();
+    assert_eq!(end, top);
+    assert_eq!(control_1.x, right.x);
+    assert!(control_1.y < right.y);
+    assert_eq!(control_2.y, top.y);
+    assert!(control_2.x > top.x);
+    assert!(middle_on_circle(
+        right,
+        [control_1, control_2, end],
+        centre,
+        radius
+    ));
+
+    let clockwise = commands_of("wr0,0,21600,21600,21600,10800,10800,0e");
+    assert_eq!(clockwise[0], PathCommand::MoveTo(right));
+    let curves: Vec<[Point; 3]> = clockwise[1..]
+        .iter()
+        .map(|&command| cubic(command).unwrap())
+        .collect();
+    assert_eq!(
+        curves.iter().map(|&[_, _, last]| last).collect::<Vec<_>>(),
+        [bottom, left, top]
+    );
+    let mut from = right;
+    for curve in curves {
+        assert!(middle_on_circle(from, curve, centre, radius));
+        from = curve[2];
+    }
+
+    let from_the_pen = commands_of("m0,0at0,0,21600,21600,21600,10800,10800,0e");
+    assert_eq!(from_the_pen[0], PathCommand::MoveTo(at(0, 0)));
+    assert_eq!(from_the_pen[1], PathCommand::LineTo(right));
+    assert_eq!(cubic(from_the_pen[2]).unwrap()[2], top);
+
+    let towards_the_top = commands_of("m0,0wa0,0,21600,21600,21600,10800,10800,0e");
+    assert_eq!(towards_the_top[1], PathCommand::LineTo(right));
+    assert_eq!(towards_the_top.len(), 2 + 3);
+
+    let whole = commands_of("ar0,0,21600,21600,21600,10800,21600,10800e");
+    assert_eq!(
+        whole[1..]
+            .iter()
+            .map(|&command| cubic(command).unwrap()[2])
+            .collect::<Vec<_>>(),
+        [top, left, bottom, right]
+    );
+}
+
+#[test]
+fn an_angle_ellipse_runs_counterclockwise_from_its_start_angle_to_its_end_angle() {
+    let radius = 10_800;
+    let degree: i64 = 1 << 16;
+    let quarter = commands_of(&format!("m0,0ae10800,10800,10800,10800,0,{}e", 90 * degree));
+    assert_eq!(quarter[1], PathCommand::LineTo(at(2 * radius, radius)));
+    let curve = cubic(quarter[2]).unwrap();
+    assert_eq!(quarter.len(), 3);
+    assert_eq!(curve[2], at(radius, 0));
+    assert!(middle_on_circle(
+        at(2 * radius, radius),
+        curve,
+        at(radius, radius),
+        radius
+    ));
+
+    let whole = commands_of(&format!("al10800,10800,10800,5400,0,{}e", 360 * degree));
+    assert_eq!(whole[0], PathCommand::MoveTo(at(2 * radius, radius)));
+    assert_eq!(
+        whole[1..]
+            .iter()
+            .map(|&command| cubic(command).unwrap()[2])
+            .collect::<Vec<_>>(),
+        [
+            at(radius, radius - 5400),
+            at(0, radius),
+            at(radius, radius + 5400),
+            at(2 * radius, radius)
+        ]
+    );
+}
+
+#[test]
+fn quadrants_turn_between_the_axes() {
+    let radius = 10_800;
+    let found = commands_of("m10800,0qx21600,10800,10800,21600,0,10800,10800,0xe");
+    assert_eq!(found[0], PathCommand::MoveTo(at(radius, 0)));
+    assert_eq!(found[5], PathCommand::Close);
+    let curves: Vec<[Point; 3]> = found[1..5]
+        .iter()
+        .map(|&command| cubic(command).unwrap())
+        .collect();
+    let [first, second, third, fourth] = [curves[0], curves[1], curves[2], curves[3]];
+    assert_eq!(first[2], at(2 * radius, radius));
+    assert_eq!(first[0].y, 0);
+    assert_eq!(first[1].x, 2 * radius);
+    assert_eq!(second[2], at(radius, 2 * radius));
+    assert_eq!(second[0].x, 2 * radius);
+    assert_eq!(second[1].y, 2 * radius);
+    assert_eq!(third[2], at(0, radius));
+    assert_eq!(third[0].y, 2 * radius);
+    assert_eq!(fourth[2], at(radius, 0));
+    assert_eq!(fourth[0].x, 0);
+    let mut from = at(radius, 0);
+    for curve in curves {
+        assert!(middle_on_circle(from, curve, at(radius, radius), radius));
+        from = curve[2];
+    }
+
+    let vertical = commands_of("m0,10800qy10800,0e");
+    let [control_1, control_2, end] = cubic(vertical[1]).unwrap();
+    assert_eq!(end, at(radius, 0));
+    assert_eq!(control_1.x, 0);
+    assert_eq!(control_2.y, 0);
+}
+
+#[test]
+fn quadratic_curves_end_halfway_between_their_control_points() {
+    assert_eq!(
+        commands_of("m0,0qb10,0,10,10,0,10e"),
+        [
+            PathCommand::MoveTo(at(0, 0)),
+            PathCommand::QuadTo {
+                control: at(10, 0),
+                end: at(10, 10 / 2),
+            },
+            PathCommand::QuadTo {
+                control: at(10, 10),
+                end: at(0, 10),
+            },
+        ]
+    );
+    assert_eq!(
+        commands_of("qb0,10,10,10,10,0x"),
+        [
+            PathCommand::MoveTo(at(10, 0)),
+            PathCommand::QuadTo {
+                control: at(0, 10),
+                end: at(10 / 2, 10),
+            },
+            PathCommand::QuadTo {
+                control: at(10, 10),
+                end: at(10, 0),
+            },
+            PathCommand::Close,
+        ]
+    );
+    assert_eq!(
+        commands_of("qb0,10,10,0l20,20e"),
+        [
+            PathCommand::MoveTo(at(20, 20)),
+            PathCommand::QuadTo {
+                control: at(0, 10),
+                end: at(10, 0),
+            },
+            PathCommand::LineTo(at(20, 20)),
+            PathCommand::Close,
+        ]
+    );
+}
+
+#[test]
+fn the_text_rectangles_are_the_path_elements_textboxrect_with_its_formulas() {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("t"));
+    template.coordsize = Some(Box::from("21600,21600"));
+    template.path = Some(Box::from("m@0,l@1,,21600,21600,,21600xe"));
+    template.content = vec![
+        ShapeElementContent::from(formula_list(&["val #0", "sum 21600 0 @0"])),
+        ShapeElementContent::from(path_element(None, Some("@0,0,@1,21600"))),
+    ];
+    let types = [template];
+    let mut own = ShapeDefinition::default();
+    own.r#type = Some(Box::from("#t"));
+    own.adj = Some(Box::from("5400"));
+    let found = outline(&TypedShape::new(&own, &types)).unwrap();
+    assert_eq!(found.text_rectangles, [[5400, 0, 21_600 - 5400, 21_600]]);
+
+    own.content = vec![ShapeDefinitionContent::from(path_element(
+        None,
+        Some("0,0,10,10;@0 5 @1 ,"),
+    ))];
+    let several = outline(&TypedShape::new(&own, &types)).unwrap();
+    assert_eq!(
+        several.text_rectangles,
+        [[0, 0, 10, 10], [5400, 5, 21_600 - 5400, 0]]
+    );
+
+    for unread in ["0,0,10", "0,0,10,10;", "@2,0,0,0", "a,b,c,d"] {
+        own.content = vec![ShapeDefinitionContent::from(path_element(
+            None,
+            Some(unread),
+        ))];
+        let without = outline(&TypedShape::new(&own, &types)).unwrap();
+        assert!(without.text_rectangles.is_empty(), "{unread}");
+    }
+}
+
+#[test]
+fn hasfill_and_hasstroke_follow_the_shapes_fill_and_stroke() {
+    let mut shape = drawn_shape(
+        Some("m@0,@1e"),
+        None,
+        None,
+        &["val hasfill", "val hasstroke"],
+    );
+    shape.filled = Some(truth("f"));
+    shape
+        .content
+        .push(ShapeDefinitionContent::from(stroke(None)));
+    let found = alone(&shape).unwrap();
+    assert_eq!(found.paths[0].commands, [PathCommand::MoveTo(at(0, 1))]);
 }

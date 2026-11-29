@@ -1,21 +1,28 @@
-//! What a VML opacity and a VML miter limit state, whether a VML shape is filled and stroked, and
-//! what a shape takes from its shapetype (ECMA-376 Part 4, sections 19.1.2.5, 19.1.2.19 to 19.1.2.21).
+//! What a VML opacity and a VML miter limit state, whether a VML shape is filled and stroked, what
+//! a shape takes from its shapetype, and the outline its path draws.
+//!
+//! ECMA-376 Part 4, sections 19.1.2.4 to 19.1.2.6, 19.1.2.14 and 19.1.2.19 to 19.1.2.21.
 
 #[cfg(test)]
 mod tests;
 
-use core::iter;
+use core::{iter, mem};
 
 use officekit_markup::UserData;
 use officekit_markup::common_simple_types::{BooleanValue, BooleanValueMember};
 use officekit_markup::vml::{
     ArcSegmentWith, BezierCurveWith, DocumentBackgroundWith, ImageFileWith, LineStrokeSettingsWith,
     LineWith, MultiplePathLineContentWith, MultiplePathLineWith, OvalWith, RectangleWith,
-    RoundedRectangleWith, ShapeDefinitionContentWith, ShapeDefinitionWith, ShapeElementContentWith,
-    ShapeFillPropertiesWith, ShapeGroupContentWith, ShapeGroupWith, ShapeTemplateWith,
+    RoundedRectangleWith, SetOfFormulasWith, ShapeDefinitionContentWith, ShapeDefinitionWith,
+    ShapeElementContentWith, ShapeFillPropertiesWith, ShapeGroupContentWith, ShapeGroupWith,
+    ShapePathWith, ShapeTemplateWith,
 };
 
 use crate::docx::lines::Stated;
+use crate::drawing::geometry::{
+    ONE, OutlinePath, PathCommand, PathFill, Place, Point, SCALE, TURN, angle, ellipse_arc,
+    ellipse_point, modulus, parameter, sine_cosine, square_root, unit,
+};
 
 /// `FillToggle` for elements whose `v:fill` children are items of `$content`.
 macro_rules! fill_toggles {
@@ -53,11 +60,21 @@ macro_rules! stroke_toggles {
     )+};
 }
 
+/// The adjust values a formula can name, `#0` to `#7` (Part 4, section 19.1.2.4).
+const ADJUST_VALUES: usize = 8;
+
 /// One in the 16.16 fixed form of an opacity with "a trailing f".
 const FIXED_ONE: i128 = 1 << 16;
 
+/// An `fd`, a 65536th of a degree, in the angle units of a guide's value: 65536ths of a 60000th of
+/// a degree.
+const FRACTIONAL_DEGREE: i128 = 60_000;
+
 /// An opaque opacity, in the thousandths of a percent `Rgba::opacity` gives a `DrawingML` one in.
 const OPAQUE: u32 = 100_000;
+
+/// The parts of one a square root is worked out to in `cosatan2`, `sinatan2` and `ellipse`.
+const ROOT_PARTS: i128 = 1 << 30;
 
 /// A shape's `v:fill` or `v:stroke` child, as `filled` and `stroked` read it.
 #[derive(Clone, Copy)]
@@ -66,6 +83,95 @@ enum Child {
     Absent,
     /// The child, with the truth of its `on` when it states one.
     On(Option<bool>),
+}
+
+/// A command of a VML path (Part 4, section 19.1.2.14), or one of the editing commands `Ha` to `Hi`
+/// that [MS-OI29500] lets a reader ignore.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Command {
+    /// `al`: `ae` after a move to the arc's start.
+    AngleEllipse,
+    /// `ae`: an arc of the ellipse of a centre and two radii between two angles.
+    AngleEllipseTo,
+    /// `ar`: `at` after a move to the arc's start.
+    Arc,
+    /// `at`: a counterclockwise arc of the ellipse in a box between two rays from its centre.
+    ArcTo,
+    /// `wr`: `ar` drawn clockwise.
+    ClockwiseArc,
+    /// `wa`: `at` drawn clockwise.
+    ClockwiseArcTo,
+    /// `x`.
+    Close,
+    /// `c`.
+    CurveTo,
+    /// `Ha` to `Hi`, which draw nothing.
+    Edit,
+    /// `e`: the end of a set of sub-paths.
+    End,
+    /// `l`.
+    LineTo,
+    /// `m`.
+    MoveTo,
+    /// `nf`.
+    NoFill,
+    /// `ns`.
+    NoStroke,
+    /// `qx`: quarters of an ellipse, the first starting horizontal.
+    QuadrantX,
+    /// `qy`: quarters of an ellipse, the first starting vertical.
+    QuadrantY,
+    /// `qb`.
+    QuadraticBezier,
+    /// `v`.
+    RelativeCurveTo,
+    /// `r`.
+    RelativeLineTo,
+    /// `t`.
+    RelativeMoveTo,
+}
+
+/// What a shape gives the operands of its formulas (Part 4, section 19.1.2.4).
+#[derive(Clone, Copy, Debug)]
+struct Inputs<'text> {
+    adjust: [i64; ADJUST_VALUES],
+    filled: bool,
+    limo: Option<&'text str>,
+    origin: Point,
+    size: Point,
+    stroked: bool,
+}
+
+/// A parameter of a path or a text rectangle, before the formulas are worked out.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Parameter {
+    /// `#n`, the adjust value `n`.
+    Adjust(usize),
+    /// `@n`, the value of the formula `n`.
+    Formula(usize),
+    /// A whole number.
+    Number(i64),
+}
+
+/// The drawing of a path: the sets of sub-paths `e` ended, the set being drawn, and the pen.
+#[derive(Debug)]
+struct Pen {
+    commands: Vec<PathCommand>,
+    filled: bool,
+    open: bool,
+    paths: Vec<OutlinePath>,
+    place: Place,
+    start: Place,
+    stroked: bool,
+    /// The `MoveTo` of a sub-path `qb` began, which takes the sub-path's last point.
+    unstarted: Option<usize>,
+}
+
+/// A command of a path with its parameters.
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Step {
+    command: Command,
+    parameters: Vec<Parameter>,
 }
 
 /// Whether a VML shape is filled or stroked: its own `filled` or `stroked`, which its child's `on`
@@ -91,6 +197,25 @@ pub enum Toggle {
 pub struct TypedShape<'node, X: UserData> {
     shape: &'node ShapeDefinitionWith<X>,
     shapetype: Option<&'node ShapeTemplateWith<X>>,
+}
+
+/// The outline of a VML shape in its own coordinate space (Part 4, sections 19.1.2.4, 19.1.2.6 and
+/// 19.1.2.14): each set of sub-paths that `e` ends, with every `@n` and `#n` worked out.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlOutline {
+    /// `coordorigin`: the coordinate at the top left of the shape's frame; absent, "0,0".
+    pub origin: Point,
+    /// The sets of sub-paths, in the path's order; a set with `nf` is not filled, one with `ns`
+    /// not stroked.
+    pub paths: Vec<OutlinePath>,
+    /// `coordsize`: how many units the shape's frame is across and down; absent, "1000,1000".
+    pub size: Point,
+    /// The `textboxrect` of the shape's `v:path`, else of its shapetype's: each rectangle's left,
+    /// top, right and bottom, read as a path's parameters, the sets of four separated by
+    /// semicolons (section 19.1.2.14). With no `textboxrect`, the one rectangle of the coordinate
+    /// space, `origin` to `origin` plus `size`; none when it cannot be read.
+    pub text_rectangles: Vec<[i64; 4]>,
 }
 
 /// A VML element with `filled` and `v:fill` children; the first `v:fill` is the one read.
@@ -195,6 +320,323 @@ impl<X: UserData> StrokeToggle for TypedShape<'_, X> {
     }
 }
 
+impl Command {
+    /// The command `letters` spells.
+    fn named(letters: &str) -> Option<Self> {
+        if let [b'H' | b'h', b'a'..=b'i'] = letters.as_bytes() {
+            return Some(Self::Edit);
+        }
+        Some(match letters {
+            "ae" => Self::AngleEllipseTo,
+            "al" => Self::AngleEllipse,
+            "ar" => Self::Arc,
+            "at" => Self::ArcTo,
+            "c" => Self::CurveTo,
+            "e" => Self::End,
+            "l" => Self::LineTo,
+            "m" => Self::MoveTo,
+            "nf" => Self::NoFill,
+            "ns" => Self::NoStroke,
+            "qb" => Self::QuadraticBezier,
+            "qx" => Self::QuadrantX,
+            "qy" => Self::QuadrantY,
+            "r" => Self::RelativeLineTo,
+            "t" => Self::RelativeMoveTo,
+            "v" => Self::RelativeCurveTo,
+            "wa" => Self::ClockwiseArcTo,
+            "wr" => Self::ClockwiseArc,
+            "x" => Self::Close,
+            _ => return None,
+        })
+    }
+
+    /// The command `text` starts with, two letters before one, and the text after it.
+    fn read(text: &str) -> Option<(Self, &str)> {
+        text.get(..2)
+            .and_then(Self::named)
+            .zip(text.get(2..))
+            .or_else(|| Self::named(text.get(..1)?).zip(text.get(1..)))
+    }
+
+    /// Whether the command takes `count` parameters: its group exactly, or for a command the table
+    /// marks repeatable, one group or more; `qb` takes two points or more.
+    const fn takes(self, count: usize) -> bool {
+        let group = match self {
+            Self::Close | Self::Edit | Self::End | Self::NoFill | Self::NoStroke => {
+                return count == 0;
+            }
+            Self::MoveTo => return count == 2,
+            Self::QuadraticBezier => return count >= 4 && count.is_multiple_of(2),
+            Self::LineTo
+            | Self::QuadrantX
+            | Self::QuadrantY
+            | Self::RelativeLineTo
+            | Self::RelativeMoveTo => 2,
+            Self::AngleEllipse | Self::AngleEllipseTo | Self::CurveTo | Self::RelativeCurveTo => 6,
+            Self::Arc | Self::ArcTo | Self::ClockwiseArc | Self::ClockwiseArcTo => 8,
+        };
+        count > 0 && count.is_multiple_of(group)
+    }
+}
+
+impl Inputs<'_> {
+    /// The value of the operand `token` of a formula that follows the formulas `earlier`: a number,
+    /// `#n`, `@n` of an earlier formula, or a name.
+    fn argument(&self, token: &str, earlier: &[i64]) -> Option<i64> {
+        match path_parameter(token) {
+            Some(Parameter::Adjust(index)) => self.adjust.get(index).copied(),
+            Some(Parameter::Formula(index)) => earlier.get(index).copied(),
+            Some(Parameter::Number(number)) => Some(number),
+            None => self.name(token),
+        }
+    }
+
+    /// The value of a name section 19.1.2.4 lists, in any case, as the standard's own examples
+    /// write `pixelWidth`. The outline has no device and no frame: a pixel and an EMU are each one
+    /// unit of the coordinate space, a line is one pixel wide, and a half rounds down.
+    fn name(&self, written: &str) -> Option<i64> {
+        let half = |length: i64| length.div_euclid(2);
+        let limo = || pair(self.limo.unwrap_or("0,0"));
+        Some(match written.to_ascii_lowercase().as_str() {
+            "emuheight" | "height" | "pixelheight" => self.size.y,
+            "emuheight2" => half(self.size.y),
+            "emuwidth" | "pixelwidth" | "width" => self.size.x,
+            "emuwidth2" => half(self.size.x),
+            "hasfill" => i64::from(self.filled),
+            "hasstroke" => i64::from(self.stroked),
+            "pixellinewidth" => 1,
+            "xcenter" => self.origin.x + half(self.size.x),
+            "xlimo" => limo()?.x,
+            "ycenter" => self.origin.y + half(self.size.y),
+            "ylimo" => limo()?.y,
+            _ => return None,
+        })
+    }
+}
+
+impl Pen {
+    /// One group of `al`, `moved`, or `ae`: a centre, the two radii [MS-ODRAW] gives the binary
+    /// form's angle ellipse, and a start and an end angle in the fd [MS-OI29500] gives, taken
+    /// counterclockwise on the page from the x axis; drawn from the start through the angles
+    /// between to the end.
+    fn angle_ellipse(
+        &mut self,
+        [x, y, width, height, start, end]: [i128; 6],
+        moved: bool,
+    ) -> Option<()> {
+        let radii = (width.abs() * SCALE, height.abs() * SCALE);
+        let turned = |fd: i128| -fd * FRACTIONAL_DEGREE;
+        self.arc(place(x, y), radii, (turned(start), turned(end)), moved)
+    }
+
+    /// The ellipse of `centre` and `radii` from its own angle `begin` to `end`, after a move or a
+    /// line to its start.
+    fn arc(
+        &mut self,
+        centre: Place,
+        radii: (i128, i128),
+        (begin, end): (i128, i128),
+        moved: bool,
+    ) -> Option<()> {
+        let first = ellipse_point(centre, radii, begin)?;
+        if moved {
+            self.move_to(first);
+        } else {
+            self.line_to(first);
+        }
+        for [control_1, control_2, to] in ellipse_arc(centre, radii, begin, end)? {
+            self.cubic_to(control_1, control_2, to);
+        }
+        Some(())
+    }
+
+    /// One group of `at`, `ar`, `wa` or `wr`: the ellipse in the box `left`, `top`, `right` and
+    /// `bottom`, from where the ray from its centre through the start point meets it to where the
+    /// ray through the end point does; a whole turn when the two rays are one.
+    fn bounded_arc(
+        &mut self,
+        [left, top, right, bottom, start_x, start_y, end_x, end_y]: [i128; 8],
+        clockwise: bool,
+        moved: bool,
+    ) -> Option<()> {
+        let centre = ((left + right) * SCALE / 2, (top + bottom) * SCALE / 2);
+        let radii = (
+            (right - left).abs() * SCALE / 2,
+            (bottom - top).abs() * SCALE / 2,
+        );
+        let ray = |x: i128, y: i128| angle(x * SCALE - centre.0, y * SCALE - centre.1);
+        let begin = parameter(ray(start_x, start_y), radii)?;
+        let towards = parameter(ray(end_x, end_y), radii)?;
+        let apart = if clockwise {
+            towards - begin
+        } else {
+            begin - towards
+        };
+        let span = match apart.rem_euclid(TURN) {
+            0 => TURN,
+            within => within,
+        };
+        let end = if clockwise {
+            begin + span
+        } else {
+            begin - span
+        };
+        self.arc(centre, radii, (begin, end), moved)
+    }
+
+    /// `x`: a line back to the sub-path's start.
+    fn close(&mut self) {
+        self.starts();
+        self.commands.push(PathCommand::Close);
+        self.place = self.start;
+        self.open = false;
+    }
+
+    fn cubic_to(&mut self, control_1: Place, control_2: Place, end: Place) {
+        self.commands.push(PathCommand::CubicTo {
+            control_1: point(control_1),
+            control_2: point(control_2),
+            end: point(end),
+        });
+        self.place = end;
+        self.open = true;
+    }
+
+    /// `e`: the set drawn so far becomes a path, unless it is empty.
+    fn end_set(&mut self) {
+        self.settle();
+        if !self.commands.is_empty() {
+            self.paths.push(OutlinePath {
+                commands: mem::take(&mut self.commands),
+                fill: if self.filled {
+                    PathFill::Norm
+                } else {
+                    PathFill::None
+                },
+                stroke: self.stroked,
+            });
+        }
+        self.filled = true;
+        self.stroked = true;
+    }
+
+    /// The paths, the set after the last `e` among them.
+    fn finish(mut self) -> Vec<OutlinePath> {
+        self.end_set();
+        self.paths
+    }
+
+    fn line_to(&mut self, to: Place) {
+        self.commands.push(PathCommand::LineTo(point(to)));
+        self.place = to;
+        self.open = true;
+    }
+
+    fn move_to(&mut self, to: Place) {
+        self.settle();
+        self.commands.push(PathCommand::MoveTo(point(to)));
+        self.place = to;
+        self.start = to;
+        self.open = true;
+    }
+
+    const fn new() -> Self {
+        Self {
+            commands: Vec::new(),
+            filled: true,
+            open: false,
+            paths: Vec::new(),
+            place: (0, 0),
+            start: (0, 0),
+            stroked: true,
+            unstarted: None,
+        }
+    }
+
+    fn quad_to(&mut self, control: Place, end: Place) {
+        self.commands.push(PathCommand::QuadTo {
+            control: point(control),
+            end: point(end),
+        });
+        self.place = end;
+        self.open = true;
+    }
+
+    /// A quarter of the ellipse whose axes run through the pen and `end`, starting along the x
+    /// axis when `horizontal`, else along the y axis.
+    fn quadrant(&mut self, end: Place, horizontal: bool) -> Option<()> {
+        let from = self.place;
+        let quarter = TURN / 4;
+        let half = TURN / 2;
+        let (centre, begin, finish) = if horizontal {
+            (
+                (from.0, end.1),
+                if from.1 < end.1 { -quarter } else { quarter },
+                if end.0 < from.0 { half } else { 0 },
+            )
+        } else {
+            (
+                (end.0, from.1),
+                if from.0 < end.0 { half } else { 0 },
+                if end.1 < from.1 { -quarter } else { quarter },
+            )
+        };
+        let radii = ((end.0 - from.0).abs(), (end.1 - from.1).abs());
+        let span = (finish - begin + half).rem_euclid(TURN) - half;
+        for [control_1, control_2, to] in ellipse_arc(centre, radii, begin, begin + span)? {
+            self.cubic_to(control_1, control_2, to);
+        }
+        Some(())
+    }
+
+    /// `qb` of `points`, the last the end and the others control points, each curve ending
+    /// halfway to the next control point as in an `OpenType` outline. With no sub-path started, it
+    /// starts one that is closed and begins at its own last point.
+    fn quadratic(&mut self, points: &[[i128; 2]]) -> Option<()> {
+        let (&[last_x, last_y], controls) = points.split_last()?;
+        if !self.open {
+            self.unstarted = Some(self.commands.len());
+            self.commands.push(PathCommand::MoveTo(point(self.place)));
+            self.open = true;
+        }
+        for (index, &[x, y]) in controls.iter().enumerate() {
+            let control = place(x, y);
+            let to = controls.get(index + 1).map_or_else(
+                || place(last_x, last_y),
+                |&[next_x, next_y]| {
+                    let next = place(next_x, next_y);
+                    (
+                        i128::midpoint(control.0, next.0),
+                        i128::midpoint(control.1, next.1),
+                    )
+                },
+            );
+            self.quad_to(control, to);
+        }
+        Some(())
+    }
+
+    /// The end of a sub-path: one `qb` began unstarted is closed.
+    fn settle(&mut self) {
+        if self.starts() {
+            self.commands.push(PathCommand::Close);
+        }
+        self.open = false;
+    }
+
+    /// Whether a sub-path `qb` began unstarted was open, which then begins at the pen.
+    fn starts(&mut self) -> bool {
+        let Some(index) = self.unstarted.take() else {
+            return false;
+        };
+        if let Some(slot) = self.commands.get_mut(index) {
+            *slot = PathCommand::MoveTo(point(self.place));
+        }
+        self.start = self.place;
+        true
+    }
+}
+
 fill_toggles!(
     ArcSegmentWith => ShapeElementContentWith,
     BezierCurveWith => ShapeElementContentWith,
@@ -222,6 +664,134 @@ stroke_toggles!(
     ShapeTemplateWith => ShapeElementContentWith,
 );
 
+/// Each adjust value `#0` to `#7`: the shape's `own`, else its shapetype's `template`, else 0;
+/// `None` when a stated value is no 32-bit integer.
+fn adjust_values(own: Option<&str>, template: Option<&str>) -> Option<[i64; ADJUST_VALUES]> {
+    let listed = |text: Option<&str>| {
+        text.map_or_else(
+            || Some(Vec::new()),
+            |written| {
+                written
+                    .split(',')
+                    .map(|field| match field.trim() {
+                        "" => Some(None),
+                        number => number
+                            .parse::<i32>()
+                            .ok()
+                            .map(|found| Some(i64::from(found))),
+                    })
+                    .collect::<Option<Vec<_>>>()
+            },
+        )
+    };
+    let own_values = listed(own)?;
+    let template_values = listed(template)?;
+    let mut values = [0; ADJUST_VALUES];
+    for (index, slot) in values.iter_mut().enumerate() {
+        *slot = own_values
+            .get(index)
+            .copied()
+            .flatten()
+            .or_else(|| template_values.get(index).copied().flatten())
+            .unwrap_or_default();
+    }
+    Some(values)
+}
+
+/// The sets of sub-paths `steps` draw, each parameter worked out by `value`; `None` when one has
+/// no value. Repeated `qx` and `qy` groups turn between the axes, as each quarter ends along the
+/// other axis.
+fn drawn<F>(steps: &[Step], value: F) -> Option<Vec<OutlinePath>>
+where
+    F: Fn(Parameter) -> Option<i64>,
+{
+    let mut pen = Pen::new();
+    for step in steps {
+        let numbers = step
+            .parameters
+            .iter()
+            .map(|&found| value(found).map(i128::from))
+            .collect::<Option<Vec<_>>>()?;
+        let (pairs, _) = numbers.as_chunks::<2>();
+        let (sixes, _) = numbers.as_chunks::<6>();
+        let (eights, _) = numbers.as_chunks::<8>();
+        match step.command {
+            Command::AngleEllipse | Command::AngleEllipseTo => {
+                for &group in sixes {
+                    pen.angle_ellipse(group, step.command == Command::AngleEllipse)?;
+                }
+            }
+            Command::Arc | Command::ArcTo | Command::ClockwiseArc | Command::ClockwiseArcTo => {
+                let clockwise = matches!(
+                    step.command,
+                    Command::ClockwiseArc | Command::ClockwiseArcTo
+                );
+                let moved = matches!(step.command, Command::Arc | Command::ClockwiseArc);
+                for &group in eights {
+                    pen.bounded_arc(group, clockwise, moved)?;
+                }
+            }
+            Command::Close => pen.close(),
+            Command::CurveTo => {
+                for &[x_1, y_1, x_2, y_2, x, y] in sixes {
+                    pen.cubic_to(place(x_1, y_1), place(x_2, y_2), place(x, y));
+                }
+            }
+            Command::Edit => {}
+            Command::End => pen.end_set(),
+            Command::LineTo => {
+                for &[x, y] in pairs {
+                    pen.line_to(place(x, y));
+                }
+            }
+            Command::MoveTo => {
+                for &[x, y] in pairs {
+                    pen.move_to(place(x, y));
+                }
+            }
+            Command::NoFill => pen.filled = false,
+            Command::NoStroke => pen.stroked = false,
+            Command::QuadrantX | Command::QuadrantY => {
+                for (index, &[x, y]) in pairs.iter().enumerate() {
+                    let horizontal =
+                        (step.command == Command::QuadrantX) == index.is_multiple_of(2);
+                    pen.quadrant(place(x, y), horizontal)?;
+                }
+            }
+            Command::QuadraticBezier => pen.quadratic(pairs)?,
+            Command::RelativeCurveTo => {
+                for &[x_1, y_1, x_2, y_2, x, y] in sixes {
+                    let from = pen.place;
+                    pen.cubic_to(
+                        offset(from, x_1, y_1),
+                        offset(from, x_2, y_2),
+                        offset(from, x, y),
+                    );
+                }
+            }
+            Command::RelativeLineTo => {
+                for &[x, y] in pairs {
+                    pen.line_to(offset(pen.place, x, y));
+                }
+            }
+            Command::RelativeMoveTo => {
+                for &[x, y] in pairs {
+                    pen.move_to(offset(pen.place, x, y));
+                }
+            }
+        }
+    }
+    Some(pen.finish())
+}
+
+/// `ellipse` (section 19.1.2.4): `height` times the square root of 1 - (`across` / `radius`)²,
+/// rounded down; 0 where `across` is past the radius, `None` for a radius of 0.
+fn ellipse(across: i128, radius: i128, height: i128) -> Option<i128> {
+    let square = radius * radius - across * across;
+    let root = square_root(square.checked_mul(ROOT_PARTS * ROOT_PARTS)?);
+    floor_divide(height.checked_mul(root)?, radius.abs() * ROOT_PARTS)
+}
+
 /// Whether `shape` is filled: `filled` "is overridden by the fill on attribute", and `on` "overrides
 /// the shape's fill attribute"; each "Default is true" (Part 4, sections 19.1.2.19 and 19.1.2.5).
 #[must_use = "this only returns the value"]
@@ -230,6 +800,50 @@ where
     S: FillToggle + ?Sized,
 {
     shape.fill_toggle()
+}
+
+/// `numerator` / `denominator` rounded down; `None` for a denominator of 0.
+fn floor_divide(numerator: i128, denominator: i128) -> Option<i128> {
+    if denominator < 0 {
+        numerator
+            .checked_neg()?
+            .checked_div_euclid(denominator.checked_neg()?)
+    } else {
+        numerator.checked_div_euclid(denominator)
+    }
+}
+
+/// The value of each formula of `equations` in order, each `eqn` an operation and up to three
+/// operands (section 19.1.2.4); `None` when one cannot be read or worked out, names a formula that
+/// is not before it, or has a value that is no 32-bit integer.
+fn formulas(equations: &[&str], inputs: &Inputs<'_>) -> Option<Vec<i64>> {
+    let mut values = Vec::with_capacity(equations.len());
+    for equation in equations {
+        let mut tokens = equation.split_whitespace();
+        let name = tokens.next()?;
+        let mut operands = [0; 3];
+        for slot in &mut operands {
+            if let Some(token) = tokens.next() {
+                *slot = i128::from(inputs.argument(token, &values)?);
+            }
+        }
+        if tokens.next().is_some() {
+            return None;
+        }
+        let found = i32::try_from(operation(name, operands)?).ok()?;
+        values.push(i64::from(found));
+    }
+    Some(values)
+}
+
+/// `numerator` / `denominator` to the nearest whole number, an exact half up, as section 19.1.2.4
+/// requires of `product`; `None` for a denominator of 0.
+fn half_up(numerator: i128, denominator: i128) -> Option<i128> {
+    let below = denominator.abs();
+    floor_divide(
+        (numerator * denominator.signum()).checked_mul(2)? + below,
+        below.checked_mul(2)?,
+    )
 }
 
 /// The toggle from `layers` of attribute and child, each property taken from the first layer that
@@ -256,6 +870,220 @@ pub fn miter_limit(text: Option<&str>) -> Stated<i64> {
     text.map_or(Stated::Value(8000), |written| {
         stated(signed_thousandths(written))
     })
+}
+
+/// `from` moved by `x` and `y` units.
+const fn offset(from: Place, x: i128, y: i128) -> Place {
+    (from.0 + x * SCALE, from.1 + y * SCALE)
+}
+
+/// One of the 18 operations of section 19.1.2.4 on `value`, `first` and `second` (v, P1 and P2),
+/// `product` also spelled `prod` as the standard's own examples in sections 14.6.1 and 19.1.2.4
+/// write it. An exact one is exact, `product` rounds to nearest, `mid` toward zero, and every other
+/// operation down; angles are in fd. `None` for no such operation or a division by zero.
+fn operation(name: &str, [value, first, second]: [i128; 3]) -> Option<i128> {
+    let sine_cosine_of = |fd: i128| sine_cosine(fd * FRACTIONAL_DEGREE);
+    let squares = first * first + second * second;
+    match name {
+        "abs" => Some(value.abs()),
+        "atan2" => floor_divide(angle(value, first), FRACTIONAL_DEGREE),
+        "cos" => floor_divide(value * sine_cosine_of(first).1, ONE),
+        "cosatan2" if squares == 0 => Some(value),
+        "cosatan2" => over_root(value * first, squares),
+        "ellipse" => ellipse(value, first, second),
+        "if" => Some(if value > 0 { first } else { second }),
+        "max" => Some(value.max(first)),
+        "mid" => Some(i128::midpoint(value, first)),
+        "min" => Some(value.min(first)),
+        "mod" => modulus([value, first, second]),
+        "prod" | "product" => half_up(value * first, second),
+        "sin" => floor_divide(value * sine_cosine_of(first).0, ONE),
+        "sinatan2" if squares == 0 => Some(0),
+        "sinatan2" => over_root(value * second, squares),
+        "sqrt" => Some(square_root(value)),
+        "sum" => Some(value + first - second),
+        "sumangle" => Some(value + (first - second) * (1 << 16)),
+        "tan" => {
+            let (sine, cosine) = sine_cosine_of(first);
+            floor_divide(value * sine, cosine)
+        }
+        "val" => Some(value),
+        _ => None,
+    }
+}
+
+/// The outline `shape` states, its own over its shapetype's (Part 4, section 19.1.2.20); `None`
+/// when it states no path, or its path, a formula, `coordsize`, `coordorigin` or `adj` cannot be
+/// read or worked out.
+///
+/// The path is the shape's `path`, else the `v` of its first `v:path`, else its shapetype's
+/// `path`, else the `v` of the shapetype's first `v:path`: section 19.1.2.20 puts the shape's
+/// attributes over its shapetype's, and section 19.1.2.14 gives no order between `path` and `v`.
+/// `coordsize`, `coordorigin` and `v:formulas` are the shape's, else its shapetype's; each adjust
+/// value is the shape's, else its shapetype's, else 0.
+#[must_use = "this only returns the value"]
+pub fn outline<X>(shape: &TypedShape<'_, X>) -> Option<VmlOutline>
+where
+    X: UserData,
+{
+    let own = shape.shape();
+    let template = shape.shapetype();
+    let own_path = shape_path(own);
+    let template_path = template.and_then(shapetype_path);
+    let text = own
+        .path
+        .as_deref()
+        .or_else(|| own_path?.v.as_deref())
+        .or_else(|| template?.path.as_deref())
+        .or_else(|| template_path?.v.as_deref())?;
+    let steps = path_steps(text)?;
+    let size = own
+        .coordsize
+        .as_deref()
+        .or_else(|| template?.coordsize.as_deref())
+        .map_or(Some(Point { x: 1000, y: 1000 }), pair)?;
+    let origin = own
+        .coordorigin
+        .as_deref()
+        .or_else(|| template?.coordorigin.as_deref())
+        .map_or(Some(Point { x: 0, y: 0 }), pair)?;
+    let adjust = adjust_values(
+        own.adj.as_deref(),
+        template.and_then(|found| found.adj.as_deref()),
+    )?;
+    let equations: Vec<&str> = shape_formulas(own)
+        .or_else(|| template.and_then(shapetype_formulas))
+        .map_or_else(Vec::new, |list| {
+            list.single_formula
+                .iter()
+                .map(|formula| formula.eqn.as_deref().unwrap_or_default())
+                .collect()
+        });
+    let inputs = Inputs {
+        adjust,
+        filled: turned_on(filled(shape)),
+        limo: own_path
+            .and_then(|path| path.limo.as_deref())
+            .or_else(|| template_path?.limo.as_deref()),
+        origin,
+        size,
+        stroked: turned_on(stroked(shape)),
+    };
+    let values = formulas(&equations, &inputs)?;
+    let value = |found: Parameter| match found {
+        Parameter::Adjust(index) => adjust.get(index).copied(),
+        Parameter::Formula(index) => values.get(index).copied(),
+        Parameter::Number(number) => Some(number),
+    };
+    let paths = drawn(&steps, value)?;
+    let rectangles = own_path
+        .and_then(|path| path.textboxrect.as_deref())
+        .or_else(|| template_path?.textboxrect.as_deref());
+    Some(VmlOutline {
+        origin,
+        paths,
+        size,
+        text_rectangles: text_rectangles(rectangles, origin, size, value),
+    })
+}
+
+/// `numerator` / the square root of `square`, rounded down, the root worked out to
+/// [`ROOT_PARTS`]ths; `None` for a square of 0 or below.
+fn over_root(numerator: i128, square: i128) -> Option<i128> {
+    let root = square_root(square.checked_mul(ROOT_PARTS * ROOT_PARTS)?);
+    floor_divide(numerator.checked_mul(ROOT_PARTS)?, root)
+}
+
+/// The two numbers of a `coordsize`, a `coordorigin` or a `limo`, read as a path's parameters.
+fn pair(text: &str) -> Option<Point> {
+    let found = path_parameters(text)?;
+    let [Parameter::Number(x), Parameter::Number(y)] = *found.as_slice() else {
+        return None;
+    };
+    Some(Point { x, y })
+}
+
+/// A number, `@n` or `#n`; `None` for anything else, or a number that is no 32-bit integer.
+fn path_parameter(token: &str) -> Option<Parameter> {
+    let index = |digits: &str| {
+        digits
+            .bytes()
+            .all(|byte| byte.is_ascii_digit())
+            .then(|| digits.parse().ok())
+            .flatten()
+    };
+    if let Some(digits) = token.strip_prefix('@') {
+        return index(digits).map(Parameter::Formula);
+    }
+    if let Some(digits) = token.strip_prefix('#') {
+        return index(digits).map(Parameter::Adjust);
+    }
+    token
+        .parse::<i32>()
+        .ok()
+        .map(|number| Parameter::Number(i64::from(number)))
+}
+
+/// The parameters of one command, `text`: commas or spaces delimit them, `@` and `#` start one,
+/// and in a text with a comma a place with no parameter between commas is an omitted 0.
+fn path_parameters(text: &str) -> Option<Vec<Parameter>> {
+    let commas = text.contains(',');
+    let mut found = Vec::new();
+    for field in text.split(',') {
+        let before = found.len();
+        for token in field.split_whitespace() {
+            let mut rest = token;
+            while !rest.is_empty() {
+                let cut = rest
+                    .get(1..)
+                    .and_then(|after| after.find(['@', '#']))
+                    .map_or(rest.len(), |index| index + 1);
+                found.push(path_parameter(rest.get(..cut)?)?);
+                rest = rest.get(cut..)?;
+            }
+        }
+        if commas && found.len() == before {
+            found.push(Parameter::Number(0));
+        }
+    }
+    Some(found)
+}
+
+/// The commands of the path `text` with their parameters (section 19.1.2.14); `None` when a
+/// command is not in the table, a parameter cannot be read, or a command takes a different number
+/// of parameters.
+fn path_steps(text: &str) -> Option<Vec<Step>> {
+    let mut steps = Vec::new();
+    let mut rest = text.trim_start();
+    while !rest.is_empty() {
+        let (command, after) = Command::read(rest)?;
+        let end = after
+            .find(|character: char| character.is_ascii_alphabetic())
+            .unwrap_or(after.len());
+        let parameters = path_parameters(after.get(..end)?)?;
+        if !command.takes(parameters.len()) {
+            return None;
+        }
+        steps.push(Step {
+            command,
+            parameters,
+        });
+        rest = after.get(end..)?;
+    }
+    Some(steps)
+}
+
+/// The place of the coordinate `x`, `y`.
+const fn place(x: i128, y: i128) -> Place {
+    (x * SCALE, y * SCALE)
+}
+
+/// A place rounded to the nearest unit.
+fn point((x, y): Place) -> Point {
+    Point {
+        x: unit(x),
+        y: unit(y),
+    }
 }
 
 /// A VML `opacity` in thousandths of a percent, from ".25", "50%" or "52429f" (65536ths); absent,
@@ -311,6 +1139,34 @@ fn scaled(text: &str, places: usize) -> Option<i128> {
     number.checked_add(i128::from(round_up))
 }
 
+/// The first `v:formulas` of a `v:shape`.
+fn shape_formulas<X>(shape: &ShapeDefinitionWith<X>) -> Option<&SetOfFormulasWith<X>>
+where
+    X: UserData,
+{
+    shape.content.iter().find_map(|item| {
+        if let ShapeDefinitionContentWith::SetOfFormulas(formulas) = item {
+            Some::<&SetOfFormulasWith<X>>(formulas)
+        } else {
+            None
+        }
+    })
+}
+
+/// The first `v:path` of a `v:shape`.
+fn shape_path<X>(shape: &ShapeDefinitionWith<X>) -> Option<&ShapePathWith<X>>
+where
+    X: UserData,
+{
+    shape.content.iter().find_map(|item| {
+        if let ShapeDefinitionContentWith::ShapePath(path) = item {
+            Some::<&ShapePathWith<X>>(path)
+        } else {
+            None
+        }
+    })
+}
+
 /// The first `v:fill` of a `v:shape`.
 fn shape_fill<X>(shape: &ShapeDefinitionWith<X>) -> Option<&ShapeFillPropertiesWith<X>>
 where
@@ -355,6 +1211,34 @@ where
     shapetypes
         .into_iter()
         .find(|template| template.id.as_deref() == Some(id))
+}
+
+/// The first `v:formulas` of a `v:shapetype`.
+fn shapetype_formulas<X>(template: &ShapeTemplateWith<X>) -> Option<&SetOfFormulasWith<X>>
+where
+    X: UserData,
+{
+    template.content.iter().find_map(|item| {
+        if let ShapeElementContentWith::SetOfFormulas(formulas) = item {
+            Some::<&SetOfFormulasWith<X>>(formulas)
+        } else {
+            None
+        }
+    })
+}
+
+/// The first `v:path` of a `v:shapetype`.
+fn shapetype_path<X>(template: &ShapeTemplateWith<X>) -> Option<&ShapePathWith<X>>
+where
+    X: UserData,
+{
+    template.content.iter().find_map(|item| {
+        if let ShapeElementContentWith::ShapePath(path) = item {
+            Some::<&ShapePathWith<X>>(path)
+        } else {
+            None
+        }
+    })
 }
 
 /// The first `v:fill` of a `v:shapetype`.
@@ -410,6 +1294,26 @@ where
     shape.stroke_toggle()
 }
 
+/// The rectangles of the `textboxrect` `text` (see [`VmlOutline::text_rectangles`]), each
+/// parameter worked out by `value`.
+fn text_rectangles<F>(text: Option<&str>, origin: Point, size: Point, value: F) -> Vec<[i64; 4]>
+where
+    F: Fn(Parameter) -> Option<i64>,
+{
+    let Some(written) = text else {
+        return vec![[origin.x, origin.y, origin.x + size.x, origin.y + size.y]];
+    };
+    written
+        .split(';')
+        .map(|set| {
+            let [left, top, right, bottom] =
+                <[Parameter; 4]>::try_from(path_parameters(set)?).ok()?;
+            Some([value(left)?, value(top)?, value(right)?, value(bottom)?])
+        })
+        .collect::<Option<_>>()
+        .unwrap_or_default()
+}
+
 /// The toggle from the truth of a shape's own `filled` or `stroked`, `shape`, and its `child`; a
 /// text that is no `ST_TrueFalse` value counts as absent.
 fn toggle(shape: Option<bool>, child: Child) -> Toggle {
@@ -423,6 +1327,18 @@ fn toggle(shape: Option<bool>, child: Child) -> Toggle {
             (None, Some(true) | None) => Toggle::Decided(true),
         },
         Child::Absent => Toggle::Decided(shape.unwrap_or(true)),
+    }
+}
+
+/// Whether `toggle` turns a fill or a stroke on, as `hasfill` and `hasstroke` read it from "the on
+/// attribute" (section 19.1.2.4): a child's absent `on` is its default.
+const fn turned_on(toggle: Toggle) -> bool {
+    match toggle {
+        Toggle::Decided(on) => on,
+        Toggle::Open {
+            child,
+            shape: _attribute,
+        } => child,
     }
 }
 

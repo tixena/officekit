@@ -17,16 +17,16 @@ use officekit_xml::conformance::ConformanceClass;
 use presets::PRESETS;
 
 /// The share that stands for 1 in a sine, a cosine or a tangent.
-const ONE: i128 = 1 << 60;
+pub(crate) const ONE: i128 = 1 << 60;
 
 /// Pi as a share of [`ONE`], rounded.
 const PI: i128 = 3_622_009_729_038_561_421;
 
 /// The parts of one unit in a guide's value.
-const SCALE: i128 = 1 << 16;
+pub(crate) const SCALE: i128 = 1 << 16;
 
 /// A full turn, 21,600,000 60000ths of a degree, as a guide's value.
-const TURN: i128 = 21_600_000 * SCALE;
+pub(crate) const TURN: i128 = 21_600_000 * SCALE;
 
 /// One step of a definition's path, each value a text: a guide's name or a number.
 #[derive(Clone, Copy, Debug)]
@@ -49,7 +49,7 @@ enum Command<'text> {
 }
 
 /// The two control points and the end of a cubic curve of a path.
-type Curve = [Place; 3];
+pub(crate) type Curve = [Place; 3];
 
 /// The outline of a shape in its frame: its paths (section 20.1.9.15) and its text rectangle.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -121,7 +121,7 @@ pub enum PathFill {
 }
 
 /// A point of a path in the path's own units, as guide's values.
-type Place = (i128, i128);
+pub(crate) type Place = (i128, i128);
 
 /// A point of a path (section 20.1.9.15), in the units of the frame, from its top left corner,
 /// rounded to the nearest unit.
@@ -178,7 +178,7 @@ pub struct UnknownPreset(pub String);
 /// The angle whose tangent is `y` / `x`, by the signs of both (`at2`, section 20.1.9.11), as a
 /// guide's value in 60000ths of a degree above minus half a turn and up to half a turn; 0 when
 /// both are 0. Halving a quarter turn down to one part puts it within one part of the true angle.
-fn angle(x: i128, y: i128) -> i128 {
+pub(crate) fn angle(x: i128, y: i128) -> i128 {
     let largest = x.unsigned_abs().max(y.unsigned_abs());
     let shift = (128 - largest.leading_zeros()).saturating_sub(62);
     let across = i128::try_from(x.unsigned_abs() >> shift).unwrap_or(0);
@@ -214,10 +214,9 @@ fn angle(x: i128, y: i128) -> i128 {
     }
 }
 
-/// An `a:arcTo` from `pen` (section 20.1.9.4), every value a guide's value: the cubic curves,
-/// one for each quarter turn of the ellipse's own angle or less, and where the arc ends. Each
-/// curve's handles are 4/3 tan(step / 4) of the radius long, which keeps it within 0.03% of the
-/// larger radius from the ellipse. `None` for no radius, no swing, or a value that does not fit.
+/// An `a:arcTo` from `pen` (section 20.1.9.4), every value a guide's value: the cubic curves of
+/// `ellipse_arc` and where the arc ends. `None` for no radius, no swing, or a value that does not
+/// fit.
 fn arc(pen: Place, radii: (i128, i128), start: i128, swing: i128) -> Option<(Vec<Curve>, Place)> {
     let (w_r, h_r) = radii;
     if w_r == 0 || h_r == 0 || swing == 0 {
@@ -239,42 +238,8 @@ fn arc(pen: Place, radii: (i128, i128), start: i128, swing: i128) -> Option<(Vec
         pen.0.checked_sub(shares(w_r, cosine)?)?,
         pen.1.checked_sub(shares(h_r, sine)?)?,
     );
-    let on = |turned: i128| {
-        let (on_sine, on_cosine) = sine_cosine(turned);
-        Some((
-            centre.0.checked_add(shares(w_r, on_cosine)?)?,
-            centre.1.checked_add(shares(h_r, on_sine)?)?,
-        ))
-    };
-    let span = end - begin;
-    let count = i128::try_from(span.unsigned_abs().div_ceil(turn / 4)).ok()?;
-    let mut curves = Vec::new();
-    let mut from = begin;
-    for index in 1..=count {
-        let to = begin + span * index / count;
-        let (quarter_sine, quarter_cosine) = sine_cosine((to - from) / 4);
-        let handle = divide(
-            quarter_sine.checked_mul(4 * ONE)?,
-            quarter_cosine.checked_mul(3)?,
-        )?;
-        let (from_sine, from_cosine) = sine_cosine(from);
-        let (to_sine, to_cosine) = sine_cosine(to);
-        let (start_x, start_y) = on(from)?;
-        let (end_x, end_y) = on(to)?;
-        curves.push([
-            (
-                start_x.checked_sub(shares(shares(w_r, from_sine)?, handle)?)?,
-                start_y.checked_add(shares(shares(h_r, from_cosine)?, handle)?)?,
-            ),
-            (
-                end_x.checked_add(shares(shares(w_r, to_sine)?, handle)?)?,
-                end_y.checked_sub(shares(shares(h_r, to_cosine)?, handle)?)?,
-            ),
-            (end_x, end_y),
-        ]);
-        from = to;
-    }
-    Some((curves, on(end)?))
+    let curves = ellipse_arc(centre, radii, begin, end)?;
+    Some((curves, ellipse_point(centre, radii, end)?))
 }
 
 /// The outline of the custom geometry `geometry`, an `a:custGeom` (section 20.1.9.8), in a frame
@@ -364,6 +329,62 @@ fn divide(numerator: i128, denominator: i128) -> Option<i128> {
     } else {
         -value
     })
+}
+
+/// The cubic curves of the ellipse of `centre` and `radii` from its own angle `begin` to `end`,
+/// every value a guide's value: one for each quarter turn or less, its handles 4/3 tan(step / 4)
+/// of the radius long, which keeps it within 0.03% of the larger radius from the ellipse; none
+/// when `begin` is `end`. `None` for a value that does not fit.
+pub(crate) fn ellipse_arc(
+    centre: Place,
+    radii: (i128, i128),
+    begin: i128,
+    end: i128,
+) -> Option<Vec<Curve>> {
+    let (w_r, h_r) = radii;
+    let span = end.checked_sub(begin)?;
+    let count = i128::try_from(span.unsigned_abs().div_ceil(TURN.unsigned_abs() / 4)).ok()?;
+    let mut curves = Vec::new();
+    let mut from = begin;
+    for index in 1..=count {
+        let to = begin + span.checked_mul(index)? / count;
+        let (quarter_sine, quarter_cosine) = sine_cosine((to - from) / 4);
+        let handle = divide(
+            quarter_sine.checked_mul(4 * ONE)?,
+            quarter_cosine.checked_mul(3)?,
+        )?;
+        let (from_sine, from_cosine) = sine_cosine(from);
+        let (to_sine, to_cosine) = sine_cosine(to);
+        let (start_x, start_y) = ellipse_point(centre, radii, from)?;
+        let (end_x, end_y) = ellipse_point(centre, radii, to)?;
+        curves.push([
+            (
+                start_x.checked_sub(shares(shares(w_r, from_sine)?, handle)?)?,
+                start_y.checked_add(shares(shares(h_r, from_cosine)?, handle)?)?,
+            ),
+            (
+                end_x.checked_add(shares(shares(w_r, to_sine)?, handle)?)?,
+                end_y.checked_sub(shares(shares(h_r, to_cosine)?, handle)?)?,
+            ),
+            (end_x, end_y),
+        ]);
+        from = to;
+    }
+    Some(curves)
+}
+
+/// The point of the ellipse of `centre` and `radii` at its own angle `turned`, every value a
+/// guide's value; `None` when it does not fit.
+pub(crate) fn ellipse_point(
+    centre: Place,
+    (w_r, h_r): (i128, i128),
+    turned: i128,
+) -> Option<Place> {
+    let (sine, cosine) = sine_cosine(turned);
+    Some((
+        centre.0.checked_add(shares(w_r, cosine)?)?,
+        centre.1.checked_add(shares(h_r, sine)?)?,
+    ))
 }
 
 /// One of the 17 formulas of section 20.1.9.11 on its first three arguments; `None` for a
@@ -496,7 +517,7 @@ fn measure(text: &str) -> Option<i128> {
 
 /// The square root of the sum of the squares of `sides`, each a guide's value (`mod`, section
 /// 20.1.9.11); `None` when the sum does not fit.
-fn modulus(sides: [i128; 3]) -> Option<i128> {
+pub(crate) fn modulus(sides: [i128; 3]) -> Option<i128> {
     let mut sum: i128 = 0;
     for side in sides {
         sum = sum.checked_add(side.checked_mul(side)?)?;
@@ -652,7 +673,7 @@ fn outline_path(
 
 /// Where the ray at the angle `ray` meets the ellipse of `radii`, as the ellipse's own angle
 /// within half a turn of `ray` (section 20.1.9.4).
-fn parameter(ray: i128, (w_r, h_r): (i128, i128)) -> Option<i128> {
+pub(crate) fn parameter(ray: i128, (w_r, h_r): (i128, i128)) -> Option<i128> {
     let (sine, cosine) = sine_cosine(ray);
     let own = angle(h_r.checked_mul(cosine)?, w_r.checked_mul(sine)?);
     Some(own + divide(ray - own, TURN)? * TURN)
@@ -727,7 +748,7 @@ fn shares(value: i128, share: i128) -> Option<i128> {
 
 /// The sine and the cosine of `angle`, a guide's value in 60000ths of a degree, each a share of
 /// [`ONE`]: within 2^-54 of the true value, and exact at each multiple of a quarter turn.
-const fn sine_cosine(angle: i128) -> (i128, i128) {
+pub(crate) const fn sine_cosine(angle: i128) -> (i128, i128) {
     let quarter = TURN / 4;
     let turned = angle.rem_euclid(TURN);
     let within = turned.rem_euclid(quarter);
@@ -752,7 +773,7 @@ pub(super) fn sine_cosine_of_angle(angle: i64) -> (i128, i128) {
 
 /// The greatest whole number whose square is not above `value`, 0 for a negative value: never
 /// above the true square root, and less than 1 below it.
-fn square_root(value: i128) -> i128 {
+pub(crate) fn square_root(value: i128) -> i128 {
     u128::try_from(value).map_or(0, |unsigned| {
         i128::try_from(unsigned.isqrt()).unwrap_or_default()
     })
@@ -870,7 +891,7 @@ fn turned(outline: Outline, height: i64) -> Outline {
 }
 
 /// A guide's value rounded to the nearest unit, a half away from zero; 0 when it does not fit.
-fn unit(parts: i128) -> i64 {
+pub(crate) fn unit(parts: i128) -> i64 {
     divide(parts, SCALE)
         .and_then(|units| i64::try_from(units).ok())
         .unwrap_or_default()
