@@ -1,5 +1,6 @@
 # The default formatting of a chart's elements under each of the 48 chart styles: ECMA-376
-# Part 1, section 21.2.3.46 (ST_Style), Tables 1 to 6, printed pages 3461 to 3469. The generator
+# Part 1, section 21.2.3.46 (ST_Style), Tables 1 to 6, printed pages 3461 to 3469; after them,
+# the exceptions [MS-ODRAWXML] section 2.7.4.1 states for its styles 101 to 148. The generator
 # writes `crates/officekit/src/drawing/chart_style/tables.rs` from it.
 #
 # Each cell is written as the standard writes it. The rows were read from the standard's text and
@@ -203,3 +204,87 @@ rows = [
     ["3", "50% shade of accent1", "50% shade of accent2", "50% shade of accent3", "50% shade of accent4", "50% shade of accent5", "50% shade of accent6"],
     ["4", "5% tint of dk1", "55% tint of dk1", "78% tint of dk1", "15% tint of dk1", "70% tint of dk1", "30% tint of dk1"],
 ]
+
+# [MS-ODRAWXML], "Office Drawing Extensions to Office Open XML Structure", version 35.0 of
+# 2026-10-06, section 2.7.4.1 (last updated 2022-05-17), ST_Style of
+# http://schemas.microsoft.com/office/drawing/2007/8/2/chart, the type of c14:style, read whole:
+# "The style definitions for this simple type are identical to the corresponding ST_Style style
+# definitions ([ISO/IEC29500-1:2016] section 21.2.3.46), with the following exceptions". The
+# generator lays them over the tables above and writes a second set of tables, for styles 101 to
+# 148.
+#
+# One entry for each exception, in the section's order. `words` is the exception as the section
+# writes it; the fields after it are its parts as the generator reads them, and the generator
+# stops where `words` does not say one of them:
+# - `number`: what is added to the standard's number of a style;
+# - `chart_size` and `title_size`: the font size in points of the chart and of its title where
+#   the chart states none;
+# - `table`, `column`, `standard` and `microsoft`: a cell of Tables 2 to 5, its column named by
+#   its heading, or by its heading and the words under it ("Line Color or Pattern"), with the
+#   styles and value the standard gives and those the exception gives; the generator stops where
+#   the tables above do not give that value;
+# - `tables` and `effect`: the colour of a themed effect Table 1 takes from one of these tables,
+#   where the style has an effect. Table 1 above writes "dk1" in its effect's Color column for
+#   each such element, so this one changes no entry.
+[[exception]]
+words = 'The number for each style in this simple type is 100 plus the corresponding style number in ST_Style ([ISO/IEC29500-1:2016] section 21.2.3.46).'
+number = 100
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46) states, "If the chart does not have a font size set, then the default font size is 10." This is changed in this simple type to the following: If the chart does not have a font size set, the default font size for the chart is 10 points, and the default font size for the chart title is 18 points.'
+chart_size = 10
+title_size = 18
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 2, column Axis & Major Gridlines has a value of "tx1" for styles 1 to 32. This is changed in this simple type to specify that styles 101 to 132 have a value of "75% tint of tx1".'
+table = 2
+column = "Axis & Major Gridlines"
+standard = { styles = "1-32", value = "tx1" }
+microsoft = { styles = "101-132", value = "75% tint of tx1" }
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 2, column Axis & Major Gridlines has a value of "dk1" for styles 33 to 48. This is changed in this simple type to specify that styles 133 to 148 have a value of "75% tint of dk1".'
+table = 2
+column = "Axis & Major Gridlines"
+standard = { styles = "33-48", value = "dk1" }
+microsoft = { styles = "133-148", value = "75% tint of dk1" }
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 2, column Minor Gridlines has a value of "50% tint of tx1" for styles 33 to 40. This is changed in this simple type to specify that styles 133 to 140 have a value of "50% tint of dk1".'
+table = 2
+column = "Minor Gridlines"
+standard = { styles = "33-40", value = "50% tint of tx1" }
+microsoft = { styles = "133-140", value = "50% tint of dk1" }
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 2, column Minor Gridlines has a value of "90% tint of tx1" for styles 41 to 48. This is changed in this simple type to specify that styles 141 to 148 have a value of "90% tint of dk1".'
+table = 2
+column = "Minor Gridlines"
+standard = { styles = "41-48", value = "90% tint of tx1" }
+microsoft = { styles = "141-148", value = "90% tint of dk1" }
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 2, column Other Lines has a value of "25% shade of dk1" for styles 35 to 40. This is changed in this simple type to specify that styles 135 to 140 have a value of "dk1".'
+table = 2
+column = "Other Lines"
+standard = { styles = "35-40", value = "25% shade of dk1" }
+microsoft = { styles = "135-140", value = "dk1" }
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 3, column Floor, Walls & Plot Area (2-D) has a value of "accent1-6" for styles 35 to 40. This is changed in this simple type to specify that styles 135 to 140 have a value of "20% tint of accent1-6".'
+table = 3
+column = "Floor, Walls & Plot Area (2-D)"
+standard = { styles = "35-40", value = "accent1-6" }
+microsoft = { styles = "135-140", value = "20% tint of accent1-6" }
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), tables 4 and 5 do not specify the color of the effect. This is changed in this simple type to specify in tables 4 and 5 that the effect color is "dk1" if the style has an effect applied.'
+tables = [4, 5]
+effect = "dk1"
+
+[[exception]]
+words = 'The ST_Style simple type ([ISO/IEC29500-1:2016] section 21.2.3.46), table 5, column Line Color or Pattern has a value of "50% shade of dk1" for style 33. This is changed in this simple type to specify that style 133 has a value of "92.5% tint of dk1".'
+table = 5
+column = "Line Color or Pattern"
+standard = { styles = "33", value = "50% shade of dk1" }
+microsoft = { styles = "133", value = "92.5% tint of dk1" }

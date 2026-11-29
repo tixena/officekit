@@ -181,3 +181,101 @@ fn the_arrows_of_table_five_choose_the_columns_of_each_data_point() {
         })
     );
 }
+
+#[test]
+fn microsofts_exceptions_replace_only_the_cells_they_name() {
+    let written = tables(DATA).unwrap();
+    let place = |element: &str| {
+        ELEMENTS
+            .iter()
+            .position(|(words, _)| *words == element)
+            .unwrap()
+    };
+    let axis = place("Axis");
+    assert_eq!(
+        written.microsoft[axis][0].line.paint,
+        Paint::Fixed(Colour {
+            change: Some(Change::Tint(75_000)),
+            name: Name::Tx1,
+        })
+    );
+    assert_eq!(
+        written.elements[axis][0].line.paint,
+        Paint::Fixed(Colour {
+            change: None,
+            name: Name::Tx1,
+        })
+    );
+    let walls = place("Walls");
+    assert_eq!(
+        written.microsoft[walls][35].fill.paint,
+        Paint::Fixed(Colour {
+            change: Some(Change::Tint(20_000)),
+            name: Name::Accent2,
+        })
+    );
+    // The effect colour "dk1" is the one Table 1 already gives each element that takes its effect
+    // from Table 4 or 5.
+    for element in [
+        "Chart Area",
+        "Up Bars",
+        "Markers for Data Points",
+        "Lines for Data Points",
+    ] {
+        assert_eq!(
+            written.microsoft[place(element)],
+            written.elements[place(element)],
+            "{element}"
+        );
+    }
+    assert_eq!(
+        (written.number, written.chart_size, written.title_size),
+        (100, 10, 18)
+    );
+}
+
+#[test]
+fn an_exception_its_words_do_not_say_stops_the_generation() {
+    let altered = DATA.replace(
+        "microsoft = { styles = \"101-132\", value = \"75% tint of tx1\" }",
+        "microsoft = { styles = \"101-132\", value = \"70% tint of tx1\" }",
+    );
+    assert_ne!(altered, DATA);
+    assert!(
+        tables(&altered)
+            .unwrap_err()
+            .to_string()
+            .contains("does not say \"styles 101 to 132 have a value of \\\"70% tint of tx1\\\"\"")
+    );
+    let title = DATA.replace("title_size = 18", "title_size = 20");
+    assert!(
+        tables(&title)
+            .unwrap_err()
+            .to_string()
+            .contains("the chart title is 20 points")
+    );
+}
+
+#[test]
+fn an_exception_the_standards_tables_do_not_bear_out_stops_the_generation() {
+    let altered = DATA.replace(
+        "[\"1-32\", \"tx1\", \"50% tint of tx1\"",
+        "[\"1-32\", \"dk1\", \"50% tint of tx1\"",
+    );
+    assert_ne!(altered, DATA);
+    assert!(
+        tables(&altered).unwrap_err().to_string().contains(
+            "Table 2 gives style 1 \"dk1\" under Axis & Major Gridlines, not the \"tx1\""
+        )
+    );
+    let shifted = DATA.replace(
+        "microsoft = { styles = \"133\", value",
+        "microsoft = { styles = \"134\", value",
+    );
+    assert!(
+        tables(&shifted)
+            .unwrap_err()
+            .to_string()
+            .contains("does not say \"style 134 has")
+    );
+}

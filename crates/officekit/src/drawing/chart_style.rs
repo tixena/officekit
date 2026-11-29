@@ -2,7 +2,8 @@
 //!
 //! ECMA-376 Part 1, section 21.2.3.46, Tables 1 to 6: for each of the 48 chart styles, the themed
 //! line, fill and effect of each kind of chart element with their colours, and the default of its
-//! text.
+//! text. Microsoft's styles 101 to 148 of `c14:style` are the standard's 1 to 48 with the
+//! exceptions [MS-ODRAWXML] section 2.7.4.1 states.
 //!
 //! An element's own properties are laid over this default by the caller, who also resolves a
 //! themed entry in the theme's format scheme and a colour with [`super::color`].
@@ -292,8 +293,14 @@ pub struct TextDefault {
     /// other chart elements are normal."
     pub bold: bool,
     /// The colour: "The default font color is the same as the Axis & Major Gridlines Line Color",
-    /// Table 2's first column. `None` for a style that is not 1 to 48.
+    /// Table 2's first column, or Microsoft's for a style of 101 to 148. `None` for a style that
+    /// is neither 1 to 48 nor 101 to 148.
     pub colour: Option<ChartColour>,
+    /// The size in points where the chart states no font size: [`DEFAULT_SIZE`] times
+    /// [`size_factor`](Self::size_factor) over 100, but under a style of 101 to 148 as
+    /// [MS-ODRAWXML] section 2.7.4.1 states: "the default font size for the chart is 10 points,
+    /// and the default font size for the chart title is 18 points".
+    pub default_size: u32,
     /// The size in percent of the chart's: "The default font size for each element is the font
     /// size of the chart, except for the title which is always 120% the font size of the chart."
     pub size_factor: u32,
@@ -324,10 +331,20 @@ fn change(percent: i32) -> Option<Change> {
 }
 
 /// The default look of `element` under the chart style `style`; `place` is a data point's place
-/// among the series and is not read for any other element. `None` for a style that is not 1 to 48.
+/// among the series and is not read for any other element.
+///
+/// A style of 101 to 148 is Microsoft's: the standard's style 100 less, with the exceptions of
+/// [MS-ODRAWXML] section 2.7.4.1 applied. `None` for a style that is neither 1 to 48 nor 101 to
+/// 148.
 #[must_use = "this only returns the value"]
 pub fn look(style: u8, element: Element, place: Place) -> Option<Look> {
-    let entry = table(element).get(usize::from(style.checked_sub(1)?))?;
+    let (standard, microsoft) = table(element);
+    let (styles, first) = match style {
+        1..=48 => (standard, 1),
+        101..=148 => (microsoft, 101),
+        _ => return None,
+    };
+    let entry = styles.get(usize::from(style.checked_sub(first)?))?;
     Some(Look {
         effect: entry.effect.at(place),
         fill: entry.fill.at(place),
@@ -376,15 +393,13 @@ pub fn shade_tint(place: Place) -> i32 {
     i32::try_from(rounded - 70_000).unwrap_or(i32::MAX)
 }
 
-/// The chart style of `space` as the standard numbers it, 1 to 48: from `c14:style` where it has
-/// one of 101 to 148, else from `c:style`. `None` when neither gives a style.
+/// The chart style `space` states: its `c14:style` where that is 101 to 148, else its `c:style`
+/// where that is 1 to 48. `None` when neither gives a style.
 ///
 /// A caller takes `style_of(space).or(ABSENT)`.
 ///
 /// [MS-ODRAWXML] section 2.7.3.5: where `c14:style` is present, `c:style` "MUST exist, SHOULD be
-/// ignored, and MUST have a val attribute equal to the val attribute of this element minus 100";
-/// section 2.7.4.1: "The number for each style in this simple type is 100 plus the corresponding
-/// style number in `ST_Style`".
+/// ignored, and MUST have a val attribute equal to the val attribute of this element minus 100".
 #[must_use = "this only returns the value"]
 pub fn style_of<X>(space: &ChartSpaceWith<X>) -> Option<u8>
 where
@@ -394,36 +409,39 @@ where
         .c14_style
         .as_deref()
         .and_then(|style| style.val.as_deref())
-        .and_then(|value| officekit_markup::integer(value, 101, 148))
-        .map(|value| value - 100);
+        .and_then(|value| officekit_markup::integer(value, 101, 148));
     let style = microsoft.or_else(|| space.style.as_deref()?.val.as_ref()?.value().ok())?;
     u8::try_from(style).ok()
 }
 
-/// The generated table of `element`: its entry under each style, from style 1.
-const fn table(element: Element) -> &'static [Entry; 48] {
+/// The generated tables of `element`: its entry under each of the standard's styles, from style 1,
+/// and under each of Microsoft's, from style 101.
+fn table(element: Element) -> (&'static [Entry; 48], &'static [Entry; 48]) {
     match element {
-        Element::Axis => &tables::AXIS,
-        Element::AxisTitle => &tables::AXIS_TITLE,
-        Element::ChartArea => &tables::CHART_AREA,
-        Element::ChartTitle => &tables::CHART_TITLE,
-        Element::DataLabels => &tables::DATA_LABELS,
-        Element::DataTable => &tables::DATA_TABLE,
-        Element::DownBars => &tables::DOWN_BARS,
-        Element::Fill2D => &tables::FILLS_2D,
-        Element::Fill3D => &tables::FILLS_3D,
-        Element::Floor => &tables::FLOOR,
-        Element::Legend => &tables::LEGEND,
-        Element::Line => &tables::LINES,
-        Element::MajorGridlines => &tables::MAJOR_GRIDLINES,
-        Element::Marker => &tables::MARKERS,
-        Element::MinorGridlines => &tables::MINOR_GRIDLINES,
-        Element::OtherLines => &tables::OTHER_LINES,
-        Element::PlotArea2D => &tables::PLOT_AREA_2D,
-        Element::PlotArea3D => &tables::PLOT_AREA_3D,
-        Element::TrendlineLabels => &tables::TRENDLINE_LABELS,
-        Element::UpBars => &tables::UP_BARS,
-        Element::Walls => &tables::WALLS,
+        Element::Axis => (&tables::AXIS, tables::MICROSOFT_AXIS),
+        Element::AxisTitle => (&tables::AXIS_TITLE, tables::MICROSOFT_AXIS_TITLE),
+        Element::ChartArea => (&tables::CHART_AREA, tables::MICROSOFT_CHART_AREA),
+        Element::ChartTitle => (&tables::CHART_TITLE, tables::MICROSOFT_CHART_TITLE),
+        Element::DataLabels => (&tables::DATA_LABELS, tables::MICROSOFT_DATA_LABELS),
+        Element::DataTable => (&tables::DATA_TABLE, tables::MICROSOFT_DATA_TABLE),
+        Element::DownBars => (&tables::DOWN_BARS, tables::MICROSOFT_DOWN_BARS),
+        Element::Fill2D => (&tables::FILLS_2D, tables::MICROSOFT_FILLS_2D),
+        Element::Fill3D => (&tables::FILLS_3D, tables::MICROSOFT_FILLS_3D),
+        Element::Floor => (&tables::FLOOR, tables::MICROSOFT_FLOOR),
+        Element::Legend => (&tables::LEGEND, tables::MICROSOFT_LEGEND),
+        Element::Line => (&tables::LINES, tables::MICROSOFT_LINES),
+        Element::MajorGridlines => (&tables::MAJOR_GRIDLINES, tables::MICROSOFT_MAJOR_GRIDLINES),
+        Element::Marker => (&tables::MARKERS, tables::MICROSOFT_MARKERS),
+        Element::MinorGridlines => (&tables::MINOR_GRIDLINES, tables::MICROSOFT_MINOR_GRIDLINES),
+        Element::OtherLines => (&tables::OTHER_LINES, tables::MICROSOFT_OTHER_LINES),
+        Element::PlotArea2D => (&tables::PLOT_AREA_2D, tables::MICROSOFT_PLOT_AREA_2D),
+        Element::PlotArea3D => (&tables::PLOT_AREA_3D, tables::MICROSOFT_PLOT_AREA_3D),
+        Element::TrendlineLabels => (
+            &tables::TRENDLINE_LABELS,
+            tables::MICROSOFT_TRENDLINE_LABELS,
+        ),
+        Element::UpBars => (&tables::UP_BARS, tables::MICROSOFT_UP_BARS),
+        Element::Walls => (&tables::WALLS, tables::MICROSOFT_WALLS),
     }
 }
 
@@ -431,14 +449,18 @@ const fn table(element: Element) -> &'static [Entry; 48] {
 #[must_use = "this only returns the value"]
 pub fn text(style: u8, element: Element) -> TextDefault {
     let colour = look(style, Element::Axis, Place::NONE).and_then(|axis| axis.line.colour);
+    let title = matches!(element, Element::ChartTitle);
+    let size_factor = if title { 120 } else { 100 };
+    let default_size = match style {
+        101..=148 if title => tables::MICROSOFT_TITLE_SIZE,
+        101..=148 => tables::MICROSOFT_SIZE,
+        _ => DEFAULT_SIZE * size_factor / 100,
+    };
     TextDefault {
         bold: matches!(element, Element::AxisTitle | Element::ChartTitle),
         colour,
-        size_factor: if matches!(element, Element::ChartTitle) {
-            120
-        } else {
-            100
-        },
+        default_size,
+        size_factor,
     }
 }
 

@@ -241,7 +241,7 @@ fn a_style_outside_1_to_48_has_no_look() {
 }
 
 #[test]
-fn the_style_of_a_chart_space_is_its_c14_style_less_100_or_its_style() {
+fn the_style_of_a_chart_space_is_its_c14_style_or_its_style() {
     let mut style = Style::default();
     style.val = Some(StStyle::from(String::from("2")));
     let mut microsoft = office_drawing_2007_8_2_chart::Style::default();
@@ -251,7 +251,7 @@ fn the_style_of_a_chart_space_is_its_c14_style_less_100_or_its_style() {
     space.style = Some(Box::new(style));
     assert_eq!(style_of(&space), Some(2));
     space.c14_style = Some(Box::new(microsoft));
-    assert_eq!(style_of(&space), Some(34));
+    assert_eq!(style_of(&space), Some(134));
     // A c14:style outside 101 to 148 gives no style; c:style does.
     let mut outside = office_drawing_2007_8_2_chart::Style::default();
     outside.val = Some(Box::from("34"));
@@ -267,5 +267,175 @@ fn a_chart_with_no_style_takes_style_2() {
     assert_eq!(
         look(taken, Element::Axis, Place::NONE),
         look(2, Element::Axis, Place::NONE)
+    );
+}
+
+/// The colour `name` with a tint of `share` thousandths of a percent.
+const fn tinted(name: Scheme, share: u32) -> ChartColour {
+    ChartColour::new(name, Some(Change::Tint(share)))
+}
+
+#[test]
+fn an_axis_under_microsofts_styles_is_a_subtle_line_in_a_75_percent_tint() {
+    // Axis & Major Gridlines: "75% tint of tx1" for 101 to 132, "75% tint of dk1" for 133 to 148.
+    for (style, name) in [(102, Scheme::Tx1), (134, Scheme::Dk1)] {
+        let axis = at(style, Element::Axis, Place::NONE);
+        assert_eq!(
+            axis.line,
+            themed(Strength::Subtle, Some(tinted(name, 75_000))),
+            "style {style}"
+        );
+        assert_eq!((axis.fill, axis.effect), (NO, NO), "style {style}");
+        assert_eq!(
+            at(style, Element::MajorGridlines, Place::NONE).line,
+            axis.line
+        );
+    }
+    assert_eq!(
+        text(102, Element::Legend).colour,
+        Some(tinted(Scheme::Tx1, 75_000))
+    );
+    assert_eq!(
+        text(134, Element::AxisTitle).colour,
+        Some(tinted(Scheme::Dk1, 75_000))
+    );
+}
+
+#[test]
+fn microsofts_minor_gridlines_and_other_lines_take_dk1() {
+    // Minor Gridlines: "50% tint of dk1" for 133 to 140, "90% tint of dk1" for 141 to 148, where
+    // the standard's 36 and 42 give tints of tx1.
+    for (style, share) in [(136, 50_000), (142, 90_000)] {
+        assert_eq!(
+            at(style, Element::MinorGridlines, Place::NONE).line,
+            themed(Strength::Subtle, Some(tinted(Scheme::Dk1, share))),
+            "style {style}"
+        );
+        assert_eq!(
+            at(style - 100, Element::MinorGridlines, Place::NONE).line,
+            themed(Strength::Subtle, Some(tinted(Scheme::Tx1, share))),
+            "style {style}"
+        );
+    }
+    // Other Lines: "dk1" for 135 to 140, where the standard's 36 gives "25% shade of dk1".
+    assert_eq!(
+        at(136, Element::OtherLines, Place::NONE).line,
+        themed(Strength::Subtle, Some(ChartColour::new(Scheme::Dk1, None)))
+    );
+    assert_eq!(
+        at(36, Element::OtherLines, Place::NONE).line,
+        themed(
+            Strength::Subtle,
+            Some(ChartColour::new(Scheme::Dk1, Some(Change::Shade(25_000))))
+        )
+    );
+}
+
+#[test]
+fn the_plot_area_of_style_137_is_filled_a_20_percent_tint_of_accent3() {
+    // Floor, Walls & Plot Area (2-D): "20% tint of accent1-6" for 135 to 140; 137 is the third.
+    assert_eq!(
+        at(137, Element::PlotArea2D, Place::NONE).fill,
+        themed(Strength::Subtle, Some(tinted(Scheme::Accent3, 20_000)))
+    );
+    assert_eq!(
+        at(37, Element::PlotArea2D, Place::NONE).fill,
+        themed(
+            Strength::Subtle,
+            Some(ChartColour::new(Scheme::Accent3, None))
+        )
+    );
+}
+
+#[test]
+fn the_line_of_data_points_of_style_133_is_a_92_5_percent_tint_of_dk1() {
+    // Line Color or Pattern: "92.5% tint of dk1" for 133, where the standard's 33 gives "50% shade
+    // of dk1".
+    assert_eq!(
+        at(133, Element::Fill2D, Place::new(0, 3)).line,
+        themed(Strength::Subtle, Some(tinted(Scheme::Dk1, 92_500)))
+    );
+    assert_eq!(
+        at(33, Element::Fill2D, Place::new(0, 3)).line,
+        themed(
+            Strength::Subtle,
+            Some(ChartColour::new(Scheme::Dk1, Some(Change::Shade(50_000))))
+        )
+    );
+}
+
+#[test]
+fn an_element_no_exception_names_looks_the_same_under_microsofts_style() {
+    let elements = [
+        Element::AxisTitle,
+        Element::ChartArea,
+        Element::ChartTitle,
+        Element::DataLabels,
+        Element::DataTable,
+        Element::DownBars,
+        Element::Legend,
+        Element::Line,
+        Element::Marker,
+        Element::PlotArea3D,
+        Element::TrendlineLabels,
+        Element::UpBars,
+    ];
+    for style in 1..=48 {
+        for element in elements {
+            for place in [Place::NONE, Place::new(7, 9)] {
+                assert_eq!(
+                    look(style + 100, element, place),
+                    look(style, element, place),
+                    "style {style}, {element:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_title_where_the_chart_states_no_size_is_12_points_under_2_and_18_under_102() {
+    // 10 points times 120 percent under the standard's style; 18 points under Microsoft's.
+    assert_eq!(
+        text(2, Element::ChartTitle).default_size,
+        DEFAULT_SIZE * 120 / 100
+    );
+    assert_eq!(text(2, Element::ChartTitle).default_size, 12);
+    assert_eq!(text(102, Element::ChartTitle).default_size, 18);
+    for style in [2, 102] {
+        for element in [Element::AxisTitle, Element::Legend, Element::DataLabels] {
+            assert_eq!(text(style, element).default_size, 10, "style {style}");
+        }
+        let title = text(style, Element::ChartTitle);
+        assert_eq!((title.size_factor, title.bold), (120, true));
+    }
+}
+
+#[test]
+fn a_style_outside_1_to_48_and_101_to_148_has_no_look() {
+    for style in [0, 49, 100, 149] {
+        for element in [Element::Axis, Element::Fill2D, Element::Walls] {
+            assert_eq!(look(style, element, Place::NONE), None, "style {style}");
+        }
+        assert_eq!(text(style, Element::Legend).colour, None);
+    }
+    assert!(look(101, Element::Walls, Place::NONE).is_some());
+    assert!(look(148, Element::Walls, Place::NONE).is_some());
+}
+
+#[test]
+fn the_style_of_a_chart_space_with_c14_style_134_and_c_style_34_is_134() {
+    let mut style = Style::default();
+    style.val = Some(StStyle::from(String::from("34")));
+    let mut microsoft = office_drawing_2007_8_2_chart::Style::default();
+    microsoft.val = Some(Box::from("134"));
+    let mut space = ChartSpace::default();
+    space.style = Some(Box::new(style));
+    space.c14_style = Some(Box::new(microsoft));
+    let taken = style_of(&space).unwrap();
+    assert_eq!(taken, 134);
+    assert_eq!(
+        look(taken, Element::Axis, Place::NONE).unwrap().line.colour,
+        Some(tinted(Scheme::Dk1, 75_000))
     );
 }
