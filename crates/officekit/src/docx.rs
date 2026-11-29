@@ -2,6 +2,7 @@
 
 pub mod chart;
 pub mod effective;
+pub mod field;
 pub mod fonts;
 mod header_footer;
 pub mod image;
