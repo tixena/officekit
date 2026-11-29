@@ -3,10 +3,11 @@ use officekit_markup::drawing::{
     AlignmentType, AlignmentTypeMember, BackgroundColor, BottomBorderLineProperties,
     BottomLeftToTopRightBorderLineProperties, ColorContent, ColorScheme, CompoundLineType,
     CompoundLineTypeMember, CustomDash, EndLineCap, EndLineCapMember, FillPropertiesContent,
-    FillReference, ForegroundColor, FormatScheme, GradientFill, GradientStopList, GradientStops,
-    GroupFill, LeftBorderLineProperties, LineDashContent, LineEndType, LineEndTypeMember,
-    LineFillContent, LineHeadEndStyle, LineJoinBevel, LineJoinContent, LineReference, LineWidth,
-    MiterLineJoin, NoFill, Outline, PatternFill, PictureFill, PositiveFixedPercentage,
+    FillReference, ForegroundColor, FormatScheme, GradientFill, GradientFillContent,
+    GradientStopList, GradientStops, GroupFill, LeftBorderLineProperties, LineDashContent,
+    LineEndType, LineEndTypeMember, LineFillContent, LineHeadEndStyle, LineJoinBevel,
+    LineJoinContent, LineReference, LineWidth, LinearGradientFill, MiterLineJoin, NoFill, Outline,
+    PathGradient, PatternFill, PictureFill, PositiveFixedAngle, PositiveFixedPercentage,
     PositivePercentageValueWithSign, PresetDash, PresetLineDashValue, PresetLineDashValueMember,
     RGBColorModelHexVariant, RightBorderLineProperties, SchemeColor, SolidFill, StSchemeColorVal,
     StSchemeColorValMember, StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle,
@@ -24,7 +25,7 @@ use officekit_xml::element::Node;
 
 use super::{
     CellEdge, DashStop, Fill, Formats, GradientStop, Line, ShapeFormat, StyleReferences, cell_line,
-    dash_stops, fill, line,
+    dash_stops, fill, line, linear_direction, ordered_stops,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
@@ -69,6 +70,9 @@ const EDGES: [CellEdge; 6] = [
     CellEdge::Top,
     CellEdge::TopLeftToBottomRight,
 ];
+
+/// The share that stands for 1 in the sine and the cosine of a gradient's direction.
+const ONE: i128 = 1 << 60;
 
 /// `stating` gives its `a:noFill` and its `a:ln`, and a default node of its type takes the fill
 /// of scenario 1.
@@ -173,6 +177,21 @@ fn gradient() -> GradientFill {
     list.gradient_stops = vec![stop("0", hex("000000")), stop("100000", placeholder())];
     let mut gradient = GradientFill::default();
     gradient.gradient_stop_list = Some(Box::new(list));
+    gradient
+}
+
+/// `ang` for `count` degrees.
+fn degrees(count: i64) -> String {
+    (count * 60_000).to_string()
+}
+
+/// An `a:gradFill` whose `a:lin` states `ang` and `scaled` as given.
+fn linear(ang: Option<String>, scaled: Option<&str>) -> GradientFill {
+    let mut linear = LinearGradientFill::default();
+    linear.ang = ang.map(PositiveFixedAngle::from);
+    linear.scaled = scaled.map(Box::from);
+    let mut gradient = GradientFill::default();
+    gradient.content = Some(Box::new(GradientFillContent::from(linear)));
     gradient
 }
 
@@ -916,4 +935,98 @@ fn a_custom_dash_in_the_strict_class_and_past_the_largest_length() {
 fn a_dash_node_the_schemas_do_not_declare_has_no_stop() {
     let other = LineDashContent::Other(Box::new(Node::Comment("a dash".to_owned())));
     assert_eq!(dash_stops(&other), []);
+}
+
+#[test]
+fn a_linear_gradient_with_no_angle_changes_to_the_right() {
+    for ang in [None, Some("ninety".to_owned())] {
+        let gradient = linear(ang, None);
+        assert_eq!(linear_direction(&gradient, 200, 100), Some((ONE, 0)));
+        assert_eq!(linear_direction(&gradient, 0, 0), Some((ONE, 0)));
+    }
+}
+
+#[test]
+fn ninety_degrees_changes_downward() {
+    let gradient = linear(Some(degrees(90)), None);
+    assert_eq!(linear_direction(&gradient, 200, 100), Some((0, ONE)));
+}
+
+#[test]
+fn forty_five_degrees_not_scaled_is_the_same_both_ways() {
+    let gradient = linear(Some(degrees(45)), None);
+    let (across, down) = linear_direction(&gradient, 200, 100).unwrap();
+    assert!((across - down).abs() <= 1 << 6_u32, "{across} {down}");
+    assert!(across > 0 && down > 0);
+}
+
+#[test]
+fn forty_five_degrees_scaled_follows_the_region() {
+    let (cosine, sine) = linear_direction(&linear(Some(degrees(45)), None), 200, 100).unwrap();
+    let gradient = linear(Some(degrees(45)), Some("1"));
+    let (across, down) = linear_direction(&gradient, 200, 100).unwrap();
+    assert_eq!((across, down), (200 * cosine, 100 * sine));
+    assert!(
+        (across - 2 * down).abs() <= 400 * (1 << 6_u32),
+        "{across} {down}"
+    );
+    assert!(across > 0 && down > 0);
+}
+
+#[test]
+fn scaled_is_the_standards_boolean() {
+    let region = |scaled| linear_direction(&linear(Some(degrees(30)), scaled), 200, 100);
+    let (cosine, sine) = region(None).unwrap();
+    for spelling in ["1", "true"] {
+        assert_eq!(
+            region(Some(spelling)),
+            Some((200 * cosine, 100 * sine)),
+            "{spelling}"
+        );
+    }
+    for spelling in ["0", "false", "on", "yes", "True", " 1", ""] {
+        assert_eq!(region(Some(spelling)), Some((cosine, sine)), "{spelling}");
+    }
+}
+
+#[test]
+fn a_gradient_with_no_lin_has_no_direction() {
+    let mut path = GradientFill::default();
+    path.content = Some(Box::new(GradientFillContent::from(PathGradient::default())));
+    assert_eq!(linear_direction(&path, 200, 100), None);
+    assert_eq!(linear_direction(&GradientFill::default(), 200, 100), None);
+}
+
+#[test]
+fn a_scaled_direction_of_no_length_is_none() {
+    let gradient = linear(Some(degrees(45)), Some("1"));
+    assert_eq!(linear_direction(&gradient, 0, 0), None);
+    let level = linear(None, Some("1"));
+    assert_eq!(linear_direction(&level, 0, 100), None);
+}
+
+#[test]
+fn the_stops_in_the_order_of_their_places() {
+    let red = Some(rgba(0xFF, 0, 0));
+    let green = Some(rgba(0, 0xFF, 0));
+    let blue = Some(rgba(0, 0, 0xFF));
+    let black = Some(rgba(0, 0, 0));
+    let white = Some(rgba(0xFF, 0xFF, 0xFF));
+    let stops = [
+        GradientStop::new(red, Some(100_000)),
+        GradientStop::new(green, Some(0)),
+        GradientStop::new(blue, Some(50_000)),
+        GradientStop::new(white, None),
+        GradientStop::new(None, Some(25_000)),
+        GradientStop::new(black, Some(50_000)),
+    ];
+    assert_eq!(
+        ordered_stops(&stops),
+        vec![
+            GradientStop::new(green, Some(0)),
+            GradientStop::new(blue, Some(50_000)),
+            GradientStop::new(black, Some(50_000)),
+            GradientStop::new(red, Some(100_000)),
+        ],
+    );
 }

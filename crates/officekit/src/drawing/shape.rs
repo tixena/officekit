@@ -1,8 +1,9 @@
 //! The fill and the line a shape is drawn with: its own properties over its style's references
 //! into the theme (ECMA-376 Part 1, sections 20.1.2.2.24, 20.1.4.2.10 and 20.1.4.2.19).
 //!
-//! It also gives the line a table cell states for each of its edges (section 21.1.3.17), and the
-//! lengths of a line's dashes (sections 20.1.8.21 and 20.1.10.49).
+//! It also gives the line a table cell states for each of its edges (section 21.1.3.17), the
+//! lengths of a line's dashes (sections 20.1.8.21 and 20.1.10.49), and a gradient's stops in the
+//! order of their places and the direction of its `a:lin` (sections 20.1.8.36 and 20.1.8.41).
 
 #[cfg(test)]
 mod tests;
@@ -10,11 +11,12 @@ mod tests;
 use officekit_markup::drawing::{
     AlignmentType, BottomBorderLineProperties, BottomLeftToTopRightBorderLineProperties,
     ColorContent, CompoundLineType, CompoundLineTypeMember, EndLineCap, EndLineCapMember,
-    FillPropertiesContent, FillReference, FormatScheme, GradientFill, LeftBorderLineProperties,
-    LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent, LineReference, LineWidth,
-    Outline, PatternFill, PictureFill, PositivePercentageValueWithSign, PresetLineDashValueMember,
-    RightBorderLineProperties, SolidFill, StyleMatrixColumnIndex, TableCellProperties,
-    TailLineEndStyle, TopBorderLineProperties, TopLeftToBottomRightBorderLineProperties,
+    FillPropertiesContent, FillReference, FormatScheme, GradientFill, GradientFillContent,
+    LeftBorderLineProperties, LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent,
+    LineReference, LineWidth, Outline, PatternFill, PictureFill, PositivePercentageValueWithSign,
+    PresetLineDashValueMember, RightBorderLineProperties, SolidFill, StyleMatrixColumnIndex,
+    TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
+    TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
     Spelling as _, chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
@@ -25,8 +27,10 @@ use officekit_markup::{
     wordprocessing_drawing,
 };
 use officekit_xml::conformance::ConformanceClass;
+use officekit_xml::values::parse::boolean;
 
 use super::color::{Rgba, color, positive_fixed_percentage, positive_percentage};
+use super::geometry::sine_cosine_of_angle;
 use super::scheme::ThemeColors;
 
 /// Implements `From<&node>` for [`Stated`] for each `CT_LineProperties` node given.
@@ -431,6 +435,47 @@ where
         formats.colors,
         placeholder,
     ))
+}
+
+/// A vector along which the colour of `fill`'s `a:lin` changes in a region `width` by `height`
+/// English Metric Units (section 20.1.8.41); `None` when there is no `a:lin` or no length.
+///
+/// x grows to the right and y downward, so a growing `ang` turns clockwise as the page is seen.
+/// Only the vector's direction means anything.
+#[must_use = "this only returns the value"]
+pub fn linear_direction(fill: &GradientFill, width: i64, height: i64) -> Option<(i128, i128)> {
+    let GradientFillContent::LinearGradientFill(linear) = fill.content.as_deref()? else {
+        return None;
+    };
+    let angle = linear
+        .ang
+        .as_ref()
+        .and_then(|ang| ang.value().ok())
+        .unwrap_or(0);
+    let (sine, cosine) = sine_cosine_of_angle(angle);
+    let scaled = linear.scaled.as_deref().and_then(boolean).unwrap_or(false);
+    let direction = if scaled {
+        (
+            i128::from(width).checked_mul(cosine)?,
+            i128::from(height).checked_mul(sine)?,
+        )
+    } else {
+        (cosine, sine)
+    };
+    (direction != (0, 0)).then_some(direction)
+}
+
+/// `stops` in the order of their places: those with a colour and a place, sorted by place, two
+/// of one place in the file's order (section 20.1.8.36).
+#[must_use = "this only returns the value"]
+pub fn ordered_stops(stops: &[GradientStop]) -> Vec<GradientStop> {
+    let mut ordered: Vec<GradientStop> = stops
+        .iter()
+        .filter(|stop| stop.color.is_some() && stop.position.is_some())
+        .copied()
+        .collect();
+    ordered.sort_by_key(|stop| stop.position);
+    ordered
 }
 
 /// The fill of an `a:pattFill`, its two colours with `placeholder` for `phClr`.

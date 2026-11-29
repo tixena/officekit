@@ -745,6 +745,11 @@ const fn sine_cosine(angle: i128) -> (i128, i128) {
     }
 }
 
+/// The sine and the cosine of `angle` in 60000ths of a degree, as [`sine_cosine`] gives them.
+pub(super) fn sine_cosine_of_angle(angle: i64) -> (i128, i128) {
+    sine_cosine(i128::from(angle) * SCALE)
+}
+
 /// The greatest whole number whose square is not above `value`, 0 for a negative value: never
 /// above the true square root, and less than 1 below it.
 fn square_root(value: i128) -> i128 {
