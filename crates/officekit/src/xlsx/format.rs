@@ -1,7 +1,8 @@
 //! The format in force for a cell of a worksheet.
 //!
 //! The cell format its index names, with the font, the fill, the border and the number format
-//! that entry names (ECMA-376 Part 1, sections 18.3.1.4, 18.3.1.13, 18.3.1.73, 18.8.45 and 18.8.30).
+//! that entry names (ECMA-376 Part 1, sections 18.3.1.4, 18.3.1.13, 18.3.1.73, 18.8.45 and 18.8.30),
+//! and that format as one look a differential format is laid over (sections 18.8.14 and 18.8.15).
 //!
 //! ```
 //! use officekit::parts::kinds::SpreadsheetKind;
@@ -30,13 +31,29 @@ mod tests;
 
 use officekit_markup::common_simple_types::VerticalPositioningLocationMember;
 use officekit_markup::spreadsheet::{
-    Alignment, Border, Cell, ColumnInformation, ColumnWidthFormatting, DataBarColor, Fill, Font,
-    FontContent, FontSchemeStylesMember, Row, RunProperties, RunPropertiesContent, StyleSheet,
-    UnderlineTypesMember,
+    Alignment, Border, BorderLineStylesMember, Cell, ColumnInformation, ColumnWidthFormatting,
+    DataBarColor, Fill, FillContent, Font, FontContent, FontSchemeStylesMember, Gradient,
+    HorizontalAlignmentTypeMember, Pattern, PatternTypeMember, Row, RunProperties,
+    RunPropertiesContent, StyleSheet, TextRotationMember, UnderlineTypesMember,
+    VerticalAlignmentTypesMember,
 };
 use officekit_xml::values::parse::boolean;
 
+use crate::xlsx::color::SheetColor;
 use builtin::BUILTIN_FORMATS;
+
+/// The line the edge element `$edge`, an `Option<Box<_>>` of a border, states; nothing when the
+/// border has no such element.
+macro_rules! edge {
+    ($edge:expr) => {
+        $edge
+            .as_deref()
+            .map_or_else(LineProperties::default, |found| LineProperties {
+                color: found.data_bar_color.as_deref().map(SheetColor::from),
+                style: found.style.as_ref().and_then(|value| value.value().ok()),
+            })
+    };
+}
 
 /// The properties `$members` state, each a variant of `$content`; `$family` and `$name` are the
 /// variants that hold the family and the name. A member written twice takes the last.
@@ -84,6 +101,116 @@ macro_rules! font_properties {
 /// The code of the general number format, built-in id 0 (section 18.8.30).
 const GENERAL: &str = "General";
 
+/// What an `alignment` states (section 18.8.1). Each value is `None` when it does not state it, or
+/// states no value of its type.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct AlignmentProperties {
+    /// `horizontal`.
+    pub horizontal: Option<HorizontalAlignmentTypeMember>,
+    /// `indent`.
+    pub indent: Option<u32>,
+    /// `justifyLastLine`.
+    pub justify_last_line: Option<bool>,
+    /// `readingOrder`.
+    pub reading_order: Option<u32>,
+    /// `relativeIndent`.
+    pub relative_indent: Option<i32>,
+    /// `shrinkToFit`.
+    pub shrink_to_fit: Option<bool>,
+    /// `textRotation`'s number, as the file writes it.
+    pub text_rotation: Option<i64>,
+    /// `vertical`.
+    pub vertical: Option<VerticalAlignmentTypesMember>,
+    /// `wrapText`.
+    pub wrap_text: Option<bool>,
+}
+
+impl AlignmentProperties {
+    /// What `alignment` states.
+    fn of(alignment: &Alignment) -> Self {
+        Self {
+            horizontal: alignment
+                .horizontal
+                .as_ref()
+                .and_then(|value| value.value().ok()),
+            indent: number(alignment.indent.as_deref()),
+            justify_last_line: alignment.justify_last_line.as_deref().and_then(boolean),
+            reading_order: number(alignment.reading_order.as_deref()),
+            relative_indent: alignment
+                .relative_indent
+                .as_deref()
+                .and_then(|text| text.parse().ok()),
+            shrink_to_fit: alignment.shrink_to_fit.as_deref().and_then(boolean),
+            text_rotation: alignment.text_rotation.as_ref().and_then(|value| {
+                match value.value().ok()? {
+                    TextRotationMember::Member1(degrees) | TextRotationMember::Member2(degrees) => {
+                        Some(degrees)
+                    }
+                    _ => None,
+                }
+            }),
+            vertical: alignment
+                .vertical
+                .as_ref()
+                .and_then(|value| value.value().ok()),
+            wrap_text: alignment.wrap_text.as_deref().and_then(boolean),
+        }
+    }
+
+    /// Each value of `self` that is stated, and `lower`'s for the others.
+    fn over(self, lower: Self) -> Self {
+        Self {
+            horizontal: self.horizontal.or(lower.horizontal),
+            indent: self.indent.or(lower.indent),
+            justify_last_line: self.justify_last_line.or(lower.justify_last_line),
+            reading_order: self.reading_order.or(lower.reading_order),
+            relative_indent: self.relative_indent.or(lower.relative_indent),
+            shrink_to_fit: self.shrink_to_fit.or(lower.shrink_to_fit),
+            text_rotation: self.text_rotation.or(lower.text_rotation),
+            vertical: self.vertical.or(lower.vertical),
+            wrap_text: self.wrap_text.or(lower.wrap_text),
+        }
+    }
+}
+
+/// The lines of a border (section 18.8.4): its four edges and its diagonal, each a style and a
+/// colour, and whether the diagonal runs up and down. Each value is `None` when it is not stated.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct BorderProperties<'styles> {
+    /// `bottom`.
+    pub bottom: LineProperties<'styles>,
+    /// `diagonal`, the line of both diagonals.
+    pub diagonal: LineProperties<'styles>,
+    /// `diagonalDown`: whether the diagonal runs from the top left corner to the bottom right.
+    pub diagonal_down: Option<bool>,
+    /// `diagonalUp`: whether the diagonal runs from the bottom left corner to the top right.
+    pub diagonal_up: Option<bool>,
+    /// `left`, or `start` when `left` states nothing.
+    pub left: LineProperties<'styles>,
+    /// `right`, or `end` when `right` states nothing.
+    pub right: LineProperties<'styles>,
+    /// `top`.
+    pub top: LineProperties<'styles>,
+}
+
+impl BorderProperties<'_> {
+    /// Each line of `self` laid on `lower`'s ([`LineProperties::over`]), and each flag of `self`
+    /// that is stated, and `lower`'s for the others.
+    fn over(self, lower: Self) -> Self {
+        Self {
+            bottom: self.bottom.over(lower.bottom),
+            diagonal: self.diagonal.over(lower.diagonal),
+            diagonal_down: self.diagonal_down.or(lower.diagonal_down),
+            diagonal_up: self.diagonal_up.or(lower.diagonal_up),
+            left: self.left.over(lower.left),
+            right: self.right.over(lower.right),
+            top: self.top.over(lower.top),
+        }
+    }
+}
+
 /// What one cell format names, each piece `None` when the styles part has no such entry.
 #[derive(Clone, Copy, Debug)]
 #[non_exhaustive]
@@ -107,6 +234,24 @@ pub struct CellFormats {
 }
 
 impl CellFormats {
+    /// The entry of `dxfs` at `index`, counted from 0 (sections 18.8.14 and 18.8.15); `None` past
+    /// the end and for a workbook with no `dxfs`.
+    #[must_use = "this only returns the value"]
+    pub fn differential(&self, index: u32) -> Option<Differential<'_>> {
+        let list = &self.styles.as_ref()?.formats.as_deref()?.formatting;
+        let entry = at(list, Some(i64::from(index)))?;
+        Some(Differential {
+            alignment: entry.alignment.as_deref(),
+            border: entry.border.as_deref(),
+            fill: entry.fill.as_deref(),
+            font: entry.font.as_deref(),
+            number_format: entry
+                .number_format
+                .as_deref()
+                .and_then(|format| format.format_code.as_deref()),
+        })
+    }
+
     /// The entry of `cellXfs` at `index`, with the font, fill and border its ids name in `fonts`,
     /// `fills` and `borders` (section 18.8.45); its `apply` attributes and `xfId` are not read.
     #[must_use = "this only returns the value"]
@@ -231,6 +376,208 @@ impl CellFormats {
     }
 }
 
+/// A cell's format resolved to properties, piece by piece, that differential formats are laid over
+/// ([`CellLook::with`]). Colours stay as the file states them; [`color`](super::color::color)
+/// resolves them.
+#[derive(Clone, Debug)]
+#[non_exhaustive]
+pub struct CellLook<'styles> {
+    alignment: AlignmentProperties,
+    /// Whether a differential format stated the fill's background colour.
+    background_laid: bool,
+    border: BorderProperties<'styles>,
+    fill: FillProperties<'styles>,
+    font: FontProperties<'styles>,
+    inner_horizontal: LineProperties<'styles>,
+    inner_vertical: LineProperties<'styles>,
+    number_format: &'styles str,
+    /// Whether a differential format stated the fill's pattern type.
+    pattern_laid: bool,
+}
+
+impl<'styles> CellLook<'styles> {
+    /// The alignment's attributes.
+    #[must_use = "this only returns the value"]
+    pub const fn alignment(&self) -> &AlignmentProperties {
+        &self.alignment
+    }
+
+    /// The border's edges, its diagonal and the diagonal's flags.
+    #[must_use = "this only returns the value"]
+    pub const fn border(&self) -> &BorderProperties<'styles> {
+        &self.border
+    }
+
+    /// The fill: a pattern's type and its two colours, or a gradient.
+    #[must_use = "this only returns the value"]
+    pub const fn fill(&self) -> &FillProperties<'styles> {
+        &self.fill
+    }
+
+    /// The one colour a drawer fills the cell with when the fill is one colour; `None` for a
+    /// gradient, for a pattern of two colours and for no fill.
+    ///
+    /// Section 18.8.32 says of `patternType` "Default is none, when missing", and of the colours
+    /// "For solid cell fills (no pattern), fgColor is used. For cell fills with patterns specified,
+    /// then the cell fill color is specified by the bgColor element". A `solid` fill gives its
+    /// foreground. A differential format's fill gives its background colour when the pattern type
+    /// in force is `solid` or no differential format states one: spreadsheet programs write a
+    /// conditional format's plain fill as a `bgColor` with no `patternType`. That second case is
+    /// officekit's reading, measured against another engine, which fills both forms in the
+    /// background colour.
+    #[must_use = "this only returns the value"]
+    pub fn fill_colour(&self) -> Option<SheetColor<'styles>> {
+        let FillProperties::Pattern(pattern) = self.fill else {
+            return None;
+        };
+        let solid = pattern.pattern_type == Some(PatternTypeMember::Solid);
+        if self.background_laid && (solid || !self.pattern_laid) {
+            return pattern.background;
+        }
+        pattern.foreground.filter(|_| solid)
+    }
+
+    /// The font's properties.
+    #[must_use = "this only returns the value"]
+    pub const fn font(&self) -> &FontProperties<'styles> {
+        &self.font
+    }
+
+    /// The line between two cells one above the other of a range: a border's `horizontal`.
+    #[must_use = "this only returns the value"]
+    pub const fn inner_horizontal(&self) -> &LineProperties<'styles> {
+        &self.inner_horizontal
+    }
+
+    /// The line between two cells side by side of a range: a border's `vertical`.
+    #[must_use = "this only returns the value"]
+    pub const fn inner_vertical(&self) -> &LineProperties<'styles> {
+        &self.inner_vertical
+    }
+
+    /// The number format's code.
+    #[must_use = "this only returns the value"]
+    pub const fn number_format(&self) -> &'styles str {
+        self.number_format
+    }
+
+    /// The look of the cell format `format`: what its font, fill, border and alignment state, and
+    /// its number format's code.
+    #[must_use = "this only builds the value"]
+    pub fn of(format: &CellFormat<'styles>) -> Self {
+        let (border, inner_horizontal, inner_vertical) = format.border.map_or_default(lines);
+        Self {
+            alignment: format.alignment.map_or_default(AlignmentProperties::of),
+            background_laid: false,
+            border,
+            fill: format.fill.and_then(fill_of).unwrap_or_default(),
+            font: format.font.map_or_default(FontProperties::from),
+            inner_horizontal,
+            inner_vertical,
+            number_format: format.number_format,
+            pattern_laid: false,
+        }
+    }
+
+    /// This look with `over` laid on it (ECMA-376 Part 1, section 18.8.15): each property `over`
+    /// states in its place. Section 18.8.15 applies a differential format "on top of or in
+    /// addition to any formatting already present" and goes no further; officekit reads it piece
+    /// by piece:
+    ///
+    /// - **Font**: each property `over`'s font states replaces that property
+    ///   ([`FontProperties::over`]).
+    /// - **Number format**: `over`'s code replaces the look's.
+    /// - **Alignment**: each attribute `over`'s `alignment` states replaces that attribute.
+    /// - **Border**: an edge element of `over`'s border that states a style replaces that edge,
+    ///   with its colour; one that states only a colour replaces the edge's colour; one with no
+    ///   style and no colour states nothing. Its `vertical` and `horizontal`, the lines between
+    ///   the cells of a range, are laid alike and kept for [`Self::inner_vertical`] and
+    ///   [`Self::inner_horizontal`]. A `diagonalUp` or `diagonalDown` it states replaces the
+    ///   look's.
+    /// - **Fill**: a `gradientFill` replaces the whole fill. A `patternFill` replaces the pattern
+    ///   type when it states one, and each colour it states.
+    ///
+    /// Formats laid in turn, `look.with(&first).with(&second)`, give the second's property where
+    /// both state one.
+    #[must_use = "this only returns the value"]
+    pub fn with(&self, over: &Differential<'styles>) -> Self {
+        let mut look = self.clone();
+        if let Some(alignment) = over.alignment {
+            look.alignment = AlignmentProperties::of(alignment).over(self.alignment);
+        }
+        if let Some(border) = over.border {
+            let (stated, horizontal, vertical) = lines(border);
+            look.border = stated.over(self.border);
+            look.inner_horizontal = horizontal.over(self.inner_horizontal);
+            look.inner_vertical = vertical.over(self.inner_vertical);
+        }
+        if let Some(font) = over.font {
+            look.font = FontProperties::from(font).over(&self.font);
+        }
+        if let Some(code) = over.number_format {
+            look.number_format = code;
+        }
+        match over.fill.and_then(fill_of) {
+            Some(FillProperties::Gradient(gradient)) => {
+                look.fill = FillProperties::Gradient(gradient);
+                look.background_laid = false;
+                look.pattern_laid = false;
+            }
+            Some(FillProperties::Pattern(stated)) if stated != PatternProperties::default() => {
+                let (lower, background_laid, pattern_laid) = match self.fill {
+                    FillProperties::Pattern(own) => (own, self.background_laid, self.pattern_laid),
+                    FillProperties::Gradient(_) => (PatternProperties::default(), false, false),
+                };
+                look.fill = FillProperties::Pattern(PatternProperties {
+                    background: stated.background.or(lower.background),
+                    foreground: stated.foreground.or(lower.foreground),
+                    pattern_type: stated.pattern_type.or(lower.pattern_type),
+                });
+                look.background_laid = stated.background.is_some() || background_laid;
+                look.pattern_laid = stated.pattern_type.is_some() || pattern_laid;
+            }
+            Some(FillProperties::Pattern(_)) | None => {}
+        }
+        look
+    }
+}
+
+/// What one differential format (`dxf`) states, each piece `None` when it states none.
+///
+/// Sections 18.8.14 and 18.8.15. Its schema type is `CT_Dxf`: `font`, `numFmt`, `fill`,
+/// `alignment`, `border` and `protection`, in that order; `protection` is not given, as it draws
+/// nothing.
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
+pub struct Differential<'styles> {
+    /// Its `alignment`.
+    pub alignment: Option<&'styles Alignment>,
+    /// Its `border`.
+    pub border: Option<&'styles Border>,
+    /// Its `fill`.
+    pub fill: Option<&'styles Fill>,
+    /// Its `font`.
+    pub font: Option<&'styles Font>,
+    /// The `formatCode` of its `numFmt`.
+    pub number_format: Option<&'styles str>,
+}
+
+/// What a fill states (section 18.8.20): a pattern's type and its two colours, or a gradient.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FillProperties<'styles> {
+    /// A `gradientFill`, as the file states it.
+    Gradient(&'styles Gradient),
+    /// A `patternFill`'s type and colours; each `None` with no fill.
+    Pattern(PatternProperties<'styles>),
+}
+
+impl Default for FillProperties<'_> {
+    fn default() -> Self {
+        Self::Pattern(PatternProperties::default())
+    }
+}
+
 /// What a font states, from a font of the styles part or from a run of a string (sections 18.8.22
 /// and 18.4.7). Each value is `None` when the font does not state it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -309,9 +656,59 @@ impl<'font> From<&'font RunProperties> for FontProperties<'font> {
     }
 }
 
+/// What one line of a border states (section 18.8.4), each `None` when it states none.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct LineProperties<'styles> {
+    /// The `color` child, as the file states it.
+    pub color: Option<SheetColor<'styles>>,
+    /// `style`.
+    pub style: Option<BorderLineStylesMember>,
+}
+
+impl LineProperties<'_> {
+    /// This line laid on `lower`: all of it when it states a style, else its colour on `lower`'s
+    /// style.
+    fn over(self, lower: Self) -> Self {
+        if self.style.is_some() {
+            return self;
+        }
+        Self {
+            color: self.color.or(lower.color),
+            style: lower.style,
+        }
+    }
+
+    /// Whether it states a style or a colour.
+    const fn stated(&self) -> bool {
+        self.color.is_some() || self.style.is_some()
+    }
+}
+
+/// What a `patternFill` states (section 18.8.32), each `None` when it states none.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct PatternProperties<'styles> {
+    /// `bgColor`, as the file states it.
+    pub background: Option<SheetColor<'styles>>,
+    /// `fgColor`, as the file states it.
+    pub foreground: Option<SheetColor<'styles>>,
+    /// `patternType`.
+    pub pattern_type: Option<PatternTypeMember>,
+}
+
 /// The item of `list` at `id`; `None` for no id and for an id past the list.
 fn at<T>(list: &[T], id: Option<i64>) -> Option<&T> {
     list.get(usize::try_from(id?).ok()?)
+}
+
+/// What `fill` states; `None` for a fill with no `patternFill` and no `gradientFill`.
+fn fill_of(fill: &Fill) -> Option<FillProperties<'_>> {
+    match fill.content.as_deref()? {
+        FillContent::Gradient(gradient) => Some(FillProperties::Gradient(gradient)),
+        FillContent::Pattern(pattern) => Some(FillProperties::Pattern(pattern_of(pattern))),
+        FillContent::Other(_) | _ => None,
+    }
 }
 
 /// Whether the `col` entry `entry` holds `column`, from its `min` to its `max` (section 18.3.1.13).
@@ -323,9 +720,50 @@ fn holds(entry: &ColumnWidthFormatting, column: u32) -> bool {
         .is_some_and(|(min, max)| (min..=max).contains(&column))
 }
 
+/// The lines `border` states, its `horizontal` and its `vertical`; `start` and `end` stand for a
+/// `left` and a `right` that state nothing.
+fn lines(border: &Border) -> (BorderProperties<'_>, LineProperties<'_>, LineProperties<'_>) {
+    let left = edge!(border.leading_edge_border_left);
+    let right = edge!(border.trailing_edge_border_right);
+    let stated = BorderProperties {
+        bottom: edge!(border.bottom),
+        diagonal: edge!(border.diagonal),
+        diagonal_down: border.diagonal_down.as_deref().and_then(boolean),
+        diagonal_up: border.diagonal_up.as_deref().and_then(boolean),
+        left: if left.stated() {
+            left
+        } else {
+            edge!(border.leading_edge_border_start)
+        },
+        right: if right.stated() {
+            right
+        } else {
+            edge!(border.trailing_edge_border_end)
+        },
+        top: edge!(border.top),
+    };
+    (
+        stated,
+        edge!(border.horizontal_inner_borders),
+        edge!(border.vertical_inner),
+    )
+}
+
 /// The `xsd:unsignedInt` `text` states; `None` when it is absent or no such number.
 fn number(text: Option<&str>) -> Option<u32> {
     text?.parse().ok()
+}
+
+/// What `pattern` states.
+fn pattern_of(pattern: &Pattern) -> PatternProperties<'_> {
+    PatternProperties {
+        background: pattern.background_color.as_deref().map(SheetColor::from),
+        foreground: pattern.foreground_color.as_deref().map(SheetColor::from),
+        pattern_type: pattern
+            .pattern_type
+            .as_ref()
+            .and_then(|value| value.value().ok()),
+    }
 }
 
 /// A boolean property's value: `true` with no `val` (section 18.8.2), `None` for a `val` that is

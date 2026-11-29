@@ -2,19 +2,38 @@ use officekit_markup::common_simple_types::{
     VerticalPositioningLocation, VerticalPositioningLocationMember,
 };
 use officekit_markup::spreadsheet::{
-    Alignment, Bold, Border, BorderId, Borders, Cell, CellFormats as CellFormatList, CellStyle,
-    CellStyleFormatId, CellStyles, CharacterSet, ColumnInformation, ColumnWidthFormatting,
-    Condense, DataBarColor, Extend, Fill, FillContent, FillId, Fills, Font, FontContent,
-    FontFamily, FontFamilyIntProperty, FontId, FontName, FontRFont, FontSchemeStyles,
-    FontSchemeStylesMember, FontSize, Fonts, Format, FormattingRecords, HorizontalAlignmentType,
-    Italic, NumberFormat, NumberFormatId, NumberFormats, Outline, Pattern, PatternType, Row,
-    RunProperties, RunPropertiesContent, Scheme, Shadow, StFontFamily, StrikeThrough, StyleSheet,
-    Underline, UnderlineTypes, UnderlineTypesMember, VerticalAlignment,
+    Alignment, BackgroundColor, Bold, Border, BorderId, BorderLineStyles, BorderLineStylesMember,
+    Borders, BottomBorder, Cell, CellFormats as CellFormatList, CellStyle, CellStyleFormatId,
+    CellStyles, CharacterSet, ColumnInformation, ColumnWidthFormatting, Condense, DataBarColor,
+    Extend, Fill, FillContent, FillId, Fills, Font, FontContent, FontFamily, FontFamilyIntProperty,
+    FontId, FontName, FontRFont, FontSchemeStyles, FontSchemeStylesMember, FontSize, Fonts,
+    ForegroundColor, Format, Formats, Formatting, FormattingRecords, Gradient, GradientStop,
+    HexUnsignedInteger, HorizontalAlignmentType, HorizontalAlignmentTypeMember, Italic,
+    LeadingEdgeBorderLeft, LeadingEdgeBorderStart, NumberFormat, NumberFormatId, NumberFormats,
+    Outline, Pattern, PatternType, PatternTypeMember, Row, RunProperties, RunPropertiesContent,
+    Scheme, Shadow, StFontFamily, StrikeThrough, StyleSheet, TopBorder, TrailingEdgeBorderRight,
+    Underline, UnderlineTypes, UnderlineTypesMember, VerticalAlignment, VerticalAlignmentTypes,
+    VerticalAlignmentTypesMember, VerticalInnerBorder,
 };
 
-use super::{CellFormat, CellFormats, FontProperties};
+use super::{
+    AlignmentProperties, CellFormat, CellFormats, CellLook, FillProperties, FontProperties,
+    LineProperties, PatternProperties,
+};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
+use crate::xlsx::color::SheetColor;
+
+/// An edge element of type `$edge` with `style` and a `color` of the six digits `hex`, each left
+/// out when `None`, boxed for a border's field.
+macro_rules! edge {
+    ($edge:ident, $style:expr, $hex:expr) => {{
+        let mut line = $edge::default();
+        line.style = $style.map(|text: &str| BorderLineStyles::from(text.to_owned()));
+        line.data_bar_color = $hex.map(|hex: &str| Box::new(line_color(hex)));
+        Some(Box::new(line))
+    }};
+}
 
 /// A font that states only its name.
 fn font_named(name: &str) -> Font {
@@ -411,4 +430,357 @@ fn a_new_workbook_has_empty_cell_formats() {
     let formats = xlsx.cell_formats().unwrap();
     assert!(nothing(&formats.format(0)));
     assert_eq!(formats.normal_font(), None);
+}
+
+/// The opaque `rgb` of the six digits `hex`.
+fn argb(hex: &str) -> HexUnsignedInteger {
+    HexUnsignedInteger::from(format!("FF{hex}"))
+}
+
+/// A `color` of the six digits `hex`.
+fn line_color(hex: &str) -> DataBarColor {
+    let mut color = DataBarColor::default();
+    color.rgb = Some(argb(hex));
+    color
+}
+
+fn background(hex: &str) -> BackgroundColor {
+    let mut color = BackgroundColor::default();
+    color.rgb = Some(argb(hex));
+    color
+}
+
+fn foreground(hex: &str) -> ForegroundColor {
+    let mut color = ForegroundColor::default();
+    color.rgb = Some(argb(hex));
+    color
+}
+
+/// A `patternFill` of `pattern`, `fgColor` `fore` and `bgColor` `back`, each left out when `None`.
+fn pattern_fill(pattern: Option<&str>, fore: Option<&str>, back: Option<&str>) -> Fill {
+    let mut node = Pattern::default();
+    node.pattern_type = pattern.map(|text| PatternType::from(text.to_owned()));
+    node.foreground_color = fore.map(|hex| Box::new(foreground(hex)));
+    node.background_color = back.map(|hex| Box::new(background(hex)));
+    let mut fill = Fill::default();
+    fill.content = Some(Box::new(FillContent::from(node)));
+    fill
+}
+
+/// The font Calibri of 11 points.
+fn calibri() -> Font {
+    let mut size = FontSize::default();
+    size.val = Some(Box::from("11"));
+    let mut font = font_named("Calibri");
+    font.content.push(FontContent::from(size));
+    font
+}
+
+/// A font stating `members`.
+fn font_of(members: Vec<FontContent>) -> Font {
+    let mut font = Font::default();
+    font.content = members;
+    font
+}
+
+/// A font `color` of the six digits `hex`.
+fn font_color(hex: &str) -> FontContent {
+    FontContent::from(line_color(hex))
+}
+
+/// A border whose four edges are thin lines of `000000`.
+fn boxed() -> Border {
+    let mut border = Border::default();
+    border.leading_edge_border_left = edge!(LeadingEdgeBorderLeft, Some("thin"), Some("000000"));
+    border.trailing_edge_border_right =
+        edge!(TrailingEdgeBorderRight, Some("thin"), Some("000000"));
+    border.top = edge!(TopBorder, Some("thin"), Some("000000"));
+    border.bottom = edge!(BottomBorder, Some("thin"), Some("000000"));
+    border
+}
+
+/// A `dxf` stating `font`, `fill` and `border`, each left out when `None`.
+fn differential(font: Option<Font>, fill: Option<Fill>, border: Option<Border>) -> Formatting {
+    let mut entry = Formatting::default();
+    entry.font = font.map(Box::new);
+    entry.fill = fill.map(Box::new);
+    entry.border = border.map(Box::new);
+    entry
+}
+
+/// The cell formats of a styles part whose `cellXfs` are a plain cell of Calibri 11 and a cell of
+/// Calibri 11 with a solid fill of `4472C4` on `000000` and thin `000000` edges, and whose `dxfs`
+/// are `differentials`.
+fn cells(differentials: Vec<Formatting>) -> CellFormats {
+    let mut fonts = Fonts::default();
+    fonts.font = vec![calibri()];
+    let mut fills = Fills::default();
+    fills.fill = vec![
+        pattern_fill(Some("none"), None, None),
+        pattern_fill(Some("solid"), Some("4472C4"), Some("000000")),
+    ];
+    let mut borders = Borders::default();
+    borders.border = vec![Border::default(), boxed()];
+    let mut list = CellFormatList::default();
+    list.format = vec![entry("0", "0", "0", "0"), entry("0", "1", "1", "0")];
+    let mut dxfs = Formats::default();
+    dxfs.formatting = differentials;
+    let mut sheet = StyleSheet::default();
+    sheet.fonts = Some(Box::new(fonts));
+    sheet.fills = Some(Box::new(fills));
+    sheet.borders = Some(Box::new(borders));
+    sheet.cell_formats = Some(Box::new(list));
+    sheet.formats = Some(Box::new(dxfs));
+    CellFormats::new(Some(&sheet))
+}
+
+/// The look of cell format `index` of `formats` with `dxfs` entry `over` laid on it.
+fn laid(formats: &CellFormats, index: u32, over: u32) -> CellLook<'_> {
+    CellLook::of(&formats.format(index)).with(&formats.differential(over).unwrap())
+}
+
+#[test]
+fn a_differential_font_over_a_cell_s_font_gives_its_bold_and_colour_and_the_cell_s_name_and_size() {
+    let dxf = font_of(vec![
+        FontContent::from(Bold::default()),
+        font_color("9C0006"),
+    ]);
+    let formats = cells(vec![differential(Some(dxf), None, None)]);
+    let look = laid(&formats, 0, 0);
+    assert_eq!(look.font().bold, Some(true));
+    assert_eq!(look.font().color, Some(&line_color("9C0006")));
+    assert_eq!(look.font().name, Some("Calibri"));
+    assert_eq!(look.font().size, Some("11"));
+    assert_eq!(CellLook::of(&formats.format(0)).font().bold, None);
+}
+
+#[test]
+fn a_background_colour_with_no_pattern_type_is_kept_as_stated_and_is_the_fill_colour() {
+    let dxf = font_of(vec![
+        FontContent::from(Bold::default()),
+        font_color("9C0006"),
+    ]);
+    let fill = pattern_fill(None, None, Some("FFC7CE"));
+    let formats = cells(vec![differential(Some(dxf), Some(fill), None)]);
+    let look = laid(&formats, 0, 0);
+    let stated = background("FFC7CE");
+    assert_eq!(
+        look.fill(),
+        &FillProperties::Pattern(PatternProperties {
+            background: Some(SheetColor::from(&stated)),
+            foreground: None,
+            pattern_type: Some(PatternTypeMember::None),
+        })
+    );
+    assert_eq!(
+        look.fill_colour().and_then(|color| color.rgb),
+        Some([0xFF, 0xC7, 0xCE])
+    );
+    assert_eq!(look.font().bold, Some(true));
+    assert_eq!(look.font().name, Some("Calibri"));
+    assert_eq!(CellLook::of(&formats.format(0)).fill_colour(), None);
+}
+
+#[test]
+fn a_background_colour_over_a_cell_with_no_fill_leaves_the_pattern_type_unstated() {
+    let mut sheet = StyleSheet::default();
+    let mut list = CellFormatList::default();
+    list.format = vec![entry("0", "0", "0", "0")];
+    sheet.cell_formats = Some(Box::new(list));
+    let mut dxfs = Formats::default();
+    dxfs.formatting = vec![differential(
+        None,
+        Some(pattern_fill(None, None, Some("FFC7CE"))),
+        None,
+    )];
+    sheet.formats = Some(Box::new(dxfs));
+    let formats = CellFormats::new(Some(&sheet));
+    let look = laid(&formats, 0, 0);
+    let stated = background("FFC7CE");
+    assert_eq!(
+        look.fill(),
+        &FillProperties::Pattern(PatternProperties {
+            background: Some(SheetColor::from(&stated)),
+            foreground: None,
+            pattern_type: None,
+        })
+    );
+    assert_eq!(
+        look.fill_colour().and_then(|color| color.rgb),
+        Some([0xFF, 0xC7, 0xCE])
+    );
+}
+
+#[test]
+fn a_cell_s_solid_fill_gives_its_foreground_and_a_differential_s_its_background() {
+    let both = pattern_fill(Some("solid"), Some("00FF00"), Some("FFC7CE"));
+    let unnamed = pattern_fill(None, Some("00FF00"), Some("FFC7CE"));
+    let fore_only = pattern_fill(Some("solid"), Some("00FF00"), None);
+    let formats = cells(vec![
+        differential(None, Some(both), None),
+        differential(None, Some(unnamed), None),
+        differential(None, Some(fore_only), None),
+    ]);
+    let colour = |look: &CellLook<'_>| look.fill_colour()?.rgb;
+    assert_eq!(
+        colour(&CellLook::of(&formats.format(1))),
+        Some([0x44, 0x72, 0xC4])
+    );
+    assert_eq!(colour(&laid(&formats, 0, 0)), Some([0xFF, 0xC7, 0xCE]));
+    assert_eq!(colour(&laid(&formats, 0, 1)), Some([0xFF, 0xC7, 0xCE]));
+    assert_eq!(colour(&laid(&formats, 1, 1)), Some([0xFF, 0xC7, 0xCE]));
+    assert_eq!(colour(&laid(&formats, 0, 2)), Some([0x00, 0xFF, 0x00]));
+}
+
+#[test]
+fn a_differential_gradient_replaces_a_cell_s_solid_fill() {
+    let mut stop = GradientStop::default();
+    stop.position = Some(Box::from("0"));
+    stop.data_bar_color = Box::new(line_color("FF0000"));
+    let mut gradient = Gradient::default();
+    gradient.degree = Some(Box::from("90"));
+    gradient.stop = vec![stop];
+    let mut fill = Fill::default();
+    fill.content = Some(Box::new(FillContent::from(gradient.clone())));
+    let formats = cells(vec![differential(None, Some(fill), None)]);
+    let look = laid(&formats, 1, 0);
+    assert_eq!(look.fill(), &FillProperties::Gradient(&gradient));
+    assert_eq!(look.fill_colour(), None);
+}
+
+#[test]
+fn a_differential_border_of_one_edge_replaces_that_edge_and_keeps_the_cell_s_others() {
+    let mut dxf = Border::default();
+    dxf.bottom = edge!(BottomBorder, Some("double"), Some("FF0000"));
+    dxf.top = edge!(TopBorder, None::<&str>, None::<&str>);
+    let formats = cells(vec![differential(None, None, Some(dxf))]);
+    let own = CellLook::of(&formats.format(1));
+    let look = laid(&formats, 1, 0);
+    assert_eq!(look.border().left, own.border().left);
+    assert_eq!(look.border().right, own.border().right);
+    assert_eq!(look.border().top, own.border().top);
+    assert_eq!(own.border().top.style, Some(BorderLineStylesMember::Thin));
+    let red = line_color("FF0000");
+    assert_eq!(
+        look.border().bottom,
+        LineProperties {
+            color: Some(SheetColor::from(&red)),
+            style: Some(BorderLineStylesMember::Double),
+        }
+    );
+}
+
+#[test]
+fn an_edge_of_only_a_colour_recolours_the_edge_and_start_stands_for_a_left_that_states_nothing() {
+    let mut dxf = Border::default();
+    dxf.top = edge!(TopBorder, None::<&str>, Some("00B050"));
+    dxf.leading_edge_border_left = edge!(LeadingEdgeBorderLeft, None::<&str>, None::<&str>);
+    dxf.leading_edge_border_start = edge!(LeadingEdgeBorderStart, Some("medium"), None::<&str>);
+    let formats = cells(vec![differential(None, None, Some(dxf))]);
+    let look = laid(&formats, 1, 0);
+    let green = line_color("00B050");
+    assert_eq!(
+        look.border().top,
+        LineProperties {
+            color: Some(SheetColor::from(&green)),
+            style: Some(BorderLineStylesMember::Thin),
+        }
+    );
+    assert_eq!(
+        look.border().left,
+        LineProperties {
+            color: None,
+            style: Some(BorderLineStylesMember::Medium),
+        }
+    );
+}
+
+#[test]
+fn a_differential_s_vertical_line_is_its_inner_vertical_and_leaves_the_cell_s_edges() {
+    let mut dxf = Border::default();
+    dxf.vertical_inner = edge!(VerticalInnerBorder, Some("thin"), Some("00B050"));
+    let formats = cells(vec![differential(None, None, Some(dxf))]);
+    let own = CellLook::of(&formats.format(1));
+    let look = laid(&formats, 1, 0);
+    let green = line_color("00B050");
+    assert_eq!(
+        look.inner_vertical(),
+        &LineProperties {
+            color: Some(SheetColor::from(&green)),
+            style: Some(BorderLineStylesMember::Thin),
+        }
+    );
+    assert_eq!(look.inner_horizontal(), &LineProperties::default());
+    assert_eq!(look.border(), own.border());
+    assert_eq!(own.inner_vertical(), &LineProperties::default());
+}
+
+#[test]
+fn a_differential_number_format_gives_its_code() {
+    let mut dxf = Formatting::default();
+    dxf.number_format = Some(Box::new(number_format("164", "0.00%")));
+    let formats = cells(vec![dxf]);
+    assert_eq!(
+        formats.differential(0).unwrap().number_format,
+        Some("0.00%")
+    );
+    assert_eq!(CellLook::of(&formats.format(0)).number_format(), "General");
+    assert_eq!(laid(&formats, 0, 0).number_format(), "0.00%");
+}
+
+#[test]
+fn two_differentials_laid_in_turn_give_the_second_s_property_where_both_state_one() {
+    let first = font_of(vec![
+        FontContent::from(Bold::default()),
+        font_color("FF0000"),
+    ]);
+    let second = font_of(vec![font_color("0000FF")]);
+    let formats = cells(vec![
+        differential(Some(first), None, None),
+        differential(Some(second), None, None),
+    ]);
+    let look = CellLook::of(&formats.format(0))
+        .with(&formats.differential(0).unwrap())
+        .with(&formats.differential(1).unwrap());
+    assert_eq!(look.font().color, Some(&line_color("0000FF")));
+    assert_eq!(look.font().bold, Some(true));
+    assert_eq!(look.font().name, Some("Calibri"));
+}
+
+#[test]
+fn a_differential_alignment_replaces_each_attribute_it_states() {
+    let mut own = Alignment::default();
+    own.wrap_text = Some(Box::from("1"));
+    own.vertical = Some(VerticalAlignmentTypes::from("top".to_owned()));
+    let mut cell = entry("0", "0", "0", "0");
+    cell.alignment = Some(Box::new(own));
+    let mut stated = Alignment::default();
+    stated.horizontal = Some(HorizontalAlignmentType::from("center".to_owned()));
+    stated.vertical = Some(VerticalAlignmentTypes::from("bottom".to_owned()));
+    let mut dxf = Formatting::default();
+    dxf.alignment = Some(Box::new(stated));
+    let mut dxfs = Formats::default();
+    dxfs.formatting = vec![dxf];
+    let mut sheet = styles(vec![cell]);
+    sheet.formats = Some(Box::new(dxfs));
+    let formats = CellFormats::new(Some(&sheet));
+    let look = laid(&formats, 0, 0);
+    let expected = AlignmentProperties {
+        horizontal: Some(HorizontalAlignmentTypeMember::Center),
+        vertical: Some(VerticalAlignmentTypesMember::Bottom),
+        wrap_text: Some(true),
+        ..AlignmentProperties::default()
+    };
+    assert_eq!(look.alignment(), &expected);
+}
+
+#[test]
+fn a_differential_past_the_end_of_dxfs_or_in_a_workbook_with_none_is_none() {
+    let formats = cells(vec![Formatting::default(), Formatting::default()]);
+    assert!(formats.differential(1).is_some());
+    assert!(formats.differential(2).is_none());
+    assert!(formats.differential(99).is_none());
+    let none = CellFormats::new(Some(&styles(vec![entry("0", "0", "0", "0")])));
+    assert!(none.differential(0).is_none());
+    assert!(CellFormats::default().differential(0).is_none());
 }
