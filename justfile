@@ -149,7 +149,7 @@ inputs:
     done
     work=$(mktemp -d)
     trap 'rm -rf "$work"' EXIT
-    mkdir -p inputs/ecma-376/{strict,transitional,opc,geometries} inputs/open-specifications
+    mkdir -p inputs/ecma-376/{strict,transitional,opc,geometries,styles} inputs/open-specifications
 
     fetch() { # fetch <url> <destination>
         [ -s "$2" ] && return 0
@@ -182,6 +182,12 @@ inputs:
             unzip -p "$work/geometries.zip" $definitions.xml > $ecma/geometries/$definitions.xml
         fi
     done
+
+    # The built-in table styles, from the SpreadsheetML styles zip inside Part 1.
+    if [ ! -s $ecma/styles/presetTableStyles.xml ]; then
+        unzip -p $ecma/part1.zip OfficeOpenXML-SpreadsheetMLStyles.zip > "$work/styles.zip"
+        unzip -p "$work/styles.zip" presetTableStyles.xml > $ecma/styles/presetTableStyles.xml
+    fi
 
     # The schemas: Strict from Part 1, Transitional from Part 4, OPC from Part 2.
     schemas() { # schemas <part zip> <inner zip> <destination folder>

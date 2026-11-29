@@ -9,6 +9,7 @@ pub mod print;
 pub mod reference;
 pub mod sheets;
 pub mod size;
+pub mod table;
 #[cfg(test)]
 mod tests;
 pub mod value;

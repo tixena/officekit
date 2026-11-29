@@ -55,12 +55,13 @@ fn layout() -> MemorySystem {
         .unwrap()
         .with_file("/inputs/cldr/49/common/bcp47/calendar.xml", b"<ldmlBCP47/>")
         .unwrap();
-    for name in ["presetShapeDefinitions", "presetTextWarpDefinitions"] {
+    for name in [
+        "geometries/presetShapeDefinitions",
+        "geometries/presetTextWarpDefinitions",
+        "styles/presetTableStyles",
+    ] {
         system = system
-            .with_file(
-                format!("/inputs/ecma-376/geometries/{name}.xml"),
-                b"<definitions/>",
-            )
+            .with_file(format!("/inputs/ecma-376/{name}.xml"), b"<definitions/>")
             .unwrap();
     }
     for name in [
@@ -128,6 +129,10 @@ fn finds_every_input() {
     assert_eq!(
         inputs.preset_shapes,
         Path::new("inputs/ecma-376/geometries/presetShapeDefinitions.xml")
+    );
+    assert_eq!(
+        inputs.preset_table_styles,
+        Path::new("inputs/ecma-376/styles/presetTableStyles.xml")
     );
     assert_eq!(
         inputs.preset_text_warps,
@@ -229,6 +234,13 @@ fn names_the_missing_preset_shapes() {
 #[test]
 fn names_the_missing_preset_text_warps() {
     let path = "inputs/ecma-376/geometries/presetTextWarpDefinitions.xml";
+    let err = Inputs::open(&without(path), Path::new("inputs")).unwrap_err();
+    assert_eq!(err.to_string(), format!("{MISSING_PREFIX}{path}"));
+}
+
+#[test]
+fn names_the_missing_preset_table_styles() {
+    let path = "inputs/ecma-376/styles/presetTableStyles.xml";
     let err = Inputs::open(&without(path), Path::new("inputs")).unwrap_err();
     assert_eq!(err.to_string(), format!("{MISSING_PREFIX}{path}"));
 }

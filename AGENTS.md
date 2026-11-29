@@ -75,6 +75,7 @@ vml                what ECMA-376 Part 4 writes about VML, for every file type th
   `crates/officekit/src/xlsx/size/paper.rs`;
   `crates/officekit/src/xlsx/format/builtin.rs`;
   `crates/officekit/src/xlsx/format/patterns.rs`;
+  `crates/officekit/src/xlsx/table/presets.rs`;
   `crates/officekit/src/xlsx/color/palette.rs`;
   `crates/officekit/src/docx/numbering/digits.rs`;
   `crates/officekit/src/docx/fonts/likely_subtags.rs`;

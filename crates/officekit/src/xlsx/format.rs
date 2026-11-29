@@ -377,6 +377,11 @@ impl CellFormats {
             BUILTIN_FORMATS.get(found).map(|&(_, code)| code)
         })
     }
+
+    /// The styles part's root these formats answer from; `None` for a workbook with none.
+    pub(super) const fn style_sheet(&self) -> Option<&StyleSheet> {
+        self.styles.as_ref()
+    }
 }
 
 /// A cell's format resolved to properties, piece by piece, that differential formats are laid over

@@ -47,6 +47,8 @@ pub struct Inputs {
     pub part4_text: PathBuf,
     /// ECMA-376 Part 1's `presetShapeDefinitions.xml`, the definitions of the preset shapes.
     pub preset_shapes: PathBuf,
+    /// ECMA-376 Part 1's `presetTableStyles.xml`, the definitions of the built-in table styles.
+    pub preset_table_styles: PathBuf,
     /// ECMA-376 Part 1's `presetTextWarpDefinitions.xml`, the definitions of the preset text
     /// warps.
     pub preset_text_warps: PathBuf,
@@ -91,6 +93,7 @@ impl Inputs {
         let geometries = ecma.join("geometries");
         let preset_shapes = file(system, geometries.join("presetShapeDefinitions.xml"))?;
         let preset_text_warps = file(system, geometries.join("presetTextWarpDefinitions.xml"))?;
+        let preset_table_styles = file(system, ecma.join("styles").join("presetTableStyles.xml"))?;
         let strict_schemas = xsds(system, &ecma.join("strict"))?;
         let transitional_schemas = xsds(system, &ecma.join("transitional"))?;
         let opc_schemas = xsds(system, &ecma.join("opc"))?;
@@ -150,6 +153,7 @@ impl Inputs {
             part1_text,
             part4_text,
             preset_shapes,
+            preset_table_styles,
             preset_text_warps,
             sdk_data,
             semantic_dump,
