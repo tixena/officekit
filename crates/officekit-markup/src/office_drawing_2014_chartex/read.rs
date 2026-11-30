@@ -3914,6 +3914,7 @@ pub fn tx_data_from_item(item: officekit_markup_base::Item<'_>) -> super::TxData
             field.child(&mut node.content);
         }
     }
+    node.content.shrink_to_fit();
     node.unknown = reader.finish();
     node
 }

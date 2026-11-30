@@ -50,9 +50,7 @@ use officekit_markup::office_drawing_2014_chartex::{
     SeriesLayoutMember, StrDim, StringDimensionContent, StringDimensionType,
     StringDimensionTypeMember, TextContent, TextDataContent, Tx,
 };
-use officekit_markup::{
-    Unknown, office_drawing_2012_chart_style, spreadsheet, spreadsheet_drawing,
-};
+use officekit_markup::{office_drawing_2012_chart_style, spreadsheet, spreadsheet_drawing};
 use officekit_xml::element::Node;
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::error::PackageError;
@@ -1692,17 +1690,25 @@ fn extended_name(text: &Tx) -> Option<Text<'_>> {
     let TextContent::TxData(data) = &*text.content else {
         return None;
     };
-    match &*data.content {
+    let mut items = data.content.iter();
+    match items.next()? {
         TextDataContent::F(reference) => {
             let formula: &str = &reference.value;
-            Some(cached(data.unknown.as_deref()).map_or(
+            let stored = items.find_map(|item| {
+                if let TextDataContent::V(value) = item {
+                    Some(&*value.value)
+                } else {
+                    None
+                }
+            });
+            Some(stored.map_or(
                 Text {
                     source: Source::Unfilled(formula),
                     text: "",
                 },
-                |stored| Text {
+                |cached| Text {
                     source: Source::Stored(formula),
-                    text: stored,
+                    text: cached,
                 },
             ))
         }
@@ -1712,28 +1718,6 @@ fn extended_name(text: &Tx) -> Option<Text<'_>> {
         }),
         TextDataContent::Other(_) | _ => None,
     }
-}
-
-/// The text of the `cx:v` that follows a `cx:f` in a `cx:txData`: the typed tree holds one child
-/// there, and keeps that `cx:v` among the node's unknown children.
-fn cached(unknown: Option<&Unknown>) -> Option<&str> {
-    let chartex_namespace = Namespace::from_uri(CHARTEX_NAMESPACE);
-    unknown?.children.iter().find_map(|extra| {
-        let Node::Element(element) = &extra.node else {
-            return None;
-        };
-        if &*element.name.local != "v" || element.name.namespace != chartex_namespace {
-            return None;
-        }
-        let text = element.children.iter().find_map(|child| {
-            if let Node::Text(text) | Node::CData(text) = child {
-                Some(text.as_str())
-            } else {
-                None
-            }
-        });
-        Some(text.unwrap_or(""))
-    })
 }
 
 /// The regions of the map series of `space`, those of `layoutId` `regionMap`, from the geography

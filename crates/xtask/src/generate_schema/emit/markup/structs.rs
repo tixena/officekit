@@ -2229,6 +2229,40 @@ const fn product(left: Option<u32>, right: Option<u32>) -> Option<u32> {
     }
 }
 
+/// The most elements a particle of the data can hold, as `most` counts a particle of the
+/// schemas; `None` when unbounded.
+fn data_most(particle: &DataParticle) -> Option<u32> {
+    let one = match particle.kind.as_deref() {
+        None | Some("Any") => Some(1),
+        Some("Choice") => particle
+            .items
+            .iter()
+            .map(data_most)
+            .try_fold(0_u32, |best, count| count.map(|found| best.max(found))),
+        Some(_) => particle
+            .items
+            .iter()
+            .map(data_most)
+            .try_fold(0_u32, |sum, count| count.map(|found| sum + found)),
+    };
+    let max = if particle.occurs.is_empty() {
+        Some(1)
+    } else if particle
+        .occurs
+        .iter()
+        .any(|alternative| alternative.max == 0)
+    {
+        None
+    } else {
+        particle
+            .occurs
+            .iter()
+            .map(|alternative| alternative.max)
+            .max()
+    };
+    product(one, max)
+}
+
 /// The child positions of a particle of the data.
 fn data_slots(data: &Data<'_>, particle: &DataParticle, context: Context, slots: &mut Vec<Slot>) {
     let (many, optional) = enums::occurs(particle);
@@ -2240,7 +2274,7 @@ fn data_slots(data: &Data<'_>, particle: &DataParticle, context: Context, slots:
         Some("Choice") => {
             let entries = enums::data_flatten(data, particle);
             let occurs = occurs_of(
-                inner.repeated || particle.items.iter().any(|item| enums::occurs(item).0),
+                inner.repeated || data_most(particle).is_none_or(|count| count > 1),
                 inner.optional,
             );
             if entries.len() > 1 {

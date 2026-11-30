@@ -468,7 +468,7 @@ pub static PIVOT_ROW_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 pub static PIVOT_TABLE_DATA_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "rowCount"), (None, "columnCount"), (None, "cacheId")],
     name: (NS_X15, "pivotTableData"),
-    slots: &[officekit_markup_base::Slot::required((NS_X15, "pivotRow"))],
+    slots: &[officekit_markup_base::Slot::list((NS_X15, "pivotRow"))],
     text: false,
 };
 
@@ -3214,8 +3214,8 @@ pub struct PivotTableDataWith<X: UserData> {
     pub cache_id: Option<Box<str>>,
     /// The attribute `columnCount`, when the element has it.
     pub column_count: Option<Box<str>>,
-    /// The child that is `PivotRow`, which the schema requires.
-    pub pivot_row: Box<PivotRowWith<X>>,
+    /// The children that are `PivotRow`, in order.
+    pub pivot_row: Vec<PivotRowWith<X>>,
     /// The attribute `rowCount`, when the element has it.
     pub row_count: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -6712,8 +6712,8 @@ impl<X: UserData> PivotTableDataWith<X> {
         PivotTableDataWith {
             cache_id: self.cache_id,
             column_count: self.column_count,
-            pivot_row: officekit_markup_base::into_user_data_required(
-                *self.pivot_row,
+            pivot_row: officekit_markup_base::into_user_data_list(
+                self.pivot_row,
                 PivotRowWith::into_user_data,
             ),
             row_count: self.row_count,

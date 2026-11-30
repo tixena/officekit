@@ -8,7 +8,7 @@ use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
 use crate::xlsx::number_format::{DateSystem, NumberFormat};
 use crate::xlsx::sheets::{SheetEntry, SheetKind};
-use alloc::sync::Arc;
+use officekit_markup::Read as _;
 use officekit_markup::chart::{
     Area3DChart, AreaChartSeries, AreaCharts, AxisDataSourceContent, AxisID, Bar3DChart,
     BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, BubbleSize, CategoryAxisDataCat,
@@ -29,13 +29,11 @@ use officekit_markup::office_drawing_2014_chartex::{
 };
 use officekit_markup::spreadsheet::SheetVisibilityTypesMember;
 use officekit_markup::spreadsheet_drawing::{ObjectContent, WorksheetDrawingContent};
-use officekit_markup::{Extra, Unknown};
-use officekit_xml::element::Element;
 use officekit_xml::element::Node;
-use officekit_xml::name::{Namespace, QName};
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
+use officekit_xml::parse::parse;
 
 /// A node of type `$node`, a `CT_UnsignedInt` or a `CT_Boolean`, whose `val` is `$val`.
 macro_rules! with_val {
@@ -1177,29 +1175,23 @@ fn chartex_space(data: Vec<chartex::Data>, series: Vec<chartex::Series>) -> char
     space
 }
 
-fn tx(content: TextDataContent, unknown: Option<Unknown>) -> chartex::Tx {
+fn tx(content: Vec<TextDataContent>) -> chartex::Tx {
     let mut data = chartex::TxData::default();
-    *data.content = content;
-    data.unknown = unknown.map(Box::new);
+    data.content = content;
     let mut text = chartex::Tx::default();
-    *text.content = TextContent::TxData(data);
+    *text.content = TextContent::from(data);
     text
 }
 
 /// A `cx:tx` whose `cx:txData` holds the `cx:f` `formula` and, after it, the `cx:v` `stored`.
 fn formula_name(formula: &str, stored: Option<&str>) -> chartex::Tx {
-    let unknown = stored.map(|text| {
-        let name = QName::new(Arc::from("cx"), Arc::from("v"), Namespace::from_uri(CX));
-        let mut value = Element::new(name);
-        value.children.push(Node::Text(text.to_owned()));
-        let mut unknown = Unknown::default();
-        unknown.children.push(Extra::new(1, Node::Element(value)));
-        unknown
-    });
-    tx(
-        TextDataContent::F(Box::new(chartex_formula(formula))),
-        unknown,
-    )
+    let mut content = vec![TextDataContent::from(chartex_formula(formula))];
+    if let Some(text) = stored {
+        let mut value = chartex::V::default();
+        value.value = text.into();
+        content.push(TextDataContent::from(value));
+    }
+    tx(content)
 }
 
 fn number_texts<'chart>(numbers: &Numbers<'chart>) -> Vec<Option<&'chart str>> {
@@ -1276,11 +1268,31 @@ fn a_waterfall_series_gives_its_layout_its_name_its_categories_and_its_values() 
 }
 
 #[test]
+fn a_formula_name_read_from_its_xml_gives_the_cached_text_after_it() {
+    let xml = format!(
+        "<cx:tx xmlns:cx=\"{CX}\"><cx:txData><cx:f>Sheet1!$B$1</cx:f><cx:v>Sales</cx:v>\
+         </cx:txData></cx:tx>"
+    );
+    let mut series = chartex_series(SeriesLayoutMember::Waterfall, None);
+    series.tx = Some(Box::new(chartex::Tx::read(
+        &parse(xml.as_bytes()).unwrap().root,
+    )));
+    let space = chartex_space(Vec::new(), vec![series]);
+    assert_eq!(
+        only_extended(&space).name,
+        Some(Text {
+            source: Source::Stored("Sheet1!$B$1"),
+            text: "Sales"
+        })
+    );
+}
+
+#[test]
 fn a_literal_name_a_formula_without_its_value_and_rich_text() {
     let mut literal = chartex::V::default();
     literal.value = "Cash".into();
     let mut named = chartex_series(SeriesLayoutMember::Funnel, None);
-    named.tx = Some(Box::new(tx(TextDataContent::V(Box::new(literal)), None)));
+    named.tx = Some(Box::new(tx(vec![TextDataContent::from(literal)])));
     let mut unstored = chartex_series(SeriesLayoutMember::Funnel, None);
     unstored.tx = Some(Box::new(formula_name("Sheet1!$C$1", None)));
     let mut rich = chartex_series(SeriesLayoutMember::Funnel, None);

@@ -544,7 +544,7 @@ pub struct PivotTableMirror {
 pub struct PivotTableDataMirror {
     pub cache_id: Option<Box<str>>,
     pub column_count: Option<Box<str>>,
-    pub pivot_row: Box<super::PivotRow>,
+    pub pivot_row: Vec<super::PivotRow>,
     pub row_count: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),

@@ -10623,7 +10623,7 @@ impl super::Transform for office_drawing_2014_chartex::TextContent {
         } else if let Self::Rich(arm) = self {
             Self::Rich(Box::new(arm.transform(ctx)))
         } else if let Self::TxData(arm) = self {
-            Self::TxData(arm.transform(ctx))
+            Self::TxData(Box::new(arm.transform(ctx)))
         } else {
             self.clone()
         }
@@ -10699,12 +10699,33 @@ impl WriteThrough for office_drawing_2014_chartex::TextContent {
 }
 
 impl super::Item for office_drawing_2014_chartex::TextDataContent {
+    fn items(&self, ctx: &mut dyn officekit_markup::Context) -> Option<Vec<Self>> {
+        super::ask(
+            ctx.office_drawing_2014_chartex(),
+            office_drawing_2014_chartex::Context::text_data_items,
+            self,
+        )
+    }
+
     fn other(&self) -> Option<&super::Node> {
         if let Self::Other(node) = self {
             Some(node)
         } else {
             None
         }
+    }
+
+    fn write_items(
+        &self,
+        ctx: &mut dyn officekit_markup::Context,
+        out: &mut PartWriter<'_>,
+    ) -> io::Result<Written> {
+        super::ask_write(
+            ctx.office_drawing_2014_chartex(),
+            office_drawing_2014_chartex::Context::write_text_data_items,
+            self,
+            out,
+        )
     }
 }
 
@@ -11192,7 +11213,7 @@ impl super::Transform for office_drawing_2014_chartex::TxData {
     fn transform_children(&self, ctx: &mut dyn officekit_markup::Context) -> Self {
         let mut node = self.without_children();
         let mut rebase = super::Rebase::new(self.unknown.as_deref());
-        node.content = super::transform_choice(&self.content, ctx, &mut rebase);
+        node.content = super::transform_items(&self.content, ctx, &mut rebase);
         node.unknown = super::transform_unknown(self.unknown.as_deref(), ctx, &rebase);
         node
     }
@@ -11212,7 +11233,7 @@ impl super::Visit for office_drawing_2014_chartex::TxData {
 
     fn visit_children(&self, visitor: &mut dyn officekit_markup::Visitor) {
         let mut walk = super::Walk::new(self.unknown.as_deref());
-        walk.choice(&self.content, visitor);
+        walk.items(&self.content, visitor);
         walk.finish(visitor);
     }
 }
@@ -11238,7 +11259,7 @@ impl WriteThrough for office_drawing_2014_chartex::TxData {
             self.unknown.as_deref(),
         );
         through.scan(&self.content);
-        through.choice(&self.content, ctx)?;
+        through.items(&self.content, ctx)?;
         through.finish(ctx)
     }
 

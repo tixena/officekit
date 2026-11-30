@@ -1263,6 +1263,7 @@ pub fn pivot_table_data_from_item(item: officekit_markup_base::Item<'_>) -> supe
             _ => {}
         }
     }
+    node.pivot_row.shrink_to_fit();
     node.unknown = reader.finish();
     node
 }

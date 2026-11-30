@@ -5,7 +5,7 @@ use os_shim::mock::MemorySystem;
 
 use super::names::{Overrides, Titles};
 use super::render::layout::{self, Expr};
-use super::structs::{Attribute, Body, Catalog, Child, Node, Target, Value};
+use super::structs::{Attribute, Body, Catalog, Child, Node, Occurs, Target, Value};
 use super::{Crate, Data, assign, enums, namespaces, render};
 use crate::generate_schema::model::SchemaSet;
 use crate::generate_schema::sdk_data::SdkData;
@@ -141,6 +141,85 @@ name = "PickContent"
 source = "local choice in CT_Pick"
 types = ["CT_Pick"]
 "###;
+
+const CHARTEX_NAMESPACES: &str = r#"[
+  {"Prefix": "cx", "Uri": "http://schemas.microsoft.com/office/drawing/2014/chartex",
+   "Version": "Office2016"}
+]"#;
+
+/// Three choices of extension types: `cx:txData`'s, whose first branch is `cx:f` with an
+/// optional `cx:v` after it; `cx:pick`'s, one element each branch; and `cx:rows`'s, whose one
+/// branch repeats `cx:f`.
+const CHARTEX_DATA: &str = r#"{
+ "TargetNamespace": "http://schemas.microsoft.com/office/drawing/2014/chartex",
+ "Types": [
+  {"Name": "cx:CT_TextData/cx:txData",
+   "Children": [{"Name": "cx:CT_Formula/cx:f"}, {"Name": "xsd:string/cx:v"}],
+   "Particle": {"Kind": "Choice", "Items": [
+     {"Kind": "Sequence", "Items": [
+       {"Name": "cx:CT_Formula/cx:f"},
+       {"Name": "xsd:string/cx:v", "Occurs": [{"Max": 1}]}
+     ]},
+     {"Name": "xsd:string/cx:v"}
+   ]}},
+  {"Name": "cx:CT_Pick/cx:pick",
+   "Children": [{"Name": "cx:CT_Formula/cx:f"}, {"Name": "xsd:string/cx:v"}],
+   "Particle": {"Kind": "Choice", "Items": [
+     {"Name": "cx:CT_Formula/cx:f"},
+     {"Name": "xsd:string/cx:v"}
+   ]}},
+  {"Name": "cx:CT_Rows/cx:rows",
+   "Children": [{"Name": "cx:CT_Formula/cx:f"}],
+   "Particle": {"Kind": "Choice", "Items": [
+     {"Kind": "Sequence", "Items": [{"Name": "cx:CT_Formula/cx:f", "Occurs": [{"Min": 1}]}]}
+   ]}},
+  {"Name": "cx:CT_Formula/cx:f", "IsDerived": true, "IsLeafText": true},
+  {"Name": "xsd:string/cx:v", "IsDerived": true, "IsLeafText": true}
+]}"#;
+
+const CHARTEX_ENUMS: &str = r#"
+[[enum]]
+module = "office_drawing_2014_chartex"
+name = "TextDataContent"
+source = "choice in CT_TextData"
+types = ["CT_Pick", "CT_TextData"]
+"#;
+
+/// The catalog of the three choices of `CHARTEX_DATA`, and its rendered chartex module.
+fn chartex_catalog() -> (Catalog, String) {
+    let system = MemorySystem::new()
+        .with_file("/data/namespaces.json", CHARTEX_NAMESPACES.as_bytes())
+        .unwrap()
+        .with_file("/data/typed/namespaces.json", b"[]")
+        .unwrap()
+        .with_file("/data/parts/none.json", br#"{"Name": "None"}"#)
+        .unwrap()
+        .with_file("/data/schematrons.json", b"[]")
+        .unwrap()
+        .with_file("/data/schemas/chartex.json", CHARTEX_DATA.as_bytes())
+        .unwrap();
+    let sdk = SdkData::read(&system, Path::new("data")).unwrap();
+    let transitional = SchemaSet::default();
+    let strict = SchemaSet::default();
+    let rows = namespaces::rows(&sdk, &transitional, &strict, &SchemaSet::default()).unwrap();
+    let mut catalog = Catalog::build(
+        &Data::new(&sdk, &transitional),
+        &strict,
+        &rows,
+        &Titles::read("", ""),
+        &Overrides::parse("").unwrap(),
+        &enums::rows(CHARTEX_ENUMS).unwrap(),
+    )
+    .unwrap();
+    catalog.crates = assign(&render::references(&catalog).unwrap());
+    let files = render::files(&MemorySystem::new(), "", &catalog).unwrap();
+    let text = files
+        .into_iter()
+        .find(|(path, _)| path.ends_with("office_drawing_2014_chartex.rs"))
+        .map(|(_, text)| text)
+        .unwrap();
+    (catalog, text)
+}
 
 fn sml_catalog() -> Catalog {
     let system = MemorySystem::new()
@@ -545,6 +624,29 @@ fn a_required_wildcard_defaults_to_an_empty_other_and_a_required_choice_to_its_f
          Self::Other(Box::new(Node::Text(String::new())))\n    }\n}\n",
         "impl<X: UserData> Default for PickContentWith<X> {\n    fn default() -> Self {\n        \
          Self::First(Box::default())\n    }\n}\n",
+    ] {
+        assert!(text.contains(expected), "{expected} is not in\n{text}");
+    }
+}
+
+#[test]
+fn a_choice_of_the_data_that_holds_more_than_one_element_is_a_list_of_its_items() {
+    let (catalog, text) = chartex_catalog();
+    let positions = |local: &str| -> Vec<(Occurs, bool)> {
+        children_of(word_node(&catalog, local))
+            .unwrap()
+            .iter()
+            .map(|child| (child.occurs, matches!(child.target, Target::Enum(_))))
+            .collect()
+    };
+    assert_eq!(positions("txData"), [(Occurs::List, true)]);
+    assert_eq!(positions("pick"), [(Occurs::Required, true)]);
+    assert_eq!(positions("rows"), [(Occurs::List, false)]);
+    for expected in [
+        "slots: &[officekit_markup_base::Slot::items(&TEXT_DATA_CONTENT_TAGS)],",
+        "    pub content: Vec<TextDataContentWith<X>>,\n",
+        "slots: &[officekit_markup_base::Slot::required_choice(\n        &TEXT_DATA_CONTENT_TAGS,",
+        "slots: &[officekit_markup_base::Slot::list((NS_CX, \"f\"))],",
     ] {
         assert!(text.contains(expected), "{expected} is not in\n{text}");
     }

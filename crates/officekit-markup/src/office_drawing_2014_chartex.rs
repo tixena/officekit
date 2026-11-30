@@ -1226,9 +1226,7 @@ pub static TX_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape
 pub static TX_DATA_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],
     name: (NS_CX, "txData"),
-    slots: &[officekit_markup_base::Slot::required_choice(
-        &TEXT_DATA_CONTENT_TAGS,
-    )],
+    slots: &[officekit_markup_base::Slot::items(&TEXT_DATA_CONTENT_TAGS)],
     text: false,
 };
 
@@ -2743,6 +2741,12 @@ pub trait Context: crate::Context {
     /// Asked for each `TextDataContent`. `None` rebuilds it from its transformed children, and
     /// `Some` puts the node it holds in its place.
     fn text_data(&mut self, _node: &TextDataContent) -> Option<TextDataContent> {
+        None
+    }
+
+    /// Asked for each `TextDataContent` in a list. `None` leaves the item to its own `transform`,
+    /// and `Some` puts the items it holds, any number of them, in its place.
+    fn text_data_items(&mut self, _node: &TextDataContent) -> Option<Vec<TextDataContent>> {
         None
     }
 
@@ -4390,6 +4394,20 @@ pub trait Context: crate::Context {
     ///
     /// The errors of the sink the part is written to.
     fn write_text_data(
+        &mut self,
+        _node: &TextDataContent,
+        _out: &mut PartWriter<'_>,
+    ) -> io::Result<Written> {
+        Ok(Written::No)
+    }
+
+    /// Asked when a `TextDataContent` in a list is written through. `Written::Yes` means the hook
+    /// wrote it, and `Written::No` leaves it to the tree hook.
+    ///
+    /// # Errors
+    ///
+    /// The errors of the sink the part is written to.
+    fn write_text_data_items(
         &mut self,
         _node: &TextDataContent,
         _out: &mut PartWriter<'_>,
@@ -7201,7 +7219,7 @@ pub enum TextContentWith<X: UserData> {
     /// The element `cx:rich`, a `Rich`.
     Rich(Box<RichWith<X>>),
     /// The element `cx:txData`, a `TxData`.
-    TxData(TxDataWith<X>),
+    TxData(Box<TxDataWith<X>>),
 }
 
 /// [`TextContentWith`] of the tree a read gives, where no node holds anything in `user_data`.
@@ -7336,8 +7354,8 @@ impl Eq for TxWith<()> {}
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct TxDataWith<X: UserData> {
-    /// The child that is an item of `TextDataContent`, which the schema requires.
-    pub content: Box<TextDataContentWith<X>>,
+    /// The children that are an item of `TextDataContent`, in order.
+    pub content: Vec<TextDataContentWith<X>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -16102,7 +16120,7 @@ impl<X: UserData> TextContentWith<X> {
         match self {
             Self::Other(node) => TextContentWith::Other(node),
             Self::Rich(node) => TextContentWith::Rich(Box::new((*node).into_user_data())),
-            Self::TxData(node) => TextContentWith::TxData(node.into_user_data()),
+            Self::TxData(node) => TextContentWith::TxData(Box::new((*node).into_user_data())),
         }
     }
 }
@@ -16121,7 +16139,7 @@ impl officekit_markup_base::Read for TextContent {
     fn read_item(item: officekit_markup_base::Item<'_>) -> Self {
         match item.name() {
             Some((NS_CX, "rich")) => Self::Rich(Box::new(item.read())),
-            Some((NS_CX, "txData")) => Self::TxData(item.read()),
+            Some((NS_CX, "txData")) => Self::TxData(Box::new(item.read())),
             _ => Self::Other(Box::new(item.into_node())),
         }
     }
@@ -16145,7 +16163,7 @@ impl<X: UserData> From<RichWith<X>> for TextContentWith<X> {
 
 impl<X: UserData> From<TxDataWith<X>> for TextContentWith<X> {
     fn from(arm: TxDataWith<X>) -> Self {
-        Self::TxData(arm)
+        Self::TxData(Box::new(arm))
     }
 }
 
@@ -16166,12 +16184,6 @@ impl<X: UserData> TextDataContentWith<X> {
             Self::Other(node) => TextDataContentWith::Other(node),
             Self::V(node) => TextDataContentWith::V(Box::new((*node).into_user_data())),
         }
-    }
-}
-
-impl<X: UserData> Default for TextDataContentWith<X> {
-    fn default() -> Self {
-        Self::F(Box::default())
     }
 }
 
@@ -16461,8 +16473,8 @@ impl<X: UserData> TxDataWith<X> {
         Y: UserData,
     {
         TxDataWith {
-            content: officekit_markup_base::into_user_data_required(
-                *self.content,
+            content: officekit_markup_base::into_user_data_list(
+                self.content,
                 TextDataContentWith::into_user_data,
             ),
             unknown: self.unknown,

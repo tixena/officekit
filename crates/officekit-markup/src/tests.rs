@@ -1,14 +1,21 @@
 use core::mem::{size_of, size_of_val};
 
-use officekit_xml::element::{Element, Node};
-use officekit_xml::write::Scope;
+use officekit_xml::element::{Document as XmlDocument, Element, Node};
+use officekit_xml::parse::parse;
+use officekit_xml::write::{Layout, Scope, WriteOptions};
 
 use crate::drawing::AnyElementContent;
+use crate::office_drawing_2014_chartex::{self as chartex, TextContent, TextDataContent};
 use crate::office_drawing_2017_model3d::{self as model3d, Model3DExtensionContent};
+use crate::office_spreadsheetml_2010_11_main::{self as x15, PivotTableData};
 use crate::wordprocessing::{
     self, Document, Paragraph, ParagraphContent, ParagraphWith, TextRun, TextWith,
 };
-use crate::{UserData, chart, drawing, spreadsheet, user_data};
+use crate::{Read as _, UserData, chart, drawing, spreadsheet, user_data};
+
+const DECLARE_CX: &str = "xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"";
+const DECLARE_X15: &str =
+    "xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"";
 
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Marks;
@@ -171,4 +178,91 @@ fn a_required_choice_position_defaults_to_its_first_alternative() {
         *chart::CategoryAxisDataCat::default().content,
         chart::AxisDataSourceContent::MultiLevelStringReference(_)
     ));
+}
+
+/// `root` as the compact XML of a part with no declaration.
+fn to_xml(root: Element) -> String {
+    let mut document = XmlDocument::new("", root);
+    document.declaration = None;
+    document.prolog.clear();
+    String::from_utf8(document.to_xml(WriteOptions::new(Layout::Compact, false))).unwrap()
+}
+
+/// A `cx:tx` whose `cx:txData` holds `inner`, its namespace declared on the `cx:tx`.
+fn text_xml(inner: &str) -> String {
+    format!("<cx:tx {DECLARE_CX}><cx:txData>{inner}</cx:txData></cx:tx>")
+}
+
+fn read_text(xml: &str) -> chartex::Tx {
+    chartex::Tx::read(&parse(xml.as_bytes()).unwrap().root)
+}
+
+/// A `cx:txData` that holds `items` and nothing unknown.
+fn text_data(items: Vec<TextDataContent>) -> TextContent {
+    TextContent::from(chartex::TxData {
+        content: items,
+        ..chartex::TxData::default()
+    })
+}
+
+fn formula(value: &str) -> TextDataContent {
+    TextDataContent::from(chartex::F {
+        value: value.into(),
+        ..chartex::F::default()
+    })
+}
+
+fn cached(value: &str) -> TextDataContent {
+    TextDataContent::from(chartex::V {
+        value: value.into(),
+        ..chartex::V::default()
+    })
+}
+
+#[test]
+fn a_text_data_reads_its_formula_and_the_cached_text_after_it_and_writes_them_back() {
+    let xml = text_xml("<cx:f>Sheet1!$B$1</cx:f><cx:v>Sales</cx:v>");
+    let text = read_text(&xml);
+    assert_eq!(
+        *text.content,
+        text_data(vec![formula("Sheet1!$B$1"), cached("Sales")])
+    );
+    assert_eq!(
+        to_xml(chartex::write::tx(&text, &mut Scope::default())),
+        xml
+    );
+}
+
+#[test]
+fn a_text_data_of_a_lone_cached_text_reads_it_as_its_one_item_and_writes_it_back() {
+    let xml = text_xml("<cx:v>Sales</cx:v>");
+    let text = read_text(&xml);
+    assert_eq!(*text.content, text_data(vec![cached("Sales")]));
+    assert_eq!(
+        to_xml(chartex::write::tx(&text, &mut Scope::default())),
+        xml
+    );
+}
+
+#[test]
+fn a_pivot_tables_data_reads_every_row_and_writes_them_back() {
+    let xml = format!(
+        "<x15:pivotTableData {DECLARE_X15} rowCount=\"2\" columnCount=\"1\" cacheId=\"3\">\
+         <x15:pivotRow r=\"0\" count=\"1\"/><x15:pivotRow r=\"1\" count=\"1\"/>\
+         </x15:pivotTableData>"
+    );
+    let data = PivotTableData::read(&parse(xml.as_bytes()).unwrap().root);
+    let rows: Vec<Option<&str>> = data.pivot_row.iter().map(|row| row.r.as_deref()).collect();
+    assert_eq!(rows, [Some("0"), Some("1")]);
+    assert!(
+        data.unknown
+            .as_ref()
+            .is_none_or(|unknown| unknown.children.is_empty()),
+        "{:?}",
+        data.unknown
+    );
+    assert_eq!(
+        to_xml(x15::write::pivot_table_data(&data, &mut Scope::default())),
+        xml
+    );
 }

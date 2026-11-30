@@ -1408,7 +1408,7 @@ pub struct TxMirror {
 #[rkyv(remote = super::TxData)]
 #[rkyv(attr(non_exhaustive))]
 pub struct TxDataMirror {
-    pub content: Box<super::TextDataContent>,
+    pub content: Vec<super::TextDataContent>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -1586,7 +1586,7 @@ pub enum StringDimensionContent {
 pub enum TextContent {
     Other(Box<Node>),
     Rich(Box<super::Rich>),
-    TxData(super::TxData),
+    TxData(Box<super::TxData>),
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
