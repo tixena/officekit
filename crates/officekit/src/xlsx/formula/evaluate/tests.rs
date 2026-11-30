@@ -1068,9 +1068,62 @@ fn a_date_cell_is_its_serial_date_time() {
     let book = Book::of(&xlsx).unwrap();
     assert_eq!(worked("A1", "B1", &book), Ok(Value::Number(45_292.5)));
     assert_eq!(worked("A2", "B1", &book), Ok(Value::Number(1.0)));
-    assert_eq!(worked("A3", "B1", &book), Ok(Value::Number(0.75)));
+    // A time of day alone is on 1899-12-30, below the range of Part 4, 15.3.4.
+    assert_eq!(
+        worked("A3", "B1", &book),
+        Ok(Value::Error(ErrorValue::Number))
+    );
     assert_eq!(worked("A4", "B1", &book), Ok(Value::Blank));
     assert_eq!(worked("A1+1", "B1", &book), Ok(Value::Number(45_293.5)));
+}
+
+/// A Transitional workbook of one sheet whose cell A1 is the date cell `text`.
+fn dated(text: &str) -> Xlsx {
+    let mut xlsx = one_sheet(Vec::new());
+    let part = format!(
+        "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\
+         <sheetData><row r=\"1\"><c r=\"A1\" t=\"d\"><v>{text}</v></c></row></sheetData></worksheet>"
+    );
+    xlsx.package_mut()
+        .set_part_bytes(
+            &PartName::new("/xl/worksheets/book1.xml").unwrap(),
+            worksheet::CONTENT_TYPE,
+            part.as_bytes(),
+        )
+        .unwrap();
+    xlsx
+}
+
+#[test]
+fn a_date_before_1900_is_out_of_a_transitional_workbook_s_range() {
+    let before = dated("1899-12-25");
+    assert_eq!(
+        worked_in(&before, "A1", "B1"),
+        Ok(Value::Error(ErrorValue::Number))
+    );
+    for text in ["1899-12-30", "1899-12-31", "1899-12-31T12:00", "18:00"] {
+        let held = dated(text);
+        assert_eq!(
+            worked_in(&held, "A1", "B1"),
+            Ok(Value::Error(ErrorValue::Number)),
+            "{text}"
+        );
+    }
+    let first = dated("1900-01-01");
+    assert_eq!(worked_in(&first, "A1", "B1"), Ok(Value::Number(1.0)));
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_date_before_1900_keeps_part_1_s_serial_in_a_strict_workbook() {
+    use officekit_xml::packaging::package::OpenOptions;
+    let transitional = dated("1899-12-25");
+    let xlsx = Xlsx::from_bytes(
+        transitional.to_bytes_strict().unwrap(),
+        OpenOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(worked_in(&xlsx, "A1", "B1"), Ok(Value::Number(-5.0)));
 }
 
 #[test]

@@ -5,68 +5,15 @@
 #[cfg(test)]
 mod tests;
 
-use super::book::{References, Sheets};
 use super::evaluate::Why;
 use super::functions::{Argument, Context};
 use super::value::{Array, ErrorValue, Operand, Value};
-use crate::xlsx::reference::CellReference;
-
-/// The most values an array made of a reference's cells holds; a larger reference gives `#VALUE!`.
-const MOST_VALUES: usize = 1 << 21;
 
 /// What stands for an element a shorter array lacks.
 static MISSING: Value = Value::Error(ErrorValue::NotAvailable);
 
 /// What stands for a reference where a value is needed and none can be given.
 static UNREAD: Value = Value::Error(ErrorValue::Value);
-
-/// The cells of the one area `references` holds as an array, a cell the sheet does not hold a
-/// blank; `#VALUE!` for references of more than one area, of a span of sheets, or of more than
-/// [`MOST_VALUES`] cells.
-///
-/// # Errors
-///
-/// A [`Why`] to pass on.
-pub(super) fn cells(context: &mut Context<'_>, references: &References) -> Result<Operand, Why> {
-    let unread = Operand::Value(UNREAD.clone());
-    let [reference] = references.areas.as_slice() else {
-        return Ok(unread);
-    };
-    let sheet = match reference.sheets {
-        Sheets::One(sheet) => sheet,
-        Sheets::Own => context.here().0,
-        Sheets::External | Sheets::Span(..) => return Ok(unread),
-    };
-    let area = reference.area;
-    let (Ok(columns), Ok(rows)) = (
-        usize::try_from(area.last_column.saturating_sub(area.first_column) + 1),
-        usize::try_from(area.last_row.saturating_sub(area.first_row) + 1),
-    ) else {
-        return Ok(unread);
-    };
-    if columns.saturating_mul(rows) > MOST_VALUES {
-        return Ok(unread);
-    }
-    context.each(
-        &Operand::References(references.clone()),
-        |_value, _source| {},
-    )?;
-    let held: Vec<CellReference> = context
-        .book()
-        .cells(sheet, area)
-        .map(|(at, _held)| at)
-        .collect();
-    let mut values = vec![Value::Blank; columns * rows];
-    for at in held {
-        let value = context.cell(sheet, at)?;
-        let row = usize::try_from(at.row - area.first_row).unwrap_or(0);
-        let column = usize::try_from(at.column - area.first_column).unwrap_or(0);
-        if let Some(slot) = values.get_mut(row * columns + column) {
-            *slot = value;
-        }
-    }
-    Ok(Array::new(columns, values).map_or(unread, Operand::Array))
-}
 
 /// `number` as a count of values, as a double.
 pub(super) fn count(number: usize) -> f64 {
@@ -86,7 +33,7 @@ pub(super) fn operand(context: &mut Context<'_>, argument: Argument<'_>) -> Resu
         return context.value(&argument).map(Operand::Value);
     }
     match context.operand(&argument)? {
-        Operand::References(references) => cells(context, &references),
+        Operand::References(references) => context.array(&references),
         other @ (Operand::Array(_) | Operand::Value(_)) => Ok(other),
     }
 }

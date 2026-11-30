@@ -48,7 +48,7 @@ use super::functions::{Argument, Context, FUNCTIONS, Function, Source, Work, fin
 use super::parse::{Expression, Infix, MAX_DEPTH, Postfix, Prefix, parse};
 use super::shared::{Held, wrapped};
 use super::value::{self, Array, ErrorValue, Operand, Value};
-use crate::xlsx::number_format::{DateSystem, cell_date, serial_date_time};
+use crate::xlsx::number_format::{DateSystem, cell_date, in_transitional_1900, serial_date_time};
 use crate::xlsx::reference::{Area, CellReference};
 use crate::xlsx::value::{CellContent, content};
 
@@ -374,8 +374,12 @@ impl<'book> Calculation<'book> {
     /// expressed as a string conforming to one of the ISO 8601 lexical formats specified in
     /// §18.17.4") is its serial date-time in the workbook's 1900 or 1904 date system, by the
     /// conversion officekit makes of a date cell when it saves a Transitional file
-    /// ([`serial_date_time`]). A stored value its type cannot read is a blank, as
-    /// [`CellContent::Blank`] holds it.
+    /// ([`serial_date_time`]). In a Transitional workbook of the 1900 system a date before
+    /// 1900-01-01 is `#NUM!`: ECMA-376 Part 4, section 15.3.4 makes a serial date-time below 1
+    /// invalid, and section 18.17.3 names `#NUM!` for "a value that is outside the domain over
+    /// which that function is defined", the nearest error the standard gives; the choice is
+    /// officekit's. A Strict workbook keeps Part 1's serials. A stored value its type cannot read
+    /// is a blank, as [`CellContent::Blank`] holds it.
     ///
     /// # Errors
     ///
@@ -1060,6 +1064,10 @@ impl Walk<'_> {
 }
 
 impl Work for Walk<'_> {
+    fn array(&mut self, references: &References) -> Result<Operand, Why> {
+        self.array_of(references)
+    }
+
     fn array_formula(&self) -> bool {
         self.range.is_some()
     }
@@ -1309,10 +1317,20 @@ fn stored(book: &Book<'_>, cell: &Cell) -> Value {
         CellContent::Blank => Value::Blank,
         CellContent::Boolean(logical) => Value::Boolean(logical),
         CellContent::Date(text) => {
-            let date1904 = book.date_system() == DateSystem::V1904;
-            cell_date(trimmed(text), date1904)
+            let system = book.date_system();
+            let date1904 = system == DateSystem::V1904;
+            let written = trimmed(text);
+            cell_date(written, date1904)
                 .and_then(|date| serial_date_time(&date, date1904))
-                .map_or(Value::Blank, Value::Number)
+                .map_or(Value::Blank, |serial| {
+                    let before_range =
+                        system == DateSystem::V1900Transitional && !in_transitional_1900(serial);
+                    if before_range {
+                        Value::Error(ErrorValue::Number)
+                    } else {
+                        Value::Number(serial)
+                    }
+                })
         }
         CellContent::Error(text) => {
             ErrorValue::parse(trimmed(text)).map_or(Value::Blank, Value::Error)

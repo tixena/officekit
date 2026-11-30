@@ -406,3 +406,59 @@ fn the_table_holds_the_functions_of_logic_and_tests_with_the_arguments_their_sec
         assert!(FUNCTIONS.iter().any(|line| line.name == name));
     }
 }
+
+#[test]
+fn a_function_of_one_value_reads_a_whole_column_as_the_rows_of_its_array_formula() {
+    let mut cells = vec![array("B1", "B1:B10", "LEN(A:A)")];
+    for row in 1..=10_u32 {
+        cells.push(text(
+            &format!("A{row}"),
+            &"x".repeat(usize::try_from(row).unwrap()),
+        ));
+        if row > 1 {
+            cells.push(blank(&format!("B{row}")));
+        }
+    }
+    let names: Vec<String> = (1..=10_u32).map(|row| format!("B{row}")).collect();
+    let places: Vec<&str> = names.iter().map(String::as_str).collect();
+    let expected: Vec<Value> = (1..=10_u32).map(|row| n(f64::from(row))).collect();
+    assert_eq!(cells_of(cells, &places), expected);
+}
+
+#[test]
+fn a_function_of_one_value_reads_columns_as_an_array_of_the_formula_s_shape() {
+    let mut cells = vec![array("E1", "E1:G10", "LEN(A:C)")];
+    let mut names = Vec::new();
+    for row in 1..=10_u32 {
+        cells.push(text(&format!("A{row}"), "ab"));
+        for column in ["E", "F", "G"] {
+            names.push(format!("{column}{row}"));
+            if (column, row) != ("E", 1) {
+                cells.push(blank(&format!("{column}{row}")));
+            }
+        }
+    }
+    cells.push(text("C10", "abc"));
+    let places: Vec<&str> = names.iter().map(String::as_str).collect();
+    let expected: Vec<Value> = (1..=10_u32)
+        .flat_map(|row| {
+            let third = if row == 10 { 3.0_f64 } else { 0.0_f64 };
+            [n(2.0), n(0.0), n(third)]
+        })
+        .collect();
+    assert_eq!(cells_of(cells, &places), expected);
+}
+
+#[test]
+fn a_negation_reads_the_cells_of_a_reference_as_an_array() {
+    let cells = vec![
+        array("B1", "B1:B3", "NOT(A1:A3)"),
+        boolean("A1", true),
+        boolean("A2", false),
+        number("A3", "0"),
+        blank("B2"),
+        blank("B3"),
+    ];
+    let found = cells_of(cells, &["B1", "B2", "B3"]);
+    assert_eq!(found, [b(false), b(true), b(true)]);
+}

@@ -11,7 +11,7 @@ use core::cmp::Ordering;
 use core::fmt;
 use core::ops::RangeInclusive;
 
-use super::book::Book;
+use super::book::{Book, References};
 use super::evaluate::Why;
 use super::parse::Expression;
 use super::value::{self, ErrorValue, Operand, Value};
@@ -308,6 +308,8 @@ pub enum Source {
 
 /// What the evaluator does for a [`Context`].
 pub(super) trait Work {
+    /// The cells of `references` as an array, as an array formula's operator reads them.
+    fn array(&mut self, references: &References) -> Result<Operand, Why>;
     /// Whether the formula is an array formula.
     fn array_formula(&self) -> bool;
     /// The workbook.
@@ -347,6 +349,17 @@ impl<'tree> Argument<'tree> {
 }
 
 impl<'work> Context<'work> {
+    /// The cells of `references` as an array, as an operator in an array formula reads them: one
+    /// area of one sheet, cut past the sheet's used area and the array formula's own range;
+    /// several areas or a span of sheets give `#VALUE!` (section 18.17.2.7).
+    ///
+    /// # Errors
+    ///
+    /// A [`Why`] to pass on.
+    pub fn array(&mut self, references: &References) -> Result<Operand, Why> {
+        self.work.array(references)
+    }
+
     /// Whether the formula is an array formula (section 18.17.2.7), whose functions are given
     /// arrays whole: a function of one value works an array out value by value there.
     #[must_use = "this only returns the value"]

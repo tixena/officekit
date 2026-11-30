@@ -270,7 +270,15 @@ fn only_cell(sheet: &Worksheet) -> (Option<String>, &str) {
 #[test]
 fn a_date_before_the_1900_range_stays_and_is_refused() {
     let part = PartName::new("/xl/worksheets/sheet1.xml").unwrap();
-    for date in ["1899-12-25", "1899-12-28T18:00"] {
+    for date in [
+        "1899-12-25",
+        "1899-12-28T18:00",
+        "1899-12-30",
+        "1899-12-31",
+        "1899-12-31T12:00",
+        "00:00",
+        "12:00",
+    ] {
         let mut sheet = date_sheet(date);
         assert_eq!(
             convert_date_cells(&mut sheet, false, &part),
@@ -286,20 +294,9 @@ fn a_date_before_the_1900_range_stays_and_is_refused() {
             })
         ));
     }
-    for (date, serial) in [
-        ("1899-12-30", "0"),
-        ("00:00", "0"),
-        ("1899-12-31T12:00", "0.5"),
-        ("1900-01-01", "1"),
-    ] {
-        let mut sheet = date_sheet(date);
-        assert_eq!(
-            convert_date_cells(&mut sheet, false, &part).len(),
-            1,
-            "{date}"
-        );
-        assert_eq!(only_cell(&sheet), (None, serial));
-    }
+    let mut first = date_sheet("1900-01-01");
+    assert_eq!(convert_date_cells(&mut first, false, &part).len(), 1);
+    assert_eq!(only_cell(&first), (None, "1"));
     let mut system_1904 = date_sheet("1899-12-25");
     assert_eq!(convert_date_cells(&mut system_1904, true, &part).len(), 1);
 }

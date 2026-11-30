@@ -453,6 +453,13 @@ pub fn serial_date_time(date: &DateTime, date1904: bool) -> Option<f64> {
     decimal(total, DAY).parse().ok()
 }
 
+/// Whether `serial` is inside a Transitional workbook's 1900 date system (ECMA-376 Part 4, section
+/// 15.3.4: "the lower limit is January 1, 1900, 00:00:00, which has a serial date-time of 1"); the
+/// 1904 system and a Strict workbook keep Part 1's limits.
+pub fn in_transitional_1900(serial: f64) -> bool {
+    serial >= 1.0_f64
+}
+
 /// The serial day of the `day`th day counted from the first of month `month` (1 to 12) of year
 /// `year`, in `system`: a day outside the month counts on into the months around it, as the `DATE`
 /// function of section 18.17.7.74 counts it.

@@ -36,7 +36,9 @@ mod parse;
 mod tests;
 mod write;
 
-pub(crate) use date::{DAY, cell_date, date_serial, days_from_civil, serial_date};
+pub(crate) use date::{
+    DAY, cell_date, date_serial, days_from_civil, in_transitional_1900, serial_date,
+};
 pub use date::{DateSystem, date_time, serial_date_time};
 pub use general::general;
 

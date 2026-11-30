@@ -11,7 +11,7 @@ mod tests;
 
 use super::evaluate::Why;
 use super::functions::{Argument, Context};
-use super::helpers::{cells, operand, zip};
+use super::helpers::{operand, zip};
 use super::value::{self, ErrorValue, Operand, Value};
 
 /// Whether every logical value of the arguments is true.
@@ -148,7 +148,7 @@ pub(super) fn is_blank(
     let never = |_values: &[&Value]| Value::Boolean(false);
     match reached {
         Operand::References(references) if context.array_formula() => {
-            let held = cells(context, &references)?;
+            let held = context.array(&references)?;
             Ok(zip(&[held], blank))
         }
         Operand::References(_) => Ok(Operand::Value(Value::Boolean(matches!(
