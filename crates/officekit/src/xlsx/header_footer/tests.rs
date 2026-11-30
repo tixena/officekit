@@ -370,6 +370,26 @@ fn which_texts_a_page_takes() {
 }
 
 #[test]
+fn which_pages_a_page_takes_its_texts_from() {
+    let first_on = settings(Some("1"), None);
+    assert_eq!(Pages::for_page(&first_on, true, false), Pages::First);
+    assert_eq!(Pages::for_page(&first_on, false, false), Pages::Odd);
+    let even_on = settings(None, Some("1"));
+    assert_eq!(Pages::for_page(&even_on, false, true), Pages::Even);
+    let both = settings(Some("1"), Some("1"));
+    assert_eq!(Pages::for_page(&both, true, true), Pages::First);
+    assert_eq!(Pages::for_page(&both, false, true), Pages::Even);
+    let neither = settings(None, None);
+    assert_eq!(Pages::for_page(&neither, true, true), Pages::Odd);
+    assert_eq!(Pages::for_page(&neither, false, true), Pages::Odd);
+    assert_eq!(Pages::for_page(&neither, false, false), Pages::Odd);
+    let stated_off = settings(Some("0"), Some("0"));
+    assert_eq!(Pages::for_page(&stated_off, true, true), Pages::Odd);
+    let absent = settings(None, None);
+    assert_eq!(Pages::for_page(&absent, true, false), Pages::Odd);
+}
+
+#[test]
 fn a_text_that_is_absent_is_none() {
     let mut element = HeaderFooterSettings::default();
     element.different_first = Some(Box::from("1"));

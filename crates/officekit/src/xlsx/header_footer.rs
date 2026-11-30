@@ -77,6 +77,23 @@ pub enum Pages {
     Odd,
 }
 
+impl Pages {
+    /// The pages whose header and footer texts a page takes (section 18.3.1.46): the first page's
+    /// when `differentFirst` is on and the page is the first, the even pages' when
+    /// `differentOddEven` is on and the page is even, else the odd pages'.
+    #[must_use = "this only returns the value"]
+    pub fn for_page(settings: &HeaderFooterSettings, first: bool, even: bool) -> Self {
+        let on = |value: Option<&str>| value.and_then(boolean).unwrap_or(false);
+        if first && on(settings.different_first.as_deref()) {
+            Self::First
+        } else if even && on(settings.different_odd_even.as_deref()) {
+            Self::Even
+        } else {
+            Self::Odd
+        }
+    }
+}
+
 /// Whether a place is in the header or in the footer.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -269,22 +286,19 @@ impl<'sheet> HeaderFooter<'sheet> {
     /// and `first`, the even ones when `differentOddEven` is on and `even`, else the odd ones.
     #[must_use = "this only returns the value"]
     pub fn for_page(settings: &'sheet HeaderFooterSettings, first: bool, even: bool) -> Self {
-        let on = |value: Option<&str>| value.and_then(boolean).unwrap_or(false);
-        if first && on(settings.different_first.as_deref()) {
-            Self::new(
+        match Pages::for_page(settings, first, even) {
+            Pages::First => Self::new(
                 settings.first_page_header.as_ref().map(|text| &*text.value),
                 settings.first_page_footer.as_ref().map(|text| &*text.value),
-            )
-        } else if even && on(settings.different_odd_even.as_deref()) {
-            Self::new(
+            ),
+            Pages::Even => Self::new(
                 settings.even_page_header.as_ref().map(|text| &*text.value),
                 settings.even_page_footer.as_ref().map(|text| &*text.value),
-            )
-        } else {
-            Self::new(
+            ),
+            Pages::Odd => Self::new(
                 settings.odd_header.as_ref().map(|text| &*text.value),
                 settings.odd_page_footer.as_ref().map(|text| &*text.value),
-            )
+            ),
         }
     }
 
