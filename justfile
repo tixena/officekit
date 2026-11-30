@@ -165,14 +165,21 @@ inputs:
     fetch "$base/ECMA-376-3_5th_edition_december_2015.zip" $ecma/part3.zip
     fetch "$base/ECMA-376-4_5th_edition_december_2016.zip" $ecma/part4.zip
 
-    # The Part 1 and Part 4 PDFs, and their text.
+    # The Part 1 and Part 4 PDFs, and their text. One pdftotext makes both texts and its
+    # version is what TOOLS records, so when either text is missing both are made again.
     [ -s $ecma/part1.pdf ] || unzip -p $ecma/part1.zip \
         "Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf" > $ecma/part1.pdf
     [ -s $ecma/part4.pdf ] || unzip -p $ecma/part4.zip \
         "Ecma Office Open XML Part 4 - Transitional Migration Features.pdf" > $ecma/part4.pdf
-    for part in part1 part4; do
-        [ -s $ecma/$part.txt ] || pdftotext -layout $ecma/$part.pdf $ecma/$part.txt
-    done
+    if [ ! -s $ecma/part1.txt ] || [ ! -s $ecma/part4.txt ] || [ ! -s inputs/TOOLS ]; then
+        for part in part1 part4; do
+            pdftotext -layout $ecma/$part.pdf $ecma/$part.txt
+        done
+        version=$(pdftotext -v 2>&1)
+        converter=${version%%$'\n'*}
+    else
+        converter=$(head -n 1 inputs/TOOLS)
+    fi
 
     # The preset shape and text warp definitions, from the DrawingML geometries zip inside Part 1.
     for definitions in presetShapeDefinitions presetTextWarpDefinitions; do
@@ -289,8 +296,7 @@ inputs:
     fi
 
     # The tools and the checksums of everything above.
-    version=$(pdftotext -v 2>&1)
-    printf '%s\nopen-xml-sdk %s (v3.5.1)\n' "${version%%$'\n'*}" "$sdk_commit" > inputs/TOOLS
+    printf '%s\nopen-xml-sdk %s (v3.5.1)\n' "$converter" "$sdk_commit" > inputs/TOOLS
     find inputs/ -type f ! -path 'inputs/SHA256SUMS' ! -name '*.part' \
         \( -path 'inputs/open-xml-sdk/data/*' -o ! -path 'inputs/open-xml-sdk/*' \) -print0 \
         | LC_ALL=C sort -z | xargs -0 sha256sum > inputs/SHA256SUMS.part
