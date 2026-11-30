@@ -1,6 +1,6 @@
 use super::{
-    ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, parse,
-    parse_defined_name, written,
+    ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix,
+    StructuredItem, parse, parse_defined_name, written,
 };
 
 /// Every formula of the tests, each read and written back.
@@ -59,11 +59,49 @@ const FORMULAS: [&str; 52] = [
     "\"\"",
 ];
 
+/// Every formula of the tests with a structured reference, each read and written back.
+const STRUCTURED: [&str; 26] = [
+    "[Retail]-[Wholesale]",
+    "Table1[Column]",
+    "Table1[[#Headers],[Sales]]",
+    "Table1[[#All],[A]:[B]]",
+    "Table1[[#This Row],[Sales]]",
+    "[@Sales]",
+    "Table1[#Totals]",
+    "Table1[]",
+    "Table1['#Items]",
+    "Table1[It''s]",
+    "Table1[a']b]",
+    "Table1['[x']]",
+    "SUM(Table1[Sales])",
+    "[1]!Table1[Sales]",
+    "Table1[Sales]:Table1[Region]",
+    "Table1[Sales] Table1[Region]",
+    "(Table1[Sales],Table1[Region])",
+    "Table1[[#Headers], [#Data], [Sales]]",
+    "Table1[ [#Headers] ]",
+    "Table1[[ Sales ]]",
+    "Table1[[#All], Sales]",
+    "Table1[A:B]",
+    "Table1[A:[B]]",
+    "[@]",
+    "Table1[@[Sales Amount]]",
+    "[@[A]:[B]]",
+];
+
 fn call(name: &str, arguments: Vec<Option<Expression>>) -> Expression {
     Expression::Call {
         arguments,
         name: name.to_owned(),
     }
+}
+
+fn column(name: &str) -> StructuredItem {
+    StructuredItem::Column(name.to_owned())
+}
+
+fn columns(first: &str, last: &str) -> StructuredItem {
+    StructuredItem::ColumnRange(first.to_owned(), last.to_owned())
 }
 
 fn infix(left: Expression, operator: Infix, right: Expression) -> Expression {
@@ -94,6 +132,13 @@ fn prefix(operator: Prefix, operand: Expression) -> Expression {
 
 fn reference(text: &str) -> Expression {
     Expression::Reference(text.to_owned())
+}
+
+fn structured(table: Option<&str>, items: Vec<StructuredItem>) -> Expression {
+    Expression::StructuredReference {
+        items,
+        table: table.map(str::to_owned),
+    }
 }
 
 fn text(value: &str) -> Expression {
@@ -667,7 +712,8 @@ fn no_text_makes_reading_panic() {
 
     let pieces = [
         "(", ")", "\"", "'", "{", "}", ",", ";", " ", "-", "+", "%", ":", "!", "#", "A", "1", ".",
-        "E", "$", "[", "]", "^", "<", ">", "=", "\u{e9}", "#REF!", "TRUE", "S(",
+        "E", "$", "[", "]", "^", "<", ">", "=", "\u{e9}", "#REF!", "TRUE", "S(", "[#All]", "[@",
+        "T[",
     ];
     for first in pieces {
         round_trip(first);
@@ -698,5 +744,240 @@ fn no_text_makes_reading_panic() {
             });
         }
         round_trip(&String::from_utf8_lossy(&bytes));
+    }
+}
+
+#[test]
+fn a_calculated_column_subtracts_two_columns_of_its_table() {
+    assert_eq!(
+        parse("[Retail]-[Wholesale]"),
+        Ok(infix(
+            structured(None, vec![column("Retail")]),
+            Infix::Subtract,
+            structured(None, vec![column("Wholesale")])
+        ))
+    );
+}
+
+#[test]
+fn a_structured_reference_reads_its_items_in_order() {
+    let table = Some("Table1");
+    let cases = [
+        (
+            "Table1[Column]",
+            structured(table, vec![column("Column")]),
+            "Table1[Column]",
+        ),
+        (
+            "Table1[[#Headers],[Sales]]",
+            structured(table, vec![StructuredItem::Headers, column("Sales")]),
+            "Table1[[#Headers],[Sales]]",
+        ),
+        (
+            "Table1[[#All],[A]:[B]]",
+            structured(table, vec![StructuredItem::All, columns("A", "B")]),
+            "Table1[[#All],[A]:[B]]",
+        ),
+        (
+            "Table1[[#This Row],[Sales]]",
+            structured(table, vec![StructuredItem::ThisRow, column("Sales")]),
+            "Table1[@Sales]",
+        ),
+        (
+            "[@Sales]",
+            structured(None, vec![StructuredItem::ThisRow, column("Sales")]),
+            "[@Sales]",
+        ),
+        (
+            "Table1[#Totals]",
+            structured(table, vec![StructuredItem::Totals]),
+            "Table1[#Totals]",
+        ),
+        ("Table1[]", structured(table, Vec::new()), "Table1[]"),
+        (
+            "SUM(Table1[Sales])",
+            call("SUM", vec![Some(structured(table, vec![column("Sales")]))]),
+            "SUM(Table1[Sales])",
+        ),
+        (
+            "[1]!Table1[Sales]",
+            structured(Some("[1]!Table1"), vec![column("Sales")]),
+            "[1]!Table1[Sales]",
+        ),
+    ];
+    for (formula, tree, again) in cases {
+        assert_eq!(parse(formula), Ok(tree.clone()), "{formula}");
+        assert_eq!(written(&tree), again, "{formula}");
+        assert_eq!(parse(again), Ok(tree), "{formula}");
+    }
+}
+
+#[test]
+fn an_apostrophe_escapes_a_column_name_s_bracket_number_sign_or_apostrophe() {
+    for (formula, name) in [
+        ("Table1['#Items]", "#Items"),
+        ("Table1[It''s]", "It's"),
+        ("Table1[a']b]", "a]b"),
+        ("Table1['[x']]", "[x]"),
+    ] {
+        let tree = structured(Some("Table1"), vec![column(name)]);
+        assert_eq!(parse(formula), Ok(tree.clone()), "{formula}");
+        assert_eq!(written(&tree), formula);
+    }
+    for formula in ["Table1[#Items]", "Table1['x]"] {
+        assert_eq!(
+            parse(formula),
+            Err(ParseError::new(7, ParseErrorReason::UnexpectedCharacter)),
+            "{formula}"
+        );
+    }
+}
+
+#[test]
+fn this_row_stands_with_no_other_keyword() {
+    for (formula, at) in [
+        ("Table1[[#This Row],[#Headers]]", 19),
+        ("Table1[[#This Row],[#Totals],[Sales]]", 19),
+        ("Table1[[#Headers],[#This Row]]", 18),
+        ("Table1[[#Data],[#This Row]]", 15),
+        ("Table1[[#All],[#This Row],[Sales]]", 14),
+        ("Table1[@[#Headers]]", 9),
+    ] {
+        assert_eq!(
+            parse(formula),
+            Err(ParseError::new(at, ParseErrorReason::UnexpectedCharacter)),
+            "{formula}"
+        );
+    }
+}
+
+#[test]
+fn an_at_sign_is_this_row() {
+    let table = Some("Table1");
+    let cases = [
+        (
+            "[@]",
+            structured(None, vec![StructuredItem::ThisRow]),
+            "[#This Row]",
+        ),
+        (
+            "Table1[@[Sales Amount]]",
+            structured(table, vec![StructuredItem::ThisRow, column("Sales Amount")]),
+            "Table1[@Sales Amount]",
+        ),
+        (
+            "[@[A]:[B]]",
+            structured(None, vec![StructuredItem::ThisRow, columns("A", "B")]),
+            "[[#This Row],[A]:[B]]",
+        ),
+        (
+            "Table1[[@x]]",
+            structured(table, vec![column("@x")]),
+            "Table1[[@x]]",
+        ),
+    ];
+    for (formula, tree, again) in cases {
+        assert_eq!(parse(formula), Ok(tree.clone()), "{formula}");
+        assert_eq!(written(&tree), again, "{formula}");
+        assert_eq!(parse(again), Ok(tree), "{formula}");
+    }
+}
+
+#[test]
+fn brackets_and_spaces_read_as_ms_oi29500_writes_them() {
+    let table = Some("Table1");
+    let sales = structured(table, vec![column("Sales")]);
+    for formula in [
+        "Table1[[Sales]]",
+        "Table1[ Sales ]",
+        "Table1[ [Sales] ]",
+        "Table1[[ Sales ]]",
+    ] {
+        assert_eq!(parse(formula), Ok(sales.clone()), "{formula}");
+    }
+    assert_eq!(
+        parse("Table1[ [#Headers] ]"),
+        Ok(structured(table, vec![StructuredItem::Headers]))
+    );
+    assert_eq!(
+        parse("Table1[[#All], Sales]"),
+        Ok(structured(
+            table,
+            vec![StructuredItem::All, column("Sales")]
+        ))
+    );
+    assert_eq!(
+        parse("Table1[[#Headers], [#Data], [Sales]]"),
+        Ok(structured(
+            table,
+            vec![
+                StructuredItem::Headers,
+                StructuredItem::Data,
+                column("Sales")
+            ]
+        ))
+    );
+    assert_eq!(
+        parse("Table1[A:B]"),
+        Ok(structured(table, vec![column("A:B")]))
+    );
+    assert_eq!(
+        parse("Table1[A:[B]]"),
+        Ok(structured(table, vec![columns("A", "B")]))
+    );
+    for formula in ["Table1[ ]", "Table1[  Sales]"] {
+        assert_eq!(
+            parse(formula),
+            Err(ParseError::new(8, ParseErrorReason::UnexpectedCharacter)),
+            "{formula}"
+        );
+    }
+}
+
+#[test]
+fn a_structured_reference_is_a_reference_operand() {
+    let sales = structured(Some("Table1"), vec![column("Sales")]);
+    let region = structured(Some("Table1"), vec![column("Region")]);
+    assert_eq!(
+        parse("Table1[Sales]:Table1[Region]"),
+        Ok(infix(sales.clone(), Infix::Range, region.clone()))
+    );
+    assert_eq!(
+        parse("Table1[Sales] Table1[Region]"),
+        Ok(infix(sales.clone(), Infix::Intersection, region.clone()))
+    );
+    assert_eq!(
+        parse("(Table1[Sales],Table1[Region])"),
+        Ok(infix(sales, Infix::Union, region))
+    );
+    assert_eq!(
+        parse("A1 [Sales]"),
+        Ok(infix(
+            reference("A1"),
+            Infix::Intersection,
+            structured(None, vec![column("Sales")])
+        ))
+    );
+}
+
+#[test]
+fn a_workbook_s_prefix_still_reads_as_a_prefix() {
+    assert_eq!(parse("[1]Sheet1!A1"), Ok(reference("[1]Sheet1!A1")));
+    assert_eq!(
+        parse("'[Book.xlsx]Sheet1'!A1"),
+        Ok(reference("'[Book.xlsx]Sheet1'!A1"))
+    );
+}
+
+#[test]
+fn every_structured_reference_is_written_back() {
+    for formula in STRUCTURED {
+        let tree = parse(formula).unwrap();
+        let again = written(&tree);
+        assert_eq!(parse(&again), Ok(tree), "{formula} was written {again}");
+        assert_eq!(parse_defined_name(formula), parse(formula), "{formula}");
+        for (end, _) in formula.char_indices() {
+            round_trip(&formula[..end]);
+        }
     }
 }

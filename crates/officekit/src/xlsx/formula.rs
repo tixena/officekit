@@ -29,6 +29,6 @@
 mod parse;
 
 pub use parse::{
-    ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, parse,
-    parse_defined_name, written,
+    ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix,
+    StructuredItem, parse, parse_defined_name, written,
 };

@@ -1,4 +1,5 @@
-//! A formula's text read into a tree by the grammar of section 18.17.2, and the tree written back.
+//! A formula's text read into a tree by the grammar of section 18.17.2 and the structured
+//! references of [MS-OI29500] 3.2.3.1.1, and the tree written back.
 
 #[cfg(test)]
 mod tests;
@@ -162,6 +163,15 @@ pub enum Expression {
     /// `Jan:Mar!`, `[1]Sheet1!`), or `#REF!` after a prefix. Two cells and the `:` between them
     /// are an [`Infix::Range`].
     Reference(String),
+    /// A structured reference to a table's columns ([MS-OI29500] 3.2.3.1.1): the table's name
+    /// when written, and its items as written, in order.
+    StructuredReference {
+        /// The items: keywords and columns, a column range, as the text writes them.
+        items: Vec<StructuredItem>,
+        /// The table's name, after its book prefix (`[1]!`) when written; `None` for a reference
+        /// inside the table, as `[Retail]`.
+        table: Option<String>,
+    },
     /// A `string-constant`'s characters, a doubled double quote read as one.
     Text(String),
 }
@@ -246,6 +256,8 @@ enum Kind {
     Semicolon,
     /// One space or more.
     Space,
+    /// A structured reference: its table's name when written, and its items.
+    Structured(Option<String>, Vec<StructuredItem>),
     Text(String),
 }
 
@@ -399,6 +411,7 @@ impl Reader {
                 | Kind::Percent
                 | Kind::Reference(_)
                 | Kind::Space
+                | Kind::Structured(..)
                 | Kind::Text(_) => (false, false),
             };
             if !fits {
@@ -445,7 +458,8 @@ impl Reader {
             | Kind::Percent
             | Kind::Reference(_)
             | Kind::Semicolon
-            | Kind::Space => return Err(unexpected(at)),
+            | Kind::Space
+            | Kind::Structured(..) => return Err(unexpected(at)),
         };
         Ok(Node::leaf(constant))
     }
@@ -522,6 +536,7 @@ impl Reader {
             | Kind::Reference(_)
             | Kind::Semicolon
             | Kind::Space
+            | Kind::Structured(..)
             | Kind::Text(_) => return Err(unexpected(token.at)),
         };
         self.next += 1;
@@ -631,6 +646,9 @@ impl Reader {
             Kind::Number(value) => Node::leaf(Expression::Number(value)),
             Kind::Open => self.group(depth)?,
             Kind::Reference(text) => Node::leaf(Expression::Reference(text)),
+            Kind::Structured(table, items) => {
+                Node::leaf(Expression::StructuredReference { items, table })
+            }
             Kind::Text(text) => Node::leaf(Expression::Text(text)),
             Kind::BraceClose
             | Kind::Close
@@ -659,7 +677,11 @@ impl Reader {
             Kind::Comma if matches!(context, Context::Group | Context::Name) => {
                 Following::Infix(Infix::Union)
             }
-            Kind::Function(_) | Kind::Name(_) | Kind::Open | Kind::Reference(_)
+            Kind::Function(_)
+            | Kind::Name(_)
+            | Kind::Open
+            | Kind::Reference(_)
+            | Kind::Structured(..)
                 if spaced && can_be_reference(left) =>
             {
                 return Some((Following::Infix(Infix::Intersection), self.next));
@@ -677,6 +699,7 @@ impl Reader {
             | Kind::Reference(_)
             | Kind::Semicolon
             | Kind::Space
+            | Kind::Structured(..)
             | Kind::Text(_) => return None,
         };
         Some((following, index))
@@ -734,6 +757,27 @@ impl Reader {
             self.next += 1;
         }
     }
+}
+
+/// An item of a structured reference ([MS-OI29500] 3.2.3.1.1): a keyword, a column, or a range
+/// of columns.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[non_exhaustive]
+pub enum StructuredItem {
+    /// `[#All]`: the whole table.
+    All,
+    /// A column, by its name with its escapes undone.
+    Column(String),
+    /// The columns from the first named to the second, `[A]:[B]`.
+    ColumnRange(String, String),
+    /// `[#Data]`: the rows between the header row and the totals row.
+    Data,
+    /// `[#Headers]`: the header row.
+    Headers,
+    /// `[#This Row]`, or Excel's `@`: the row of the formula's cell.
+    ThisRow,
+    /// `[#Totals]`: the totals row.
+    Totals,
 }
 
 /// A token of a formula and the byte it starts at.
@@ -799,13 +843,17 @@ pub fn written(expression: &Expression) -> String {
     text
 }
 
-/// Whether `expression` can be a reference: a reference, a name, a call, or a reference
-/// operator's result.
+/// Whether `expression` can be a reference: a reference, a structured reference, a name, a call,
+/// or a reference operator's result.
 const fn can_be_reference(expression: &Expression) -> bool {
     match expression {
         Expression::Call {
             arguments: _arguments,
             name: _name,
+        } => true,
+        Expression::StructuredReference {
+            items: _items,
+            table: _table,
         } => true,
         Expression::Infix {
             left: _left,
@@ -827,6 +875,31 @@ const fn can_be_reference(expression: &Expression) -> bool {
         | Expression::Number(_)
         | Expression::Text(_) => false,
     }
+}
+
+/// The `column` at `at` and the byte after it: `simple-column-name | spaced-lbracket, {space},
+/// simple-column-name, {space}, spaced-rbracket`.
+fn column(text: &str, at: usize) -> Result<(String, usize), ParseError> {
+    if !text[at..].starts_with('[') {
+        return simple_column_name(text, at);
+    }
+    let (name, end) = simple_column_name(text, spaces_end(text, at + 1))?;
+    let close = spaces_end(text, end);
+    if text[close..].starts_with(']') {
+        Ok((name, close + 1))
+    } else {
+        Err(unexpected(close))
+    }
+}
+
+/// The `column-range` at `at` and the byte after it: `column, [":", column]`.
+fn column_range(text: &str, at: usize) -> Result<(StructuredItem, usize), ParseError> {
+    let (first, end) = column(text, at)?;
+    if !text[end..].starts_with(':') {
+        return Ok((StructuredItem::Column(first), end));
+    }
+    let (last, range_end) = column(text, end + 1)?;
+    Ok((StructuredItem::ColumnRange(first, last), range_end))
 }
 
 /// The token after `<` or `>` at `at`: `<>`, `<=`, `<`, `>=` or `>`.
@@ -863,6 +936,71 @@ fn error_constant(text: &str, at: usize) -> Result<(Kind, usize), ParseError> {
         .ok_or_else(|| unexpected(at))
 }
 
+/// The `inner-reference` at `at` and the byte after it: `keyword-list | [keyword-list,
+/// spaced-comma], column-range`, where `keyword-list = keyword | "[#Headers]", spaced-comma,
+/// "[#Data]" | "[#Data]", spaced-comma, "[#Totals]"`: "#This Row must not be combined with any of
+/// #Headers, #Total Row, #Data, #All."
+fn inner_reference(text: &str, at: usize) -> Result<(Vec<StructuredItem>, usize), ParseError> {
+    let mut items = Vec::new();
+    let mut index = at;
+    while let Some((item, end)) = keyword(text, index) {
+        let follows = match items.as_slice() {
+            [] => true,
+            [StructuredItem::Headers] => item == StructuredItem::Data,
+            [StructuredItem::Data] => item == StructuredItem::Totals,
+            _ => false,
+        };
+        if !follows {
+            return Err(unexpected(index));
+        }
+        items.push(item);
+        let Some(next) = spaced_comma(text, end) else {
+            return Ok((items, end));
+        };
+        index = next;
+    }
+    let (range, end) = column_range(text, index)?;
+    items.push(range);
+    Ok((items, end))
+}
+
+/// The `intra-table-reference` at `at`, a `[`, and the byte after it: `spaced-lbracket,
+/// inner-reference, spaced-rbracket | keyword | '[', [simple-column-name], ']'`, where
+/// `spaced-lbracket = "[", [space]` and `spaced-rbracket = [space], "]"`. Excel writes `@` for
+/// `[#This Row],`: `[@Sales]` is `[[#This Row],[Sales]]`, and `[@]` is `[#This Row]`.
+///
+/// [MS-XLSX] 2.2.2 writes `column = "[" simple-column-name "]"`, `column-range = column ":"
+/// column`, and a `keyword-list` of the two pairs only, so it reads no bare column name in an
+/// `inner-reference`, no space in a column's brackets, and no lone keyword or column in brackets
+/// of its own, as `Table1[[Sales]]`; this reads them, as [MS-OI29500] does. [MS-OI29500] also
+/// reads `[A:B]` as the columns from `A` to `B`, which Microsoft has acknowledged is an error: a
+/// bare column name keeps its colons, but for one right before a `[`.
+fn intra_table(text: &str, at: usize) -> Result<(Vec<StructuredItem>, usize), ParseError> {
+    if let Some((item, end)) = keyword(text, at) {
+        return Ok((vec![item], end));
+    }
+    let rest = &text[at + 1..];
+    if rest.starts_with(']') {
+        return Ok((Vec::new(), at + 2));
+    }
+    if rest.starts_with('@') {
+        return this_row(text, at + 2);
+    }
+    let (items, end) = inner_reference(text, at + 1 + usize::from(rest.starts_with(' ')))?;
+    let close = end + usize::from(text[end..].starts_with(' '));
+    if text[close..].starts_with(']') {
+        Ok((items, close + 1))
+    } else {
+        Err(unexpected(close))
+    }
+}
+
+/// Whether `character` is an `escape-column-character`, written after an apostrophe in a column's
+/// name: `"'" | "[" | "]" | "#"`.
+const fn is_column_escape(character: char) -> bool {
+    matches!(character, '\'' | '[' | ']' | '#')
+}
+
 /// Whether `run` is a `name`'s characters: `name-start-character, [ name-characters ]`, where
 /// `name-start-character = letter | underscore | backslash` and `name-character = letter |
 /// decimal-digit | underscore | full-stop`. A letter is any alphabetic character, as a sheet's
@@ -873,6 +1011,37 @@ fn is_name(run: &str) -> bool {
         .next()
         .is_some_and(|first| first.is_alphabetic() || matches!(first, '_' | '\\'))
         && characters.all(|character| character.is_alphanumeric() || matches!(character, '_' | '.'))
+}
+
+/// The `keyword` at `at` and the byte after it, when one is there.
+fn keyword(text: &str, at: usize) -> Option<(StructuredItem, usize)> {
+    [
+        StructuredItem::All,
+        StructuredItem::Data,
+        StructuredItem::Headers,
+        StructuredItem::ThisRow,
+        StructuredItem::Totals,
+    ]
+    .into_iter()
+    .find_map(|item| {
+        let written = keyword_text(&item)?;
+        text[at..]
+            .starts_with(written)
+            .then_some((item, at + written.len()))
+    })
+}
+
+/// The `keyword` that writes `item`: `"[#All]" | "[#Data]" | "[#Headers]" | "[#Totals]" |
+/// "[#This Row]"`; `None` for a column or a range of columns.
+const fn keyword_text(item: &StructuredItem) -> Option<&'static str> {
+    match item {
+        StructuredItem::All => Some("[#All]"),
+        StructuredItem::Data => Some("[#Data]"),
+        StructuredItem::Headers => Some("[#Headers]"),
+        StructuredItem::ThisRow => Some("[#This Row]"),
+        StructuredItem::Totals => Some("[#Totals]"),
+        StructuredItem::Column(_) | StructuredItem::ColumnRange(..) => None,
+    }
 }
 
 /// The `numerical-constant` at `at`: `whole-number-part, [full-stop], [exponent-part] |
@@ -941,6 +1110,10 @@ fn parenthesized(operand: &Expression, binding: usize, right: bool, follow: usiz
             arguments: _arguments,
             name: _name,
         } => false,
+        Expression::StructuredReference {
+            items: _items,
+            table: _table,
+        } => false,
         Expression::Array(_)
         | Expression::Error(_)
         | Expression::Logical(_)
@@ -960,7 +1133,7 @@ fn precedence(operator: Operator) -> usize {
 }
 
 /// The reference or name after the sheet's prefix that starts at `start` and ends at `after`:
-/// `#REF!`, whole rows or columns, a cell, or a name.
+/// `#REF!`, whole rows or columns, a cell, a name, or a table's name and its structured reference.
 fn prefixed(text: &str, start: usize, after: usize) -> Result<(Kind, usize), ParseError> {
     let reference_end = if text[after..].starts_with(ErrorValue::Reference.text()) {
         after + ErrorValue::Reference.text().len()
@@ -969,10 +1142,14 @@ fn prefixed(text: &str, start: usize, after: usize) -> Result<(Kind, usize), Par
     } else {
         let run = run_end(text, after);
         if cell(&text[after..run]).is_none() {
-            return if is_name(&text[after..run]) {
-                Ok((Kind::Name(text[start..run].to_owned()), run))
+            if !is_name(&text[after..run]) {
+                return Err(unexpected(after));
+            }
+            let name = text[start..run].to_owned();
+            return if text[run..].starts_with('[') {
+                structured(text, run, Some(name))
             } else {
-                Err(unexpected(after))
+                Ok((Kind::Name(name), run))
             };
         }
         run
@@ -1083,6 +1260,56 @@ fn sheet_prefix(text: &str, at: usize) -> Option<usize> {
     (text[end..].starts_with('!') && end > at).then_some(end + 1)
 }
 
+/// The `simple-column-name` at `at`, its escapes undone, and the byte after its last character:
+/// `[any-nospace-column-character, {any-column-character}], any-nospace-column-character`, where
+/// `any-column-character = character - escape-column-character | "'", escape-column-character`.
+/// A colon right before a `[` ends it, as the colon of a `column-range`.
+fn simple_column_name(text: &str, at: usize) -> Result<(String, usize), ParseError> {
+    let mut name = String::new();
+    let mut length = 0;
+    let mut end = at;
+    let mut index = at;
+    while let Some(character) = text[index..].chars().next() {
+        let rest = &text[index + character.len_utf8()..];
+        let (value, width) = match character {
+            '[' | ']' | '#' => break,
+            ':' if rest.starts_with('[') => break,
+            '\'' => {
+                let Some(escaped) = rest.chars().next().filter(|next| is_column_escape(*next))
+                else {
+                    return Err(unexpected(index));
+                };
+                (escaped, 2)
+            }
+            _ => (character, character.len_utf8()),
+        };
+        name.push(value);
+        index += width;
+        if value != ' ' {
+            length = name.len();
+            end = index;
+        }
+    }
+    if length == 0 || text[at..].starts_with(' ') {
+        return Err(unexpected(at));
+    }
+    name.truncate(length);
+    Ok((name, end))
+}
+
+/// The byte after the `spaced-comma` at `at`, when one is there: `[space], ",", [space]`.
+fn spaced_comma(text: &str, at: usize) -> Option<usize> {
+    let comma = at + usize::from(text[at..].starts_with(' '));
+    text[comma..]
+        .strip_prefix(',')
+        .map(|rest| comma + 1 + usize::from(rest.starts_with(' ')))
+}
+
+/// The end of the spaces at `at`.
+fn spaces_end(text: &str, at: usize) -> usize {
+    at + text[at..].len() - text[at..].trim_start_matches(' ').len()
+}
+
 /// The end of the whole rows or whole columns at `at` (section 18.17.2.3.1): `A1-column, ":",
 /// A1-column | A1-row, ":", A1-row`, within a sheet's limits.
 fn span(text: &str, at: usize) -> Option<usize> {
@@ -1119,6 +1346,33 @@ fn string_constant(text: &str, at: usize) -> Result<(Kind, usize), ParseError> {
     }
 }
 
+/// The token of the `structure-reference` whose `intra-table-reference` is at `at`, its table's
+/// name `table` read before it: `structure-reference = [table-identifier],
+/// intra-table-reference`, where `table-identifier = [book-prefix], table-name` and `table-name =
+/// name`.
+fn structured(text: &str, at: usize, table: Option<String>) -> Result<(Kind, usize), ParseError> {
+    let (items, end) = intra_table(text, at)?;
+    Ok((Kind::Structured(table, items), end))
+}
+
+/// The items of Excel's `[@...]` whose `@` ends before `at`, and the byte after its `]`: `[#This
+/// Row]` and the `column-range` written after the `@`, when one is.
+fn this_row(text: &str, at: usize) -> Result<(Vec<StructuredItem>, usize), ParseError> {
+    let mut items = vec![StructuredItem::ThisRow];
+    let end = if text[at..].starts_with(']') {
+        at
+    } else {
+        let (range, range_end) = column_range(text, at)?;
+        items.push(range);
+        range_end
+    };
+    if text[end..].starts_with(']') {
+        Ok((items, end + 1))
+    } else {
+        Err(unexpected(end))
+    }
+}
+
 /// The token at `at`, which starts with `character`, and the byte after it.
 fn token(text: &str, at: usize, character: char) -> Result<(Kind, usize), ParseError> {
     let single = match character {
@@ -1137,12 +1391,7 @@ fn token(text: &str, at: usize, character: char) -> Result<(Kind, usize), ParseE
         '{' => Kind::BraceOpen,
         '}' => Kind::BraceClose,
         '%' => Kind::Percent,
-        ' ' => {
-            return Ok((
-                Kind::Space,
-                at + text[at..].len() - text[at..].trim_start_matches(' ').len(),
-            ));
-        }
+        ' ' => return Ok((Kind::Space, spaces_end(text, at))),
         '"' => return string_constant(text, at),
         '#' => return error_constant(text, at),
         '\'' => return quoted(text, at),
@@ -1174,16 +1423,23 @@ const fn unexpected(at: usize) -> ParseError {
 }
 
 /// The token at `at` that starts with a letter, `_`, `\`, `$` or `[`: a reference or a name after
-/// a sheet's prefix, a function's name and its `(`, whole rows or columns, a cell, `TRUE` or
-/// `FALSE`, or a name. A name followed by `(` is a function call, even one with a cell's form.
+/// a sheet's prefix, a structured reference, a function's name and its `(`, whole rows or
+/// columns, a cell, `TRUE` or `FALSE`, or a name. A name followed by `(` is a function call, and
+/// one followed by `[` a table's name, even one with a cell's form.
 fn word(text: &str, at: usize) -> Result<(Kind, usize), ParseError> {
     if let Some(after) = sheet_prefix(text, at) {
         return prefixed(text, at, after);
+    }
+    if text[at..].starts_with('[') {
+        return structured(text, at, None);
     }
     let end = run_end(text, at);
     let run = &text[at..end];
     if is_name(run) && text[end..].starts_with('(') {
         return Ok((Kind::Function(run.to_owned()), end + 1));
+    }
+    if is_name(run) && text[end..].starts_with('[') {
+        return structured(text, end, Some(run.to_owned()));
     }
     if let Some(span_end) = span(text, at) {
         return Ok((Kind::Reference(text[at..span_end].to_owned()), span_end));
@@ -1243,6 +1499,9 @@ fn write(text: &mut String, expression: &Expression, grouped: bool, follow: usiz
             let around = parenthesized(operand, binding, true, 0);
             write_operand(text, operand, around, grouped, follow);
         }
+        Expression::StructuredReference { items, table } => {
+            write_structured(text, table.as_deref(), items);
+        }
         Expression::Text(value) => {
             text.push('"');
             text.push_str(&value.replace('"', "\"\""));
@@ -1266,6 +1525,23 @@ fn write_array(text: &mut String, rows: &[Vec<Expression>]) {
         }
     }
     text.push('}');
+}
+
+/// Write a column's name into `text` in brackets.
+fn write_bracketed(text: &mut String, name: &str) {
+    text.push('[');
+    write_column_name(text, name);
+    text.push(']');
+}
+
+/// Write a column's name into `text`, an apostrophe before each `escape-column-character`.
+fn write_column_name(text: &mut String, name: &str) {
+    for character in name.chars() {
+        if is_column_escape(character) {
+            text.push('\'');
+        }
+        text.push(character);
+    }
 }
 
 /// Write `left`, `operator` and `right` into `text`. The left operand of `:` is put in
@@ -1310,6 +1586,23 @@ fn write_infix(
     }
 }
 
+/// Write an item of a structured reference into `text`: its keyword, or each column in brackets.
+fn write_item(text: &mut String, item: &StructuredItem) {
+    match item {
+        StructuredItem::Column(name) => write_bracketed(text, name),
+        StructuredItem::ColumnRange(first, last) => {
+            write_bracketed(text, first);
+            text.push(':');
+            write_bracketed(text, last);
+        }
+        StructuredItem::All
+        | StructuredItem::Data
+        | StructuredItem::Headers
+        | StructuredItem::ThisRow
+        | StructuredItem::Totals => text.push_str(keyword_text(item).unwrap_or_default()),
+    }
+}
+
 /// Write a number into `text`: the shorter of its plain and its exponent form.
 fn write_number(text: &mut String, value: f64) {
     if !value.is_finite() {
@@ -1339,6 +1632,34 @@ fn write_operand(
         text.push(')');
     } else {
         write(text, operand, grouped, follow);
+    }
+}
+
+/// Write a structured reference into `text`: `[@Column]` for `[#This Row]` and one column, a lone
+/// keyword or column in one pair of brackets, and every other list of items in brackets around
+/// them, parted by commas. A lone column whose name starts with `@` keeps brackets of its own.
+fn write_structured(text: &mut String, table: Option<&str>, items: &[StructuredItem]) {
+    if let Some(name) = table {
+        text.push_str(name);
+    }
+    match items {
+        [StructuredItem::ThisRow, StructuredItem::Column(name)] => {
+            text.push_str("[@");
+            write_column_name(text, name);
+            text.push(']');
+        }
+        [StructuredItem::Column(name)] if !name.starts_with('@') => write_bracketed(text, name),
+        [item] if keyword_text(item).is_some() => write_item(text, item),
+        _ => {
+            text.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    text.push(',');
+                }
+                write_item(text, item);
+            }
+            text.push(']');
+        }
     }
 }
 
