@@ -9,7 +9,7 @@ use crate::parts::{shared_string_table, table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::fixture::text;
 use crate::xlsx::formula::{
-    Argument, Book, Context, ErrorValue, FUNCTIONS, Function, Operand, Source, Value,
+    Argument, Book, Context, ErrorValue, FUNCTIONS, Function, Operand, Ranges, Source, Value,
 };
 use crate::xlsx::reference::{CellReference, cell, column_name};
 use officekit_markup::spreadsheet::{
@@ -76,48 +76,56 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "COUNTED",
+        ranges: Ranges::None,
         run: counted,
         volatile: false,
     },
     Function {
         arguments: 0..=0,
         name: "MOMENT",
+        ranges: Ranges::None,
         run: moment,
         volatile: true,
     },
     Function {
         arguments: 3..=3,
         name: "PICK",
+        ranges: Ranges::None,
         run: pick,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "PLACE",
+        ranges: Ranges::None,
         run: place,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "SPAN",
+        ranges: Ranges::None,
         run: span,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "TALLIED",
+        ranges: Ranges::None,
         run: tallied,
         volatile: false,
     },
     Function {
         arguments: 0..=255,
         name: "TOTAL",
+        ranges: Ranges::None,
         run: total,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "WHERE",
+        ranges: Ranges::None,
         run: source,
         volatile: false,
     },
@@ -998,6 +1006,115 @@ fn a_formula_that_is_no_array_formula_takes_one_value() {
     assert_eq!(work.value(0, at("B5")), Ok(Value::Error(ErrorValue::Value)));
     assert_eq!(worked("{1,2,3}", "C1", &book), Ok(Value::Number(1.0)));
     assert_eq!(worked("A1:A3", "C3", &book), Ok(Value::Number(3.0)));
+}
+
+/// `formula` worked out at `place` of the first sheet with the table of officekit.
+fn by_officekit(formula: &str, place: &str, book: &Book<'_>) -> Result<Value, Why> {
+    evaluate(formula, 0, at(place), book, &Given::new())
+}
+
+/// The text cell at `place` storing `value`.
+fn text_cell(place: &str, value: &str) -> Cell {
+    stored(place, Some(CellTypeMember::Str), Some(value))
+}
+
+/// A workbook of one sheet whose A1:A9 hold 1 to 9.
+fn one_to_nine() -> Xlsx {
+    one_sheet(
+        (1_u32..=9)
+            .map(|row| number(&format!("A{row}"), &row.to_string()))
+            .collect(),
+    )
+}
+
+#[test]
+fn lookup_reads_its_vectors_whole_in_a_formula_that_is_no_array_formula() {
+    let mut cells = Vec::new();
+    for (row, letter) in (1_u32..).zip(["a", "x", "b", "x", "c"]) {
+        cells.push(text_cell(&format!("A{row}"), letter));
+        cells.push(number(&format!("B{row}"), &row.to_string()));
+    }
+    let xlsx = one_sheet(cells);
+    let book = Book::of(&xlsx).unwrap();
+    // 1/(A1:A5="x") is 1 in rows 2 and 4 and #DIV/0! elsewhere: the last 1 is row 4's. Read in
+    // row 2 by implicit intersection, the vector would be A2's alone and find B1.
+    assert_eq!(
+        by_officekit("LOOKUP(2,1/(A1:A5=\"x\"),B1:B5)", "C2", &book),
+        Ok(Value::Number(4.0))
+    );
+}
+
+#[test]
+fn match_reads_its_lookup_array_whole_in_a_formula_that_is_no_array_formula() {
+    let xlsx = one_to_nine();
+    let book = Book::of(&xlsx).unwrap();
+    // A1:A9>5 is false for 1 to 5 and true from 6.
+    assert_eq!(
+        by_officekit("MATCH(TRUE,A1:A9>5,0)", "C1", &book),
+        Ok(Value::Number(6.0))
+    );
+}
+
+#[test]
+fn index_reads_its_array_whole_in_a_formula_that_is_no_array_formula() {
+    let xlsx = one_to_nine();
+    let book = Book::of(&xlsx).unwrap();
+    // The third of 1*2 to 9*2.
+    assert_eq!(
+        by_officekit("INDEX(A1:A9*2,3)", "C1", &book),
+        Ok(Value::Number(3.0 * 2.0))
+    );
+}
+
+#[test]
+fn an_argument_that_allows_no_range_keeps_implicit_intersection() {
+    let xlsx = one_sheet(vec![
+        text_cell("B1", "a"),
+        text_cell("B2", "bb"),
+        text_cell("B3", "ccc"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    // The section's example of ABS(B1:B3) in A2, with LEN: A2 meets B1:B3 in B2.
+    assert_eq!(
+        by_officekit("LEN(B1:B3)", "A2", &book),
+        Ok(Value::Number(2.0))
+    );
+    // Inside an argument that allows a range too.
+    assert_eq!(
+        by_officekit("SUM(LEN(B1:B3))", "A2", &book),
+        Ok(Value::Number(2.0))
+    );
+}
+
+#[test]
+fn an_argument_read_whole_leaves_what_is_outside_it_as_it_was() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", "1"),
+                number("A2", "2"),
+                number("A3", "3"),
+                text_cell("B2", "bb"),
+            ],
+        )
+        .name("Double", None, "Sheet1!$A$1:$A$3*2", false)
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    // After the call inside it, SUM's argument still reads A1:A3 whole.
+    assert_eq!(
+        by_officekit("SUM(A1:A3*LEN(B2))", "D9", &book),
+        Ok(Value::Number((1.0 + 2.0 + 3.0) * 2.0))
+    );
+    // The name inside SUM's argument is 1*2 to 3*2, 2+4+6, and outside it A2*2, 4.
+    assert_eq!(
+        by_officekit("SUM(Double)+Double", "C2", &book),
+        Ok(Value::Number(2.0 + 4.0 + 6.0 + 4.0))
+    );
+    assert_eq!(
+        by_officekit("A1:A3*2", "C2", &book),
+        Ok(Value::Number(2.0 * 2.0))
+    );
 }
 
 #[test]

@@ -1,7 +1,121 @@
 use core::cmp::Ordering;
 
-use super::{Argument, Context, FUNCTIONS, Function, by_name, find, function};
+use super::{Argument, Context, FUNCTIONS, Function, Ranges, by_name, find, function};
 use crate::xlsx::formula::{Operand, Value, Why};
+
+/// Every function section 18.17.2.4 lists as having arguments that allow a range.
+const LISTED: [&str; 110] = [
+    "AND",
+    "AREAS",
+    "AVEDEV",
+    "AVERAGE",
+    "AVERAGEA",
+    "AVERAGEIF",
+    "AVERAGEIFS",
+    "CELL",
+    "CHITEST",
+    "COLUMN",
+    "COLUMNS",
+    "CORREL",
+    "COUNT",
+    "COUNTA",
+    "COUNTBLANK",
+    "COUNTIF",
+    "COUNTIFS",
+    "COVAR",
+    "DAVERAGE",
+    "DCOUNT",
+    "DCOUNTA",
+    "DEVSQ",
+    "DGET",
+    "DMAX",
+    "DMIN",
+    "DPRODUCT",
+    "DSTDEV",
+    "DSTDEVP",
+    "DSUM",
+    "DVAR",
+    "DVARP",
+    "FORECAST",
+    "FREQUENCY",
+    "FTEST",
+    "FVSCHEDULE",
+    "GCD",
+    "GEOMEAN",
+    "GROWTH",
+    "HARMEAN",
+    "HLOOKUP",
+    "IMPRODUCT",
+    "IMSUM",
+    "INDEX",
+    "INTERCEPT",
+    "LARGE",
+    "LCM",
+    "LINEST",
+    "LOGEST",
+    "LOOKUP",
+    "MATCH",
+    "MAX",
+    "MAXA",
+    "MDETERM",
+    "MEDIAN",
+    "MIN",
+    "MINA",
+    "MINVERSE",
+    "MIRR",
+    "MMULT",
+    "MODE",
+    "MULTINOMIAL",
+    "NETWORKDAYS",
+    "NETWORKDAYS.INTL",
+    "NPV",
+    "OFFSET",
+    "OR",
+    "PEARSON",
+    "PERCENTILE",
+    "PERCENTRANK",
+    "PROB",
+    "PRODUCT",
+    "QUARTILE",
+    "RANK",
+    "ROW",
+    "ROWS",
+    "RSQ",
+    "SKEW",
+    "SLOPE",
+    "SMALL",
+    "STDEV",
+    "STDEVA",
+    "STDEVP",
+    "STDEVPA",
+    "STEYX",
+    "SUBTOTAL",
+    "SUM",
+    "SUMIF",
+    "SUMIFS",
+    "SUMPRODUCT",
+    "SUMSQ",
+    "SUMX2MY2",
+    "SUMX2PY2",
+    "SUMXMY2",
+    "TRANSPOSE",
+    "TREND",
+    "TRIMMEAN",
+    "TRUNC",
+    "TTEST",
+    "TYPE",
+    "VALUE",
+    "VAR",
+    "VARA",
+    "VARP",
+    "VARPA",
+    "VLOOKUP",
+    "WORKDAY",
+    "WORKDAY.INTL",
+    "XIRR",
+    "XNPV",
+    "ZTEST",
+];
 
 /// A function that gives its first argument, or a blank.
 fn first(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
@@ -17,6 +131,7 @@ fn line(name: &'static str, least: usize, most: usize) -> Function {
     Function {
         arguments: least..=most,
         name,
+        ranges: Ranges::None,
         run: first,
         volatile: false,
     }
@@ -101,4 +216,49 @@ fn the_public_lookup_reads_the_table_of_officekit() {
         let lower = each.name.to_ascii_lowercase();
         assert_eq!(function(&lower).map(|found| found.name), Some(each.name));
     }
+}
+
+/// The places, below `count`, of the arguments of `name` that allow a range.
+fn allowed(name: &str, count: usize) -> Vec<usize> {
+    let ranges = function(name).unwrap().ranges;
+    (0..count).filter(|place| ranges.allows(*place)).collect()
+}
+
+#[test]
+fn a_function_allows_a_range_where_the_section_s_list_names_it_and_nowhere_else() {
+    for each in FUNCTIONS {
+        assert_eq!(
+            each.ranges != Ranges::None,
+            LISTED.contains(&each.name),
+            "{}",
+            each.name
+        );
+    }
+}
+
+#[test]
+fn the_arguments_the_section_s_list_leaves_out_allow_no_range() {
+    assert_eq!(allowed("COUNTIF", 2), [0]);
+    assert_eq!(allowed("COUNTIFS", 6), [0, 2, 4]);
+    assert_eq!(allowed("HLOOKUP", 4), [1]);
+    assert_eq!(allowed("INDEX", 4), [0]);
+    assert_eq!(allowed("LOOKUP", 3), [1, 2]);
+    assert_eq!(allowed("MATCH", 3), [1]);
+    assert_eq!(allowed("OFFSET", 5), [0]);
+    assert_eq!(allowed("ROW", 1), [0]);
+    assert_eq!(allowed("SUBTOTAL", 3), [1, 2]);
+    assert_eq!(allowed("SUMIF", 3), [0, 2]);
+    assert_eq!(allowed("SUMIFS", 7), [0, 1, 3, 5]);
+    assert_eq!(allowed("VLOOKUP", 4), [1]);
+    assert_eq!(allowed("SUM", 255).len(), 255);
+    assert_eq!(allowed("LEN", 1), Vec::<usize>::new());
+}
+
+#[test]
+fn the_criteria_of_the_last_pairs_a_call_takes_allow_no_range() {
+    // COUNTIFS takes 127 pairs, its last criterion at 253; SUMIFS takes them after sum-range.
+    assert_eq!(allowed("COUNTIFS", 254).len(), 127);
+    assert_eq!(allowed("COUNTIFS", 254).last(), Some(&252));
+    assert_eq!(allowed("SUMIFS", 255).len(), 128);
+    assert_eq!(allowed("SUMIFS", 255).last(), Some(&253));
 }

@@ -53,9 +53,9 @@ use crate::xlsx::number_format::{DateSystem, cell_date, in_transitional_1900, se
 use crate::xlsx::reference::{Area, CellReference};
 use crate::xlsx::value::{CellContent, content};
 
-/// The most values an array formula's dense array of a reference holds: past it the formula is
-/// left as [`Why::TooLarge`] and nothing is allocated. officekit's own bound; the standard
-/// states none.
+/// The most values a dense array of a reference holds, in an array formula or in an argument that
+/// allows a range: past it the formula is left as [`Why::TooLarge`] and nothing is allocated.
+/// officekit's own bound; the standard states none.
 const MOST_ARRAY_VALUES: usize = 50_000_000;
 
 /// A calculation over a [`Book`]: each formula worked out once, on demand, its result kept; the
@@ -232,8 +232,9 @@ struct Walk<'work> {
     discover: bool,
     given: Given,
     here: (usize, CellReference),
-    /// The defined names this walk is working out (`None`) or has worked out.
-    names: Vec<(NameKey, Option<Operand>)>,
+    /// The defined names this walk is working out (`None`) or has worked out, each with
+    /// [`Walk::whole`] as it was, which the name's operators read references by.
+    names: Vec<((NameKey, bool), Option<Operand>)>,
     /// The range of an array formula; `None` for any other formula.
     range: Option<Area>,
     root: Option<&'work Root>,
@@ -243,6 +244,9 @@ struct Walk<'work> {
     table: &'work [Function],
     /// The formulas whose cells the walk read before they were worked out.
     wait: Vec<Key>,
+    /// Whether the walk is in an argument that allows a range (section 18.17.2.4), whose
+    /// operators read references whole, as arrays, outside an array formula too.
+    whole: bool,
 }
 
 /// What a walk of a formula gave, and the formulas it waits for.
@@ -285,8 +289,9 @@ pub enum Why {
     /// another formula reads it, so no formula of such a workbook is worked out.
     #[error("the workbook calculates with the values its cells show")]
     PrecisionAsShown,
-    /// An array formula whose arrays would hold more values than officekit works out at once, or
-    /// whose range has more cells than a recalculation writes at once.
+    /// A formula whose arrays would hold more values than officekit works out at once (an array
+    /// formula's, or those of an argument that allows a range), or an array formula whose range
+    /// has more cells than a recalculation writes at once.
     #[error("the formula's arrays would hold more values than officekit works out at once")]
     TooLarge,
     /// The formula calls a function [`FUNCTIONS`] does not have; the name as the formula writes
@@ -652,6 +657,7 @@ impl Working<'_> {
             stopped: false,
             table,
             wait: Vec::new(),
+            whole: false,
         };
         let result = walk.work(tree);
         Walked {
@@ -960,7 +966,10 @@ impl Walk<'_> {
         }
         let given: Vec<Argument<'_>> = arguments
             .iter()
-            .map(|argument| Argument::new(argument.as_ref()))
+            .enumerate()
+            .map(|(place, argument)| {
+                Argument::new(argument.as_ref(), function.ranges.allows(place))
+            })
             .collect();
         let run = function.run;
         let result = run(&given, &mut Context::new(self));
@@ -1059,7 +1068,7 @@ impl Walk<'_> {
             Definition::Formula(tree) => tree,
             Definition::Code(_) | Definition::Unreadable(_) => return Err(Why::UnreadFormula),
         };
-        let key = (defined.sheet, defined.name.clone());
+        let key = ((defined.sheet, defined.name.clone()), self.whole);
         match self.names.iter().find(|(open, _done)| *open == key) {
             Some((_open, Some(done))) => return Ok(done.clone()),
             Some((_open, None)) => return Err(Why::Cycle),
@@ -1200,13 +1209,13 @@ impl Walk<'_> {
         result
     }
 
-    /// `operand` with its references read: in an array formula as the array of their cells,
-    /// elsewhere as the one cell [`value::single`] picks.
+    /// `operand` with its references read: in an array formula and in an argument that allows a
+    /// range as the array of their cells, elsewhere as the one cell [`value::single`] picks.
     fn values(&mut self, operand: Operand) -> Result<Operand, Why> {
         let Operand::References(references) = operand else {
             return Ok(operand);
         };
-        if self.range.is_some() {
+        if self.range.is_some() || self.whole {
             self.array_of(&references)
         } else {
             self.one(&references).map(Operand::Value)
@@ -1261,16 +1270,22 @@ impl Work for Walk<'_> {
         self.given.now.ok_or(Why::NoMoment)
     }
 
-    fn operand(&mut self, tree: Option<&Expression>) -> Result<Operand, Why> {
-        tree.map_or(Ok(Operand::Value(Value::Blank)), |given| self.tree(given))
+    fn operand(&mut self, tree: Option<&Expression>, range: bool) -> Result<Operand, Why> {
+        let Some(given) = tree else {
+            return Ok(Operand::Value(Value::Blank));
+        };
+        let outer = mem::replace(&mut self.whole, range);
+        let result = self.tree(given);
+        self.whole = outer;
+        result
     }
 
-    fn value(&mut self, tree: Option<&Expression>) -> Result<Value, Why> {
-        Ok(match self.operand(tree)? {
+    fn value(&mut self, tree: Option<&Expression>, range: bool) -> Result<Value, Why> {
+        Ok(match self.operand(tree, range)? {
             Operand::Value(found) => found,
             Operand::Array(array) => value::first(&Operand::Array(array)),
             Operand::References(references) => {
-                if self.range.is_some() {
+                if self.range.is_some() || range {
                     let Some(reference) = references.areas.first() else {
                         return Ok(Value::Error(ErrorValue::Value));
                     };

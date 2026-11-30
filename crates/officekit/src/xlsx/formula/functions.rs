@@ -18,246 +18,293 @@ use super::value::{self, ErrorValue, Operand, Value};
 use super::{dates, logic, lookups, sums, text};
 use crate::xlsx::reference::CellReference;
 
+/// The places of `COUNTIFS`'s criteria, the second of each pair from 1: section 18.17.2.4's
+/// "criteria1, criteria2, etc.".
+const CRITERIA_OF_COUNTIFS: [usize; 127] = every_second(1);
+
+/// The places of `SUMIFS`'s criteria, the second of each pair after `sum-range`, from 2.
+const CRITERIA_OF_SUMIFS: [usize; 127] = every_second(2);
+
 /// Every function officekit works out, sorted by name. A formula that names a function not
 /// here is reported as `UnknownFunction`.
 pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "AND",
+        ranges: Ranges::All,
         run: logic::and,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "AVERAGE",
+        ranges: Ranges::All,
         run: sums::average,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "CONCATENATE",
+        ranges: Ranges::None,
         run: text::concatenate,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "COUNT",
+        ranges: Ranges::All,
         run: sums::count_numbers,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "COUNTA",
+        ranges: Ranges::All,
         run: sums::counta,
         volatile: false,
     },
     Function {
         arguments: 2..=2,
         name: "COUNTIF",
+        ranges: Ranges::AllBut(&[1]),
         run: sums::countif,
         volatile: false,
     },
     Function {
         arguments: 2..=254,
         name: "COUNTIFS",
+        ranges: Ranges::AllBut(&CRITERIA_OF_COUNTIFS),
         run: sums::countifs,
         volatile: false,
     },
     Function {
         arguments: 3..=3,
         name: "DATE",
+        ranges: Ranges::None,
         run: dates::date,
         volatile: false,
     },
     Function {
         arguments: 3..=3,
         name: "DAVERAGE",
+        ranges: Ranges::All,
         run: sums::daverage,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "DAY",
+        ranges: Ranges::None,
         run: dates::day,
         volatile: false,
     },
     Function {
         arguments: 3..=4,
         name: "HLOOKUP",
+        ranges: Ranges::Only(&[1]),
         run: lookups::hlookup,
         volatile: false,
     },
     Function {
         arguments: 1..=2,
         name: "HYPERLINK",
+        ranges: Ranges::None,
         run: lookups::hyperlink,
         volatile: false,
     },
     Function {
         arguments: 2..=3,
         name: "IF",
+        ranges: Ranges::None,
         run: logic::conditional,
         volatile: false,
     },
     Function {
         arguments: 2..=2,
         name: "IFERROR",
+        ranges: Ranges::None,
         run: logic::iferror,
         volatile: false,
     },
     Function {
         arguments: 1..=4,
         name: "INDEX",
+        ranges: Ranges::Only(&[0]),
         run: lookups::index,
         volatile: false,
     },
     Function {
         arguments: 1..=2,
         name: "INDIRECT",
+        ranges: Ranges::None,
         run: lookups::indirect,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "ISBLANK",
+        ranges: Ranges::None,
         run: logic::is_blank,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "ISNUMBER",
+        ranges: Ranges::None,
         run: logic::is_number,
         volatile: false,
     },
     Function {
         arguments: 1..=2,
         name: "LEFT",
+        ranges: Ranges::None,
         run: text::left,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "LEN",
+        ranges: Ranges::None,
         run: text::len,
         volatile: false,
     },
     Function {
         arguments: 2..=3,
         name: "LOOKUP",
+        ranges: Ranges::AllBut(&[0]),
         run: lookups::lookup,
         volatile: false,
     },
     Function {
         arguments: 2..=3,
         name: "MATCH",
+        ranges: Ranges::Only(&[1]),
         run: lookups::r#match,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "MAX",
+        ranges: Ranges::All,
         run: sums::max,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "MIN",
+        ranges: Ranges::All,
         run: sums::min,
         volatile: false,
     },
     Function {
         arguments: 2..=2,
         name: "MOD",
+        ranges: Ranges::None,
         run: sums::modulo,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "MONTH",
+        ranges: Ranges::None,
         run: dates::month,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "NOT",
+        ranges: Ranges::None,
         run: logic::not,
         volatile: false,
     },
     Function {
         arguments: 0..=0,
         name: "NOW",
+        ranges: Ranges::None,
         run: dates::now,
         volatile: true,
     },
     Function {
         arguments: 3..=5,
         name: "OFFSET",
+        ranges: Ranges::Only(&[0]),
         run: lookups::offset,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "OR",
+        ranges: Ranges::All,
         run: logic::or,
         volatile: false,
     },
     Function {
         arguments: 1..=2,
         name: "RIGHT",
+        ranges: Ranges::None,
         run: text::right,
         volatile: false,
     },
     Function {
         arguments: 2..=2,
         name: "ROUND",
+        ranges: Ranges::None,
         run: sums::round,
         volatile: false,
     },
     Function {
         arguments: 0..=1,
         name: "ROW",
+        ranges: Ranges::Only(&[0]),
         run: lookups::row,
         volatile: false,
     },
     Function {
         arguments: 2..=255,
         name: "SUBTOTAL",
+        ranges: Ranges::AllBut(&[0]),
         run: sums::subtotal,
         volatile: false,
     },
     Function {
         arguments: 1..=255,
         name: "SUM",
+        ranges: Ranges::All,
         run: sums::sum,
         volatile: false,
     },
     Function {
         arguments: 2..=3,
         name: "SUMIF",
+        ranges: Ranges::AllBut(&[1]),
         run: sums::sumif,
         volatile: false,
     },
     Function {
         arguments: 3..=255,
         name: "SUMIFS",
+        ranges: Ranges::AllBut(&CRITERIA_OF_SUMIFS),
         run: sums::sumifs,
         volatile: false,
     },
     Function {
         arguments: 0..=0,
         name: "TODAY",
+        ranges: Ranges::None,
         run: dates::today,
         volatile: true,
     },
     Function {
         arguments: 3..=4,
         name: "VLOOKUP",
+        ranges: Ranges::Only(&[1]),
         run: lookups::vlookup,
         volatile: false,
     },
     Function {
         arguments: 1..=1,
         name: "YEAR",
+        ranges: Ranges::None,
         run: dates::year,
         volatile: false,
     },
@@ -268,6 +315,8 @@ pub static FUNCTIONS: &[Function] = &[
 #[derive(Clone, Copy, Debug)]
 #[non_exhaustive]
 pub struct Argument<'tree> {
+    /// Whether the argument allows a range, by its function's [`Function::ranges`].
+    range: bool,
     tree: Option<&'tree Expression>,
 }
 
@@ -290,10 +339,33 @@ pub struct Function {
     pub arguments: RangeInclusive<usize>,
     /// The name, in capitals, as section 18.17.7 writes it.
     pub name: &'static str,
+    /// The arguments that allow a range, from the list of section 18.17.2.4, which says: "For a
+    /// normal (non-array) formula: Implicit intersection (§18.17.2.2) is performed on all
+    /// arguments to functions except for those that allow a range." A function the list does
+    /// not name is [`Ranges::None`].
+    pub ranges: Ranges,
     /// What works a call out.
     pub run: fn(&[Argument<'_>], &mut Context<'_>) -> Result<Operand, Why>,
     /// Whether the function gives a new value each time it is worked out, as `NOW` does.
     pub volatile: bool,
+}
+
+/// Which arguments of a function allow a range (section 18.17.2.4).
+///
+/// Each argument is named by its place in the call, counted from 0. Outside an array formula, an
+/// argument that allows a range is worked out with no implicit intersection: the references its
+/// operators read are read whole, as arrays.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Ranges {
+    /// Every argument.
+    All,
+    /// Every argument but those at these places.
+    AllBut(&'static [usize]),
+    /// No argument.
+    None,
+    /// The arguments at these places.
+    Only(&'static [usize]),
 }
 
 /// Where a value [`Context::each`] gives comes from.
@@ -323,10 +395,11 @@ pub(super) trait Work {
     fn here(&self) -> (usize, CellReference);
     /// The caller's moment.
     fn moment(&self) -> Result<f64, Why>;
-    /// `tree` worked out, a reference kept; a blank for none.
-    fn operand(&mut self, tree: Option<&Expression>) -> Result<Operand, Why>;
-    /// `tree` worked out to one value; a blank for none.
-    fn value(&mut self, tree: Option<&Expression>) -> Result<Value, Why>;
+    /// `tree` worked out, a reference kept; a blank for none. With `range`, the argument allows a
+    /// range and is worked out with no implicit intersection.
+    fn operand(&mut self, tree: Option<&Expression>, range: bool) -> Result<Operand, Why>;
+    /// `tree` worked out to one value; a blank for none. With `range`, as [`Work::operand`].
+    fn value(&mut self, tree: Option<&Expression>, range: bool) -> Result<Value, Why>;
 }
 
 impl<'tree> Argument<'tree> {
@@ -336,9 +409,10 @@ impl<'tree> Argument<'tree> {
         self.tree.is_none()
     }
 
-    /// The argument whose tree is `tree`, `None` for one left empty.
-    pub(super) const fn new(tree: Option<&'tree Expression>) -> Self {
-        Self { tree }
+    /// The argument whose tree is `tree`, `None` for one left empty, allowing a range when
+    /// `range`.
+    pub(super) const fn new(tree: Option<&'tree Expression>, range: bool) -> Self {
+        Self { range, tree }
     }
 
     /// The argument's tree; `None` for one left empty.
@@ -441,11 +515,15 @@ impl<'work> Context<'work> {
     /// `argument` worked out, a reference kept as a reference so that a function can read its
     /// cells or give it back; a blank for an argument left empty.
     ///
+    /// An argument that allows a range ([`Function::ranges`]) takes no implicit intersection:
+    /// outside an array formula too, its operators read references as arrays and work element by
+    /// element.
+    ///
     /// # Errors
     ///
     /// A [`Why`] to pass on.
     pub fn operand(&mut self, argument: &Argument<'_>) -> Result<Operand, Why> {
-        self.work.operand(argument.tree)
+        self.work.operand(argument.tree, argument.range)
     }
 
     /// `argument` worked out, then read as text by [`value::text`].
@@ -467,13 +545,15 @@ impl<'work> Context<'work> {
     /// unspecified." An array gives its first value. officekit's choice for references, the one
     /// that gives the values Excel stores: outside an array formula, the cell [`value::single`]
     /// picks in the formula's row or column; in an array formula, the first cell of the first
-    /// area. References on a span of sheets give `#VALUE!`.
+    /// area. An argument that allows a range ([`Function::ranges`]) takes no implicit
+    /// intersection, as [`Context::operand`] says, and gives the first cell of the first area
+    /// outside an array formula too. References on a span of sheets give `#VALUE!`.
     ///
     /// # Errors
     ///
     /// A [`Why`] to pass on.
     pub fn value(&mut self, argument: &Argument<'_>) -> Result<Value, Why> {
-        self.work.value(argument.tree)
+        self.work.value(argument.tree, argument.range)
     }
 }
 
@@ -485,6 +565,19 @@ impl fmt::Debug for Context<'_> {
             .field("at", &at)
             .field("sheet", &sheet)
             .finish_non_exhaustive()
+    }
+}
+
+impl Ranges {
+    /// Whether the argument at `place`, counted from 0, allows a range.
+    #[must_use = "this only returns the value"]
+    pub fn allows(self, place: usize) -> bool {
+        match self {
+            Self::All => true,
+            Self::AllBut(places) => !places.contains(&place),
+            Self::None => false,
+            Self::Only(places) => places.contains(&place),
+        }
     }
 }
 
@@ -500,6 +593,17 @@ pub(super) fn by_name(one: &str, other: &str) -> Ordering {
     one.bytes()
         .map(|byte| byte.to_ascii_uppercase())
         .cmp(other.bytes().map(|byte| byte.to_ascii_uppercase()))
+}
+
+/// `N` places from `first`, each two past the one before.
+const fn every_second<const N: usize>(first: usize) -> [usize; N] {
+    let mut places = [0; N];
+    let mut index = 0;
+    while index < N {
+        places[index] = first + 2 * index;
+        index += 1;
+    }
+    places
 }
 
 /// The function of `table`, which is sorted by name, named `name` by a binary search without

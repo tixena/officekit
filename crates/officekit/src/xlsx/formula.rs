@@ -52,7 +52,7 @@ pub use book::{
     references, references_at, resolve, resolve_r1c1, structured, union,
 };
 pub use evaluate::{Calculation, Given, Left, Why, evaluate, holds};
-pub use functions::{Argument, Context, FUNCTIONS, Function, Source, function};
+pub use functions::{Argument, Context, FUNCTIONS, Function, Ranges, Source, function};
 pub use parse::{
     Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, StructuredItem,
     parse, parse_defined_name, written,
