@@ -3,6 +3,7 @@
 pub mod color;
 pub mod conditional;
 pub mod format;
+pub mod formula;
 pub mod header_footer;
 pub mod number_format;
 pub mod print;

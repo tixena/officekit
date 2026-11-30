@@ -1,0 +1,34 @@
+//! A workbook's formulas (ECMA-376 Part 1, section 18.17): a formula's text read into a tree, and
+//! the tree written back as text.
+//!
+//! ```
+//! use officekit::xlsx::formula::{Expression, Infix, parse, written};
+//!
+//! let tree = parse("SUM(C3:C4)*2")?;
+//! let range = Expression::Infix {
+//!     left: Box::new(Expression::Reference("C3".to_owned())),
+//!     operator: Infix::Range,
+//!     right: Box::new(Expression::Reference("C4".to_owned())),
+//! };
+//! let sum = Expression::Call {
+//!     arguments: vec![Some(range)],
+//!     name: "SUM".to_owned(),
+//! };
+//! assert_eq!(
+//!     tree,
+//!     Expression::Infix {
+//!         left: Box::new(sum),
+//!         operator: Infix::Multiply,
+//!         right: Box::new(Expression::Number(2.0)),
+//!     }
+//! );
+//! assert_eq!(written(&tree), "SUM(C3:C4)*2");
+//! # Ok::<(), officekit::xlsx::formula::ParseError>(())
+//! ```
+
+mod parse;
+
+pub use parse::{
+    ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, parse,
+    written,
+};
