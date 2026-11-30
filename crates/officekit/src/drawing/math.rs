@@ -5,7 +5,7 @@
 mod tests;
 
 use officekit_markup::Read as _;
-use officekit_markup::drawing::{TextParagraphsContent, TextRunProperties};
+use officekit_markup::drawing::{TextParagraphs, TextParagraphsContent, TextRunProperties};
 use officekit_markup::math::{
     self, ControlPropertiesContent, OfficeMath, OfficeMathParagraph, RunContent,
 };
@@ -41,7 +41,38 @@ pub fn equation(item: &TextParagraphsContent) -> Option<Equation> {
     let TextParagraphsContent::Other(node) = item else {
         return None;
     };
-    let Node::Element(block) = &**node else {
+    block_equation(node)
+}
+
+/// Each equation of the paragraph `paragraph`, in document order.
+///
+/// These are the equations its content items hold and those of kept `mc:AlternateContent` blocks
+/// the reader keeps among the paragraph's unknown children, each at the place its `after` names
+/// among the items.
+#[must_use = "this only returns the value"]
+pub fn equations(paragraph: &TextParagraphs) -> Vec<Equation> {
+    let extras = paragraph
+        .unknown
+        .iter()
+        .flat_map(|unknown| unknown.children.iter())
+        .collect::<Vec<_>>();
+    let mut found = Vec::new();
+    let mut next = 0;
+    for (index, item) in paragraph.content.iter().enumerate() {
+        while let Some(extra) = extras.get(next).filter(|extra| extra.after <= index) {
+            found.extend(block_equation(&extra.node));
+            next += 1;
+        }
+        found.extend(equation(item));
+    }
+    for extra in extras.iter().skip(next) {
+        found.extend(block_equation(&extra.node));
+    }
+    found
+}
+
+fn block_equation(node: &Node) -> Option<Equation> {
+    let Node::Element(block) = node else {
         return None;
     };
     if !is_alternate_content(block) {

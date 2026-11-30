@@ -14,7 +14,7 @@ use officekit_xml::name::{OfficeVersion, QName};
 use officekit_xml::parse::parse;
 use officekit_xml::write::Scope;
 
-use super::{Equation, control_properties, equation, run_properties};
+use super::{Equation, control_properties, equation, equations, run_properties};
 
 const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
@@ -22,6 +22,7 @@ const M: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const P14: &str = "http://schemas.microsoft.com/office/powerpoint/2010/main";
 
+const OPEN: &str = r#"<a:p xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">"#;
 const PARAGRAPH_XML: &str = r#"<a:p xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><a:r><a:t>q</a:t></a:r><mc:AlternateContent><mc:Choice Requires="a14"><a14:m><m:oMathPara><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara></a14:m></mc:Choice><mc:Fallback><a:r><a:t>x</a:t></a:r></mc:Fallback></mc:AlternateContent></a:p>"#;
 
 fn math_text(value: &str) -> Run {
@@ -286,4 +287,89 @@ fn a_paragraph_with_an_equation_is_written_back_as_it_was_read() {
         equation(&read.content[0]),
         Some(Equation::Paragraph(paragraph("x")))
     );
+}
+
+fn block_xml(value: &str) -> String {
+    format!(
+        r#"<mc:AlternateContent><mc:Choice Requires="a14"><a14:m><m:oMathPara><m:oMath><m:r><m:t>{value}</m:t></m:r></m:oMath></m:oMathPara></a14:m></mc:Choice><mc:Fallback><a:r><a:t>{value}</a:t></a:r></mc:Fallback></mc:AlternateContent>"#
+    )
+}
+
+fn run_xml(value: &str) -> String {
+    format!("<a:r><a:t>{value}</a:t></a:r>")
+}
+
+fn paragraph_of(children: &str, mode: MarkupCompatibility) -> TextParagraphs {
+    read_paragraph(&format!("{OPEN}{children}</a:p>"), mode)
+}
+
+fn keep() -> MarkupCompatibility {
+    MarkupCompatibility::Keep
+}
+
+fn process() -> MarkupCompatibility {
+    MarkupCompatibility::Process {
+        target: OfficeVersion::Office2010,
+    }
+}
+
+#[test]
+fn a_paragraph_whose_only_child_is_a_kept_block_gives_one_equation() {
+    let read = paragraph_of(&block_xml("x"), keep());
+    assert_eq!(read.content.len(), 0);
+    assert_eq!(equations(&read), vec![Equation::Paragraph(paragraph("x"))]);
+}
+
+#[test]
+fn a_block_then_a_run_then_a_block_give_two_equations_in_order() {
+    let children = format!("{}{}{}", block_xml("x"), run_xml("q"), block_xml("y"));
+    let read = paragraph_of(&children, keep());
+    assert_eq!(
+        equations(&read),
+        vec![
+            Equation::Paragraph(paragraph("x")),
+            Equation::Paragraph(paragraph("y")),
+        ]
+    );
+}
+
+#[test]
+fn a_run_then_a_block_give_the_equation_of_that_item() {
+    let children = format!("{}{}", run_xml("q"), block_xml("x"));
+    let read = paragraph_of(&children, keep());
+    assert_eq!(equations(&read), vec![Equation::Paragraph(paragraph("x"))]);
+    assert_eq!(equation(&read.content[1]), equations(&read).pop());
+}
+
+#[test]
+fn the_equations_come_in_document_order_around_the_properties_and_the_end_run() {
+    let children = format!(
+        "<a:pPr/>{}{}{}<a:endParaRPr/>",
+        block_xml("x"),
+        run_xml("q"),
+        block_xml("y")
+    );
+    let read = paragraph_of(&children, keep());
+    assert_eq!(
+        equations(&read),
+        vec![
+            Equation::Paragraph(paragraph("x")),
+            Equation::Paragraph(paragraph("y")),
+        ]
+    );
+}
+
+#[test]
+fn a_paragraph_read_with_markup_compatibility_processed_gives_the_equations_of_the_kept_one() {
+    let children = format!("{}{}{}", block_xml("x"), run_xml("q"), block_xml("y"));
+    let processed = equations(&paragraph_of(&children, process()));
+    assert_eq!(processed, equations(&paragraph_of(&children, keep())));
+    assert_eq!(processed.len(), 2);
+}
+
+#[test]
+fn a_paragraph_with_no_equation_gives_none() {
+    let read = paragraph_of(&run_xml("q"), keep());
+    assert_eq!(equations(&read), Vec::new());
+    assert_eq!(equations(&TextParagraphs::default()), Vec::new());
 }
