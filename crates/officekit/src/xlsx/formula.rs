@@ -1,6 +1,9 @@
 //! A workbook's formulas (ECMA-376 Part 1, section 18.17): a formula's text read into a tree, the
 //! tree written back as text, and what its references and names stand for in a [`Book`].
 //!
+//! A formula is worked out on demand by [`evaluate`] or a [`Calculation`], each function a line of
+//! [`FUNCTIONS`].
+//!
 //! ```
 //! use officekit::xlsx::formula::{Expression, Infix, parse, written};
 //!
@@ -27,6 +30,9 @@
 //! ```
 
 mod book;
+pub mod criteria;
+mod evaluate;
+mod functions;
 mod parse;
 mod shared;
 pub mod value;
@@ -35,6 +41,8 @@ pub use book::{
     Book, Code, Defined, Definition, Reference, References, Sheets, intersection, range,
     references, references_at, resolve, structured, union,
 };
+pub use evaluate::{Calculation, Given, Left, Why, evaluate};
+pub use functions::{Argument, Context, FUNCTIONS, Function, Source, function};
 pub use parse::{
     Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, StructuredItem,
     parse, parse_defined_name, written,

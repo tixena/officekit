@@ -1,0 +1,1216 @@
+use alloc::collections::BTreeMap;
+use core::fmt::Write as _;
+use core::sync::atomic::{AtomicUsize, Ordering};
+
+use super::{Calculation, Given, Left, Why, evaluate, evaluate_with};
+use crate::parts::kinds::SpreadsheetKind;
+use crate::parts::part_root::store;
+use crate::parts::{shared_string_table, worksheet};
+use crate::xlsx::Xlsx;
+use crate::xlsx::formula::{
+    Argument, Book, Context, ErrorValue, FUNCTIONS, Function, Operand, Source, Value,
+};
+use crate::xlsx::reference::{CellReference, cell, column_name};
+use officekit_markup::spreadsheet::{
+    CalculationProperties, Cell, CellType, CellTypeMember, CellValue, DefinedName, DefinedNames,
+    FormulaF, FormulaType, FormulaTypeMember, RichTextInline, Row, SharedStringTable,
+    SheetInformation, StringItem, Text, Worksheet,
+};
+use officekit_xml::conformance::ConformanceClass;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::write::WriteOptions;
+
+/// How many times `COUNTED` ran.
+static COUNTED_RUNS: AtomicUsize = AtomicUsize::new(0);
+
+/// The forty function names of the formulas' first groups.
+const FORTY: [&str; 40] = [
+    "AND",
+    "AVERAGE",
+    "CONCATENATE",
+    "COUNT",
+    "COUNTA",
+    "COUNTIF",
+    "COUNTIFS",
+    "DATE",
+    "DAVERAGE",
+    "DAY",
+    "HLOOKUP",
+    "HYPERLINK",
+    "IF",
+    "IFERROR",
+    "INDEX",
+    "INDIRECT",
+    "ISBLANK",
+    "ISNUMBER",
+    "LEFT",
+    "LEN",
+    "LOOKUP",
+    "MATCH",
+    "MAX",
+    "MIN",
+    "MOD",
+    "MONTH",
+    "NOT",
+    "NOW",
+    "OFFSET",
+    "OR",
+    "RIGHT",
+    "ROUND",
+    "ROW",
+    "SUBTOTAL",
+    "SUM",
+    "SUMIF",
+    "SUMIFS",
+    "TODAY",
+    "VLOOKUP",
+    "YEAR",
+];
+
+/// The functions the tests work formulas out with, sorted by name.
+static TABLE: &[Function] = &[
+    Function {
+        arguments: 1..=1,
+        name: "COUNTED",
+        run: counted,
+        volatile: false,
+    },
+    Function {
+        arguments: 0..=0,
+        name: "MOMENT",
+        run: moment,
+        volatile: true,
+    },
+    Function {
+        arguments: 3..=3,
+        name: "PICK",
+        run: pick,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "PLACE",
+        run: place,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "SPAN",
+        run: span,
+        volatile: false,
+    },
+    Function {
+        arguments: 0..=255,
+        name: "TOTAL",
+        run: total,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "WHERE",
+        run: source,
+        volatile: false,
+    },
+];
+
+/// A workbook being built for a test.
+#[derive(Default)]
+struct Built {
+    calculation: Option<CalculationProperties>,
+    names: Vec<DefinedName>,
+    sheets: Vec<(String, Vec<Cell>)>,
+    strings: Vec<String>,
+}
+
+impl Built {
+    /// The workbook with `calcPr` holding `fullPrecision` and `iterate` as given.
+    fn calculating(mut self, full_precision: Option<&str>, iterate: Option<&str>) -> Self {
+        let mut properties = CalculationProperties::default();
+        properties.full_precision = full_precision.map(Box::from);
+        properties.iterate = iterate.map(Box::from);
+        self.calculation = Some(properties);
+        self
+    }
+
+    /// The workbook with the defined name `name` of `formula`, local to the sheet at `local` of
+    /// the list when given, and marked as a function when `function`.
+    fn name(mut self, name: &str, local: Option<&str>, formula: &str, function: bool) -> Self {
+        let mut element = DefinedName::default();
+        element.name = Some(name.into());
+        element.local_sheet_id = local.map(Box::from);
+        element.value = formula.into();
+        element.function = function.then(|| Box::from("1"));
+        self.names.push(element);
+        self
+    }
+
+    /// The workbook with a worksheet named `name` holding `cells`.
+    fn sheet(mut self, name: &str, cells: Vec<Cell>) -> Self {
+        self.sheets.push((name.to_owned(), cells));
+        self
+    }
+
+    /// The workbook with a shared string table of `strings`.
+    fn strings(mut self, strings: &[&str]) -> Self {
+        self.strings = strings.iter().map(|each| (*each).to_owned()).collect();
+        self
+    }
+
+    /// The file.
+    fn xlsx(self) -> Xlsx {
+        let mut xlsx = Xlsx::new(SpreadsheetKind::Workbook).unwrap();
+        let main = xlsx.workbook_part().clone();
+        let mut list = Vec::new();
+        for (index, (sheet_name, cells)) in (1_u32..).zip(self.sheets) {
+            let part = PartName::new(&format!("/xl/worksheets/book{index}.xml")).unwrap();
+            let mut rows: BTreeMap<u32, Vec<Cell>> = BTreeMap::new();
+            for held in cells {
+                let row = held.r.as_deref().and_then(cell).map_or(1, |at| at.row);
+                rows.entry(row).or_default().push(held);
+            }
+            let mut root = Worksheet::default();
+            root.sheet_data.row = rows
+                .into_iter()
+                .map(|(number, held)| {
+                    let mut built = Row::default();
+                    built.r = Some(number.to_string().into());
+                    built.cell = held;
+                    built
+                })
+                .collect();
+            store(
+                xlsx.package_mut(),
+                &part,
+                worksheet::CONTENT_TYPE,
+                &root,
+                ConformanceClass::Transitional,
+                WriteOptions::default(),
+            )
+            .unwrap();
+            let id = xlsx
+                .package_mut()
+                .relate(
+                    Some(&main),
+                    &part,
+                    worksheet::RELATIONSHIP_TYPE.transitional,
+                )
+                .unwrap();
+            let mut information = SheetInformation::default();
+            information.id = Some(id.into());
+            information.name = Some(sheet_name.into());
+            information.sheet_id = Some(index.to_string().into());
+            list.push(information);
+        }
+        if !self.strings.is_empty() {
+            let part = PartName::new("/xl/sharedStrings.xml").unwrap();
+            let mut table = SharedStringTable::default();
+            table.string_item = self
+                .strings
+                .iter()
+                .map(|written| {
+                    let mut text = Text::default();
+                    text.value = written.as_str().into();
+                    let mut item = StringItem::default();
+                    item.text = Some(Box::new(text));
+                    item
+                })
+                .collect();
+            store(
+                xlsx.package_mut(),
+                &part,
+                shared_string_table::CONTENT_TYPE,
+                &table,
+                ConformanceClass::Transitional,
+                WriteOptions::default(),
+            )
+            .unwrap();
+            xlsx.package_mut()
+                .relate(
+                    Some(&main),
+                    &part,
+                    shared_string_table::RELATIONSHIP_TYPE.transitional,
+                )
+                .unwrap();
+        }
+        let mut root = xlsx.workbook().unwrap();
+        root.sheets.sheet_information = list;
+        if !self.names.is_empty() {
+            let mut names = DefinedNames::default();
+            names.defined_name = self.names;
+            root.defined_names = Some(Box::new(names));
+        }
+        root.calculation_properties = self.calculation.map(Box::new);
+        xlsx.set_workbook(&root).unwrap();
+        xlsx
+    }
+}
+
+/// Its argument, counting its runs in [`COUNTED_RUNS`].
+fn counted(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    COUNTED_RUNS.fetch_add(1, Ordering::SeqCst);
+    let [argument] = arguments else {
+        return Ok(Operand::Value(Value::Error(ErrorValue::Value)));
+    };
+    context.operand(argument)
+}
+
+/// The caller's moment.
+fn moment(_arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    Ok(Operand::Value(Value::Number(context.moment()?)))
+}
+
+/// The second argument when the first is true, else the third: only the one taken is worked out.
+fn pick(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    let [condition, chosen, other] = arguments else {
+        return Ok(Operand::Value(Value::Error(ErrorValue::Value)));
+    };
+    match context.logical(condition)? {
+        Ok(true) => context.operand(chosen),
+        Ok(false) => context.operand(other),
+        Err(error) => Ok(Operand::Value(Value::Error(error))),
+    }
+}
+
+/// The row of the formula's cell plus the argument.
+fn place(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    let (_sheet, at) = context.here();
+    let [argument] = arguments else {
+        return Ok(Operand::Value(Value::Error(ErrorValue::Value)));
+    };
+    Ok(Operand::Value(match context.number(argument)? {
+        Ok(added) => Value::Number(f64::from(at.row) + added),
+        Err(error) => Value::Error(error),
+    }))
+}
+
+/// The argument as it is worked out, a reference kept.
+fn span(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    context.operand(&arguments[0])
+}
+
+/// The sum of every number of every argument; the first error is the result.
+fn total(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    let mut sum = 0.0_f64;
+    let mut error = None;
+    for argument in arguments {
+        let operand = context.operand(argument)?;
+        context.each(&operand, |found, _source| match found {
+            Value::Number(number) => sum += number,
+            Value::Error(found_error) => {
+                error.get_or_insert(*found_error);
+            }
+            Value::Blank | Value::Boolean(_) | Value::Text(_) => {}
+        })?;
+    }
+    Ok(Operand::Value(
+        error.map_or(Value::Number(sum), Value::Error),
+    ))
+}
+
+/// Where the first value of the argument comes from: `cell` or `formula`.
+fn source(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    let operand = context.operand(&arguments[0])?;
+    let mut first = None;
+    context.each(&operand, |_found, from| {
+        first.get_or_insert(from);
+    })?;
+    Ok(Operand::Value(Value::Text(
+        match first {
+            Some(Source::Cell) => "cell",
+            Some(Source::Formula) => "formula",
+            None => "none",
+        }
+        .to_owned(),
+    )))
+}
+
+fn at(text: &str) -> CellReference {
+    cell(text).unwrap()
+}
+
+/// A workbook of one sheet, `Sheet1`, holding `cells`.
+fn one_sheet(cells: Vec<Cell>) -> Xlsx {
+    Built::default().sheet("Sheet1", cells).xlsx()
+}
+
+/// The cell at `place` storing `value`, of type `kind` when given.
+fn stored(place: &str, kind: Option<CellTypeMember>, value: Option<&str>) -> Cell {
+    let mut held = Cell::default();
+    held.r = Some(place.into());
+    held.t = kind.map(CellType::Member);
+    held.value = value.map(|text| {
+        let mut stored_value = CellValue::default();
+        stored_value.value = text.into();
+        Box::new(stored_value)
+    });
+    held
+}
+
+/// The number cell at `place` storing `value`.
+fn number(place: &str, value: &str) -> Cell {
+    stored(place, None, Some(value))
+}
+
+/// The cell at `place` holding the formula `f` and storing `value`, a number, when given.
+fn with(place: &str, f: FormulaF, value: Option<&str>) -> Cell {
+    let mut held = stored(place, None, value);
+    held.formula_f = Some(Box::new(f));
+    held
+}
+
+/// A formula of type `kind`, range `range`, group `si` and text `text`.
+fn formula(
+    kind: Option<FormulaTypeMember>,
+    range: Option<&str>,
+    si: Option<&str>,
+    text: &str,
+) -> FormulaF {
+    let mut f = FormulaF::default();
+    f.t = kind.map(FormulaType::Member);
+    f.r#ref = range.map(Box::from);
+    f.si = si.map(Box::from);
+    f.value = text.into();
+    f
+}
+
+/// The cell at `place` holding its own formula `text`, storing `value` when given.
+fn own(place: &str, text: &str, value: Option<&str>) -> Cell {
+    with(place, formula(None, None, None, text), value)
+}
+
+/// The cell at `place` holding the array formula `text` over `range`.
+fn array(place: &str, range: &str, text: &str) -> Cell {
+    with(
+        place,
+        formula(Some(FormulaTypeMember::Array), Some(range), None, text),
+        Some("0"),
+    )
+}
+
+/// `formula` worked out at `place` of the first sheet with the tests' table.
+fn worked(formula: &str, place: &str, book: &Book<'_>) -> Result<Value, Why> {
+    evaluate_with(TABLE, formula, 0, at(place), book, &Given::new())
+}
+
+/// A calculation over `book` with the tests' table and nothing given.
+fn calculation<'book>(book: &'book Book<'_>) -> Calculation<'book> {
+    Calculation::with_table(book, &Given::new(), TABLE)
+}
+
+/// The cells `left` holds, on the first sheet, in order, with their reasons.
+fn left_cells(left: &[Left]) -> Vec<(String, Why)> {
+    left.iter()
+        .map(|each| {
+            let name = column_name(each.cell.column).unwrap();
+            (format!("{name}{}", each.cell.row), each.why.clone())
+        })
+        .collect()
+}
+
+#[test]
+fn a_sum_over_cells_works_out_the_formula_of_a_cell_it_reads() {
+    let xlsx = one_sheet(vec![number("C3", "400"), own("C4", "C3+200", None)]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        evaluate("C3+C4", 0, at("C5"), &book, &Given::new()),
+        Ok(Value::Number(1000.0))
+    );
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("C4")), Ok(Value::Number(600.0)));
+    assert_eq!(work.value(0, at("C3")), Ok(Value::Number(400.0)));
+    assert_eq!(work.left(), []);
+}
+
+#[test]
+fn a_function_the_table_does_not_hold_is_reported_with_its_name() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        evaluate("XIRR(A1:A3,B1:B3)", 0, at("C5"), &book, &Given::new()),
+        Err(Why::UnknownFunction("XIRR".to_owned()))
+    );
+}
+
+#[test]
+fn a_cell_read_by_two_formulas_is_worked_out_once() {
+    let xlsx = one_sheet(vec![
+        own("A1", "COUNTED(1)", None),
+        own("B1", "A1+1", None),
+        own("C1", "A1+2", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    let before = COUNTED_RUNS.load(Ordering::SeqCst);
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(2.0)));
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(3.0)));
+    assert_eq!(work.value(0, at("A1")), Ok(Value::Number(1.0)));
+    assert_eq!(COUNTED_RUNS.load(Ordering::SeqCst) - before, 1);
+}
+
+#[test]
+fn a_column_as_long_as_a_sheet_is_worked_out_from_its_last_cell() {
+    const LAST: u32 = 200_000;
+    let mut cells = vec![number("A1", "1")];
+    cells.push(with(
+        "A2",
+        formula(
+            Some(FormulaTypeMember::Shared),
+            Some(&format!("A2:A{LAST}")),
+            Some("0"),
+            "A1+1",
+        ),
+        None,
+    ));
+    for row in 3..=LAST {
+        cells.push(with(
+            &format!("A{row}"),
+            formula(Some(FormulaTypeMember::Shared), None, Some("0"), ""),
+            None,
+        ));
+    }
+    let xlsx = one_sheet(cells);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(
+        work.value(0, CellReference::new(1, LAST)),
+        Ok(Value::Number(f64::from(LAST)))
+    );
+    assert_eq!(work.value(0, at("A100000")), Ok(Value::Number(100_000.0)));
+    assert_eq!(work.left(), []);
+}
+
+#[test]
+fn two_cells_that_read_each_other_keep_their_stored_values_as_a_cycle() {
+    let xlsx = one_sheet(vec![
+        own("A1", "B1", Some("5")),
+        own("B1", "A1", Some("7")),
+        own("C1", "A1+B1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
+    // Beside the cycle: C1 reads A1 and B1 and is not in it.
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(12.0)));
+    let mut found = left_cells(work.left());
+    found.sort_by(|one, other| one.0.cmp(&other.0));
+    assert_eq!(
+        found,
+        [("A1".to_owned(), Why::Cycle), ("B1".to_owned(), Why::Cycle)]
+    );
+}
+
+#[test]
+fn a_cell_beside_a_cycle_asked_first_reads_the_cycle_s_stored_values() {
+    let xlsx = one_sheet(vec![
+        own("A1", "B1", Some("5")),
+        own("B1", "A1", Some("7")),
+        own("C1", "A1*10", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(50.0)));
+    assert_eq!(work.left().len(), 2);
+    assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+}
+
+#[test]
+fn a_cell_that_reads_itself_is_a_cycle() {
+    let xlsx = one_sheet(vec![own("A1", "A1+1", Some("3")), own("B1", "A1", None)]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(3.0)));
+    assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+    assert_eq!(
+        evaluate("C1+1", 0, at("C1"), &book, &Given::new()),
+        Err(Why::Cycle)
+    );
+}
+
+#[test]
+fn every_cell_that_reaches_itself_is_in_the_cycle() {
+    // A1 reads B1, B1 reads A1 and C1, and C1 reads B1: the three reach each other.
+    let xlsx = one_sheet(vec![
+        own("A1", "B1", Some("1")),
+        own("B1", "A1+C1", Some("2")),
+        own("C1", "B1", Some("3")),
+        own("D1", "C1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("C1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("D1")), Ok(Value::Number(3.0)));
+}
+
+#[test]
+fn a_cycle_through_a_branch_taken_once_a_cell_is_known_is_found() {
+    // A1 reads D1 only when C1 is true; D1 reads A1.
+    let xlsx = one_sheet(vec![
+        own("A1", "B1+PICK(C1,D1,0)", Some("1")),
+        own("B1", "A1", Some("2")),
+        own("C1", "1=1", Some("0")),
+        own("D1", "A1", Some("4")),
+        own("E1", "D1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("D1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Boolean(true)));
+    assert_eq!(work.value(0, at("E1")), Ok(Value::Number(4.0)));
+}
+
+#[test]
+fn the_workbook_s_iterate_setting_is_read_and_a_cycle_is_still_reported() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![own("A1", "B1+1", Some("5")), own("B1", "A1", Some("7"))],
+        )
+        .calculating(None, Some("1"))
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    assert!(book.iterate());
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+}
+
+#[test]
+fn an_unknown_function_anywhere_in_the_tree_leaves_the_whole_formula() {
+    let xlsx = one_sheet(vec![
+        own("A1", "PICK(TRUE,1,nope(2))", Some("4")),
+        own("B1", "A1+1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(
+        work.value(0, at("A1")),
+        Err(Why::UnknownFunction("nope".to_owned()))
+    );
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(5.0)));
+    assert_eq!(
+        left_cells(work.left()),
+        [("A1".to_owned(), Why::UnknownFunction("nope".to_owned()))]
+    );
+}
+
+#[test]
+fn a_function_is_found_without_regard_to_case_and_past_its_prefix() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(worked("total(1,2)", "A1", &book), Ok(Value::Number(3.0)));
+    assert_eq!(
+        worked("ECMA.TOTAL(1,2)", "A1", &book),
+        Ok(Value::Number(3.0))
+    );
+    assert_eq!(worked("iso.Total(4)", "A1", &book), Ok(Value::Number(4.0)));
+}
+
+#[test]
+fn a_call_with_too_few_or_too_many_arguments_is_not_worked_out() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(worked("PICK(TRUE,1)", "A1", &book), Err(Why::UnreadFormula));
+    assert_eq!(worked("1+PLACE()", "A1", &book), Err(Why::UnreadFormula));
+    assert_eq!(worked("PICK(TRUE,1,)", "A1", &book), Ok(Value::Number(1.0)));
+}
+
+#[test]
+fn a_reference_into_another_workbook_is_reported() {
+    let xlsx = one_sheet(vec![number("A1", "1")]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        worked("[Other.xlsx]S!A1", "B1", &book),
+        Err(Why::ExternalWorkbook)
+    );
+    assert_eq!(
+        worked("PICK(TRUE,A1,[1]Sheet1!A1)", "B1", &book),
+        Err(Why::ExternalWorkbook)
+    );
+    assert_eq!(
+        worked("[1]!Rate*2", "B1", &book),
+        Err(Why::ExternalWorkbook)
+    );
+    assert_eq!(
+        worked("TOTAL([1]!Table1[Amount])", "B1", &book),
+        Err(Why::ExternalWorkbook)
+    );
+}
+
+#[test]
+fn a_data_table_s_cell_and_an_unread_formula_keep_their_stored_values() {
+    let mut data_table = formula(Some(FormulaTypeMember::DataTable), Some("A1:A2"), None, "");
+    data_table.r1 = Some("B1".into());
+    let mut assigns = formula(None, None, None, "C1+1");
+    assigns.bx = Some("1".into());
+    let xlsx = one_sheet(vec![
+        with("A1", data_table, Some("11")),
+        number("A2", "12"),
+        own("C1", "1+", Some("13")),
+        with("C2", assigns, Some("14")),
+        with(
+            "C3",
+            formula(Some(FormulaTypeMember::Shared), None, Some("9"), ""),
+            Some("15"),
+        ),
+        own("D1", "A1+A2+C1+C2+C3", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("A1")), Err(Why::DataTable));
+    assert_eq!(work.value(0, at("A2")), Err(Why::DataTable));
+    assert_eq!(work.value(0, at("C1")), Err(Why::UnreadFormula));
+    assert_eq!(work.value(0, at("C2")), Err(Why::UnreadFormula));
+    assert_eq!(work.value(0, at("C3")), Err(Why::UnreadFormula));
+    assert_eq!(work.value(0, at("D1")), Ok(Value::Number(65.0)));
+    assert_eq!(work.left().len(), 5);
+    assert_eq!(worked("1+", "E1", &book), Err(Why::UnreadFormula));
+}
+
+#[test]
+fn a_formula_that_reads_a_left_cell_reads_its_stored_value() {
+    let xlsx = one_sheet(vec![
+        own("A1", "nope()", Some("3")),
+        own("B1", "MOMENT()", Some("4")),
+        own("C1", "A1*B1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(12.0)));
+    assert_eq!(
+        left_cells(work.left()),
+        [
+            ("A1".to_owned(), Why::UnknownFunction("nope".to_owned())),
+            ("B1".to_owned(), Why::NoMoment)
+        ]
+    );
+}
+
+#[test]
+fn the_moment_is_the_one_the_caller_gives() {
+    let xlsx = one_sheet(vec![own("A1", "MOMENT()+1", Some("4"))]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        Calculation::with_table(&book, &Given::new(), TABLE).value(0, at("A1")),
+        Err(Why::NoMoment)
+    );
+    assert_eq!(
+        Calculation::with_table(&book, &Given::new().with_now(45_000.5), TABLE).value(0, at("A1")),
+        Ok(Value::Number(45_001.5))
+    );
+    // A branch not taken does not reach the moment.
+    assert_eq!(
+        worked("PICK(FALSE,MOMENT(),2)", "B1", &book),
+        Ok(Value::Number(2.0))
+    );
+}
+
+#[test]
+fn a_defined_name_is_worked_out_where_it_is_used() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", "2"),
+                number("A2", "3"),
+                own("B1", "Rate*10", None),
+                own("B2", "Nope+1", None),
+                own("B3", "Loop", Some("6")),
+                own("B4", "Back", Some("7")),
+                own("B5", "Here", None),
+                own("B6", "TOTAL(Values)", None),
+                own("B7", "Coded+1", Some("8")),
+            ],
+        )
+        .sheet("Sheet2", vec![number("A1", "20"), number("A2", "30")])
+        .name("Rate", None, "0.5", false)
+        .name("Loop", None, "Loop+1", false)
+        .name("Back", None, "Sheet1!$B$4+1", false)
+        .name("Here", None, "PLACE(0)", false)
+        .name("Values", None, "$A$1:$A$2", false)
+        .name("Coded", None, "1", true)
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(5.0)));
+    assert_eq!(work.value(0, at("B2")), Ok(Value::Error(ErrorValue::Name)));
+    assert_eq!(work.value(0, at("B3")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("B4")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("B5")), Ok(Value::Number(5.0)));
+    assert_eq!(work.value(0, at("B6")), Ok(Value::Number(5.0)));
+    assert_eq!(work.value(0, at("B7")), Err(Why::UnreadFormula));
+    // The name's cells with no sheet are those of the sheet that uses it.
+    assert_eq!(
+        evaluate_with(TABLE, "TOTAL(Values)", 1, at("C1"), &book, &Given::new()),
+        Ok(Value::Number(50.0))
+    );
+}
+
+#[test]
+fn a_sheet_s_own_name_comes_before_the_workbook_s() {
+    let xlsx = Built::default()
+        .sheet("Sheet1", Vec::new())
+        .sheet("Sheet2", Vec::new())
+        .name("Rate", None, "1", false)
+        .name("Rate", Some("1"), "2", false)
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        evaluate_with(TABLE, "Rate", 0, at("A1"), &book, &Given::new()),
+        Ok(Value::Number(1.0))
+    );
+    assert_eq!(
+        evaluate_with(TABLE, "Rate", 1, at("A1"), &book, &Given::new()),
+        Ok(Value::Number(2.0))
+    );
+}
+
+#[test]
+fn names_that_use_each_other_twice_are_worked_out_once_each() {
+    let mut built = Built::default().sheet("Sheet1", Vec::new());
+    for level in 1_u32..30 {
+        built = built.name(
+            &format!("Level_{level}"),
+            None,
+            &format!("Level_{next}+Level_{next}", next = level + 1),
+            false,
+        );
+    }
+    let xlsx = built.name("Level_30", None, "1", false).xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        worked("Level_1", "A1", &book),
+        Ok(Value::Number(536_870_912.0))
+    );
+}
+
+#[test]
+fn names_nested_deeper_than_the_reader_s_bound_are_not_worked_out() {
+    let chain = |length: usize| {
+        let mut built = Built::default().sheet("Sheet1", Vec::new());
+        for level in 1..length {
+            built = built.name(
+                &format!("Level_{level}"),
+                None,
+                &format!("Level_{}", level + 1),
+                false,
+            );
+        }
+        built
+            .name(&format!("Level_{length}"), None, "1", false)
+            .xlsx()
+    };
+    let short = chain(100);
+    let short_book = Book::of(&short).unwrap();
+    assert_eq!(worked("Level_1", "A1", &short_book), Ok(Value::Number(1.0)));
+    let long = chain(300);
+    let long_book = Book::of(&long).unwrap();
+    assert_eq!(worked("Level_1", "A1", &long_book), Err(Why::UnreadFormula));
+}
+
+#[test]
+fn a_formula_as_deep_as_the_reader_allows_is_worked_out() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    let formula = format!("{}1", "-".repeat(255));
+    assert_eq!(worked(&formula, "A1", &book), Ok(Value::Number(-1.0)));
+}
+
+#[test]
+fn another_sheet_s_cell_and_a_span_of_sheets_are_read() {
+    let xlsx = Built::default()
+        .sheet("Sheet1", vec![number("A1", "1")])
+        .sheet("Sheet2", vec![number("A1", "2")])
+        .sheet("My Sheet", vec![number("A1", "4"), own("B1", "A1*2", None)])
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(worked("Sheet2!A1", "C1", &book), Ok(Value::Number(2.0)));
+    assert_eq!(worked("'My Sheet'!B1", "C1", &book), Ok(Value::Number(8.0)));
+    assert_eq!(
+        worked("TOTAL('Sheet1:My Sheet'!A1)", "C1", &book),
+        Ok(Value::Number(7.0))
+    );
+    assert_eq!(
+        worked("Sheet1:Sheet2!A1+1", "C1", &book),
+        Ok(Value::Error(ErrorValue::Value))
+    );
+    assert_eq!(
+        worked("Nope!A1", "C1", &book),
+        Ok(Value::Error(ErrorValue::Reference))
+    );
+}
+
+#[test]
+fn an_array_formula_gives_each_cell_of_its_range_its_element() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("A2", "2"),
+        array("C1", "C1:C2", "A1:A2*10"),
+        number("C2", "0"),
+        array("E1", "E1:E2", "5"),
+        number("E2", "0"),
+        array("G1", "G1:I1", "{1,2}"),
+        number("H1", "0"),
+        number("I1", "0"),
+        array("K1", "K1:L2", "{1,2}"),
+        number("L1", "0"),
+        number("K2", "0"),
+        number("L2", "0"),
+        array("M1", "M1:M3", "{1;2}"),
+        number("M2", "0"),
+        number("M3", "0"),
+        own("N1", "C2+1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    let value = |calculating: &mut Calculation<'_>, place: &str| calculating.value(0, at(place));
+    // Two cells, two values: each its element.
+    assert_eq!(value(&mut work, "C1"), Ok(Value::Number(10.0)));
+    assert_eq!(value(&mut work, "C2"), Ok(Value::Number(20.0)));
+    // Two cells, one value: both take it.
+    assert_eq!(value(&mut work, "E1"), Ok(Value::Number(5.0)));
+    assert_eq!(value(&mut work, "E2"), Ok(Value::Number(5.0)));
+    // Three cells, two values in a row: the third is past the values.
+    assert_eq!(value(&mut work, "G1"), Ok(Value::Number(1.0)));
+    assert_eq!(value(&mut work, "H1"), Ok(Value::Number(2.0)));
+    assert_eq!(
+        value(&mut work, "I1"),
+        Ok(Value::Error(ErrorValue::NotAvailable))
+    );
+    // One row of values over two rows: the second row is a copy of the first.
+    assert_eq!(value(&mut work, "K2"), Ok(Value::Number(1.0)));
+    assert_eq!(value(&mut work, "L2"), Ok(Value::Number(2.0)));
+    // Two rows of one column over three rows: the third row is past them.
+    assert_eq!(value(&mut work, "M2"), Ok(Value::Number(2.0)));
+    assert_eq!(
+        value(&mut work, "M3"),
+        Ok(Value::Error(ErrorValue::NotAvailable))
+    );
+    assert_eq!(value(&mut work, "N1"), Ok(Value::Number(21.0)));
+    assert_eq!(work.left(), []);
+}
+
+#[test]
+fn an_array_formula_reads_blank_cells_up_to_its_range_past_the_sheet_s_cells() {
+    // The sheet holds no cell in column Z, nor below row 3 of column A.
+    let xlsx = one_sheet(vec![
+        number("X1", "1"),
+        number("Y1", "2"),
+        array("A1", "A1:C1", "X1:Z1*2"),
+        number("B1", "0"),
+        number("C1", "0"),
+        number("D1", "5"),
+        array("E1", "E1:E3", "D:D+1"),
+        number("E2", "0"),
+        number("E3", "0"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(4.0)));
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(0.0)));
+    assert_eq!(work.value(0, at("E1")), Ok(Value::Number(6.0)));
+    assert_eq!(work.value(0, at("E3")), Ok(Value::Number(1.0)));
+}
+
+#[test]
+fn a_formula_that_is_no_array_formula_takes_one_value() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("A2", "2"),
+        number("A3", "3"),
+        own("B2", "A1:A3", None),
+        own("B3", "A1:A3*2", None),
+        own("B4", "{1,2,3}*2", None),
+        own("B5", "SPAN(A1:A3)", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B2")), Ok(Value::Number(2.0)));
+    assert_eq!(work.value(0, at("B3")), Ok(Value::Number(6.0)));
+    assert_eq!(work.value(0, at("B4")), Ok(Value::Number(2.0)));
+    assert_eq!(work.value(0, at("B5")), Ok(Value::Error(ErrorValue::Value)));
+    assert_eq!(worked("{1,2,3}", "C1", &book), Ok(Value::Number(1.0)));
+    assert_eq!(worked("A1:A3", "C3", &book), Ok(Value::Number(3.0)));
+}
+
+#[test]
+fn a_function_is_told_a_cell_s_value_from_one_the_formula_wrote() {
+    let xlsx = one_sheet(vec![number("A1", "1")]);
+    let book = Book::of(&xlsx).unwrap();
+    let text = |written: &str| Ok(Value::Text(written.to_owned()));
+    assert_eq!(worked("WHERE(A1)", "B1", &book), text("cell"));
+    assert_eq!(worked("WHERE(1)", "B1", &book), text("formula"));
+    assert_eq!(worked("WHERE({1,2})", "B1", &book), text("formula"));
+    assert_eq!(worked("WHERE(C1:C9)", "B1", &book), text("none"));
+}
+
+#[test]
+fn a_whole_column_reads_the_cells_the_sheet_holds() {
+    let xlsx = one_sheet(vec![
+        number("B1", "1"),
+        number("B5", "2"),
+        own("B9", "B5*2", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(worked("TOTAL(B:B)", "C1", &book), Ok(Value::Number(7.0)));
+}
+
+#[test]
+fn each_stored_value_is_read_by_its_type() {
+    let mut inline = Cell::default();
+    inline.r = Some("A6".into());
+    inline.t = Some(CellType::Member(CellTypeMember::InlineStr));
+    let mut written = Text::default();
+    written.value = "inline".into();
+    let mut rich = RichTextInline::default();
+    rich.text = Some(Box::new(written));
+    inline.rich_text_inline = Some(Box::new(rich));
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", " 1.5 "),
+                stored("A2", Some(CellTypeMember::S), Some("1")),
+                stored("A3", Some(CellTypeMember::Str), Some("own")),
+                stored("A4", Some(CellTypeMember::B), Some("1")),
+                stored("A5", Some(CellTypeMember::E), Some("#DIV/0!")),
+                inline,
+                stored("A7", None, None),
+                number("A8", "abc"),
+            ],
+        )
+        .strings(&["first", "second"])
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    let read = |place: &str| worked(place, "C1", &book);
+    assert_eq!(read("A1"), Ok(Value::Number(1.5)));
+    assert_eq!(read("A2"), Ok(Value::Text("second".to_owned())));
+    assert_eq!(read("A3"), Ok(Value::Text("own".to_owned())));
+    assert_eq!(read("A4"), Ok(Value::Boolean(true)));
+    assert_eq!(read("A5"), Ok(Value::Error(ErrorValue::DivideByZero)));
+    assert_eq!(read("A6"), Ok(Value::Text("inline".to_owned())));
+    assert_eq!(read("A7"), Ok(Value::Blank));
+    assert_eq!(read("A8"), Ok(Value::Blank));
+    assert_eq!(read("A9"), Ok(Value::Blank));
+}
+
+#[test]
+fn a_date_cell_is_its_serial_date_time() {
+    // A Transitional write refuses `t="d"`, so the sheet's part is written as text.
+    let mut xlsx = one_sheet(Vec::new());
+    let mut cells = String::new();
+    for (row, text) in (1_u32..).zip(["2024-01-01T12:00:00", "1900-01-01", "18:00", "no date"]) {
+        write!(
+            cells,
+            "<row r=\"{row}\"><c r=\"A{row}\" t=\"d\"><v>{text}</v></c></row>"
+        )
+        .unwrap();
+    }
+    let part = format!(
+        "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\
+         <sheetData>{cells}</sheetData></worksheet>"
+    );
+    xlsx.package_mut()
+        .set_part_bytes(
+            &PartName::new("/xl/worksheets/book1.xml").unwrap(),
+            worksheet::CONTENT_TYPE,
+            part.as_bytes(),
+        )
+        .unwrap();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(worked("A1", "B1", &book), Ok(Value::Number(45_292.5)));
+    assert_eq!(worked("A2", "B1", &book), Ok(Value::Number(1.0)));
+    assert_eq!(worked("A3", "B1", &book), Ok(Value::Number(0.75)));
+    assert_eq!(worked("A4", "B1", &book), Ok(Value::Blank));
+    assert_eq!(worked("A1+1", "B1", &book), Ok(Value::Number(45_293.5)));
+}
+
+#[test]
+fn a_workbook_that_calculates_with_the_values_shown_leaves_every_formula() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", "10.005"),
+                own("B1", "A1*2", Some("20.02")),
+                own("C1", "B1+1", Some("21.02")),
+            ],
+        )
+        .calculating(Some("0"), None)
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    assert!(!book.full_precision());
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("C1")), Err(Why::PrecisionAsShown));
+    assert_eq!(work.value(0, at("B1")), Err(Why::PrecisionAsShown));
+    assert_eq!(work.value(0, at("A1")), Ok(Value::Number(10.005)));
+    assert_eq!(worked("1+1", "D1", &book), Err(Why::PrecisionAsShown));
+    let full = Built::default()
+        .sheet("Sheet1", Vec::new())
+        .calculating(Some("1"), None)
+        .xlsx();
+    assert!(Book::of(&full).unwrap().full_precision());
+    let absent = one_sheet(Vec::new());
+    let absent_book = Book::of(&absent).unwrap();
+    assert!(absent_book.full_precision());
+    assert!(!absent_book.iterate());
+}
+
+#[test]
+fn a_formula_the_reader_refuses_is_reported() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(worked("(1", "A1", &book), Err(Why::UnreadFormula));
+    assert_eq!(
+        evaluate("SUM(", 0, at("A1"), &book, &Given::new()),
+        Err(Why::UnreadFormula)
+    );
+}
+
+/// The contents of the string literals of the Rust source `source`, its comments and character
+/// literals passed over.
+fn string_literals(source: &str) -> Vec<String> {
+    let characters: Vec<char> = source.chars().collect();
+    let mut found = Vec::new();
+    let mut index = 0;
+    let after = |from: usize, wanted: char| {
+        characters[from..]
+            .iter()
+            .position(|character| *character == wanted)
+            .map_or(characters.len(), |offset| from + offset)
+    };
+    while index < characters.len() {
+        match &characters[index..] {
+            ['/', '/', ..] => index = after(index, '\n'),
+            ['\'', '\\', ..] => index = after(index + 3, '\'') + 1,
+            ['\'', _, '\'', ..] => index += 3,
+            ['r', '#' | '"', ..] if index == 0 || !characters[index - 1].is_alphanumeric() => {
+                let hashes = characters[index + 1..]
+                    .iter()
+                    .take_while(|character| **character == '#')
+                    .count();
+                let open = index + 1 + hashes;
+                if characters.get(open) != Some(&'"') {
+                    index += 1;
+                    continue;
+                }
+                let mut end = open + 1;
+                while end < characters.len()
+                    && !(characters[end] == '"'
+                        && characters[end + 1..]
+                            .iter()
+                            .take(hashes)
+                            .filter(|character| **character == '#')
+                            .count()
+                            == hashes)
+                {
+                    end += 1;
+                }
+                found.push(characters[open + 1..end].iter().collect());
+                index = end + 1 + hashes;
+            }
+            ['"', ..] => {
+                let mut text = String::new();
+                index += 1;
+                while let Some(character) = characters.get(index) {
+                    match character {
+                        '\\' => {
+                            if let Some(escaped) = characters.get(index + 1) {
+                                text.push(*escaped);
+                            }
+                            index += 2;
+                        }
+                        '"' => break,
+                        _ => {
+                            text.push(*character);
+                            index += 1;
+                        }
+                    }
+                }
+                found.push(text);
+                index += 1;
+            }
+            _ => index += 1,
+        }
+    }
+    found
+}
+
+/// Whether `text` names the function `name`: a word of it is the name in capitals, or the name in
+/// any case is right before a `(`.
+fn names_function(text: &str, name: &str) -> bool {
+    let word = |character: char| character.is_alphanumeric() || matches!(character, '_' | '.');
+    let upper = text.to_ascii_uppercase();
+    text.split(|character: char| !word(character))
+        .any(|each| each == name)
+        || upper.match_indices(name).any(|(start, _found)| {
+            let before = upper[..start].chars().next_back();
+            let after = upper[start + name.len()..].chars().next();
+            before.is_none_or(|character| !word(character)) && after == Some('(')
+        })
+}
+
+#[test]
+fn the_evaluator_and_the_reader_name_no_function_in_a_string() {
+    for (file, source) in [
+        ("evaluate.rs", include_str!("../evaluate.rs")),
+        ("parse.rs", include_str!("../parse.rs")),
+    ] {
+        for literal in string_literals(source) {
+            for name in FORTY {
+                assert!(
+                    !names_function(&literal, name),
+                    "{file} names {name} in the string {literal}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_search_for_a_function_s_name_finds_one_in_a_string() {
+    let source = "let a = \"SUM(A1)\"; // \"IF\"\nlet b = '\"'; let c = r#\"x \"if(1)\" y\"#;";
+    let found = string_literals(source);
+    assert_eq!(found, ["SUM(A1)", "x \"if(1)\" y"]);
+    assert!(names_function(&found[0], "SUM"));
+    assert!(names_function(&found[1], "IF"));
+    assert!(!names_function("the value if any", "IF"));
+    assert!(!names_function("ISO.SUM", "SUM"));
+}
+
+#[test]
+fn no_code_of_the_formula_module_reads_a_clock() {
+    for (file, source) in [
+        ("formula.rs", include_str!("../../formula.rs")),
+        ("book.rs", include_str!("../book.rs")),
+        ("criteria.rs", include_str!("../criteria.rs")),
+        ("evaluate.rs", include_str!("../evaluate.rs")),
+        ("functions.rs", include_str!("../functions.rs")),
+        ("parse.rs", include_str!("../parse.rs")),
+        ("shared.rs", include_str!("../shared.rs")),
+        ("value.rs", include_str!("../value.rs")),
+    ] {
+        for clock in ["std::time", "SystemTime", "Instant"] {
+            assert!(!source.contains(clock), "{file} names {clock}");
+        }
+    }
+}
+
+#[test]
+fn the_public_calculation_uses_the_table_of_officekit() {
+    let xlsx = one_sheet(vec![
+        own("A1", "TOTAL(1)", Some("9")),
+        own("A2", "A1+1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    assert!(FUNCTIONS.iter().all(|line| line.name != "TOTAL"));
+    let mut work = Calculation::new(&book, &Given::new());
+    assert_eq!(
+        work.value(0, at("A1")),
+        Err(Why::UnknownFunction("TOTAL".to_owned()))
+    );
+    assert_eq!(work.value(0, at("A2")), Ok(Value::Number(10.0)));
+}

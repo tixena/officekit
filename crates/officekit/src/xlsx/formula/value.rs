@@ -553,7 +553,7 @@ const fn finite(number: f64) -> Value {
 }
 
 /// A character as its lower case when that is one character.
-fn fold(character: char) -> char {
+pub(super) fn fold(character: char) -> char {
     let mut lower = character.to_lowercase();
     match (lower.next(), lower.next()) {
         (Some(single), None) => single,

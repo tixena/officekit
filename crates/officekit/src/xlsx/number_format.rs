@@ -36,8 +36,8 @@ mod parse;
 mod tests;
 mod write;
 
-pub(crate) use date::{DAY, days_from_civil};
-pub use date::{DateSystem, date_time};
+pub(crate) use date::{DAY, cell_date, days_from_civil};
+pub use date::{DateSystem, date_time, serial_date_time};
 pub use general::general;
 
 use decimal::Decimal;

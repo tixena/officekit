@@ -41,6 +41,8 @@ pub(super) type Rows = BTreeMap<u32, BTreeMap<u32, Cell>>;
 /// A view of a workbook as its formulas see it: every sheet's cells by row and column, the
 /// sheets' names, the defined names, the shared strings and the date system.
 ///
+/// It also holds the calculation properties of section 18.2.2 that change a formula's value.
+///
 /// [`Book::of`] builds it once from an [`Xlsx`]. It gives each cell as the typed tree holds it and
 /// works out no value. A sheet is known by its index in the workbook's sheet list, in the list's
 /// order, an entry whose part the package lacks passed over as [`Xlsx::sheets`] does.
@@ -48,6 +50,8 @@ pub(super) type Rows = BTreeMap<u32, BTreeMap<u32, Cell>>;
 #[non_exhaustive]
 pub struct Book<'xlsx> {
     date_system: DateSystem,
+    full_precision: bool,
+    iterate: bool,
     /// The defined names by their name folded to lower case.
     names: BTreeMap<String, Vec<Defined>>,
     sheets: Vec<Sheet>,
@@ -217,6 +221,24 @@ impl<'xlsx> Book<'xlsx> {
         )
     }
 
+    /// Whether the workbook's calculation properties ask for its stored values (section 18.2.2,
+    /// `calcPr/@fullPrecision`): "A value of 1 or true indicates the application uses the stored
+    /// values of the referenced cells when performing calculations. A value of 0 or false
+    /// indicates the application uses the display values of the referenced cells when performing
+    /// calculations." The schema's default is true.
+    #[must_use = "this only returns the value"]
+    pub const fn full_precision(&self) -> bool {
+        self.full_precision
+    }
+
+    /// Whether the workbook's calculation properties ask that a cycle be iterated (section
+    /// 18.2.2, `calcPr/@iterate`): "A value of on, 1, or true indicates the application should
+    /// attempt to calculate circular references." The schema's default is false.
+    #[must_use = "this only returns the value"]
+    pub const fn iterate(&self) -> bool {
+        self.iterate
+    }
+
     /// The defined name `name` as a formula on the sheet at index `sheet` sees it: "A name is an
     /// alias for a constant, a cell reference, or a formula", and "names are not case-sensitive"
     /// (section 18.17.2.5).
@@ -254,7 +276,8 @@ impl<'xlsx> Book<'xlsx> {
     }
 
     /// The view of `xlsx`: each worksheet loaded once and its cells indexed by row and column, the
-    /// sheets' names, the defined names each read once, the shared strings and the date system.
+    /// sheets' names, the defined names each read once, the shared strings, the date system and
+    /// the calculation properties (`calcPr`).
     ///
     /// A chart sheet, a dialog sheet, a macro sheet or a part of another kind is a sheet with no
     /// cell. A cell with no `r` is in "the column with the index that is 1 greater than that of
@@ -274,8 +297,19 @@ impl<'xlsx> Book<'xlsx> {
             .into_iter()
             .map(|entry| Sheet::of(xlsx, entry))
             .collect::<Result<Vec<_>, _>>()?;
+        let calculation = workbook.calculation_properties.as_deref();
+        let flag =
+            |attribute: Option<&str>, absent: bool| attribute.and_then(boolean).unwrap_or(absent);
         Ok(Self {
             date_system: xlsx.date_system()?,
+            full_precision: flag(
+                calculation.and_then(|properties| properties.full_precision.as_deref()),
+                true,
+            ),
+            iterate: flag(
+                calculation.and_then(|properties| properties.iterate.as_deref()),
+                false,
+            ),
             names: defined_names(&workbook, &sheets),
             sheets,
             strings: xlsx.string_table()?,
@@ -847,7 +881,7 @@ const fn lower(kept: (u32, bool), other: (u32, bool)) -> (u32, bool) {
 }
 
 /// What the reference operator `operator` does; `None` for an operator that takes no reference.
-fn operation(operator: Infix) -> Option<Operation> {
+pub(super) fn operation(operator: Infix) -> Option<Operation> {
     match operator {
         Infix::Intersection => Some(intersection),
         Infix::Range => Some(ranged),
@@ -904,7 +938,10 @@ fn placed(worksheet: Worksheet) -> Rows {
 /// it names: officekit takes the sheet of the cell that uses the name, as for a reference with no
 /// prefix (section 18.17.2.3: "By default, a cell reference is understood to refer to one or more
 /// cells in the current worksheet").
-fn prefixed<'text>(text: &'text str, book: &Book<'_>) -> Result<(Sheets, &'text str), ErrorValue> {
+pub(super) fn prefixed<'text>(
+    text: &'text str,
+    book: &Book<'_>,
+) -> Result<(Sheets, &'text str), ErrorValue> {
     if let Some(quoted) = text.strip_prefix('\'') {
         let (name, rest) = unquoted(quoted).ok_or(ErrorValue::Reference)?;
         let a1 = rest.strip_prefix('!').ok_or(ErrorValue::Reference)?;
