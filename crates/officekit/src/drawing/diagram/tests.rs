@@ -1,13 +1,19 @@
-use super::{Kind, Parts, parts, placeholder, stored, text, tree};
+use super::{Kind, placeholder, stored, text, tree};
+#[cfg(feature = "transitional")]
+use super::{Parts, parts};
+#[cfg(feature = "transitional")]
 use crate::parts::{diagram_colors, diagram_data, diagram_layout_definition, diagram_style};
+#[cfg(feature = "transitional")]
+use officekit_markup::diagram::{ColorTransformDefinitions, LayoutDefinition, StyleDefinition};
 use officekit_markup::diagram::{
-    ColorTransformDefinitions, Connection, ConnectionList, ConnectionType, ConnectionTypeMember,
-    DataModel, ExplicitRelationshipsToDiagramParts, LayoutDefinition, ModelIdentifier, Point,
-    PointType, PointTypeMember, PropertySet, StyleDefinition, TextBody,
+    Connection, ConnectionList, ConnectionType, ConnectionTypeMember, DataModel,
+    ExplicitRelationshipsToDiagramParts, ModelIdentifier, Point, PointType, PointTypeMember,
+    PropertySet, TextBody,
 };
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
+#[cfg(feature = "transitional")]
 use officekit_xml::write::WriteOptions;
 
 const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -273,6 +279,7 @@ fn data_of(points: Vec<Point>, connections: Vec<Connection>) -> DataModel {
     data
 }
 
+#[cfg(feature = "transitional")]
 fn all_ids() -> ExplicitRelationshipsToDiagramParts {
     let mut ids = ExplicitRelationshipsToDiagramParts::default();
     ids.cs = Some("rId5".into());
@@ -282,6 +289,7 @@ fn all_ids() -> ExplicitRelationshipsToDiagramParts {
     ids
 }
 
+#[cfg(feature = "transitional")]
 fn with_four_parts(with_colors: bool) -> (Package, PartName) {
     let mut package = Package::new();
     let holder = set(&mut package, "/ppt/slides/slide1.xml", "<root/>");
@@ -346,10 +354,12 @@ fn with_four_parts(with_colors: bool) -> (Package, PartName) {
     (package, holder)
 }
 
+#[cfg(feature = "transitional")]
 fn four(package: &Package, holder: &PartName) -> Parts {
     parts(package, holder, &all_ids(), OpenOptions::default()).unwrap()
 }
 
+#[cfg(feature = "transitional")]
 #[test]
 fn the_four_parts_load_each_with_its_name() {
     let (package, slide) = with_four_parts(true);
@@ -367,6 +377,7 @@ fn the_four_parts_load_each_with_its_name() {
     );
 }
 
+#[cfg(feature = "transitional")]
 #[test]
 fn a_missing_colours_relationship_leaves_only_colours_none() {
     let (package, slide) = with_four_parts(false);
@@ -378,6 +389,7 @@ fn a_missing_colours_relationship_leaves_only_colours_none() {
     assert!(found.style.is_some());
 }
 
+#[cfg(feature = "transitional")]
 #[test]
 fn an_id_that_names_nothing_or_no_id_leaves_the_part_none() {
     let (package, slide) = with_four_parts(true);
@@ -391,6 +403,7 @@ fn an_id_that_names_nothing_or_no_id_leaves_the_part_none() {
     assert!(found.colors.is_some());
 }
 
+#[cfg(feature = "transitional")]
 #[test]
 fn a_part_that_cannot_be_read_is_an_error() {
     let (mut package, slide) = with_four_parts(true);
