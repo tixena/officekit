@@ -35,13 +35,13 @@ use crate::xlsx::sheets::{SheetEntry, SheetKind};
 use alloc::collections::BTreeMap;
 use officekit_markup::chart::{
     self as chart_nodes, Area3DChart, AreaChartSeries, AreaCharts, AxisDataSourceContent, AxisID,
-    Bar3DChart, BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, ChartSpace,
-    DoughnutCharts, FormatCode, Index, Line3DChart, LineChartSeries, LineCharts,
-    MultiLevelStringReference, NumberDataSourceContent, NumberReference, NumericPoint, Order,
-    Pie3DChart, PieChartSeries, PieCharts, PieOfPieCharts, PlotAreaChartContent, PointCount,
-    RadarChartSeries, RadarCharts, ScatterChartSeries, ScatterCharts, SeriesText,
-    SeriesTextContent, StockCharts, StringPoint, StringReference, Surface3DChart,
-    SurfaceChartSeries, SurfaceCharts,
+    Bar3DChart, BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, BuiltInUnitMember,
+    ChartSpace, DisplayUnits, DisplayUnitsContent, DoughnutCharts, FormatCode, Index, Line3DChart,
+    LineChartSeries, LineCharts, MultiLevelStringReference, NumberDataSourceContent,
+    NumberReference, NumericPoint, Order, Pie3DChart, PieChartSeries, PieCharts, PieOfPieCharts,
+    PlotAreaChartContent, PointCount, RadarChartSeries, RadarCharts, ScatterChartSeries,
+    ScatterCharts, SeriesText, SeriesTextContent, StockCharts, StringPoint, StringReference,
+    Surface3DChart, SurfaceChartSeries, SurfaceCharts,
 };
 use officekit_markup::drawing::{AnyElementContent, GraphicObjectData, ThemeOverride};
 use officekit_markup::office_drawing_2014_chartex::{
@@ -1022,6 +1022,47 @@ pub fn date_system(space: &ChartSpace) -> DateSystem {
         DateSystem::V1904
     } else {
         DateSystem::V1900Transitional
+    }
+}
+
+/// The number the display units `units` divide an axis's values by; `None` for a unit that is
+/// no value, or a custom value that is not positive.
+///
+/// A built-in unit gives its power of ten, a custom unit its positive value.
+///
+/// ECMA-376 Part 1, section 21.2.3.6 gives each built-in member as "Specifies the values on the
+/// chart shall be divided by" a number: `hundreds` by 100, `thousands` by 1,000, `tenThousands`
+/// by 10,000, `hundredThousands` by 100,000, `millions` by 1,000,000, `tenMillions` by
+/// 10,000,000, `hundredMillions` by 100,000,000, `billions` by 1,000,000,000 and `trillions` by
+/// 1,000,000,000,000. Each member has its number there. Section 21.2.2.36 says only that
+/// `c:custUnit` "specifies a custom value for the display unit", an `xsd:double`; a custom value
+/// that is zero, negative or not finite divides nothing, so it gives `None`.
+#[must_use = "this only returns the value"]
+pub fn display_divisor(units: &DisplayUnits) -> Option<f64> {
+    match &*units.content {
+        DisplayUnitsContent::BuiltInDisplayUnitValue(unit) => {
+            let member = unit.val.as_ref()?.value().ok()?;
+            Some(match member {
+                BuiltInUnitMember::Hundreds => 1e2,
+                BuiltInUnitMember::Thousands => 1e3,
+                BuiltInUnitMember::TenThousands => 1e4,
+                BuiltInUnitMember::HundredThousands => 1e5,
+                BuiltInUnitMember::Millions => 1e6,
+                BuiltInUnitMember::TenMillions => 1e7,
+                BuiltInUnitMember::HundredMillions => 1e8,
+                BuiltInUnitMember::Billions => 1e9,
+                BuiltInUnitMember::Trillions => 1e12,
+                _ => return None,
+            })
+        }
+        DisplayUnitsContent::CustomDisplayUnit(unit) => unit
+            .val
+            .as_deref()?
+            .trim()
+            .parse::<f64>()
+            .ok()
+            .filter(|value| value.is_finite() && value.total_cmp(&0.0_f64).is_gt()),
+        DisplayUnitsContent::Other(_) | _ => None,
     }
 }
 

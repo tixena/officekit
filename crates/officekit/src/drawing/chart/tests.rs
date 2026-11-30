@@ -1,7 +1,7 @@
 use super::{
     Chart, ExtendedSeries, Kind, Label, LabelKind, Labels, Layout, Number, NumberKind, Numbers,
-    POINT_LIMIT, Series, SeriesNode, Source, Text, date_system, extended, groups, parts, reference,
-    regions, sheet_chart,
+    POINT_LIMIT, Series, SeriesNode, Source, Text, date_system, display_divisor, extended, groups,
+    parts, reference, regions, sheet_chart,
 };
 use crate::parts::drawings;
 use crate::parts::kinds::SpreadsheetKind;
@@ -11,14 +11,16 @@ use crate::xlsx::sheets::{SheetEntry, SheetKind};
 use officekit_markup::Read as _;
 use officekit_markup::chart::{
     Area3DChart, AreaChartSeries, AreaCharts, AxisDataSourceContent, AxisID, Bar3DChart,
-    BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, BubbleSize, CategoryAxisDataCat,
-    ChartSpace, Date1904, DoughnutCharts, FormatCode, Index, Level, Line3DChart, LineChartSeries,
-    LineCharts, MultiLevelStringCache, MultiLevelStringReference, NumberCache,
-    NumberDataSourceContent, NumberLiteral, NumberReference, NumericPoint, NumericValue, Order,
-    Pie3DChart, PieChartSeries, PieCharts, PieOfPieCharts, PlotAreaChartContent, PointCount,
-    RadarChartSeries, RadarCharts, ScatterChartSeries, ScatterCharts, SeriesText,
-    SeriesTextContent, StockCharts, StringCache, StringLiteral, StringPoint, StringReference,
-    Surface3DChart, SurfaceChartSeries, SurfaceCharts, Values, XValues, YValues,
+    BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, BubbleSize,
+    BuiltInDisplayUnitValue, BuiltInUnitMember, CategoryAxisDataCat, ChartSpace, CustomDisplayUnit,
+    Date1904, DisplayUnits, DisplayUnitsContent, DoughnutCharts, FormatCode, Index, Level,
+    Line3DChart, LineChartSeries, LineCharts, MultiLevelStringCache, MultiLevelStringReference,
+    NumberCache, NumberDataSourceContent, NumberLiteral, NumberReference, NumericPoint,
+    NumericValue, Order, Pie3DChart, PieChartSeries, PieCharts, PieOfPieCharts,
+    PlotAreaChartContent, PointCount, RadarChartSeries, RadarCharts, ScatterChartSeries,
+    ScatterCharts, SeriesText, SeriesTextContent, StockCharts, StringCache, StringLiteral,
+    StringPoint, StringReference, Surface3DChart, SurfaceChartSeries, SurfaceCharts, Values,
+    XValues, YValues,
 };
 use officekit_markup::drawing::{Coordinate, PositiveCoordinate};
 use officekit_markup::office_drawing_2014_chartex::{
@@ -1069,6 +1071,63 @@ fn date1904_on_gives_the_1904_system() {
     assert_eq!(date_system(&space), DateSystem::V1904);
     space.date1904 = Some(Box::new(with_val!(Date1904, "false")));
     assert_eq!(date_system(&space), DateSystem::V1900Transitional);
+}
+
+fn built_in_units(member: BuiltInUnitMember) -> DisplayUnits {
+    let mut unit = BuiltInDisplayUnitValue::default();
+    unit.val = Some(member.into());
+    let mut units = DisplayUnits::default();
+    *units.content = DisplayUnitsContent::BuiltInDisplayUnitValue(Box::new(unit));
+    units
+}
+
+fn custom_units(val: Option<&str>) -> DisplayUnits {
+    let mut unit = CustomDisplayUnit::default();
+    unit.val = val.map(Into::into);
+    let mut units = DisplayUnits::default();
+    *units.content = DisplayUnitsContent::CustomDisplayUnit(Box::new(unit));
+    units
+}
+
+#[test]
+fn display_divisor_of_each_built_in_member() {
+    let expected = [
+        (BuiltInUnitMember::Hundreds, 100.0_f64),
+        (BuiltInUnitMember::Thousands, 1_000.0_f64),
+        (BuiltInUnitMember::TenThousands, 10_000.0_f64),
+        (BuiltInUnitMember::HundredThousands, 100_000.0_f64),
+        (BuiltInUnitMember::Millions, 1_000_000.0_f64),
+        (BuiltInUnitMember::TenMillions, 10_000_000.0_f64),
+        (BuiltInUnitMember::HundredMillions, 100_000_000.0_f64),
+        (BuiltInUnitMember::Billions, 1_000_000_000.0_f64),
+        (BuiltInUnitMember::Trillions, 1_000_000_000_000.0_f64),
+    ];
+    for (member, divisor) in expected {
+        assert_eq!(display_divisor(&built_in_units(member)), Some(divisor));
+    }
+}
+
+#[test]
+fn display_divisor_of_a_custom_unit() {
+    assert_eq!(display_divisor(&custom_units(Some("250"))), Some(250.0_f64));
+    assert_eq!(display_divisor(&custom_units(Some("0"))), None);
+    assert_eq!(display_divisor(&custom_units(Some("-5"))), None);
+    assert_eq!(display_divisor(&custom_units(Some("INF"))), None);
+    assert_eq!(display_divisor(&custom_units(Some("NaN"))), None);
+    assert_eq!(display_divisor(&custom_units(Some("many"))), None);
+    assert_eq!(display_divisor(&custom_units(None)), None);
+}
+
+#[test]
+fn display_divisor_of_a_unit_that_is_no_value() {
+    let mut unit = BuiltInDisplayUnitValue::default();
+    assert_eq!(display_divisor(&DisplayUnits::default()), None);
+    unit.val = Some("googols".to_owned().into());
+    let mut units = DisplayUnits::default();
+    *units.content = DisplayUnitsContent::BuiltInDisplayUnitValue(Box::new(unit));
+    assert_eq!(display_divisor(&units), None);
+    *units.content = DisplayUnitsContent::Other(Box::new(Node::Text("x".to_owned())));
+    assert_eq!(display_divisor(&units), None);
 }
 
 fn chartex_formula(text: &str) -> chartex::F {
