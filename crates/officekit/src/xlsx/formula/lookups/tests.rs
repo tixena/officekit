@@ -18,6 +18,302 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::write::WriteOptions;
 
+/// The approximate searches of two test sheets that Excel recalculated, one over arrays and one
+/// over the tables in B5:E9 and B11:F14: a formula with `{}` for the value looked for, the
+/// values looked for and the values Excel stored, as formulas, Z1 an empty cell.
+const PROBES: [(&str, &str, &str); 62] = [
+    (
+        "HLOOKUP({},{-1.1,2.1,3.1,4.1;5,6,7,8},2,-2)",
+        "-1.1 2.1 3 4 4.1 Z1 \"b\" TRUE",
+        "5 6 6 7 8 5 #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},{-1.1,2.1,3.1,4.1})",
+        "-2 2 3 4 4.1 20 \"b\" TRUE",
+        "#N/A -1.1 2.1 3.1 4.1 4.1 #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},{-1.1,2.1,3.1,4.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{\"a\",2.1,\"b\",4.1})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A 2.1 2.1 4.1 #N/A \"b\" #N/A",
+    ),
+    (
+        "LOOKUP({},{\"a\",2.1,\"b\",4.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{FALSE,2.1,TRUE,4.1})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A 2.1 2.1 4.1 #N/A #N/A TRUE",
+    ),
+    (
+        "LOOKUP({},{FALSE,2.1,TRUE,4.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{4.1,2.1,3.1,1.1})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A 2.1 1.1 1.1 #N/A #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},{4.1,2.1,3.1,1.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{\"b\",4.1,\"a\",1.1})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A #N/A #N/A 4.1 #N/A \"a\" #N/A",
+    ),
+    (
+        "LOOKUP({},{\"b\",4.1,\"a\",1.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{\"\",4.1,\"a\",1.1})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A #N/A #N/A 4.1 #N/A \"a\" #N/A",
+    ),
+    (
+        "LOOKUP({},{\"\",4.1,\"a\",1.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{TRUE,4.1,FALSE,1.1})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A #N/A #N/A 4.1 #N/A #N/A FALSE",
+    ),
+    (
+        "LOOKUP({},{TRUE,4.1,FALSE,1.1},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"R\"",
+    ),
+    (
+        "LOOKUP({},{TRUE,4.1,FALSE,\"b\"})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A #N/A #N/A 4.1 #N/A \"b\" FALSE",
+    ),
+    (
+        "LOOKUP({},{TRUE,4.1,FALSE,\"b\"},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "\"ML\"",
+    ),
+    (
+        "LOOKUP({},{TRUE,FALSE,\"a\",\"b\"})",
+        "-2 2 3 4 4.1 Z1 \"b\" TRUE",
+        "#N/A #N/A #N/A #N/A #N/A #N/A \"b\" FALSE",
+    ),
+    (
+        "LOOKUP({},{TRUE,FALSE,\"a\",\"b\"},{\"L\",\"ML\",\"MR\",\"R\"})",
+        "20",
+        "#N/A",
+    ),
+    (
+        "MATCH({},{-1.1,2.1,3.1,4.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A 1 2 3 4 1 #N/A #N/A",
+    ),
+    (
+        "MATCH({},{\"a\",2.1,\"c bau c\",4.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A 2 2 4 #N/A #N/A #N/A",
+    ),
+    (
+        "MATCH({},{FALSE,2.1,TRUE,4.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A 2 2 4 #N/A #N/A 3",
+    ),
+    (
+        "MATCH({},{4.1,3.1,2.1,1.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A 4 4 #N/A #N/A #N/A",
+    ),
+    (
+        "MATCH({},{\"c bau c\",4.1,\"a\",1.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A #N/A 2 #N/A #N/A #N/A",
+    ),
+    (
+        "MATCH({},{\"\",4.1,\"a\",1.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A #N/A 2 #N/A 1 #N/A",
+    ),
+    (
+        "MATCH({},{TRUE,4.1,FALSE,1.1})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A #N/A 2 #N/A #N/A 3",
+    ),
+    (
+        "MATCH({},{TRUE,4.1,FALSE,\"c bau c\"})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A #N/A 2 #N/A #N/A 3",
+    ),
+    (
+        "MATCH({},{TRUE,FALSE,\"a\",\"c bau c\"})",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A #N/A #N/A #N/A #N/A 2",
+    ),
+    (
+        "MATCH({},{-1.1,2.1,3.1,4.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 #N/A #N/A #N/A #N/A #N/A #N/A #N/A",
+    ),
+    (
+        "MATCH({},{\"a\",2.1,\"c bau c\",4.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 4 #N/A #N/A #N/A 4 3 #N/A",
+    ),
+    (
+        "MATCH({},{FALSE,2.1,TRUE,4.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 4 #N/A #N/A #N/A 4 #N/A #N/A",
+    ),
+    (
+        "MATCH({},{4.1,3.1,2.1,1.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 4 2 1 1 4 #N/A #N/A",
+    ),
+    (
+        "MATCH({},{\"c bau c\",4.1,\"a\",1.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 4 2 2 2 4 3 #N/A",
+    ),
+    (
+        "MATCH({},{\"\",4.1,\"a\",1.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 4 2 2 2 4 #N/A #N/A",
+    ),
+    (
+        "MATCH({},{TRUE,4.1,FALSE,1.1},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "4 4 2 2 2 4 #N/A 1",
+    ),
+    (
+        "MATCH({},{TRUE,4.1,FALSE,\"c bau c\"},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "2 2 2 2 2 2 4 1",
+    ),
+    (
+        "MATCH({},{TRUE,FALSE,\"a\",\"c bau c\"},-1)",
+        "-2 1.1 3 4 4.1 Z1 \"*b?u*\" TRUE",
+        "#N/A #N/A #N/A #N/A #N/A #N/A 4 1",
+    ),
+    (
+        "VLOOKUP({},{-1.1,5;2.1,6;3.1,7;4.1,8},2,-2)",
+        "-1.1 2.1 3 4 4.1 Z1 \"b\" TRUE",
+        "5 6 6 7 8 5 #N/A #N/A",
+    ),
+    (
+        "HLOOKUP({},$B$11:$F$14,2)",
+        "-1 0.5 2 3 4.5 Z1",
+        "#N/A \"a\" \"i\" \"o\" \"u\" \"a\"",
+    ),
+    ("HLOOKUP({},$B$12:$F$14,1)", "\"plugh\" TRUE", "\"o\" #N/A"),
+    (
+        "HLOOKUP({},$B$11:$F$14,3)",
+        "-1 0.5 2 3 4.5 Z1",
+        "#N/A Z1 TRUE #VALUE! #N/A Z1",
+    ),
+    (
+        "HLOOKUP({},$B$12:$F$14,2)",
+        "\"plugh\" TRUE",
+        "#VALUE! #N/A",
+    ),
+    (
+        "HLOOKUP({},$B$11:$F$14,4)",
+        "-1 0.5 2 3 4.5 Z1",
+        "#N/A #DIV/0! #NULL! #NUM! #REF! #DIV/0!",
+    ),
+    ("HLOOKUP({},$B$12:$F$14,3)", "\"plugh\" TRUE", "#NUM! #N/A"),
+    (
+        "LOOKUP({},$B$11:$F$12)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A \"a\" \"i\" \"o\" \"u\" \"a\" #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$11:$F$13)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A Z1 TRUE #VALUE! #N/A Z1 #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$11:$F$14)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A #DIV/0! #NULL! #NUM! #REF! #DIV/0! #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$5:$C$9)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A \"a\" \"i\" \"o\" \"u\" \"a\" #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$5:$D$9)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A Z1 TRUE #VALUE! #N/A Z1 #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$5:$E$9)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A #DIV/0! #NULL! #NUM! #REF! #DIV/0! #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$5:$C$9,$C$5:$C$9)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A \"a\" \"i\" \"o\" \"u\" \"a\" #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$5:$C$9,$D$5:$D$9)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A Z1 TRUE #VALUE! #N/A Z1 #N/A #N/A",
+    ),
+    (
+        "LOOKUP({},$B$5:$C$9,$E$5:$E$9)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\"",
+        "#N/A #DIV/0! #NULL! #NUM! #REF! #DIV/0! #N/A",
+    ),
+    (
+        "MATCH({},$B$5:$B$9,-1)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "5 #N/A #N/A #N/A #N/A 1 #N/A #N/A",
+    ),
+    (
+        "MATCH({},$C$5:$C$9,-1)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A #N/A #N/A #N/A #N/A #N/A #N/A #N/A",
+    ),
+    (
+        "MATCH({},$E$5:$E$9,-1)",
+        "-1 0.5 2 3 4.5 Z1 \"plugh\" TRUE",
+        "#N/A #N/A #N/A #N/A #N/A #N/A #N/A #N/A",
+    ),
+    (
+        "VLOOKUP({},$B$5:$E$9,2)",
+        "-1 0.5 2 3 4.5 Z1",
+        "#N/A \"a\" \"i\" \"o\" \"u\" \"a\"",
+    ),
+    ("VLOOKUP({},$C$5:$E$9,1)", "\"plugh\" TRUE", "\"o\" #N/A"),
+    (
+        "VLOOKUP({},$B$5:$E$9,3)",
+        "-1 0.5 2 3 4.5 Z1",
+        "#N/A Z1 TRUE #VALUE! #N/A Z1",
+    ),
+    ("VLOOKUP({},$C$5:$E$9,2)", "\"plugh\" TRUE", "#VALUE! #N/A"),
+    (
+        "VLOOKUP({},$B$5:$E$9,4)",
+        "-1 0.5 2 3 4.5 Z1",
+        "#N/A #DIV/0! #NULL! #NUM! #REF! #DIV/0!",
+    ),
+    ("VLOOKUP({},$C$5:$E$9,3)", "\"plugh\" TRUE", "#NUM! #N/A"),
+];
+
 /// A workbook of the worksheets `sheets`, each a name and its cells, and the defined names
 /// `names` of the whole workbook, each a name and its formula.
 fn workbook(sheets: Vec<(&str, Vec<Cell>)>, names: &[(&str, &str)]) -> Xlsx {
@@ -120,6 +416,11 @@ fn logical(place: &str, value: bool) -> Cell {
         Some(CellTypeMember::B),
         if value { "1" } else { "0" },
     )
+}
+
+/// The error cell at `place` storing `value`.
+fn error(place: &str, value: &str) -> Cell {
+    stored(place, Some(CellTypeMember::E), value)
 }
 
 /// The cell at `place` holding the formula `formula_text`, of type `kind` over `range` when given.
@@ -521,6 +822,41 @@ fn index_outside_the_bounds_is_ref() {
 }
 
 #[test]
+fn index_keeps_the_section_s_ref_for_a_negative_index_and_row_for_one_index_into_a_table() {
+    // A1:E5 hold ten times the row plus the column: A1 is 11, C2 is 23.
+    let mut cells = Vec::new();
+    for row in 1_u32..=5 {
+        for (column, letter) in (1_u32..).zip(["A", "B", "C", "D", "E"]) {
+            cells.push(number(
+                &format!("{letter}{row}"),
+                &(row * 10 + column).to_string(),
+            ));
+        }
+    }
+    let xlsx = one_sheet(cells);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |formula_text: &str, place: &str| worked(formula_text, place, &book);
+    for negative in [
+        "INDEX(A1:E5,-1,-1)",
+        "INDEX(A1:E5,-1,1)",
+        "INDEX(A1:E5,1,-1)",
+    ] {
+        assert_eq!(
+            found(negative, "G1"),
+            Ok(failed(ErrorValue::Reference)),
+            "{negative}"
+        );
+    }
+    // One index into A1:C2 is its row 2 whole, A2:C2, read by implicit intersection.
+    assert_eq!(found("INDEX(A1:C2,2)", "E7"), Ok(failed(ErrorValue::Value)));
+    assert_eq!(found("INDEX(A1:C2,2)", "B7"), Ok(numeric(22.0)));
+    assert_eq!(
+        found("SUM(INDEX(A1:C2,2))", "E7"),
+        Ok(numeric(21.0 + 22.0 + 23.0))
+    );
+}
+
+#[test]
 fn a_range_ending_in_index_is_a_reference_of_three_rows() {
     let xlsx = one_sheet(vec![
         number("A1", "10"),
@@ -567,16 +903,31 @@ fn offset_moves_and_sizes_a_reference_as_the_section_s_examples_show() {
     );
     assert_eq!(found("OFFSET(B1,1,0)"), Ok(numeric(2.0)));
     assert_eq!(found("INDEX(OFFSET(B1,1,0,2),2)"), Ok(numeric(3.0)));
-    // A number written empty is 0: no move, and no width.
+    // Rows written empty are 0, no move; a width written empty is the reference's own: B2:B3.
     assert_eq!(found("ROW(OFFSET(B3,,1))"), Ok(numeric(3.0)));
-    assert_eq!(
-        found("INDEX(OFFSET(B1,1,0,2,),2)"),
-        Ok(failed(ErrorValue::Reference))
-    );
+    assert_eq!(found("INDEX(OFFSET(B1,1,0,2,),2)"), Ok(numeric(3.0)));
     assert_eq!(found("OFFSET(B1,1.9,0.5)"), Ok(numeric(2.0)));
     // A negative height counts up from the moved cell: B1:B3.
     assert_eq!(found("ROW(OFFSET(B3,0,0,-3))"), Ok(numeric(1.0)));
     assert_eq!(found("INDEX(OFFSET(B3,0,0,-3),2)"), Ok(numeric(2.0)));
+}
+
+#[test]
+fn offset_reads_a_height_or_a_width_written_empty_as_the_reference_s_own() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("B1", "2"),
+        number("A2", "3"),
+        number("B2", "4"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |formula_text: &str| worked(formula_text, "D1", &book);
+    // A height of 1 and the width of A1:B2: A1:B1.
+    assert_eq!(found("SUM(OFFSET(A1:B2,0,0,1,))"), Ok(numeric(1.0 + 2.0)));
+    assert_eq!(
+        found("SUM(OFFSET(A1:B2,0,0,,))"),
+        Ok(numeric(1.0 + 2.0 + 3.0 + 4.0))
+    );
 }
 
 #[test]
@@ -1056,10 +1407,8 @@ fn a_search_compares_a_value_with_those_of_its_kind_in_the_section_s_ascending_o
         found("VLOOKUP(-3,A1:B7,2)"),
         Ok(failed(ErrorValue::NotAvailable))
     );
-    assert_eq!(
-        found("VLOOKUP(E1,A1:B7,2,FALSE)"),
-        Ok(failed(ErrorValue::NotAvailable))
-    );
+    // E1 is empty, the number 0, which A2 holds.
+    assert_eq!(found("VLOOKUP(E1,A1:B7,2,FALSE)"), Ok(numeric(2.0)));
 }
 
 #[test]
@@ -1078,6 +1427,108 @@ fn a_column_out_of_order_gives_what_the_binary_search_gives() {
         Ok(written("c"))
     );
     assert_eq!(found(&format!("VLOOKUP(5,{table},2)")), Ok(written("a")));
+}
+
+#[test]
+fn an_approximate_search_over_mixed_kinds_and_an_empty_value_looked_for_give_excel_s_values() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    let found = |formula_text: &str| worked(formula_text, "A1", &book);
+    assert_eq!(
+        found("LOOKUP(2,{\"b\",4.1,\"a\",1.1})"),
+        Ok(failed(ErrorValue::NotAvailable))
+    );
+    assert_eq!(
+        found("MATCH(3,{\"c bau c\",4.1,\"a\",1.1})"),
+        Ok(failed(ErrorValue::NotAvailable))
+    );
+    // C1 is empty, the number 0.
+    assert_eq!(found("MATCH(C1,{-1.1,2.1,3.1,4.1})"), Ok(numeric(1.0)));
+    assert_eq!(
+        found("HLOOKUP(C1,{-1.1,2.1,3.1,4.1;5,6,7,8},2,-2)"),
+        Ok(numeric(5.0))
+    );
+}
+
+#[test]
+fn an_exact_search_reads_an_empty_value_looked_for_as_0_and_not_as_an_empty_cell() {
+    // Q:R as a rate table whose last key is 0, its rate empty; T:U with empty cells and no 0.
+    let xlsx = one_sheet(vec![
+        number("Q1", "17"),
+        text("Q2", "Unique Rates Code"),
+        text("Q3", "URC001"),
+        text("R3", "first rate"),
+        text("Q4", "URC002"),
+        text("R4", "second rate"),
+        number("Q5", "0"),
+        text("T1", "Mapping"),
+        text("T2", "Account Code"),
+        number("T5", "20000"),
+        text("U5", "first account"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    // H6 is empty.
+    let found = |formula_text: &str| worked(formula_text, "M3", &book);
+    // The value of R5, an empty cell, which the formula's cell stores as 0.
+    assert_eq!(found("VLOOKUP($H$6,Q:R,2,0)"), Ok(Value::Blank));
+    assert_eq!(found("MATCH($H$6,Q:Q,0)"), Ok(numeric(5.0)));
+    assert_eq!(
+        found("VLOOKUP($H$6,T:U,2,0)"),
+        Ok(failed(ErrorValue::NotAvailable))
+    );
+    assert_eq!(
+        found("IFERROR(VLOOKUP($H$6,T:U,2,0),\" \")"),
+        Ok(written(" "))
+    );
+}
+
+#[test]
+fn an_approximate_search_gives_the_values_excel_stored_for_two_sheets_of_probes() {
+    // The tables of the second sheet, in B5:E9 and B11:F14; Z1 is an empty cell.
+    let keys = [("0", "a"), ("1", "e"), ("2", "i"), ("3", "o"), ("4", "u")];
+    let mut cells = Vec::new();
+    for (row, (key, vowel)) in (5_u32..).zip(keys) {
+        cells.push(number(&format!("B{row}"), key));
+        cells.push(text(&format!("C{row}"), vowel));
+    }
+    for (column, (key, vowel)) in ["B", "C", "D", "E", "F"].into_iter().zip(keys) {
+        cells.push(number(&format!("{column}11"), key));
+        cells.push(text(&format!("{column}12"), vowel));
+    }
+    cells.extend([
+        text("D6", "plugh"),
+        logical("D7", true),
+        error("D8", "#VALUE!"),
+        error("D9", "#N/A"),
+        error("E5", "#DIV/0!"),
+        error("E6", "#NAME?"),
+        error("E7", "#NULL!"),
+        error("E8", "#NUM!"),
+        error("E9", "#REF!"),
+        text("C13", "plugh"),
+        logical("D13", true),
+        error("E13", "#VALUE!"),
+        error("F13", "#N/A"),
+        error("B14", "#DIV/0!"),
+        error("C14", "#NAME?"),
+        error("D14", "#NULL!"),
+        error("E14", "#NUM!"),
+        error("F14", "#REF!"),
+    ]);
+    let xlsx = one_sheet(cells);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |formula_text: &str| worked(formula_text, "H1", &book);
+    // Each line: a formula with {} for the value looked for, the values looked for and the
+    // values Excel stored, as formulas.
+    for (template, probes, values) in PROBES {
+        let looked_for: Vec<&str> = probes.split(' ').collect();
+        let stored_values: Vec<&str> = values.split(' ').collect();
+        assert_eq!(looked_for.len(), stored_values.len(), "{template}");
+        for (probe, value) in looked_for.into_iter().zip(stored_values) {
+            let formula_text = template.replace("{}", probe);
+            assert_eq!(found(&formula_text), found(value), "{formula_text}");
+        }
+    }
 }
 
 #[test]

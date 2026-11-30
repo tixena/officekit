@@ -16,6 +16,8 @@
 //!   of `VLOOKUP(1,A1:B9,2,)`: officekit reads it as Excel does, as the empty value of its type.
 //!   The context gives it as a blank, which is FALSE where a logical value is needed, 0 where a
 //!   number is and the empty text where text is, so that this `VLOOKUP` is an exact match.
+//!   `OFFSET`'s `height` and `width` are the exception: written empty, each is the reference's
+//!   own, the default of one omitted, which is the value Excel stores.
 
 #[cfg(test)]
 mod tests;
@@ -198,7 +200,11 @@ pub(super) fn hyperlink(
 /// result is one value or an array. A row-number or column-number omitted, written empty or 0
 /// takes every row or column, which is the one row or column there is when there is one; an
 /// area-number written empty is 0, outside the bounds. officekit's choices: both 0 gives the whole
-/// array or area; an array is one area, its number 1.
+/// array or area; an array is one area, its number 1. A negative row-number or column-number is
+/// outside the bounds and gives `#REF!`, and one index into an array or a reference of more than
+/// one row and more than one column gives the whole row or column, which a plain formula reads by
+/// implicit intersection (section 18.17.2.2): both are the section's, where Excel stores `#VALUE!`
+/// and `#REF!` respectively.
 ///
 /// The section says "If array contains only one row, the corresponding row-number argument is
 /// optional", and the same of each area of a reference, but not how a lone number is read there.
@@ -340,8 +346,9 @@ pub(super) fn r#match(
 /// The result is a reference on the base's sheets, read when its value is used. The section does
 /// not say what a height or a width that is not positive gives; officekit's choice, Excel's: 0 is
 /// `#REF!`, and a negative one counts up or left from the moved first cell. A result that reaches
-/// past the sheet is `#REF!` too. A number written empty is 0: `rows` and `cols` move nothing, and
-/// `height` and `width` give `#REF!`.
+/// past the sheet is `#REF!` too. `rows` and `cols` written empty are 0 and move nothing. The
+/// section says nothing of a `height` or a `width` written empty: it is the reference's own, as
+/// for one omitted, the value Excel stores.
 pub(super) fn offset(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -439,29 +446,6 @@ fn at(grid: &Grid, row: Option<usize>, column: Option<usize>) -> Option<Operand>
     }
 }
 
-/// How many of `values`, from the first, `holds` is true of, by a binary search: for values in
-/// order, the length of the run `holds` is true of; for values out of order, where the search
-/// stops.
-fn bisect<F>(values: &[&(usize, Value)], holds: F) -> usize
-where
-    F: Fn(&Value) -> bool,
-{
-    let mut low = 0;
-    let mut high = values.len();
-    while low < high {
-        let middle = low + (high - low) / 2;
-        if values
-            .get(middle)
-            .is_some_and(|(_place, value)| holds(value))
-        {
-            low = middle + 1;
-        } else {
-            high = middle;
-        }
-    }
-    low
-}
-
 /// The references to `area` on `sheets`, unmarked.
 fn cells(area: Area, sheets: Sheets) -> Operand {
     Operand::References(References::from(Reference::new(
@@ -496,34 +480,32 @@ fn equals(wanted: &Value, found: &Value) -> bool {
 ///
 /// The sections' "ascending order", "…, -2, -1, 0, 1, 2, …, A–Z, FALSE, TRUE", is the order of
 /// [`compare`]: numbers, then text without regard to case, then logical values. A value is only
-/// ever compared with one of its own kind, so that one of another kind never equals it; a blank
-/// and an error value are never found, and a blank looked for finds nothing, the standard's types
-/// having no blank.
+/// ever compared with one of its own kind, so that one of another kind never equals it, and a
+/// blank or an error value is never found.
 ///
 /// [`Mode::Exact`] finds the first value equal to `wanted`, by [`equals`]. [`Mode::AtMost`] and
-/// [`Mode::AtLeast`] do a binary search over the values of `wanted`'s kind, which a row or a
-/// column in order holds together, for the last value at most `wanted`, or at least `wanted` for
-/// a descending order; of several values equal to `wanted` that is the last. The sections require
-/// the order and do not say what a search over values out of order finds: for them, the result is
-/// the one this binary search gives.
+/// [`Mode::AtLeast`] are [`searched`]'s binary search for the last value at most `wanted`, or at
+/// least `wanted` in a descending order.
+///
+/// The standard's types have no blank. A blank looked for is the number 0 in every mode, the
+/// reading of Excel's stored values: in published workbooks Excel recalculated, an exact search
+/// of an empty cell finds a 0 of the column, and over a column that holds empty cells and no 0 it
+/// gives `#N/A`, so the blank does not equal an empty cell.
 fn find(values: &[(usize, Value)], wanted: &Value, mode: Mode) -> Option<usize> {
-    let before = match mode {
-        Mode::AtLeast => Ordering::is_ge,
-        Mode::AtMost => Ordering::is_le,
-        Mode::Exact => {
-            return values
-                .iter()
-                .find(|(_place, value)| equals(wanted, value))
-                .map(|(place, _value)| *place);
-        }
+    let zero = Value::Number(0.0);
+    let looked_for = if matches!(wanted, Value::Blank) {
+        &zero
+    } else {
+        wanted
     };
-    let kind: Vec<&(usize, Value)> = values
-        .iter()
-        .filter(|(_place, value)| same_kind(wanted, value))
-        .collect();
-    let count = bisect(&kind, |value| before(compare(value, wanted)));
-    let (place, _value) = kind.get(count.checked_sub(1)?)?;
-    Some(*place)
+    let found = match mode {
+        Mode::AtLeast => searched(values, looked_for, true)?,
+        Mode::AtMost => searched(values, looked_for, false)?,
+        Mode::Exact => values
+            .iter()
+            .position(|(_place, value)| equals(looked_for, value))?,
+    };
+    values.get(found).map(|(place, _value)| *place)
 }
 
 /// The first value `operand` gives: one value, an array's first, or the first cell's, a blank for
@@ -565,6 +547,17 @@ fn grid(operand: Operand) -> Result<Grid, ErrorValue> {
             .map(Grid::Array)
             .ok_or(ErrorValue::Value),
     }
+}
+
+/// The index of the last value of the run of values of `values` equal to `wanted` that starts at
+/// `first`.
+fn last_equal(values: &[(usize, Value)], first: usize, wanted: &Value) -> usize {
+    first
+        + values.get(first + 1..).map_or(0, |rest| {
+            rest.iter()
+                .take_while(|(_place, value)| ordered(value, wanted).is_some_and(Ordering::is_eq))
+                .count()
+        })
 }
 
 /// Every value of the line `which` of `grid` with its place along the line, from 0: each of an
@@ -677,9 +670,9 @@ fn moved(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operan
     let area = reference.area;
     let rows_moved = number(context, Some(down))?.unwrap_or(0);
     let columns_moved = number(context, Some(right))?.unwrap_or(0);
-    let height = number(context, rest.first())?
+    let height = number(context, rest.first().filter(|given| !given.is_empty()))?
         .unwrap_or_else(|| i64::from(area.last_row) - i64::from(area.first_row) + 1);
-    let width = number(context, rest.get(1))?
+    let width = number(context, rest.get(1).filter(|given| !given.is_empty()))?
         .unwrap_or_else(|| i64::from(area.last_column) - i64::from(area.first_column) + 1);
     let (first_row, last_row) =
         stretch(area.first_row, rows_moved, height, LAST_ROW).ok_or(ErrorValue::Reference)?;
@@ -754,6 +747,18 @@ fn onward(grid: &Grid, place: usize, across: bool) -> Option<Operand> {
             ))
         }
     }
+}
+
+/// `found` against `wanted` by [`compare`] when both are numbers, both texts or both logical
+/// values; `None` for two kinds, a blank or an error value.
+fn ordered(found: &Value, wanted: &Value) -> Option<Ordering> {
+    matches!(
+        (wanted, found),
+        (Value::Number(_), Value::Number(_))
+            | (Value::Text(_), Value::Text(_))
+            | (Value::Boolean(_), Value::Boolean(_))
+    )
+    .then(|| compare(found, wanted))
 }
 
 /// `INDEX` worked out.
@@ -843,14 +848,47 @@ fn row_number(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<O
     ))
 }
 
-/// Whether `found` is of the kind of `wanted`: both numbers, both texts, or both logical values.
-const fn same_kind(wanted: &Value, found: &Value) -> bool {
-    matches!(
-        (wanted, found),
-        (Value::Number(_), Value::Number(_))
-            | (Value::Text(_), Value::Text(_))
-            | (Value::Boolean(_), Value::Boolean(_))
-    )
+/// The index of the value of `values` that an approximate search for `wanted` finds: for values
+/// in order, the last value at most `wanted`, or at least `wanted` when `descending`; `None` when
+/// none is found.
+///
+/// The sections require the order and leave a search over values out of order open ("The values
+/// in lookup-vector (or array) are not in "ascending" order, the return value is unspecified",
+/// section 18.17.7.202). officekit gives the values Excel stores, which this binary search over
+/// every value in its place gives:
+///
+/// - It halves the values from `low` to `high`, at first all of them, at their lower middle.
+/// - A value there of another kind than `wanted`, a blank or an error value, gives way to the
+///   first value of `wanted`'s kind after it and before `high`; with none, the search goes below.
+/// - A value equal to `wanted` ends the search, at the last of the equal values from it on.
+/// - In a descending order, the first value of `wanted`'s kind is compared before the search:
+///   with none, or one smaller than `wanted`, nothing is found, and one equal is found.
+fn searched(values: &[(usize, Value)], wanted: &Value, descending: bool) -> Option<usize> {
+    let next = |from: usize, to: usize| {
+        (from..to).find_map(|index| {
+            let (_place, value) = values.get(index)?;
+            ordered(value, wanted).map(|order| (index, order))
+        })
+    };
+    if descending {
+        match next(0, values.len())? {
+            (_first, Ordering::Less) => return None,
+            (first, Ordering::Equal) => return Some(last_equal(values, first, wanted)),
+            (_first, Ordering::Greater) => {}
+        }
+    }
+    let mut low = 0;
+    let mut high = values.len();
+    while low < high {
+        let middle = low + (high - low - 1) / 2;
+        match next(middle, high) {
+            None => high = middle,
+            Some((probe, Ordering::Equal)) => return Some(last_equal(values, probe, wanted)),
+            Some((probe, order)) if order.is_lt() != descending => low = probe + 1,
+            Some(_beyond) => high = middle,
+        }
+    }
+    low.checked_sub(1)
 }
 
 /// `VLOOKUP` worked out, or `HLOOKUP` when `across`.
