@@ -2,18 +2,18 @@ use core::ptr;
 
 use super::{
     Book, Code, Definition, Reference, References, Sheets, intersection, range, references,
-    resolve, union,
+    references_at, resolve, union,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
-use crate::parts::{chartsheet, worksheet};
+use crate::parts::{chartsheet, table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::{ErrorValue, Expression, StructuredItem, parse, parse_defined_name};
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks};
 use officekit_markup::spreadsheet::{
-    Cell, CellValue, ChartSheet, DefinedName, DefinedNames, FormulaF, Row, SheetInformation,
-    Worksheet,
+    Cell, CellValue, ChartSheet, DefinedName, DefinedNames, FormulaF, Row, SheetInformation, Table,
+    TableColumn, Worksheet,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::packaging::part_name::PartName;
@@ -410,7 +410,7 @@ fn what_is_no_reference_expression_gives_none() {
 }
 
 #[test]
-fn a_structured_reference_is_left_to_the_task_that_reads_tables() {
+fn a_structured_reference_is_the_area_of_its_table() {
     let xlsx = empty_sheets(&SHEETS);
     let book = Book::of(&xlsx).unwrap();
     let tree = parse("Table1[Amount]").unwrap();
@@ -427,6 +427,259 @@ fn a_structured_reference_is_left_to_the_task_that_reads_tables() {
         None
     );
     assert_eq!(book.name("Table1[Amount]", 0), None);
+
+    let with_table = tabled(vec![(
+        1,
+        table("Table1", "B2:E6", None, None, &["A", "B", "C", "Amount"]),
+    )]);
+    let tabled_book = Book::of(&with_table).unwrap();
+    let found = references(&tree, &tabled_book).unwrap().unwrap();
+    assert_eq!(
+        found.areas,
+        [Reference::new(
+            Area::new(5, 3, 5, 6),
+            Absolute::default(),
+            Sheets::One(0)
+        )]
+    );
+    assert_eq!(tabled_book.name("Table1[Amount]", 0), None);
+}
+
+/// A table `display_name` over `range` with the columns `columns`; `header` and `totals` are its
+/// `headerRowCount` and `totalsRowCount` when stated.
+fn table(
+    display_name: &str,
+    range: &str,
+    header: Option<&str>,
+    totals: Option<&str>,
+    columns: &[&str],
+) -> Table {
+    let mut built = Table::default();
+    built.display_name = Some(display_name.into());
+    built.name = Some(display_name.into());
+    built.r#ref = Some(range.into());
+    built.header_row_count = header.map(Box::from);
+    built.totals_row_count = totals.map(Box::from);
+    built.columns.table_column = columns
+        .iter()
+        .map(|column_name| {
+            let mut column = TableColumn::default();
+            column.name = Some((*column_name).into());
+            column
+        })
+        .collect();
+    built
+}
+
+/// The workbook of `empty_sheets(["Sheet1", "Sheet2"])` with each table of `tables` related from
+/// the worksheet at its number, counted from 1.
+fn tabled(tables: Vec<(u32, Table)>) -> Xlsx {
+    let mut xlsx = empty_sheets(&["Sheet1", "Sheet2"]);
+    for (index, (sheet, held)) in (1_u32..).zip(tables) {
+        let part = name(&format!("/xl/tables/table{index}.xml"));
+        store(
+            xlsx.package_mut(),
+            &part,
+            table_definition::CONTENT_TYPE,
+            &held,
+            ConformanceClass::Transitional,
+            WriteOptions::default(),
+        )
+        .unwrap();
+        xlsx.package_mut()
+            .relate(
+                Some(&name(&format!("/xl/worksheets/book{sheet}.xml"))),
+                &part,
+                table_definition::RELATIONSHIP_TYPE.transitional,
+            )
+            .unwrap();
+    }
+    xlsx
+}
+
+/// The one area `formula` stands for in `book`, written in the cell `at`, when it stands for one.
+fn structured_area(
+    book: &Book<'_>,
+    formula: &str,
+    at: Option<(usize, CellReference)>,
+) -> Option<Area> {
+    let found = references_at(&parse(formula).unwrap(), book, at)?.unwrap();
+    assert_eq!(found.areas.len(), 1, "{formula}");
+    found.areas.first().map(|one| one.area)
+}
+
+/// The workbook most structured references are resolved in: `Table1` on Sheet1 over `B2:E6`, a
+/// header row, three data rows and a totals row, columns A, B, C and Sales; `Table2` on Sheet2
+/// over `A1:B4` with Retail and Wholesale; `Table3` on Sheet2 over `D1:E3` with no header row.
+fn tables() -> Xlsx {
+    tabled(vec![
+        (
+            1,
+            table(
+                "Table1",
+                "B2:E6",
+                None,
+                Some("1"),
+                &["A", "B", "C", "Sales"],
+            ),
+        ),
+        (
+            2,
+            table("Table2", "A1:B4", Some("1"), None, &["Retail", "Wholesale"]),
+        ),
+        (2, table("Table3", "D1:E3", Some("0"), None, &["X", "Y"])),
+    ])
+}
+
+#[test]
+fn each_keyword_and_each_pair_names_its_rows() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    for (formula, area) in [
+        ("Table1[#All]", Some(Area::new(2, 2, 5, 6))),
+        ("Table1[#Data]", Some(Area::new(2, 3, 5, 5))),
+        ("Table1[#Headers]", Some(Area::new(2, 2, 5, 2))),
+        ("Table1[#Totals]", Some(Area::new(2, 6, 5, 6))),
+        ("Table1[[#Headers],[#Data]]", Some(Area::new(2, 2, 5, 5))),
+        ("Table1[[#Data],[#Totals]]", Some(Area::new(2, 3, 5, 6))),
+        ("Table2[#Totals]", None),
+        ("Table2[[#Data],[#Totals]]", None),
+    ] {
+        assert_eq!(structured_area(&book, formula, None), area, "{formula}");
+    }
+}
+
+#[test]
+fn a_column_is_found_by_its_name_and_its_place() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    for (formula, area) in [
+        ("Table1[Sales]", Some(Area::new(5, 3, 5, 5))),
+        ("Table1[[#All],[A]:[C]]", Some(Area::new(2, 2, 4, 6))),
+        ("Table1[[#All],[C]:[A]]", Some(Area::new(2, 2, 4, 6))),
+        ("Table1[[#Totals],[Sales]]", Some(Area::new(5, 6, 5, 6))),
+        (
+            "Table1[[#Headers],[B]:[Sales]]",
+            Some(Area::new(3, 2, 5, 2)),
+        ),
+        ("Table1[Nope]", None),
+        ("Table1[[A]:[Nope]]", None),
+    ] {
+        assert_eq!(structured_area(&book, formula, None), area, "{formula}");
+    }
+    let found = references(&parse("Table2[Retail]").unwrap(), &book);
+    assert_eq!(
+        found.unwrap().unwrap().areas.first().map(|one| one.sheets),
+        Some(Sheets::One(1))
+    );
+}
+
+#[test]
+fn a_table_and_a_column_are_matched_without_regard_to_case() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    for formula in ["table1[SALES]", "TABLE1[sales]", "Table1[Sales]"] {
+        assert_eq!(
+            structured_area(&book, formula, None),
+            Some(Area::new(5, 3, 5, 5)),
+            "{formula}"
+        );
+    }
+}
+
+#[test]
+fn this_row_is_the_row_of_the_formula_when_it_is_a_data_row() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    let at = |sheet: usize, column: u32, row: u32| Some((sheet, CellReference::new(column, row)));
+    for (formula, cell, area) in [
+        ("[@Sales]", at(0, 3, 4), Some(Area::new(5, 4, 5, 4))),
+        ("Table1[@Sales]", at(0, 3, 5), Some(Area::new(5, 5, 5, 5))),
+        ("[@Sales]", at(0, 3, 2), None),
+        ("[@Sales]", at(0, 3, 6), None),
+        ("[@Sales]", None, None),
+        ("Table1[@Sales]", None, None),
+        ("Table1[@Sales]", at(1, 3, 4), None),
+        ("Table1[@[A]:[B]]", at(0, 9, 4), Some(Area::new(2, 4, 3, 4))),
+    ] {
+        assert_eq!(structured_area(&book, formula, cell), area, "{formula}");
+    }
+}
+
+#[test]
+fn a_table_with_no_header_row_starts_its_data_at_its_first_row() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    for (formula, area) in [
+        ("Table3[#Headers]", None),
+        ("Table3[#Data]", Some(Area::new(4, 1, 5, 3))),
+        ("Table3[#All]", Some(Area::new(4, 1, 5, 3))),
+        ("Table3[Y]", Some(Area::new(5, 1, 5, 3))),
+        ("Table3[[#Headers],[#Data]]", None),
+    ] {
+        assert_eq!(structured_area(&book, formula, None), area, "{formula}");
+    }
+}
+
+#[test]
+fn an_unnamed_table_is_the_one_that_holds_the_formula() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    let at = |sheet: usize, column: u32, row: u32| Some((sheet, CellReference::new(column, row)));
+    for (formula, cell, area) in [
+        ("[Sales]", at(0, 3, 4), Some(Area::new(5, 3, 5, 5))),
+        ("[Sales]", at(0, 2, 2), Some(Area::new(5, 3, 5, 5))),
+        ("[Sales]", at(0, 6, 4), None),
+        ("[Sales]", at(0, 1, 4), None),
+        ("[Sales]", at(1, 3, 4), None),
+        ("[Sales]", None, None),
+        ("[Wholesale]", at(1, 1, 3), Some(Area::new(2, 2, 2, 4))),
+        ("[Y]", at(1, 4, 1), Some(Area::new(5, 1, 5, 3))),
+    ] {
+        assert_eq!(structured_area(&book, formula, cell), area, "{formula}");
+    }
+}
+
+#[test]
+fn an_unknown_table_or_another_workbook_s_table_gives_none() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    for formula in ["Nope[Sales]", "[1]!Table1[Sales]", "Table10[Sales]"] {
+        assert_eq!(structured_area(&book, formula, None), None, "{formula}");
+    }
+}
+
+#[test]
+fn a_calculated_column_subtracts_the_data_rows_of_two_columns() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    let tree = parse("[Retail]-[Wholesale]").unwrap();
+    let at = Some((1, CellReference::new(2, 3)));
+    let side = |text: &str| {
+        let found = references_at(&parse(text).unwrap(), &book, at)
+            .unwrap()
+            .unwrap();
+        found.areas.first().map(|one| (one.area, one.sheets))
+    };
+    assert_eq!(
+        side("[Retail]"),
+        Some((Area::new(1, 2, 1, 4), Sheets::One(1)))
+    );
+    assert_eq!(
+        side("[Wholesale]"),
+        Some((Area::new(2, 2, 2, 4), Sheets::One(1)))
+    );
+    assert_eq!(references_at(&tree, &book, at), None);
+}
+
+#[test]
+fn structured_references_join_by_the_range_operator() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        structured_area(&book, "Table1[A]:Table1[Sales]", None),
+        Some(Area::new(2, 3, 5, 5))
+    );
 }
 
 #[test]
@@ -689,4 +942,88 @@ fn the_book_keeps_the_date_system_the_shared_strings_and_the_workbook() {
     assert_eq!(book.date_system(), DateSystem::V1900Transitional);
     assert!(book.strings().is_empty());
     assert!(ptr::eq(book.xlsx(), &raw const xlsx));
+}
+
+/// Sheet1 and Sheet2, a `Rate` of the workbook and a `Rate` local to Sheet2.
+fn rates() -> Xlsx {
+    workbook(
+        vec![
+            ("Sheet1", Holds::Rows(Vec::new())),
+            ("Sheet2", Holds::Rows(Vec::new())),
+        ],
+        vec![
+            defined("Rate", None, "0.1"),
+            defined("Rate", Some("1"), "0.2"),
+        ],
+    )
+}
+
+#[test]
+fn a_name_with_a_sheet_s_prefix_is_looked_up_from_that_sheet() {
+    let xlsx = rates();
+    let book = Book::of(&xlsx).unwrap();
+    let found = |text: &str, sheet: usize| book.name(text, sheet).map(|defined| defined.sheet);
+    assert_eq!(found("Sheet2!Rate", 0), Some(Some(1)));
+    assert_eq!(found("Sheet1!Rate", 1), Some(None));
+    assert_eq!(found("'Sheet2'!rate", 0), Some(Some(1)));
+    assert_eq!(found("sheet2!RATE", 0), Some(Some(1)));
+    assert_eq!(found("Rate", 1), Some(Some(1)));
+    assert_eq!(found("Rate", 0), Some(None));
+    for text in [
+        "[1]!Rate",
+        "Nope!Rate",
+        "Sheet1:Sheet2!Rate",
+        "'[1]Sheet1'!Rate",
+    ] {
+        assert_eq!(found(text, 0), None, "{text}");
+    }
+}
+
+#[test]
+fn a_bare_exclamation_mark_before_a_name_is_looked_up_from_the_using_sheet() {
+    let xlsx = rates();
+    let book = Book::of(&xlsx).unwrap();
+    for sheet in [0, 1] {
+        assert_eq!(book.name("!Rate", sheet), book.name("Rate", sheet));
+        assert!(book.name("!Rate", sheet).is_some());
+    }
+}
+
+#[test]
+fn a_bare_exclamation_mark_before_a_reference_is_on_the_using_sheet() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let relative = resolve("!A1", &book).unwrap();
+    assert_eq!(
+        (relative.area, relative.sheets),
+        (Area::new(1, 1, 1, 1), Sheets::Own)
+    );
+    let marked = resolve("!$A$1", &book).unwrap();
+    assert_eq!(marked.sheets, Sheets::Own);
+    assert_eq!(marked.absolute, absolute([true, true], [true, true]));
+    assert_eq!(resolve("!#REF!", &book), Err(ErrorValue::Reference));
+    assert_eq!(resolve("!Rate", &book), Err(ErrorValue::Reference));
+}
+
+#[test]
+fn a_defined_name_of_a_bare_exclamation_mark_reference_is_a_formula() {
+    let xlsx = workbook(
+        vec![("Sheet1", Holds::Rows(Vec::new()))],
+        vec![defined("Here", None, "!A1")],
+    );
+    let book = Book::of(&xlsx).unwrap();
+    let tree = Expression::Reference("!A1".to_owned());
+    assert_eq!(
+        book.name("Here", 0).map(|held| held.definition.clone()),
+        Some(Definition::Formula(tree.clone()))
+    );
+    let found = references(&tree, &book).unwrap().unwrap();
+    assert_eq!(
+        found.areas,
+        [Reference::new(
+            Area::new(1, 1, 1, 1),
+            Absolute::default(),
+            Sheets::Own
+        )]
+    );
 }

@@ -60,7 +60,7 @@ const FORMULAS: [&str; 52] = [
 ];
 
 /// Every formula of the tests with a structured reference, each read and written back.
-const STRUCTURED: [&str; 26] = [
+const STRUCTURED: [&str; 29] = [
     "[Retail]-[Wholesale]",
     "Table1[Column]",
     "Table1[[#Headers],[Sales]]",
@@ -87,6 +87,9 @@ const STRUCTURED: [&str; 26] = [
     "[@]",
     "Table1[@[Sales Amount]]",
     "[@[A]:[B]]",
+    "Table1['@x]",
+    "[@'@x]",
+    "Table1[a'@b]",
 ];
 
 fn call(name: &str, arguments: Vec<Option<Expression>>) -> Expression {
@@ -711,9 +714,9 @@ fn no_text_makes_reading_panic() {
     }
 
     let pieces = [
-        "(", ")", "\"", "'", "{", "}", ",", ";", " ", "-", "+", "%", ":", "!", "#", "A", "1", ".",
-        "E", "$", "[", "]", "^", "<", ">", "=", "\u{e9}", "#REF!", "TRUE", "S(", "[#All]", "[@",
-        "T[",
+        "(", ")", "\"", "'", "{", "}", ",", ";", " ", "-", "+", "%", ":", "!", "!A", "#", "A", "1",
+        ".", "E", "$", "[", "]", "^", "<", ">", "=", "\u{e9}", "#REF!", "TRUE", "S(", "[#All]",
+        "[@", "T[",
     ];
     for first in pieces {
         round_trip(first);
@@ -873,7 +876,7 @@ fn an_at_sign_is_this_row() {
         (
             "Table1[[@x]]",
             structured(table, vec![column("@x")]),
-            "Table1[[@x]]",
+            "Table1['@x]",
         ),
     ];
     for (formula, tree, again) in cases {
@@ -979,5 +982,69 @@ fn every_structured_reference_is_written_back() {
         for (end, _) in formula.char_indices() {
             round_trip(&formula[..end]);
         }
+    }
+}
+
+#[test]
+fn an_apostrophe_before_an_at_sign_escapes_it() {
+    let table = Some("Table1");
+    let cases = [
+        ("Table1['@x]", structured(table, vec![column("@x")])),
+        (
+            "[@'@x]",
+            structured(None, vec![StructuredItem::ThisRow, column("@x")]),
+        ),
+        ("Table1[a'@b]", structured(table, vec![column("a@b")])),
+    ];
+    for (formula, tree) in cases {
+        assert_eq!(parse(formula), Ok(tree.clone()), "{formula}");
+        assert_eq!(written(&tree), formula);
+    }
+    assert_eq!(
+        parse("Table1[[@x]]"),
+        Ok(structured(table, vec![column("@x")]))
+    );
+    assert_eq!(
+        parse("Table1[@x]"),
+        Ok(structured(
+            table,
+            vec![StructuredItem::ThisRow, column("x")]
+        ))
+    );
+}
+
+#[test]
+fn a_bare_exclamation_mark_prefixes_a_reference_or_a_name() {
+    for (formula, tree) in [
+        ("!A1", reference("!A1")),
+        ("!$A$1", reference("!$A$1")),
+        ("!Rate", name("!Rate")),
+        (
+            "SUM(!A1:!B2)",
+            call(
+                "SUM",
+                vec![Some(infix(
+                    reference("!A1"),
+                    Infix::Range,
+                    reference("!B2"),
+                ))],
+            ),
+        ),
+    ] {
+        assert_eq!(parse_defined_name(formula), Ok(tree.clone()), "{formula}");
+        assert_eq!(parse(formula), Ok(tree.clone()), "{formula}");
+        let again = written(&tree);
+        assert_eq!(again, formula);
+        assert_eq!(parse(&again), Ok(tree.clone()), "{formula}");
+        assert_eq!(parse_defined_name(&again), Ok(tree), "{formula}");
+    }
+}
+
+#[test]
+fn a_bare_exclamation_mark_with_nothing_to_prefix_is_an_error() {
+    for (formula, at) in [("!", 1), ("! A1", 1), ("A1+!", 4), ("!!A1", 1)] {
+        let error = Err(ParseError::new(at, ParseErrorReason::UnexpectedCharacter));
+        assert_eq!(parse(formula), error, "{formula}");
+        assert_eq!(parse_defined_name(formula), error, "{formula}");
     }
 }

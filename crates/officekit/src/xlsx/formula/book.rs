@@ -6,19 +6,28 @@ mod tests;
 
 use alloc::collections::BTreeMap;
 
-use officekit_markup::spreadsheet::{Cell, DefinedName, Workbook, Worksheet};
+use officekit_markup::spreadsheet::{Cell, DefinedName, Table, Workbook, Worksheet};
 use officekit_xml::packaging::error::PackageError;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::Target;
 use officekit_xml::values::parse::boolean;
 
-use super::parse::{ErrorValue, Expression, Infix, ParseError, parse_defined_name};
-use crate::parts::worksheet;
+use super::parse::{ErrorValue, Expression, Infix, ParseError, StructuredItem, parse_defined_name};
+use crate::parts::{table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{
-    Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks, cell, marked_area,
+    Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks, area, cell, marked_area,
 };
 use crate::xlsx::sheets::{self, SheetEntry, SheetKind};
 use crate::xlsx::value::SharedStrings;
+
+/// The keyword items of a structured reference, one bit each.
+const ALL: u8 = 1;
+const DATA: u8 = 2;
+const HEADERS: u8 = 4;
+const THIS_ROW: u8 = 8;
+const TOTALS: u8 = 16;
 
 /// What a reference operator does with the areas of its two operands.
 type Operation = fn(&References, &References) -> Result<References, ErrorValue>;
@@ -118,8 +127,26 @@ struct Sheet {
     /// The index of the sheet's element in the sheet list, the number `localSheetId` holds.
     position: u32,
     rows: Rows,
+    /// The tables the sheet's part relates to.
+    tables: Vec<TableRange>,
     /// The smallest area that holds every cell; `None` for a sheet with no cell.
     used: Option<Area>,
+}
+
+/// A table of a worksheet (section 18.5.1.2) as a structured reference needs it, read once when
+/// the [`Book`] is built.
+#[derive(Debug)]
+struct TableRange {
+    /// The table's range, `ref`.
+    area: Area,
+    /// The names of the table's columns in order, empty for a column that states none.
+    columns: Vec<String>,
+    /// `displayName`; empty when the table states none.
+    display_name: String,
+    /// `headerRowCount`, 1 when absent.
+    header_rows: u32,
+    /// `totalsRowCount`, 0 when absent.
+    totals_rows: u32,
 }
 
 /// The sheets a reference is on (section 18.17.2.3), each by its index in the [`Book`].
@@ -185,14 +212,29 @@ impl<'xlsx> Book<'xlsx> {
     /// specify the sheet on which the name is defined". A name with no `localSheetId` is the
     /// workbook's.
     ///
+    /// A `name` written with a prefix is looked up from the sheet the prefix names, in that order:
+    /// `Sheet2!Rate` from `Sheet2`, with the sheet's name compared without regard to case and in
+    /// apostrophes when it needs them, and a bare `!Rate` from `sheet`, as no prefix is. Neither
+    /// section 18.2.5 nor section 18.17.2.5 says what a sheet's prefix finds when that sheet has
+    /// no local name of that name: officekit takes the workbook's. A workbook's prefix
+    /// (`[1]!Rate`) and a span of sheets (`Jan:Mar!Rate`) give `None`: nothing here reads another
+    /// workbook, which the evaluator reports as it reports [`Sheets::External`], and no name is
+    /// local to a span. A sheet the workbook lacks gives `None`.
+    ///
     /// A structured reference to a table's columns (`Table1[Amount]`) is no defined name: its text
-    /// gives `None`, and [`references`] gives `None` for its tree.
+    /// gives `None`, and [`references`] resolves its tree.
     #[must_use = "this only returns the value"]
     pub fn name(&self, name: &str, sheet: usize) -> Option<&Defined> {
-        let found = self.names.get(&folded(name))?;
+        let (sheets, bare) = prefixed(name, self).ok()?;
+        let from = match sheets {
+            Sheets::Own => sheet,
+            Sheets::One(named) => named,
+            Sheets::External | Sheets::Span(..) => return None,
+        };
+        let found = self.names.get(&folded(bare))?;
         found
             .iter()
-            .find(|defined| defined.sheet == Some(sheet))
+            .find(|defined| defined.sheet == Some(from))
             .or_else(|| found.iter().find(|defined| defined.sheet.is_none()))
     }
 
@@ -328,22 +370,128 @@ impl References {
 impl Sheet {
     /// The sheet `entry` names: its cells when it is a worksheet, none when it is another kind.
     fn of(xlsx: &Xlsx, entry: SheetEntry) -> Result<Self, PackageError> {
-        let rows = if entry.kind == SheetKind::Worksheet {
-            placed(worksheet::load(
-                xlsx.package(),
-                &entry.part,
-                xlsx.options(),
-            )?)
+        let (rows, tables) = if entry.kind == SheetKind::Worksheet {
+            (
+                placed(worksheet::load(
+                    xlsx.package(),
+                    &entry.part,
+                    xlsx.options(),
+                )?),
+                tables_of(xlsx, &entry.part)?,
+            )
         } else {
-            Rows::new()
+            (Rows::new(), Vec::new())
         };
         let area = used(&rows);
         Ok(Self {
             name: entry.name,
             position: entry.position,
             rows,
+            tables,
             used: area,
         })
+    }
+}
+
+impl TableRange {
+    /// The first and the last column the column items of `items` name; `None` when a column is
+    /// unknown or more than one item names columns.
+    fn columns(&self, items: &[StructuredItem]) -> Option<(u32, u32)> {
+        let place = |name: &str| {
+            let index = self.columns.iter().position(|held| same_name(held, name))?;
+            let column = self
+                .area
+                .first_column
+                .checked_add(u32::try_from(index).ok()?)?;
+            (column <= self.area.last_column).then_some(column)
+        };
+        let mut named = items.iter().filter_map(|item| match item {
+            StructuredItem::Column(name) => Some((name, name)),
+            StructuredItem::ColumnRange(first, last) => Some((first, last)),
+            StructuredItem::All
+            | StructuredItem::Data
+            | StructuredItem::Headers
+            | StructuredItem::ThisRow
+            | StructuredItem::Totals => None,
+        });
+        let Some((first, last)) = named.next() else {
+            return Some((self.area.first_column, self.area.last_column));
+        };
+        if named.next().is_some() {
+            return None;
+        }
+        let (one, other) = (place(first)?, place(last)?);
+        Some((one.min(other), one.max(other)))
+    }
+
+    /// The data rows, the rows of `area` between its header and totals rows.
+    const fn data(&self) -> Option<(u32, u32)> {
+        span(
+            self.area.first_row.saturating_add(self.header_rows),
+            self.area.last_row.saturating_sub(self.totals_rows),
+        )
+    }
+
+    /// The header rows; `None` when the table has none.
+    const fn headers(&self) -> Option<(u32, u32)> {
+        span(
+            self.area.first_row,
+            self.area
+                .first_row
+                .saturating_add(self.header_rows)
+                .saturating_sub(1),
+        )
+    }
+
+    /// The first and the last row the keyword items of `items` name, `at` being the formula's
+    /// own cell when it is on the table's sheet.
+    fn rows(
+        &self,
+        items: &[StructuredItem],
+        at: Option<(usize, CellReference)>,
+    ) -> Option<(u32, u32)> {
+        let keywords = items.iter().fold(0_u8, |kept, item| {
+            kept | match item {
+                StructuredItem::All => ALL,
+                StructuredItem::Data => DATA,
+                StructuredItem::Headers => HEADERS,
+                StructuredItem::ThisRow => THIS_ROW,
+                StructuredItem::Totals => TOTALS,
+                StructuredItem::Column(_) | StructuredItem::ColumnRange(..) => 0,
+            }
+        });
+        let hull = |first: Option<(u32, u32)>, last: Option<(u32, u32)>| {
+            let (start, _end) = first?;
+            let (_start, end) = last?;
+            Some((start, end))
+        };
+        match keywords {
+            0 | DATA => self.data(),
+            ALL => Some((self.area.first_row, self.area.last_row)),
+            HEADERS => self.headers(),
+            TOTALS => self.totals(),
+            value if value == HEADERS | DATA => hull(self.headers(), self.data()),
+            value if value == DATA | TOTALS => hull(self.data(), self.totals()),
+            THIS_ROW => {
+                let (_sheet, cell_at) = at?;
+                let (first, last) = self.data()?;
+                (first..=last)
+                    .contains(&cell_at.row)
+                    .then_some((cell_at.row, cell_at.row))
+            }
+            _ => None,
+        }
+    }
+
+    /// The totals rows; `None` when the table has none.
+    const fn totals(&self) -> Option<(u32, u32)> {
+        span(
+            self.area
+                .last_row
+                .saturating_sub(self.totals_rows)
+                .saturating_add(1),
+            self.area.last_row,
+        )
     }
 }
 
@@ -407,13 +555,15 @@ pub fn range(left: &Reference, right: &Reference) -> Result<Reference, ErrorValu
     ))
 }
 
-/// The areas the reference expression `expression` stands for in `book`: a `cell-reference`, or
-/// two such expressions joined by the range, union or intersection operator.
+/// The areas the reference expression `expression` stands for in `book`: a `cell-reference`, a
+/// structured reference, or two such expressions joined by the range, union or intersection
+/// operator.
 ///
 /// `None` for every other expression, which the evaluator works out: a name, a call, a constant,
 /// another operator. A structured reference to a table's columns (`Table1[Amount]`,
-/// [`Expression::StructuredReference`]) gives `None` too: section 18.17.2.3's grammar has no such
-/// reference, and a later task resolves it with the workbook's tables.
+/// [`Expression::StructuredReference`]) is resolved by [`structured`] with no formula cell: one
+/// that needs the cell, as `[@Amount]` and an unnamed `[Amount]` do, gives `None`. Use
+/// [`references_at`] for a formula whose cell is known.
 ///
 /// The `Err` is the error value of [`resolve`] for a reference, of [`range`] and [`intersection`]
 /// for an operator, and `#VALUE!` for the range operator on a union, whose meaning section
@@ -423,6 +573,18 @@ pub fn references(
     expression: &Expression,
     book: &Book<'_>,
 ) -> Option<Result<References, ErrorValue>> {
+    references_at(expression, book, None)
+}
+
+/// [`references`] for a formula in the cell `at` of the sheet at index `sheet`, given as `(sheet,
+/// cell)`: [`structured`] takes the table of an unnamed structured reference and the row of
+/// `[@Column]` from it.
+#[must_use = "this only returns the value"]
+pub fn references_at(
+    expression: &Expression,
+    book: &Book<'_>,
+    at: Option<(usize, CellReference)>,
+) -> Option<Result<References, ErrorValue>> {
     match expression {
         Expression::Reference(text) => Some(resolve(text, book).map(References::from)),
         Expression::Infix {
@@ -431,12 +593,15 @@ pub fn references(
             right,
         } => {
             let operate = operation(*operator)?;
-            let first = references(left, book)?;
-            let second = references(right, book)?;
+            let first = references_at(left, book, at)?;
+            let second = references_at(right, book, at)?;
             Some(first.and_then(|one| {
                 let other = second?;
                 operate(&one, &other)
             }))
+        }
+        Expression::StructuredReference { items, table } => {
+            structured(items, table.as_deref(), book, at).map(|found| Ok(References::from(found)))
         }
         Expression::Call {
             arguments: _arguments,
@@ -449,10 +614,6 @@ pub fn references(
         Expression::Prefix {
             operand: _operand,
             operator: _prefix,
-        } => None,
-        Expression::StructuredReference {
-            items: _items,
-            table: _table,
         } => None,
         Expression::Array(_)
         | Expression::Error(_)
@@ -473,7 +634,7 @@ pub fn references(
 /// workbook in brackets (`[1]Sheet1!`, `[Book2.xlsx]Sheet1!`) gives [`Sheets::External`], and none
 /// gives [`Sheets::Own`].
 ///
-/// A structured reference is no `cell-reference`: [`references`] gives `None` for one.
+/// A structured reference is no `cell-reference`: [`structured`] resolves it.
 ///
 /// ```
 /// use officekit::parts::kinds::SpreadsheetKind;
@@ -505,6 +666,67 @@ pub fn resolve(text: &str, book: &Book<'_>) -> Result<Reference, ErrorValue> {
     }
     let (area, absolute) = marked_area(a1).ok_or(ErrorValue::Reference)?;
     Ok(Reference::new(area, absolute, sheets))
+}
+
+/// The area a structured reference names in `book`, on the sheet that holds its table.
+///
+/// `items` and `table` are those of [`Expression::StructuredReference`], and `at` is the formula's
+/// own cell as `(sheet, cell)`.
+///
+/// Section 18.5.1.2 says of a table's `displayName`: "This is the name that shall be used in
+/// formula references, and displayed in the UI to the spreadsheet user". `table` is matched
+/// against it without regard to case; a book prefix (`[1]!Table1`) names another workbook and
+/// gives `None`. With no `table`, the table is the one whose `ref` holds `at`, and `None` when
+/// no table does or `at` is `None`. The grammar and the keywords are those of [MS-OI29500]
+/// 3.2.3.1.1. From the table's `ref`, its `headerRowCount` (1 when absent) and its
+/// `totalsRowCount` (0 when absent), the rows are:
+///
+/// - no keyword or `[#Data]`: the data rows, `ref` without its header and totals rows;
+/// - `[#All]`: every row of `ref`;
+/// - `[#Headers]` and `[#Totals]`: those rows, `None` when the table has none;
+/// - `[#Headers]` with `[#Data]`, or `[#Data]` with `[#Totals]`: both, as one rectangle;
+/// - `[#This Row]`: the row of `at` when it is one of the data rows on the table's sheet.
+///
+/// Any other keywords give `None`: the rows would not be one rectangle. The columns are every
+/// column of `ref` for no column item, the column named by a `Column`, and the columns from one
+/// named by a `ColumnRange` to the other, whichever comes first. A column is found by its
+/// `tableColumn`'s `name` without regard to case, and its place counts from the first column of
+/// `ref`. An unknown column, or more than one column item, gives `None`.
+///
+/// The edges carry no `$` mark.
+#[must_use = "this only returns the value"]
+pub fn structured(
+    items: &[StructuredItem],
+    table: Option<&str>,
+    book: &Book<'_>,
+    at: Option<(usize, CellReference)>,
+) -> Option<Reference> {
+    let (sheet, found) = if let Some(wanted) = table {
+        if wanted.contains(['!', '[']) {
+            return None;
+        }
+        book.sheets.iter().enumerate().find_map(|(index, held)| {
+            held.tables
+                .iter()
+                .find(|listed| same_name(&listed.display_name, wanted))
+                .map(|listed| (index, listed))
+        })?
+    } else {
+        let (own, cell_at) = at?;
+        let listed = book.sheets.get(own)?.tables.iter().find(|listed| {
+            let range = listed.area;
+            (range.first_column..=range.last_column).contains(&cell_at.column)
+                && (range.first_row..=range.last_row).contains(&cell_at.row)
+        })?;
+        (own, listed)
+    };
+    let (first_row, last_row) = found.rows(items, at.filter(|(own, _cell)| *own == sheet))?;
+    let (first_column, last_column) = found.columns(items)?;
+    Some(Reference::new(
+        Area::new(first_column, first_row, last_column, last_row),
+        Absolute::default(),
+        Sheets::One(sheet),
+    ))
 }
 
 /// The cells of `left` and those of `right`, the union operator's result: "one reference to all
@@ -660,8 +882,12 @@ fn placed(worksheet: Worksheet) -> Rows {
     rows
 }
 
-/// The sheets the prefix of `text` names in `book`, and the A1 reference after the prefix; no
-/// prefix is [`Sheets::Own`].
+/// The sheets the prefix of `text` names in `book`, and the A1 reference or the name after the
+/// prefix; no prefix, and a bare `!`, is [`Sheets::Own`]. A defined name's formula may write `!A1`
+/// ([MS-OI29500] 3.2.3.1.4 lists `"!", A1-reference` and `"!", name`) without saying which sheet
+/// it names: officekit takes the sheet of the cell that uses the name, as for a reference with no
+/// prefix (section 18.17.2.3: "By default, a cell reference is understood to refer to one or more
+/// cells in the current worksheet").
 fn prefixed<'text>(text: &'text str, book: &Book<'_>) -> Result<(Sheets, &'text str), ErrorValue> {
     if let Some(quoted) = text.strip_prefix('\'') {
         let (name, rest) = unquoted(quoted).ok_or(ErrorValue::Reference)?;
@@ -669,6 +895,7 @@ fn prefixed<'text>(text: &'text str, book: &Book<'_>) -> Result<(Sheets, &'text 
         return Ok((sheets_named(&name, book)?, a1));
     }
     match text.split_once('!') {
+        Some(("", a1)) => Ok((Sheets::Own, a1)),
         Some((prefix, a1)) => Ok((sheets_named(prefix, book)?, a1)),
         None => Ok((Sheets::Own, text)),
     }
@@ -716,6 +943,54 @@ fn sheets_named(prefix: &str, book: &Book<'_>) -> Result<Sheets, ErrorValue> {
         }
         None => index(prefix).map(Sheets::One),
     }
+}
+
+/// The rows from `first` to `last`; `None` when they are none.
+const fn span(first: u32, last: u32) -> Option<(u32, u32)> {
+    if first <= last {
+        Some((first, last))
+    } else {
+        None
+    }
+}
+
+/// The tables the worksheet part `sheet` relates to, each read once.
+fn tables_of(xlsx: &Xlsx, sheet: &PartName) -> Result<Vec<TableRange>, PackageError> {
+    let package = xlsx.package();
+    let mut tables = Vec::new();
+    for related in package.related_by_type(Some(sheet), &table_definition::RELATIONSHIP_TYPE)? {
+        let Target::Part(part) = related.target else {
+            continue;
+        };
+        if !package.contains(&part) {
+            continue;
+        }
+        let table: Table = table_definition::load(package, &part, xlsx.options())?;
+        let count = |text: Option<&str>, absent: u32| {
+            text.map_or(absent, |held| held.trim().parse().unwrap_or(absent))
+        };
+        let Some(range) = table.r#ref.as_deref().and_then(area) else {
+            continue;
+        };
+        tables.push(TableRange {
+            area: Area::new(
+                range.first_column.min(range.last_column),
+                range.first_row.min(range.last_row),
+                range.first_column.max(range.last_column),
+                range.first_row.max(range.last_row),
+            ),
+            columns: table
+                .columns
+                .table_column
+                .iter()
+                .map(|column| column.name.as_deref().unwrap_or_default().to_owned())
+                .collect(),
+            display_name: table.display_name.as_deref().unwrap_or_default().to_owned(),
+            header_rows: count(table.header_row_count.as_deref(), 1),
+            totals_rows: count(table.totals_row_count.as_deref(), 0),
+        });
+    }
+    Ok(tables)
 }
 
 /// The name in apostrophes whose opening one ends before `text`, two apostrophes read as one, and

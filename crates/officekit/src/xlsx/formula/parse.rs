@@ -995,10 +995,12 @@ fn intra_table(text: &str, at: usize) -> Result<(Vec<StructuredItem>, usize), Pa
     }
 }
 
-/// Whether `character` is an `escape-column-character`, written after an apostrophe in a column's
-/// name: `"'" | "[" | "]" | "#"`.
+/// Whether `character` is written after an apostrophe in a column's name: the grammar's four
+/// `escape-column-character`s, `"'" | "[" | "]" | "#"`, and the `@` that Excel's support page on
+/// structured references lists with them:
+/// <https://support.microsoft.com/office/f5ed2452-2337-4f71-bed3-c8ae6d2b276e>.
 const fn is_column_escape(character: char) -> bool {
-    matches!(character, '\'' | '[' | ']' | '#')
+    matches!(character, '\'' | '[' | ']' | '#' | '@')
 }
 
 /// Whether `run` is a `name`'s characters: `name-start-character, [ name-characters ]`, where
@@ -1373,7 +1375,10 @@ fn this_row(text: &str, at: usize) -> Result<(Vec<StructuredItem>, usize), Parse
     }
 }
 
-/// The token at `at`, which starts with `character`, and the byte after it.
+/// The token at `at`, which starts with `character`, and the byte after it. A `!` with no sheet
+/// before it, as in a defined name's `!A1` and `!Rate` ([MS-OI29500] 3.2.3.1.4 lists `"!",
+/// A1-reference` and `"!", name`), is read as a sheet's prefix is, its `!` kept in the text. The
+/// grammar does not say which sheet it names: officekit takes the sheet of the cell that uses it.
 fn token(text: &str, at: usize, character: char) -> Result<(Kind, usize), ParseError> {
     let single = match character {
         '&' => Kind::Infix(Infix::Concatenate),
@@ -1393,6 +1398,7 @@ fn token(text: &str, at: usize, character: char) -> Result<(Kind, usize), ParseE
         '%' => Kind::Percent,
         ' ' => return Ok((Kind::Space, spaces_end(text, at))),
         '"' => return string_constant(text, at),
+        '!' => return prefixed(text, at, at + 1),
         '#' => return error_constant(text, at),
         '\'' => return quoted(text, at),
         '<' | '>' => return Ok(comparison(text, at)),
@@ -1637,7 +1643,7 @@ fn write_operand(
 
 /// Write a structured reference into `text`: `[@Column]` for `[#This Row]` and one column, a lone
 /// keyword or column in one pair of brackets, and every other list of items in brackets around
-/// them, parted by commas. A lone column whose name starts with `@` keeps brackets of its own.
+/// them, parted by commas.
 fn write_structured(text: &mut String, table: Option<&str>, items: &[StructuredItem]) {
     if let Some(name) = table {
         text.push_str(name);
@@ -1648,7 +1654,7 @@ fn write_structured(text: &mut String, table: Option<&str>, items: &[StructuredI
             write_column_name(text, name);
             text.push(']');
         }
-        [StructuredItem::Column(name)] if !name.starts_with('@') => write_bracketed(text, name),
+        [StructuredItem::Column(name)] => write_bracketed(text, name),
         [item] if keyword_text(item).is_some() => write_item(text, item),
         _ => {
             text.push('[');

@@ -31,7 +31,7 @@ mod parse;
 
 pub use book::{
     Book, Code, Defined, Definition, Reference, References, Sheets, intersection, range,
-    references, resolve, union,
+    references, references_at, resolve, structured, union,
 };
 pub use parse::{
     ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix,
