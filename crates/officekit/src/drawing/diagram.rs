@@ -6,11 +6,14 @@
 //! graphic, and that relationship targets the stored drawing.
 //!
 //! The same `dgm:relIds` names the diagram's four parts, which [`parts`] loads, and the data part's
-//! flat lists of points and connections make the tree [`tree`] gives.
+//! flat lists of points and connections make the tree [`tree`] gives. Over that tree, [`chosen`]
+//! gives the points a layout definition's chain of axes chooses, and [`value`] and [`holds`] the
+//! result of its tests.
 //!
 //! A shape's style label joins the style part and the colours part: [`look`] gives the label's
 //! look for one of its shapes, with the colour [`spread`] gives that shape from each list.
 
+mod select;
 #[cfg(test)]
 mod tests;
 
@@ -40,6 +43,7 @@ use officekit_xml::packaging::error::PackageError;
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelatedPart, Target};
+pub use select::{Context, Selector, Value, Variables, chosen, holds, value};
 
 /// Implements [`Colors`] for each `CT_Colors` node given.
 macro_rules! colors {
