@@ -5,6 +5,7 @@ pub mod chart_style;
 pub mod color;
 pub mod diagram;
 pub mod geometry;
+pub mod math;
 pub mod scheme;
 pub mod shape;
 pub mod table;
