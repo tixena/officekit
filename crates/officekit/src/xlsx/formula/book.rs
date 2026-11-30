@@ -13,10 +13,9 @@ use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::Target;
 use officekit_xml::values::parse::boolean;
 
-use super::parse::{
-    ErrorValue, Expression, Infix, ParseError, StructuredItem, parse, parse_defined_name,
-};
+use super::parse::{Expression, Infix, ParseError, StructuredItem, parse, parse_defined_name};
 use super::shared::Formulas;
+use super::value::ErrorValue;
 use crate::parts::{table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::number_format::DateSystem;

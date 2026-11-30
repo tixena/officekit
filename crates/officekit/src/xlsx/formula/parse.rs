@@ -6,6 +6,7 @@ mod tests;
 
 use core::{fmt, mem};
 
+use super::value::ErrorValue;
 use crate::xlsx::reference::{area, cell};
 
 /// The deepest a formula's tree may be.
@@ -67,58 +68,6 @@ enum Context {
     Name,
     /// A cell's formula, where a comma is no operator.
     Top,
-}
-
-/// An `error-constant` (section 18.17.2.1), each of the production's; section 18.17.3 gives what
-/// each means.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-#[non_exhaustive]
-pub enum ErrorValue {
-    /// `#DIV/0!`.
-    DivideByZero,
-    /// `#GETTING_DATA`.
-    GettingData,
-    /// `#NAME?`.
-    Name,
-    /// `#N/A`.
-    NotAvailable,
-    /// `#NULL!`.
-    Null,
-    /// `#NUM!`.
-    Number,
-    /// `#REF!`.
-    Reference,
-    /// `#VALUE!`.
-    Value,
-}
-
-impl ErrorValue {
-    /// Every error value, in the production's order.
-    pub const ALL: [Self; 8] = [
-        Self::DivideByZero,
-        Self::NotAvailable,
-        Self::Name,
-        Self::Null,
-        Self::Number,
-        Self::Reference,
-        Self::Value,
-        Self::GettingData,
-    ];
-
-    /// The constant as a formula writes it, such as `#N/A`.
-    #[must_use = "this only returns the value"]
-    pub const fn text(self) -> &'static str {
-        match self {
-            Self::DivideByZero => "#DIV/0!",
-            Self::GettingData => "#GETTING_DATA",
-            Self::Name => "#NAME?",
-            Self::NotAvailable => "#N/A",
-            Self::Null => "#NULL!",
-            Self::Number => "#NUM!",
-            Self::Reference => "#REF!",
-            Self::Value => "#VALUE!",
-        }
-    }
 }
 
 /// A formula's tree (section 18.17.2).

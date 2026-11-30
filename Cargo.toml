@@ -127,6 +127,8 @@ question_mark_used = "allow"
 self_named_module_files = "allow"
 separated_literal_suffix = "allow"
 single_call_fn = "allow"
+# A formula's values are IEEE doubles, worked out as Excel works them out; the lint only rules out floating point on targets with no floating-point unit.
+float_arithmetic = "allow"
 print_stderr = "allow"
 # Parsers and byte-level container code index and do arithmetic on slices.
 indexing_slicing = "allow"

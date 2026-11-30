@@ -11,7 +11,8 @@ use officekit_markup::spreadsheet::{FormulaF, FormulaTypeMember};
 use officekit_xml::values::parse::boolean;
 
 use super::book::{Book, Rows};
-use super::parse::{ErrorValue, Expression, ParseError};
+use super::parse::{Expression, ParseError};
+use super::value::ErrorValue;
 use crate::xlsx::reference::{
     Area, CellReference, LAST_COLUMN, LAST_ROW, area, column_name, marked_area,
 };
