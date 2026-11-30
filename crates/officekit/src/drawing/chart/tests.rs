@@ -1,12 +1,14 @@
 use super::{
-    Chart, Kind, Label, Labels, Number, POINT_LIMIT, Series, SeriesNode, Source, Text, date_system,
-    groups, parts, reference, sheet_chart,
+    Chart, ExtendedSeries, Kind, Label, LabelKind, Labels, Layout, Number, NumberKind, Numbers,
+    POINT_LIMIT, Series, SeriesNode, Source, Text, date_system, extended, groups, parts, reference,
+    regions, sheet_chart,
 };
 use crate::parts::drawings;
 use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
 use crate::xlsx::number_format::{DateSystem, NumberFormat};
 use crate::xlsx::sheets::{SheetEntry, SheetKind};
+use alloc::sync::Arc;
 use officekit_markup::chart::{
     Area3DChart, AreaChartSeries, AreaCharts, AxisDataSourceContent, AxisID, Bar3DChart,
     BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, BubbleSize, CategoryAxisDataCat,
@@ -19,9 +21,18 @@ use officekit_markup::chart::{
     Surface3DChart, SurfaceChartSeries, SurfaceCharts, Values, XValues, YValues,
 };
 use officekit_markup::drawing::{Coordinate, PositiveCoordinate};
+use officekit_markup::office_drawing_2014_chartex::{
+    self as chartex, DataContent, GeographyCacheContent, NumericDimensionContent,
+    NumericDimensionType, NumericDimensionTypeMember, SeriesLayout, SeriesLayoutMember,
+    StringDimensionContent, StringDimensionType, StringDimensionTypeMember, TextContent,
+    TextDataContent,
+};
 use officekit_markup::spreadsheet::SheetVisibilityTypesMember;
 use officekit_markup::spreadsheet_drawing::{ObjectContent, WorksheetDrawingContent};
+use officekit_markup::{Extra, Unknown};
+use officekit_xml::element::Element;
 use officekit_xml::element::Node;
+use officekit_xml::name::{Namespace, QName};
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
@@ -62,6 +73,12 @@ const R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relations
 const S: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 const SALES: &str = "Sheet1!$B$2:$B$4";
+const CATEGORIES: &str = "Sheet1!$A$2:$A$4";
+const AMOUNTS: &str = "Sheet1!$B$2:$B$4";
+/// The worked example of the point compression algorithm, four points near the Grand Canyon.
+const CANYON: &str = "vx1vilihnM6hR7mEl2Q";
+/// (40°, 0°), (40°, 10°), (50°, 10°) and (40°, 0°), as the algorithm writes them.
+const SQUARE: &str = "g4my1qqjdgy4y10m6Bg25v30m6Bg492uy6oH";
 
 fn name(text: &str) -> PartName {
     PartName::new(text).unwrap()
@@ -1054,4 +1071,758 @@ fn date1904_on_gives_the_1904_system() {
     assert_eq!(date_system(&space), DateSystem::V1904);
     space.date1904 = Some(Box::new(with_val!(Date1904, "false")));
     assert_eq!(date_system(&space), DateSystem::V1900Transitional);
+}
+
+fn chartex_formula(text: &str) -> chartex::F {
+    let mut formula = chartex::F::default();
+    formula.value = text.into();
+    formula
+}
+
+/// A `cx:lvl` of strings whose `ptCount` is `count`, each point an `idx` and a text.
+fn string_level(count: &str, points: &[(&str, &str)]) -> chartex::LvlStringLevel {
+    let mut level = chartex::LvlStringLevel::default();
+    level.pt_count = Some(count.into());
+    level.pt_string_value = points
+        .iter()
+        .map(|(idx, text)| {
+            let mut point = chartex::PtStringValue::default();
+            point.idx = Some((*idx).into());
+            point.value = (*text).into();
+            point
+        })
+        .collect();
+    level
+}
+
+/// A `cx:lvl` of numbers whose `ptCount` is `count`, each point an `idx` and a number.
+fn numeric_level(count: &str, points: &[(&str, &str)]) -> chartex::LvlNumericLevel {
+    let mut level = chartex::LvlNumericLevel::default();
+    level.pt_count = Some(count.into());
+    level.pt_numeric_value = points
+        .iter()
+        .map(|(idx, text)| {
+            let mut point = chartex::PtNumericValue::default();
+            point.idx = Some((*idx).into());
+            point.value = (*text).into();
+            point
+        })
+        .collect();
+    level
+}
+
+/// A `cx:strDim` of type `kind` whose `cx:f` is [`CATEGORIES`], holding `levels`.
+fn string_dimension(
+    kind: StringDimensionTypeMember,
+    levels: Vec<chartex::LvlStringLevel>,
+) -> DataContent {
+    let mut dimension = chartex::StrDim::default();
+    dimension.r#type = Some(StringDimensionType::Member(kind));
+    dimension
+        .content
+        .push(StringDimensionContent::F(Box::new(chartex_formula(
+            CATEGORIES,
+        ))));
+    dimension.content.extend(
+        levels
+            .into_iter()
+            .map(|level| StringDimensionContent::LvlStringLevel(Box::new(level))),
+    );
+    DataContent::StrDim(Box::new(dimension))
+}
+
+/// A `cx:numDim` of type `kind` whose `cx:f` is [`AMOUNTS`], holding `levels`.
+fn numeric_dimension(
+    kind: NumericDimensionTypeMember,
+    levels: Vec<chartex::LvlNumericLevel>,
+) -> DataContent {
+    let mut dimension = chartex::NumDim::default();
+    dimension.r#type = Some(NumericDimensionType::Member(kind));
+    dimension
+        .content
+        .push(NumericDimensionContent::F(Box::new(chartex_formula(
+            AMOUNTS,
+        ))));
+    dimension.content.extend(
+        levels
+            .into_iter()
+            .map(|level| NumericDimensionContent::LvlNumericLevel(Box::new(level))),
+    );
+    DataContent::NumDim(Box::new(dimension))
+}
+
+fn chartex_data(id: &str, content: Vec<DataContent>) -> chartex::Data {
+    let mut data = chartex::Data::default();
+    data.id = Some(id.into());
+    data.content = content;
+    data
+}
+
+/// A `cx:series` of `layout` whose `cx:dataId` is `data`.
+fn chartex_series(layout: SeriesLayoutMember, data: Option<&str>) -> chartex::Series {
+    let mut series = chartex::Series::default();
+    series.layout_id = Some(SeriesLayout::Member(layout));
+    series.data_id = data.map(|id| {
+        let mut data_id = chartex::DataId::default();
+        data_id.val = Some(id.into());
+        Box::new(data_id)
+    });
+    series
+}
+
+fn chartex_space(data: Vec<chartex::Data>, series: Vec<chartex::Series>) -> chartex::ChartSpace {
+    let mut space = chartex::ChartSpace::default();
+    space.chart_data.data = data;
+    space.chart_chart.plot_area.region.series = series;
+    space
+}
+
+fn tx(content: TextDataContent, unknown: Option<Unknown>) -> chartex::Tx {
+    let mut data = chartex::TxData::default();
+    *data.content = content;
+    data.unknown = unknown.map(Box::new);
+    let mut text = chartex::Tx::default();
+    *text.content = TextContent::TxData(data);
+    text
+}
+
+/// A `cx:tx` whose `cx:txData` holds the `cx:f` `formula` and, after it, the `cx:v` `stored`.
+fn formula_name(formula: &str, stored: Option<&str>) -> chartex::Tx {
+    let unknown = stored.map(|text| {
+        let name = QName::new(Arc::from("cx"), Arc::from("v"), Namespace::from_uri(CX));
+        let mut value = Element::new(name);
+        value.children.push(Node::Text(text.to_owned()));
+        let mut unknown = Unknown::default();
+        unknown.children.push(Extra::new(1, Node::Element(value)));
+        unknown
+    });
+    tx(
+        TextDataContent::F(Box::new(chartex_formula(formula))),
+        unknown,
+    )
+}
+
+fn number_texts<'chart>(numbers: &Numbers<'chart>) -> Vec<Option<&'chart str>> {
+    numbers
+        .points
+        .iter()
+        .map(|point| point.map(|number| number.text))
+        .collect()
+}
+
+/// The newer chart of the sample: a waterfall series named `Cash`, of three categories and values.
+fn cash_flow() -> chartex::ChartSpace {
+    let mut series = chartex_series(SeriesLayoutMember::Waterfall, Some("0"));
+    series.tx = Some(Box::new(formula_name("Sheet1!$B$1", Some("Cash"))));
+    chartex_space(
+        vec![chartex_data(
+            "0",
+            vec![
+                string_dimension(
+                    StringDimensionTypeMember::Cat,
+                    vec![string_level(
+                        "3",
+                        &[("0", "Start"), ("1", "In"), ("2", "Out")],
+                    )],
+                ),
+                numeric_dimension(
+                    NumericDimensionTypeMember::Val,
+                    vec![numeric_level(
+                        "3",
+                        &[("0", "100"), ("1", "40"), ("2", "-30")],
+                    )],
+                ),
+            ],
+        )],
+        vec![series],
+    )
+}
+
+fn only_extended(space: &chartex::ChartSpace) -> ExtendedSeries<'_> {
+    let found = extended(space);
+    assert_eq!(found.len(), 1);
+    found.into_iter().next().unwrap()
+}
+
+#[test]
+fn a_waterfall_series_gives_its_layout_its_name_its_categories_and_its_values() {
+    let space = cash_flow();
+    let series = only_extended(&space);
+    assert_eq!(series.layout, Layout::Waterfall);
+    assert_eq!(
+        series.name,
+        Some(Text {
+            source: Source::Stored("Sheet1!$B$1"),
+            text: "Cash"
+        })
+    );
+    assert_eq!(series.labels.len(), 1);
+    assert_eq!(series.labels[0].0, LabelKind::Category);
+    assert_eq!(
+        texts(&series.labels[0].1),
+        [Some("Start"), Some("In"), Some("Out")]
+    );
+    assert_eq!(series.labels[0].1.source, Source::Stored(CATEGORIES));
+    assert_eq!(series.labels[0].1.levels, Vec::<Vec<Option<&str>>>::new());
+    assert_eq!(series.numbers.len(), 1);
+    assert_eq!(series.numbers[0].0, NumberKind::Value);
+    assert_eq!(
+        number_texts(&series.numbers[0].1),
+        [Some("100"), Some("40"), Some("-30")]
+    );
+    assert_eq!(series.numbers[0].1.source.formula(), Some(AMOUNTS));
+    assert_eq!(series.data.and_then(|data| data.id.as_deref()), Some("0"));
+    assert!(!series.hidden && !series.unfilled());
+}
+
+#[test]
+fn a_literal_name_a_formula_without_its_value_and_rich_text() {
+    let mut literal = chartex::V::default();
+    literal.value = "Cash".into();
+    let mut named = chartex_series(SeriesLayoutMember::Funnel, None);
+    named.tx = Some(Box::new(tx(TextDataContent::V(Box::new(literal)), None)));
+    let mut unstored = chartex_series(SeriesLayoutMember::Funnel, None);
+    unstored.tx = Some(Box::new(formula_name("Sheet1!$C$1", None)));
+    let mut rich = chartex_series(SeriesLayoutMember::Funnel, None);
+    let mut text = chartex::Tx::default();
+    *text.content = TextContent::Rich(Box::default());
+    rich.tx = Some(Box::new(text));
+    let space = chartex_space(Vec::new(), vec![named, unstored, rich]);
+
+    let found = extended(&space);
+    assert_eq!(
+        found.iter().map(|series| series.name).collect::<Vec<_>>(),
+        [
+            Some(Text {
+                source: Source::Literal,
+                text: "Cash"
+            }),
+            Some(Text {
+                source: Source::Unfilled("Sheet1!$C$1"),
+                text: ""
+            }),
+            None,
+        ]
+    );
+    assert_eq!(
+        found
+            .iter()
+            .map(ExtendedSeries::unfilled)
+            .collect::<Vec<_>>(),
+        [false, true, false]
+    );
+}
+
+#[test]
+fn every_one_of_the_eight_layouts_and_one_no_member() {
+    let members = [
+        SeriesLayoutMember::BoxWhisker,
+        SeriesLayoutMember::ClusteredColumn,
+        SeriesLayoutMember::Funnel,
+        SeriesLayoutMember::ParetoLine,
+        SeriesLayoutMember::RegionMap,
+        SeriesLayoutMember::Sunburst,
+        SeriesLayoutMember::Treemap,
+        SeriesLayoutMember::Waterfall,
+    ];
+    let mut nodes: Vec<chartex::Series> = members
+        .into_iter()
+        .map(|member| chartex_series(member, None))
+        .collect();
+    let mut spelled = chartex::Series::default();
+    spelled.layout_id = Some(SeriesLayout::Spelled("spiral".into()));
+    nodes.push(spelled);
+    nodes.push(chartex::Series::default());
+    let space = chartex_space(Vec::new(), nodes);
+
+    let layouts: Vec<Layout> = extended(&space)
+        .iter()
+        .map(|series| series.layout)
+        .collect();
+    assert_eq!(
+        layouts,
+        [
+            Layout::BoxWhisker,
+            Layout::ClusteredColumn,
+            Layout::Funnel,
+            Layout::ParetoLine,
+            Layout::RegionMap,
+            Layout::Sunburst,
+            Layout::Treemap,
+            Layout::Waterfall,
+            Layout::Unknown,
+            Layout::Unknown,
+        ]
+    );
+}
+
+#[test]
+fn a_string_dimension_of_three_levels_gives_three_lists_in_the_files_order() {
+    let leaves = string_level("3", &[("0", "Apples"), ("1", "Pears"), ("2", "Kale")]);
+    let stems = string_level("3", &[("0", "Fruit"), ("2", "Leaves")]);
+    let roots = string_level("3", &[("0", "Food")]);
+    let sizes = numeric_level("3", &[("0", "4"), ("1", "5"), ("2", "6")]);
+    let totals = numeric_level("1", &[("0", "15")]);
+    let space = chartex_space(
+        vec![chartex_data(
+            "0",
+            vec![
+                string_dimension(StringDimensionTypeMember::Cat, vec![leaves, stems, roots]),
+                numeric_dimension(NumericDimensionTypeMember::Size, vec![sizes, totals]),
+            ],
+        )],
+        vec![chartex_series(SeriesLayoutMember::Treemap, Some("0"))],
+    );
+
+    let series = only_extended(&space);
+    let (kind, labels) = &series.labels[0];
+    assert_eq!(*kind, LabelKind::Category);
+    assert_eq!(labels.count, 3);
+    assert_eq!(
+        labels.levels,
+        [
+            vec![Some("Apples"), Some("Pears"), Some("Kale")],
+            vec![Some("Fruit"), None, Some("Leaves")],
+            vec![Some("Food"), None, None],
+        ]
+    );
+    assert_eq!(texts(labels), [Some("Apples"), Some("Pears"), Some("Kale")]);
+    let (number_kind, numbers) = &series.numbers[0];
+    assert_eq!(*number_kind, NumberKind::Size);
+    assert_eq!(number_texts(numbers), [Some("4"), Some("5"), Some("6")]);
+}
+
+#[test]
+fn a_pareto_line_belongs_to_the_columns_its_owner_index_names() {
+    let mut columns = chartex_series(SeriesLayoutMember::ClusteredColumn, Some("0"));
+    columns.format_idx = Some("0".into());
+    columns.axis_id = ["0", "1"]
+        .into_iter()
+        .map(|id| {
+            let mut axis = chartex::AxisId::default();
+            axis.value = id.into();
+            axis
+        })
+        .collect();
+    let mut line = chartex_series(SeriesLayoutMember::ParetoLine, None);
+    line.owner_idx = Some("0".into());
+    line.format_idx = Some("1".into());
+    line.hidden = Some("1".into());
+    let mut axis = chartex::AxisId::default();
+    axis.value = "2".into();
+    line.axis_id = vec![axis];
+    let space = chartex_space(
+        vec![chartex_data(
+            "0",
+            vec![numeric_dimension(
+                NumericDimensionTypeMember::Val,
+                vec![numeric_level("2", &[("0", "7"), ("1", "3")])],
+            )],
+        )],
+        vec![columns, line],
+    );
+
+    let found = extended(&space);
+    let (bars, pareto) = (&found[0], &found[1]);
+    assert_eq!(
+        (bars.layout, bars.owner, bars.format_index),
+        (Layout::ClusteredColumn, None, Some(0))
+    );
+    assert_eq!(bars.axes, [0, 1]);
+    assert_eq!(
+        (pareto.layout, pareto.owner, pareto.format_index),
+        (Layout::ParetoLine, Some(0), Some(1))
+    );
+    assert_eq!(pareto.axes, [2]);
+    assert!(pareto.hidden && !bars.hidden);
+    assert!(pareto.numbers.is_empty() && pareto.labels.is_empty() && pareto.data.is_none());
+    assert!(!pareto.unfilled());
+}
+
+#[test]
+fn a_value_index_left_out_is_a_blank() {
+    let space = chartex_space(
+        vec![chartex_data(
+            "3",
+            vec![numeric_dimension(
+                NumericDimensionTypeMember::Val,
+                vec![numeric_level("3", &[("0", "10"), ("2", "30")])],
+            )],
+        )],
+        vec![chartex_series(SeriesLayoutMember::Funnel, Some("3"))],
+    );
+    let series = only_extended(&space);
+    let values = &series.numbers[0].1;
+    assert_eq!(values.count, 3);
+    assert_eq!(values.points[1], None);
+    assert_eq!(number_texts(values), [Some("10"), None, Some("30")]);
+}
+
+#[test]
+fn a_data_id_that_names_no_data_gives_empty_lists_and_is_unfilled() {
+    let mut space = cash_flow();
+    space.chart_chart.plot_area.region.series[0].data_id =
+        chartex_series(SeriesLayoutMember::Waterfall, Some("7")).data_id;
+    let series = only_extended(&space);
+    assert!(series.data.is_none() && series.numbers.is_empty() && series.labels.is_empty());
+    assert!(series.unfilled());
+
+    let mut formula_only = chartex::NumDim::default();
+    formula_only.r#type = Some(NumericDimensionType::Member(
+        NumericDimensionTypeMember::Val,
+    ));
+    formula_only
+        .content
+        .push(NumericDimensionContent::F(Box::new(chartex_formula(
+            AMOUNTS,
+        ))));
+    let unstored = chartex_space(
+        vec![chartex_data(
+            "0",
+            vec![DataContent::NumDim(Box::new(formula_only))],
+        )],
+        vec![chartex_series(SeriesLayoutMember::Funnel, Some("0"))],
+    );
+    let formula_series = only_extended(&unstored);
+    let values = &formula_series.numbers[0].1;
+    assert_eq!(
+        (values.count, values.source),
+        (0, Source::Unfilled(AMOUNTS))
+    );
+    assert!(formula_series.unfilled());
+}
+
+#[test]
+fn a_dimensions_faults_are_the_standard_lists_faults() {
+    let doubled = numeric_level("2", &[("1", "5"), ("1", "6"), ("2", "7"), ("one", "8")]);
+    let huge = numeric_level("4294967295", &[("0", "1"), ("4294967294", "2")]);
+    let mut uncounted = string_level("", &[("1000000", "past")]);
+    uncounted.pt_count = None;
+    let space = chartex_space(
+        vec![chartex_data(
+            "0",
+            vec![
+                numeric_dimension(NumericDimensionTypeMember::Val, vec![doubled]),
+                numeric_dimension(NumericDimensionTypeMember::Y, vec![huge]),
+                string_dimension(StringDimensionTypeMember::Cat, vec![uncounted]),
+            ],
+        )],
+        vec![chartex_series(SeriesLayoutMember::Funnel, Some("0"))],
+    );
+
+    let series = only_extended(&space);
+    let kept = &series.numbers[0].1;
+    assert_eq!(kept.count, 2);
+    assert_eq!(
+        kept.points,
+        [
+            None,
+            Some(Number {
+                format: None,
+                text: "5"
+            })
+        ]
+    );
+    let (kind, cut) = &series.numbers[1];
+    assert_eq!(*kind, NumberKind::Y);
+    assert_eq!((cut.count, cut.points.len()), (POINT_LIMIT, POINT_LIMIT));
+    assert_eq!(cut.uncut, Some(u64::from(u32::MAX)));
+    assert!(cut.cut());
+    assert_eq!(cut.points.iter().flatten().count(), 1);
+    let labels = &series.labels[0].1;
+    assert_eq!((labels.count, labels.uncut), (POINT_LIMIT, Some(1_000_001)));
+    assert!(labels.points.iter().all(Option::is_none));
+}
+
+fn polygon(points: &str, rings: &str) -> chartex::GeoPolygon {
+    let mut polygon = chartex::GeoPolygon::default();
+    polygon.polygon_id = Some("1".into());
+    polygon.num_points = Some(points.into());
+    polygon.pca_rings = Some(rings.into());
+    polygon
+}
+
+/// A `cx:geoDataEntityQueryResult` whose `cx:geoData` is the entity `id` with `polygons`.
+fn entity(id: &str, polygons: Vec<chartex::GeoPolygon>) -> chartex::GeoDataEntityQueryResult {
+    let mut outlines = chartex::GeoPolygons::default();
+    outlines.geo_polygon = polygons;
+    let mut data = chartex::GeoData::default();
+    data.entity_id = Some(id.into());
+    data.entity_name = Some(id.into());
+    data.geo_polygons = Some(Box::new(outlines));
+    let mut result = chartex::GeoDataEntityQueryResult::default();
+    result.geo_data = Some(Box::new(data));
+    result
+}
+
+/// A geocoding of the country `name` to the place at `latitude` and `longitude`.
+fn located(name: &str, latitude: &str, longitude: &str) -> chartex::GeoLocationQueryResult {
+    let mut query = chartex::GeoLocationQuery::default();
+    query.country_region = Some(name.into());
+    let mut location = chartex::GeoLocation::default();
+    location.entity_name = Some(name.into());
+    location.latitude = Some(latitude.into());
+    location.longitude = Some(longitude.into());
+    let mut locations = chartex::GeoLocations::default();
+    locations.geo_location = Some(Box::new(location));
+    let mut result = chartex::GeoLocationQueryResult::default();
+    result.geo_location_query = Some(Box::new(query));
+    result.geo_locations = Some(Box::new(locations));
+    result
+}
+
+/// The entity `id` of the data point at `latitude` and `longitude`.
+fn placed_at(
+    latitude: &str,
+    longitude: &str,
+    id: &str,
+) -> chartex::GeoDataPointToEntityQueryResult {
+    let mut query = chartex::GeoDataPointQuery::default();
+    query.latitude = Some(latitude.into());
+    query.longitude = Some(longitude.into());
+    let mut mapped = chartex::GeoDataPointToEntityQuery::default();
+    mapped.entity_id = Some(id.into());
+    let mut result = chartex::GeoDataPointToEntityQueryResult::default();
+    result.geo_data_point_query = Some(Box::new(query));
+    result.geo_data_point_to_entity_query = Some(Box::new(mapped));
+    result
+}
+
+fn clear_cache(
+    locations: Vec<chartex::GeoLocationQueryResult>,
+    places: Vec<chartex::GeoDataPointToEntityQueryResult>,
+    entities: Vec<chartex::GeoDataEntityQueryResult>,
+) -> GeographyCacheContent {
+    let mut location_results = chartex::GeoLocationQueryResults::default();
+    location_results.geo_location_query_result = locations;
+    let mut place_results = chartex::GeoDataPointToEntityQueryResults::default();
+    place_results.geo_data_point_to_entity_query_result = places;
+    let mut entity_results = chartex::GeoDataEntityQueryResults::default();
+    entity_results.geo_data_entity_query_result = entities;
+    let mut clear = chartex::Clear::default();
+    clear.geo_location_query_results = Some(Box::new(location_results));
+    clear.geo_data_point_to_entity_query_results = Some(Box::new(place_results));
+    clear.geo_data_entity_query_results = Some(Box::new(entity_results));
+    GeographyCacheContent::Clear(Box::new(clear))
+}
+
+/// A map series of the data `0` whose geography holds a cache of `content`, or no cache.
+fn map_series(content: Option<Vec<GeographyCacheContent>>) -> chartex::Series {
+    let mut geography = chartex::Geography::default();
+    geography.geo_cache = content.map(|items| {
+        let mut cache = chartex::GeoCache::default();
+        cache.provider = Some("{00000000-0000-0000-0000-000000000000}".into());
+        cache.content = items;
+        Box::new(cache)
+    });
+    let mut properties = chartex::LayoutPr::default();
+    properties.geography = Some(Box::new(geography));
+    let mut series = chartex_series(SeriesLayoutMember::RegionMap, Some("0"));
+    series.layout_pr = Some(Box::new(properties));
+    series
+}
+
+/// The data of a map of France and Spain, coloured by 10 and 20.
+fn countries(extra: Vec<DataContent>) -> chartex::Data {
+    let mut content = vec![
+        string_dimension(
+            StringDimensionTypeMember::Cat,
+            vec![string_level("2", &[("0", "France"), ("1", "Spain")])],
+        ),
+        numeric_dimension(
+            NumericDimensionTypeMember::ColorVal,
+            vec![numeric_level("2", &[("0", "10"), ("1", "20")])],
+        ),
+    ];
+    content.extend(extra);
+    chartex_data("0", content)
+}
+
+/// The points of [`CANYON`], each a longitude and a latitude.
+fn canyon() -> Vec<(f64, f64)> {
+    vec![
+        (-110.725_22, 35.894_31),
+        (-110.725_78, 35.893_93),
+        (-110.726_06, 35.893_74),
+        (-110.726_62, 35.893_37),
+    ]
+}
+
+/// The points of [`SQUARE`], each a longitude and a latitude.
+fn square() -> Vec<(f64, f64)> {
+    vec![(0.0, 40.0), (10.0, 40.0), (10.0, 50.0), (0.0, 40.0)]
+}
+
+#[test]
+fn a_map_with_a_cache_gives_each_region_its_ring_and_the_point_it_belongs_to() {
+    let cache = clear_cache(
+        vec![
+            located("France", "46.6", "2.4"),
+            located("Spain", "40.2", "-3.6"),
+        ],
+        vec![
+            placed_at("40.2", "-3.6", "ES"),
+            placed_at("46.60", "2.40", "FR"),
+        ],
+        vec![
+            entity("ES", vec![polygon("4", SQUARE)]),
+            entity("FR", vec![polygon("4", CANYON)]),
+        ],
+    );
+    let space = chartex_space(
+        vec![countries(Vec::new())],
+        vec![map_series(Some(vec![cache]))],
+    );
+
+    let found = regions(&space);
+    assert_eq!((found.left_out, found.binary), (0, 0));
+    let shape: Vec<_> = found
+        .list
+        .iter()
+        .map(|region| (region.entity, region.point, region.label, region.series))
+        .collect();
+    assert_eq!(
+        shape,
+        [
+            (Some("ES"), Some(1), Some("Spain"), 0),
+            (Some("FR"), Some(0), Some("France"), 0),
+        ]
+    );
+    assert_eq!(found.list[0].rings, [square()]);
+    assert_eq!(found.list[1].rings, [canyon()]);
+    assert_eq!(found.list[1].node.entity_name.as_deref(), Some("FR"));
+}
+
+#[test]
+fn an_entity_id_dimension_ties_each_point_to_its_region() {
+    let entities = string_dimension(
+        StringDimensionTypeMember::EntityId,
+        vec![string_level("2", &[("0", "FR"), ("1", "ES")])],
+    );
+    let cache = clear_cache(
+        Vec::new(),
+        Vec::new(),
+        vec![
+            entity("ES", vec![polygon("4", SQUARE)]),
+            entity("FR", vec![polygon("4", CANYON)]),
+            entity("PT", Vec::new()),
+        ],
+    );
+    let space = chartex_space(
+        vec![countries(vec![entities])],
+        vec![map_series(Some(vec![cache]))],
+    );
+
+    let found = regions(&space);
+    let shape: Vec<_> = found
+        .list
+        .iter()
+        .map(|region| {
+            (
+                region.entity,
+                region.point,
+                region.label,
+                region.rings.len(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        shape,
+        [
+            (Some("ES"), Some(1), Some("Spain"), 1),
+            (Some("FR"), Some(0), Some("France"), 1),
+            (Some("PT"), None, None, 0),
+        ]
+    );
+    let series = only_extended(&space);
+    assert_eq!(
+        series
+            .labels
+            .iter()
+            .map(|(kind, _)| *kind)
+            .collect::<Vec<_>>(),
+        [LabelKind::Category, LabelKind::EntityId]
+    );
+    assert_eq!(series.numbers[0].0, NumberKind::ColorValue);
+}
+
+#[test]
+fn a_map_with_no_cache_or_a_binary_cache_gives_no_region() {
+    let uncached = chartex_space(vec![countries(Vec::new())], vec![map_series(None)]);
+    let none = regions(&uncached);
+    assert_eq!((none.list.len(), none.left_out, none.binary), (0, 0, 0));
+
+    let mut binary = chartex::Binary::default();
+    binary.value = "AAAA".into();
+    let stored = chartex_space(
+        vec![countries(Vec::new())],
+        vec![map_series(Some(vec![GeographyCacheContent::Binary(
+            Box::new(binary),
+        )]))],
+    );
+    let opaque = regions(&stored);
+    assert_eq!(
+        (opaque.list.len(), opaque.left_out, opaque.binary),
+        (0, 0, 1)
+    );
+
+    let mut not_a_map = map_series(Some(vec![clear_cache(
+        Vec::new(),
+        Vec::new(),
+        vec![entity("FR", vec![polygon("4", CANYON)])],
+    )]));
+    not_a_map.layout_id = Some(SeriesLayout::Member(SeriesLayoutMember::Treemap));
+    let treemap = chartex_space(Vec::new(), vec![not_a_map]);
+    assert_eq!(regions(&treemap).list.len(), 0);
+}
+
+#[test]
+fn a_ring_that_does_not_decode_is_left_out_and_counted() {
+    let cache = clear_cache(
+        Vec::new(),
+        Vec::new(),
+        vec![entity(
+            "FR",
+            vec![
+                polygon("4", "vx1vilihnM6hR7mEl2"),
+                polygon("4", CANYON),
+                polygon("5000", CANYON),
+                polygon("3", CANYON),
+                polygon("4", "vx1vilihnM,6hR7mEl2Q"),
+                polygon("1", "ggggggggggggA"),
+                polygon("1", "glmqu1l02E"),
+                polygon("four", CANYON),
+                polygon("1", ""),
+            ],
+        )],
+    );
+    let space = chartex_space(Vec::new(), vec![map_series(Some(vec![cache]))]);
+
+    let found = regions(&space);
+    assert_eq!(found.list.len(), 1);
+    assert_eq!(found.list[0].rings, [canyon()]);
+    assert_eq!(found.left_out, 8);
+}
+
+#[test]
+fn a_ring_across_the_date_line_and_a_repeated_point_decode() {
+    let cache = clear_cache(
+        Vec::new(),
+        Vec::new(),
+        vec![entity(
+            "PACIFIC",
+            vec![
+                polygon("3", "gvqw4kq6mSgqrkmwqCgrgpt0nF"),
+                polygon("2", "gpq7t0nFA"),
+                polygon("0", ""),
+            ],
+        )],
+    );
+    let space = chartex_space(Vec::new(), vec![map_series(Some(vec![cache]))]);
+
+    let found = regions(&space);
+    assert_eq!(found.left_out, 0);
+    let across: Vec<(f64, f64)> = vec![(179.0, 0.0), (-179.0, 0.0), (179.0, 1.0)];
+    let repeated: Vec<(f64, f64)> = vec![(2.0, 1.0), (2.0, 1.0)];
+    assert_eq!(found.list[0].rings, [across, repeated, Vec::new()]);
 }
