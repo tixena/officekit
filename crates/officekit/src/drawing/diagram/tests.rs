@@ -1,14 +1,28 @@
-use super::{Kind, placeholder, stored, text, tree};
+use super::{Kind, Look, look, placeholder, spread, stated, stored, text, tree};
 #[cfg(feature = "transitional")]
 use super::{Parts, parts};
+use crate::drawing::color::Rgba;
+use crate::drawing::scheme::{SchemeMap, ThemeColors};
+use crate::drawing::shape::{Fill, Formats, fill};
 #[cfg(feature = "transitional")]
 use crate::parts::{diagram_colors, diagram_data, diagram_layout_definition, diagram_style};
+use officekit_markup::common_simple_types::HexadecimalColorValue;
 #[cfg(feature = "transitional")]
-use officekit_markup::diagram::{ColorTransformDefinitions, LayoutDefinition, StyleDefinition};
+use officekit_markup::diagram::LayoutDefinition;
 use officekit_markup::diagram::{
-    Connection, ConnectionList, ConnectionType, ConnectionTypeMember, DataModel,
-    ExplicitRelationshipsToDiagramParts, ModelIdentifier, Point, PointType, PointTypeMember,
-    PropertySet, TextBody,
+    ColorApplicationMethodType, ColorApplicationMethodTypeMember, ColorTransformDefinitions,
+    Connection, ConnectionList, ConnectionType, ConnectionTypeMember, DataModel, EffectColorList,
+    ExplicitRelationshipsToDiagramParts, FillColorList, HueDirection, HueDirectionMember,
+    LineColorList, ModelIdentifier, Point, PointType, PointTypeMember, PropertySet, Scene3d,
+    ShapeProperties, ShapeStyle, Sp3d, StyleDefinition, StyleLabel, StyleLabelStyleLabel, TextBody,
+    TextEffectColorList, TextFillColorList, TextLineColorList, TextProperties,
+};
+use officekit_markup::drawing::{
+    Alpha, Angle, ColorContent, ColorScheme, ColorTransformContent, EffectReference,
+    FillPropertiesContent, FillReference, FontCollectionIndex, FontCollectionIndexMember,
+    FontReference, FormatScheme, HueOffset, LineReference, PositiveCoordinate,
+    PositiveFixedPercentage, PositivePercentageValueWithSign, RGBColorModelHexVariant, SchemeColor,
+    SolidFill, StSchemeColorVal, StSchemeColorValMember, StyleMatrixColumnIndex,
 };
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
@@ -19,6 +33,11 @@ use officekit_xml::write::WriteOptions;
 const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const DGM: &str = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
 const DSP: &str = "http://schemas.microsoft.com/office/drawing/2008/diagram";
+// Red, green and blue each have a saturation of 100% and a luminance of 50%; their hues are 0, 120
+// and 240 degrees.
+const RED: &str = "FF0000";
+const GREEN: &str = "00FF00";
+const BLUE: &str = "0000FF";
 
 fn name(text: &str) -> PartName {
     PartName::new(text).unwrap()
@@ -671,4 +690,458 @@ fn a_placeholder_gives_its_text() {
     assert_eq!(placeholder(&found.nodes[1]), Some("[Text]"));
     assert_eq!(placeholder(&found.nodes[2]), Some(""));
     assert_eq!(placeholder(&found.nodes[3]), None);
+}
+
+/// The opaque colour of six hexadecimal digits.
+fn rgba(digits: &str) -> Rgba {
+    let byte = |at: usize| u8::from_str_radix(&digits[at..at + 2], 16).unwrap();
+    Rgba::new(byte(0), byte(2), byte(4), 100_000)
+}
+
+/// An `a:srgbClr` of `digits` with `changes`.
+fn hex(digits: &str, changes: Vec<ColorTransformContent>) -> ColorContent {
+    let mut color = RGBColorModelHexVariant::default();
+    color.val = Some(HexadecimalColorValue::from(digits.to_owned()));
+    color.content = changes;
+    ColorContent::from(color)
+}
+
+/// An `a:schemeClr` of `name`.
+fn scheme_color(name: StSchemeColorValMember) -> ColorContent {
+    let mut color = SchemeColor::default();
+    color.val = Some(StSchemeColorVal::from(name));
+    ColorContent::from(color)
+}
+
+/// An `a:alpha` of `thousandths` of a percent.
+fn alpha(thousandths: &str) -> ColorTransformContent {
+    let mut alpha = Alpha::default();
+    alpha.val = Some(PositiveFixedPercentage::from(thousandths.to_owned()));
+    ColorTransformContent::from(alpha)
+}
+
+/// An `a:hueOff` of `degrees`.
+fn hue_offset(degrees: i64) -> ColorTransformContent {
+    let mut offset = HueOffset::default();
+    offset.val = Some(Angle::from((degrees * 60_000).to_string()));
+    ColorTransformContent::from(offset)
+}
+
+fn method(member: Option<ColorApplicationMethodTypeMember>) -> Option<ColorApplicationMethodType> {
+    member.map(ColorApplicationMethodType::from)
+}
+
+/// A `dgm:fillClrLst` of `colors` whose `meth` is `member`, absent for `None`.
+fn fill_list(
+    member: Option<ColorApplicationMethodTypeMember>,
+    colors: Vec<ColorContent>,
+) -> FillColorList {
+    let mut list = FillColorList::default();
+    list.meth = method(member);
+    list.content = colors;
+    list
+}
+
+/// The colours a theme with no colours gives each of `count` shapes from `list`.
+fn spread_over(list: &FillColorList, count: usize) -> Vec<Option<Rgba>> {
+    let colors = ThemeColors::default();
+    (0..count)
+        .map(|index| spread(list, index, count, Formats::new(&colors, None)))
+        .collect()
+}
+
+/// Each of `digits` as an opaque colour.
+fn opaque(digits: &[&str]) -> Vec<Option<Rgba>> {
+    digits.iter().map(|text| Some(rgba(text))).collect()
+}
+
+#[test]
+fn a_list_of_one_colour_gives_it_for_every_shape() {
+    let methods = [
+        None,
+        Some(ColorApplicationMethodTypeMember::Cycle),
+        Some(ColorApplicationMethodTypeMember::Repeat),
+        Some(ColorApplicationMethodTypeMember::Span),
+    ];
+    for member in methods {
+        let list = fill_list(member, vec![hex(RED, vec![])]);
+        assert_eq!(spread_over(&list, 4), opaque(&[RED, RED, RED, RED]));
+    }
+}
+
+#[test]
+fn repeat_gives_the_lists_colours_in_turn() {
+    let list = fill_list(
+        Some(ColorApplicationMethodTypeMember::Repeat),
+        vec![hex(RED, vec![]), hex(BLUE, vec![])],
+    );
+    assert_eq!(spread_over(&list, 5), opaque(&[RED, BLUE, RED, BLUE, RED]));
+    let three = fill_list(
+        Some(ColorApplicationMethodTypeMember::Repeat),
+        vec![hex(RED, vec![]), hex(GREEN, vec![]), hex(BLUE, vec![])],
+    );
+    assert_eq!(
+        spread_over(&three, 7),
+        opaque(&[RED, GREEN, BLUE, RED, GREEN, BLUE, RED])
+    );
+}
+
+#[test]
+fn cycle_goes_from_the_first_colour_to_the_last_and_back() {
+    // Five shapes lie 0, 1/4, 1/2, 3/4 and 1 of the way along red, blue, red. A quarter is halfway
+    // from red at 0 degrees to blue at 240: 120 degrees, green; three quarters is halfway from
+    // blue back to red: 120 degrees too.
+    let list = fill_list(
+        Some(ColorApplicationMethodTypeMember::Cycle),
+        vec![hex(RED, vec![]), hex(BLUE, vec![])],
+    );
+    assert_eq!(
+        spread_over(&list, 5),
+        opaque(&[RED, GREEN, BLUE, GREEN, RED])
+    );
+    let three = fill_list(
+        Some(ColorApplicationMethodTypeMember::Cycle),
+        vec![hex(RED, vec![]), hex(GREEN, vec![]), hex(BLUE, vec![])],
+    );
+    assert_eq!(
+        spread_over(&three, 5),
+        opaque(&[RED, GREEN, BLUE, GREEN, RED])
+    );
+}
+
+#[test]
+fn span_goes_from_the_first_colour_to_the_last() {
+    // The middle of three shapes is halfway from red at 0 degrees to blue at 240: 120 degrees,
+    // green.
+    let list = fill_list(
+        Some(ColorApplicationMethodTypeMember::Span),
+        vec![hex(RED, vec![]), hex(BLUE, vec![])],
+    );
+    assert_eq!(spread_over(&list, 3), opaque(&[RED, GREEN, BLUE]));
+    // Of five, the second is a quarter of the way, 60 degrees, yellow; the fourth three quarters,
+    // 180 degrees, cyan.
+    assert_eq!(
+        spread_over(&list, 5),
+        opaque(&[RED, "FFFF00", GREEN, "00FFFF", BLUE])
+    );
+    // Along three colours, the second of five is halfway from red to green, 60 degrees.
+    let three = fill_list(
+        Some(ColorApplicationMethodTypeMember::Span),
+        vec![hex(RED, vec![]), hex(GREEN, vec![]), hex(BLUE, vec![])],
+    );
+    assert_eq!(
+        spread_over(&three, 5),
+        opaque(&[RED, "FFFF00", GREEN, "00FFFF", BLUE])
+    );
+}
+
+#[test]
+fn a_list_with_no_method_spans() {
+    let list = fill_list(None, vec![hex(RED, vec![]), hex(BLUE, vec![])]);
+    assert_eq!(spread_over(&list, 3), opaque(&[RED, GREEN, BLUE]));
+}
+
+#[test]
+fn the_hue_direction_changes_nothing() {
+    // From blue at 240 degrees to red at 0 the hue goes down to 120, green, not up through 300,
+    // magenta, whichever way the list states.
+    for direction in [
+        None,
+        Some(HueDirectionMember::Cw),
+        Some(HueDirectionMember::Ccw),
+    ] {
+        let mut list = fill_list(
+            Some(ColorApplicationMethodTypeMember::Span),
+            vec![hex(BLUE, vec![]), hex(RED, vec![])],
+        );
+        list.hue_dir = direction.map(HueDirection::from);
+        assert_eq!(spread_over(&list, 3), opaque(&[BLUE, GREEN, RED]));
+    }
+}
+
+#[test]
+fn one_shape_takes_the_first_colour() {
+    for member in [
+        ColorApplicationMethodTypeMember::Cycle,
+        ColorApplicationMethodTypeMember::Repeat,
+        ColorApplicationMethodTypeMember::Span,
+    ] {
+        let list = fill_list(Some(member), vec![hex(RED, vec![]), hex(BLUE, vec![])]);
+        assert_eq!(spread_over(&list, 1), opaque(&[RED]));
+    }
+}
+
+#[test]
+fn a_colours_changes_apply_before_the_step_between() {
+    // Red turned 60 degrees is yellow, at 60 degrees; halfway to blue at 240 is 150 degrees:
+    // green, and blue at half of 255, 127.5, rounded up.
+    let list = fill_list(
+        None,
+        vec![hex(RED, vec![hue_offset(60)]), hex(BLUE, vec![])],
+    );
+    assert_eq!(spread_over(&list, 3), opaque(&["FFFF00", "00FF80", BLUE]));
+    // An opacity of 20% and one of 60%: halfway is 40%.
+    let faded = fill_list(
+        None,
+        vec![
+            hex(RED, vec![alpha("20000")]),
+            hex(BLUE, vec![alpha("60000")]),
+        ],
+    );
+    assert_eq!(
+        spread_over(&faded, 3),
+        vec![
+            Some(Rgba::new(255, 0, 0, 20_000)),
+            Some(Rgba::new(0, 255, 0, 40_000)),
+            Some(Rgba::new(0, 0, 255, 60_000)),
+        ]
+    );
+}
+
+#[test]
+fn no_colour_for_an_empty_list_or_a_place_past_the_count() {
+    let colors = ThemeColors::default();
+    let formats = Formats::new(&colors, None);
+    let empty = fill_list(None, Vec::new());
+    assert_eq!(spread(&empty, 0, 1, formats), None);
+    let list = fill_list(None, vec![hex(RED, vec![])]);
+    assert_eq!(spread(&list, 3, 3, formats), None);
+    assert_eq!(spread(&list, 0, 0, formats), None);
+}
+
+/// The colours of a theme whose `accent2` is ED7D31, `accent3` A5A5A5, `lt1` FFFFFF and `dk1`
+/// 000000.
+fn theme_colors() -> ThemeColors {
+    let mut scheme = ColorScheme::default();
+    *scheme.accent_2.content = hex("ED7D31", vec![]);
+    *scheme.accent_3.content = hex("A5A5A5", vec![]);
+    *scheme.light_1.content = hex("FFFFFF", vec![]);
+    *scheme.dark_1.content = hex("000000", vec![]);
+    ThemeColors::new(Some(&scheme), SchemeMap::default())
+}
+
+/// A shape style whose references name the line style 2, the fill style 1, the effect style 3
+/// and the minor font, each with the colour 123456.
+fn label_style() -> ShapeStyle {
+    let own = || Some(Box::new(hex("123456", vec![])));
+    let mut line = LineReference::default();
+    line.idx = Some(StyleMatrixColumnIndex::from("2".to_owned()));
+    line.content = own();
+    let mut fill_reference = FillReference::default();
+    fill_reference.idx = Some(StyleMatrixColumnIndex::from("1".to_owned()));
+    fill_reference.content = own();
+    let mut effect = EffectReference::default();
+    effect.idx = Some(StyleMatrixColumnIndex::from("3".to_owned()));
+    effect.content = own();
+    let mut font = FontReference::default();
+    font.idx = Some(FontCollectionIndex::from(FontCollectionIndexMember::Minor));
+    font.content = own();
+    let mut style = ShapeStyle::default();
+    *style.line_reference = line;
+    *style.fill_reference = fill_reference;
+    *style.effect_reference = effect;
+    *style.font_reference = font;
+    style
+}
+
+/// A style part with the label `name` of [`label_style`], and with `scene`, `body` and `text`.
+fn style_part(
+    name: &str,
+    scene: Option<Scene3d>,
+    body: Option<Sp3d>,
+    text: Option<TextProperties>,
+) -> StyleDefinition {
+    let mut label = StyleLabelStyleLabel::default();
+    label.name = Some(name.into());
+    label.shape_style = Some(Box::new(label_style()));
+    label.scene3d = scene.map(Box::new);
+    label.sp3d = body.map(Box::new);
+    label.text_properties = text.map(Box::new);
+    let mut style = StyleDefinition::default();
+    style.style_label_style_label = vec![label];
+    style
+}
+
+/// A colours part whose label `name` repeats `accent2` and `accent3` as fills, has the line
+/// `lt1`, an empty effect list, the text fill `dk1`, the text line FF0000 and no text effect.
+fn colors_part(name: &str) -> ColorTransformDefinitions {
+    let mut label = StyleLabel::default();
+    label.name = Some(name.into());
+    label.fill_color_list = Some(Box::new(fill_list(
+        Some(ColorApplicationMethodTypeMember::Repeat),
+        vec![
+            scheme_color(StSchemeColorValMember::Accent2),
+            scheme_color(StSchemeColorValMember::Accent3),
+        ],
+    )));
+    let mut line = LineColorList::default();
+    line.content = vec![scheme_color(StSchemeColorValMember::Lt1)];
+    label.line_color_list = Some(Box::new(line));
+    label.effect_color_list = Some(Box::new(EffectColorList::default()));
+    let mut text_fill = TextFillColorList::default();
+    text_fill.content = vec![scheme_color(StSchemeColorValMember::Dk1)];
+    label.text_fill_color_list = Some(Box::new(text_fill));
+    let mut text_line = TextLineColorList::default();
+    text_line.content = vec![hex(RED, vec![])];
+    label.text_line_color_list = Some(Box::new(text_line));
+    label.text_effect_color_list = Some(Box::new(TextEffectColorList::default()));
+    let mut colors = ColorTransformDefinitions::default();
+    colors.style_label = vec![label];
+    colors
+}
+
+#[test]
+fn a_labels_references_carry_the_colours_of_its_shape() {
+    let colors = theme_colors();
+    let formats = Formats::new(&colors, None);
+    let found = look(
+        &style_part("node1", None, None, None),
+        &colors_part("node1"),
+        "node1",
+        1,
+        3,
+        formats,
+    )
+    .unwrap();
+    let mut expected = label_style();
+    expected.fill_reference.content = Some(Box::new(hex("A5A5A5", vec![])));
+    expected.line_reference.content = Some(Box::new(hex("FFFFFF", vec![])));
+    expected.font_reference.content = Some(Box::new(hex("000000", vec![])));
+    assert_eq!(found.style, expected);
+    assert_eq!(found.text_line, Some(rgba(RED)));
+    assert_eq!(found.text_effect, None);
+}
+
+#[test]
+fn a_caller_resolves_the_look_as_any_shapes_style() {
+    let mut placeholder = SchemeColor::default();
+    placeholder.val = Some(StSchemeColorVal::from(StSchemeColorValMember::PhClr));
+    let mut solid = SolidFill::default();
+    solid.content = Some(Box::new(ColorContent::from(placeholder)));
+    let mut scheme = FormatScheme::default();
+    scheme.fill_style_list.content = vec![FillPropertiesContent::from(solid)];
+    let colors = theme_colors();
+    let formats = Formats::new(&colors, Some(&scheme));
+    let style = style_part("node1", None, None, None);
+    let lists = colors_part("node1");
+    let second = look(&style, &lists, "node1", 1, 3, formats).unwrap();
+    let third = look(&style, &lists, "node1", 2, 3, formats).unwrap();
+    let properties = ShapeProperties::default();
+    assert_eq!(
+        fill(&properties, Some(&second.style), formats),
+        Fill::Solid(Some(rgba("A5A5A5")))
+    );
+    assert_eq!(
+        fill(&properties, Some(&third.style), formats),
+        Fill::Solid(Some(rgba("ED7D31")))
+    );
+}
+
+#[test]
+fn a_colour_with_an_opacity_is_written_with_it() {
+    let mut label = StyleLabel::default();
+    label.name = Some("node1".into());
+    label.fill_color_list = Some(Box::new(fill_list(
+        None,
+        vec![hex(RED, vec![alpha("50000")])],
+    )));
+    let mut definitions = ColorTransformDefinitions::default();
+    definitions.style_label = vec![label];
+    let colors = ThemeColors::default();
+    let found = look(
+        &style_part("node1", None, None, None),
+        &definitions,
+        "node1",
+        0,
+        1,
+        Formats::new(&colors, None),
+    )
+    .unwrap();
+    assert_eq!(
+        found.style.fill_reference.content,
+        Some(Box::new(hex(RED, vec![alpha("50000")])))
+    );
+}
+
+#[test]
+fn a_3d_label_gives_its_scene_body_and_text() {
+    let mut scene = Scene3d::default();
+    scene.camera.zoom = Some(PositivePercentageValueWithSign::from("50000".to_owned()));
+    let mut body = Sp3d::default();
+    body.extrusion_h = Some(PositiveCoordinate::from("12700".to_owned()));
+    let text = TextProperties::default();
+    let colors = ThemeColors::default();
+    let found = look(
+        &style_part(
+            "node0",
+            Some(scene.clone()),
+            Some(body.clone()),
+            Some(text.clone()),
+        ),
+        &ColorTransformDefinitions::default(),
+        "node0",
+        0,
+        1,
+        Formats::new(&colors, None),
+    )
+    .unwrap();
+    assert_eq!(found.scene, Some(scene));
+    assert_eq!(found.body, Some(body));
+    assert_eq!(found.text, Some(text));
+}
+
+#[test]
+fn a_label_the_style_part_lacks_gives_none() {
+    let colors = theme_colors();
+    let formats = Formats::new(&colors, None);
+    let style = style_part("node1", None, None, None);
+    assert_eq!(
+        look(&style, &colors_part("node2"), "node2", 0, 1, formats),
+        None
+    );
+}
+
+#[test]
+fn a_label_the_colours_part_lacks_keeps_the_style_parts_colours() {
+    let colors = theme_colors();
+    let found = look(
+        &style_part("node1", None, None, None),
+        &colors_part("node2"),
+        "node1",
+        0,
+        1,
+        Formats::new(&colors, None),
+    );
+    let expected = Look {
+        body: None,
+        scene: None,
+        style: label_style(),
+        text: None,
+        text_effect: None,
+        text_line: None,
+    };
+    assert_eq!(found, Some(expected));
+}
+
+#[test]
+fn a_presentation_point_states_its_place_and_count() {
+    let mut stating = point(5, PointTypeMember::Pres);
+    let mut set = PropertySet::default();
+    set.pres_style_lbl = Some("node1".into());
+    set.pres_style_idx = Some("2".into());
+    set.pres_style_cnt = Some("5".into());
+    stating.property_set = Some(Box::new(set));
+    assert_eq!(stated(&stating), Some((2, 5)));
+    let mut counted_only = point(6, PointTypeMember::Pres);
+    let mut partial = PropertySet::default();
+    partial.pres_style_cnt = Some("0".into());
+    counted_only.property_set = Some(Box::new(partial));
+    assert_eq!(stated(&counted_only), None);
+    let mut negative = point(7, PointTypeMember::Pres);
+    let mut minus = PropertySet::default();
+    minus.pres_style_idx = Some("-1".into());
+    minus.pres_style_cnt = Some("-1".into());
+    negative.property_set = Some(Box::new(minus));
+    assert_eq!(stated(&negative), None);
+    assert_eq!(stated(&point(8, PointTypeMember::Pres)), None);
 }

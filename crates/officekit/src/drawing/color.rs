@@ -349,6 +349,22 @@ impl Shares {
     }
 }
 
+/// The colour `part` of `whole` of the way from `first` to `last`, for a positive `whole`: its hue,
+/// saturation, luminance and opacity each moved from `first`'s by that share of the difference.
+/// The hue moves from one hue to the other as each lies from 0 to 360 degrees, never across 0.
+pub(super) fn between(first: Rgba, last: Rgba, part: i128, whole: i128) -> Rgba {
+    let (from, to) = (Shares::from(first), Shares::from(last));
+    let (start, end) = (Hsl::of(from), Hsl::of(to));
+    let step = |begin: i128, finish: i128| begin + divide((finish - begin) * part, whole);
+    Hsl {
+        hue: step(start.hue, end.hue),
+        lum: step(start.lum, end.lum),
+        sat: step(start.sat, end.sat),
+    }
+    .shares(step(from.alpha, to.alpha))
+    .rgba()
+}
+
 /// `value` held between 0 and one whole.
 fn clamp(value: i128) -> i128 {
     value.clamp(0, SCALE)

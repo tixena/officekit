@@ -7,20 +7,32 @@
 //!
 //! The same `dgm:relIds` names the diagram's four parts, which [`parts`] loads, and the data part's
 //! flat lists of points and connections make the tree [`tree`] gives.
+//!
+//! A shape's style label joins the style part and the colours part: [`look`] gives the label's
+//! look for one of its shapes, with the colour [`spread`] gives that shape from each list.
 
 #[cfg(test)]
 mod tests;
 
+use super::color::{Rgba, between, color};
+use super::shape::Formats;
 use crate::parts::{
     diagram_colors, diagram_data, diagram_layout_definition, diagram_persist_layout, diagram_style,
 };
 use alloc::collections::BTreeMap;
+use officekit_markup::common_simple_types::HexadecimalColorValue;
 use officekit_markup::diagram::{
-    ColorTransformDefinitions, ConnectionType, ConnectionTypeMember, DataModel,
-    ExplicitRelationshipsToDiagramParts, LayoutDefinition, ModelIdentifier, Point, PointTypeMember,
-    StyleDefinition, TextBody,
+    ColorApplicationMethodType, ColorApplicationMethodTypeMember, ColorTransformDefinitions,
+    ConnectionType, ConnectionTypeMember, DataModel, EffectColorList,
+    ExplicitRelationshipsToDiagramParts, FillColorList, LayoutDefinition, LineColorList,
+    ModelIdentifier, Point, PointTypeMember, Scene3d, ShapeStyle, Sp3d, StyleDefinition,
+    StyleLabel, TextBody, TextEffectColorList, TextFillColorList, TextLineColorList,
+    TextProperties,
 };
-use officekit_markup::drawing::AnyElementContent;
+use officekit_markup::drawing::{
+    Alpha, AnyElementContent, ColorContent, ColorTransformContent, PositiveFixedPercentage,
+    RGBColorModelHexVariant,
+};
 use officekit_markup::office_drawing_2008_diagram::{self, Drawing};
 use officekit_xml::element::Node as XmlNode;
 use officekit_xml::name::Namespace;
@@ -29,8 +41,92 @@ use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelatedPart, Target};
 
+/// Implements [`Colors`] for each `CT_Colors` node given.
+macro_rules! colors {
+    ($($list:ty),+ $(,)?) => {$(
+        impl Colors for $list {
+            fn colors(&self) -> &[ColorContent] {
+                &self.content
+            }
+
+            fn method(&self) -> Option<&ColorApplicationMethodType> {
+                self.meth.as_ref()
+            }
+        }
+    )+};
+}
+
 const DIAGRAM_EXTENSIONS_NAMESPACE: &str =
     "http://schemas.microsoft.com/office/drawing/2008/diagram";
+
+/// One of the six lists of colours of a colours part's style label, each of the schema type
+/// `CT_Colors` (ECMA-376 Part 1, sections 21.4.4.7 to 21.4.4.9 and 21.4.4.12 to 21.4.4.14).
+pub trait Colors {
+    /// The list's colours, in the file's order.
+    fn colors(&self) -> &[ColorContent];
+    /// The list's `meth`, how its colours go over the shapes that carry its label.
+    fn method(&self) -> Option<&ColorApplicationMethodType>;
+}
+
+colors!(
+    EffectColorList,
+    FillColorList,
+    LineColorList,
+    TextEffectColorList,
+    TextFillColorList,
+    TextLineColorList,
+);
+
+/// The look of a diagram's style label for one of the shapes that carry it: the style part's
+/// label, with the colours part's colours for that shape (ECMA-376 Part 1, sections 21.4.4.10 and
+/// 21.4.5.10).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct Look {
+    /// The label's `dgm:sp3d`, the shape's 3-D body.
+    pub body: Option<Sp3d>,
+    /// The label's `dgm:scene3d`.
+    pub scene: Option<Scene3d>,
+    /// The label's `dgm:style`, each of its four references with the colour the colours part
+    /// gives the shape in place of its own; with no `dgm:style`, references that name nothing.
+    pub style: ShapeStyle,
+    /// The label's `dgm:txPr`.
+    pub text: Option<TextProperties>,
+    /// The colour the label's `txEffectClrLst` gives the shape.
+    pub text_effect: Option<Rgba>,
+    /// The colour the label's `txLinClrLst` gives the shape.
+    pub text_line: Option<Rgba>,
+}
+
+/// The colour each list of a colours part's style label gives one shape.
+#[derive(Default)]
+struct Picked {
+    effect: Option<Rgba>,
+    fill: Option<Rgba>,
+    font: Option<Rgba>,
+    line: Option<Rgba>,
+    text_effect: Option<Rgba>,
+    text_line: Option<Rgba>,
+}
+
+impl Picked {
+    /// The colours `lists` gives the shape at `index` of `count`.
+    fn of(lists: &StyleLabel, index: usize, count: usize, formats: Formats<'_>) -> Self {
+        Self {
+            effect: given(lists.effect_color_list.as_deref(), index, count, formats),
+            fill: given(lists.fill_color_list.as_deref(), index, count, formats),
+            font: given(lists.text_fill_color_list.as_deref(), index, count, formats),
+            line: given(lists.line_color_list.as_deref(), index, count, formats),
+            text_effect: given(
+                lists.text_effect_color_list.as_deref(),
+                index,
+                count,
+                formats,
+            ),
+            text_line: given(lists.text_line_color_list.as_deref(), index, count, formats),
+        }
+    }
+}
 
 /// The drawing Office stores for a diagram, with the name of its part.
 #[derive(Clone, Debug, PartialEq)]
@@ -473,4 +569,168 @@ pub fn placeholder<'data>(node: &Node<'data>) -> Option<&'data str> {
         return None;
     }
     Some(set.phldr_t.as_deref().unwrap_or_default())
+}
+
+/// The look of the style label `label` for the shape at `index` of the `count` shapes that carry
+/// it (ECMA-376 Part 1, sections 21.4.4.10 and 21.4.5.10).
+///
+/// It is the style part's references, each with the colours part's colour for that shape. The
+/// style part's label gives the shape style, the scene, the body and the text properties. The
+/// colours part's label of the same name gives, through [`spread`] with `formats`, the colour of
+/// `fillClrLst` to the fill reference, of `linClrLst` to the line reference, of `effectClrLst` to
+/// the effect reference and of `txFillClrLst` to the font reference, each in place of the colour
+/// the style part wrote there and as the plain `a:srgbClr` a theme's format takes for `phClr`, so
+/// [`super::shape::fill`] and [`super::shape::line`] resolve the style as any shape's. A list
+/// that is absent or gives no colour leaves the style part's own colour in its reference.
+///
+/// `None` when the style part has no label of that name. A label the colours part does not have
+/// leaves every reference as the style part wrote it; sections 21.4.4.10 and 21.4.5.10 state
+/// nothing of a label one part lacks. Of two labels of one name, the first in the file's order is
+/// taken. Nothing is resolved against the theme's styles.
+#[must_use = "this only returns the value"]
+pub fn look(
+    style: &StyleDefinition,
+    colors: &ColorTransformDefinitions,
+    label: &str,
+    index: usize,
+    count: usize,
+    formats: Formats<'_>,
+) -> Option<Look> {
+    let named = style
+        .style_label_style_label
+        .iter()
+        .find(|found| found.name.as_deref() == Some(label))?;
+    let picked = colors
+        .style_label
+        .iter()
+        .find(|found| found.name.as_deref() == Some(label))
+        .map_or_default(|lists| Picked::of(lists, index, count, formats));
+    let mut shape_style = named.shape_style.as_deref().cloned().unwrap_or_default();
+    recolor(&mut shape_style.effect_reference.content, picked.effect);
+    recolor(&mut shape_style.fill_reference.content, picked.fill);
+    recolor(&mut shape_style.font_reference.content, picked.font);
+    recolor(&mut shape_style.line_reference.content, picked.line);
+    Some(Look {
+        body: named.sp3d.as_deref().cloned(),
+        scene: named.scene3d.as_deref().cloned(),
+        style: shape_style,
+        text: named.text_properties.as_deref().cloned(),
+        text_effect: picked.text_effect,
+        text_line: picked.text_line,
+    })
+}
+
+/// The colour `list`, when there is one, gives the shape at `index` of `count`.
+fn given<L>(list: Option<&L>, index: usize, count: usize, formats: Formats<'_>) -> Option<Rgba>
+where
+    L: Colors + ?Sized,
+{
+    spread(list?, index, count, formats)
+}
+
+/// `slot` holding `color` as an `a:srgbClr`, when there is a colour; else as it was.
+fn recolor(slot: &mut Option<Box<ColorContent>>, color: Option<Rgba>) {
+    if let Some(found) = color {
+        *slot = Some(Box::new(plain(found)));
+    }
+}
+
+/// `color` as an `a:srgbClr`, with an `a:alpha` when it is not opaque.
+fn plain(color: Rgba) -> ColorContent {
+    let mut hex = RGBColorModelHexVariant::default();
+    hex.val = Some(HexadecimalColorValue::from(format!(
+        "{:02X}{:02X}{:02X}",
+        color.red, color.green, color.blue
+    )));
+    if color.opacity < 100_000 {
+        let mut alpha = Alpha::default();
+        alpha.val = Some(PositiveFixedPercentage::from(color.opacity.to_string()));
+        hex.content.push(ColorTransformContent::from(alpha));
+    }
+    ColorContent::from(hex)
+}
+
+/// The colour `list` gives, by its `meth`, the shape at `index`, from 0, of the `count` shapes
+/// that carry its label.
+///
+/// `None` when the list holds no colour, when `index` is not below `count`, or when `formats` gives
+/// no colour for one the shape needs. Each colour of the list is worked out with its own changes,
+/// such as a tint, a shade or an opacity, and the theme's colours in `formats`, as
+/// [`super::shape::fill`] works out a colour; a colour between two of the list is worked out on the
+/// two worked-out colours, and the result is a plain colour. A list of one colour gives it for
+/// every shape. `meth` is `span` when it is absent or no member, the schema's default:
+/// `<xsd:attribute name="meth" type="ST_ClrAppMethod" use="optional" default="span"/>`
+/// (`CT_Colors`).
+///
+/// - `repeat`: "The colors will apply from A through B to A through B if A through B were the
+///   colors present." The standard shows this in a picture only; the numbers are what files
+///   saved by Office show: the shape at `index` takes the list's colour at `index` modulo the
+///   list's length.
+/// - `span`: "The colors will interpolate from A to B across the entire diagram if A and B were
+///   the colors present." The standard shows this in a picture only; the numbers are what files
+///   saved by Office show: the shape at `index` lies `index / (count - 1)` of the way along the
+///   list, its first shape at the first colour and its last at the last, and one shape takes the
+///   first. Between two colours of the list a shape takes the colour that share of the way from
+///   one to the other in hue, saturation, luminance and opacity, the hue moving from one hue to
+///   the other as each lies from 0 to 360 degrees, never across 0.
+/// - `cycle`: "The colors will apply from A to B to A if A and B were the colors present." The
+///   standard shows this in a picture only, and no file saved by Office that was read uses it, so
+///   the rule is the standard's example, A on the first and the last shape and B between: the
+///   list's colours and then the same back to the first, spread as `span` spreads a list.
+///
+/// `hueDir` changes nothing: \[MS-OI29500\] section 2.1.1630 states "Office ignores the hueDir
+/// attribute", and the hue moves as `span` says whichever it states.
+#[must_use = "this only returns the value"]
+pub fn spread<L>(list: &L, index: usize, count: usize, formats: Formats<'_>) -> Option<Rgba>
+where
+    L: Colors + ?Sized,
+{
+    let colors = list.colors();
+    let length = colors.len();
+    if length == 0 || index >= count {
+        return None;
+    }
+    let worked_out = |at: usize| color(colors.get(at)?, formats.colors, None);
+    let method = list
+        .method()
+        .and_then(|stated| stated.value().ok())
+        .unwrap_or(ColorApplicationMethodTypeMember::Span);
+    let path: Vec<usize> = match method {
+        ColorApplicationMethodTypeMember::Repeat => return worked_out(index % length),
+        ColorApplicationMethodTypeMember::Cycle => {
+            (0..length).chain((0..length - 1).rev()).collect()
+        }
+        ColorApplicationMethodTypeMember::Span | _ => (0..length).collect(),
+    };
+    let steps = count - 1;
+    if steps == 0 {
+        return worked_out(0);
+    }
+    let travelled = index.checked_mul(path.len() - 1)?;
+    let (leg, part) = (travelled / steps, travelled % steps);
+    let from = worked_out(*path.get(leg)?)?;
+    if part == 0 {
+        return Some(from);
+    }
+    let to = worked_out(*path.get(leg + 1)?)?;
+    Some(between(
+        from,
+        to,
+        i128::try_from(part).ok()?,
+        i128::try_from(steps).ok()?,
+    ))
+}
+
+/// The place of the presentation point `point` among the shapes of its style label, and their
+/// number: its `presStyleIdx` and `presStyleCnt` (ECMA-376 Part 1, section 21.4.3.4).
+///
+/// The place counts from 0. `None` when either is absent or no whole number from 0.
+#[must_use = "this only returns the value"]
+pub fn stated(point: &Point) -> Option<(usize, usize)> {
+    let set = point.property_set.as_deref()?;
+    let number = |text: Option<&str>| text?.trim().parse::<usize>().ok();
+    Some((
+        number(set.pres_style_idx.as_deref())?,
+        number(set.pres_style_cnt.as_deref())?,
+    ))
 }
