@@ -2,7 +2,8 @@
 //! tree written back as text, and what its references and names stand for in a [`Book`].
 //!
 //! A formula is worked out on demand by [`evaluate`] or a [`Calculation`], each function a line of
-//! [`FUNCTIONS`].
+//! [`FUNCTIONS`]; [`Xlsx::recalculate`](super::Xlsx::recalculate) works out every formula of a
+//! workbook and writes each value beside its formula.
 //!
 //! ```
 //! use officekit::xlsx::formula::{Expression, Infix, parse, written};
@@ -44,6 +45,7 @@ mod shared;
 mod sums;
 mod text;
 pub mod value;
+mod write;
 
 pub use book::{
     Book, Code, Defined, Definition, Reference, References, Sheets, intersection, range,
@@ -57,3 +59,5 @@ pub use parse::{
 };
 pub use shared::{Array, Held, Reason, Record, moved, wrapped};
 pub use value::{ErrorValue, Operand, Value};
+pub use write::Recalculated;
+pub(in crate::xlsx) use write::{apply, work};

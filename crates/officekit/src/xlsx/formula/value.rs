@@ -25,6 +25,7 @@ use core::fmt;
 
 use super::book::References;
 use super::parse::{Infix, Postfix, Prefix};
+use super::write::written;
 use crate::xlsx::reference::{Area, CellReference};
 
 /// What an unread reference stands for where a value is needed.
@@ -579,20 +580,9 @@ fn power(base: f64, exponent: f64) -> Value {
 /// `number` as text: see [`text`].
 fn number_text(number: f64) -> String {
     if number == 0.0_f64 {
-        return "0".to_owned();
-    }
-    let scientific = format!("{number:e}");
-    let Some((mantissa, exponent)) = scientific.split_once('e') else {
-        return scientific;
-    };
-    let Ok(power_of_ten) = exponent.parse::<i32>() else {
-        return scientific;
-    };
-    if (-6..21).contains(&power_of_ten) {
-        format!("{number}")
+        "0".to_owned()
     } else {
-        let sign = if power_of_ten < 0 { '-' } else { '+' };
-        format!("{mantissa}E{sign}{:02}", power_of_ten.unsigned_abs())
+        written(number)
     }
 }
 

@@ -186,6 +186,39 @@ pub fn unescape(text: &str) -> Cow<'_, str> {
     }
 }
 
+/// `text` as a cell's stored text holds it, the reverse of [`unescape`]. Borrows when none is
+/// written.
+///
+/// Each character XML cannot hold, and each underscore that would start an `_xHHHH_`, is written
+/// as that escape (section 22.9.2.19).
+#[must_use = "this only returns the value"]
+pub fn escape(text: &str) -> Cow<'_, str> {
+    let mut encoded = String::new();
+    let mut copied = 0;
+    for (at, character) in text.char_indices() {
+        let number = match character {
+            '_' if text.get(at..at + 7).and_then(escaped_number).is_some() => 0x5F,
+            '\u{0}'..='\u{8}'
+            | '\u{B}'
+            | '\u{C}'
+            | '\u{E}'..='\u{1F}'
+            | '\u{FFFE}'
+            | '\u{FFFF}' => u32::from(character),
+            _ => continue,
+        };
+        encoded.push_str(&text[copied..at]);
+        let escape = format!("_x{number:04X}_");
+        encoded.push_str(&escape);
+        copied = at + character.len_utf8();
+    }
+    if copied == 0 {
+        Cow::Borrowed(text)
+    } else {
+        encoded.push_str(&text[copied..]);
+        Cow::Owned(encoded)
+    }
+}
+
 /// The number the seven bytes `candidate` write when they are an `_xHHHH_`.
 fn escaped_number(candidate: &str) -> Option<u32> {
     let digits = candidate.strip_prefix("_x")?.strip_suffix('_')?;

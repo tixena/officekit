@@ -261,7 +261,8 @@ pub enum Why {
     /// another formula reads it, so no formula of such a workbook is worked out.
     #[error("the workbook calculates with the values its cells show")]
     PrecisionAsShown,
-    /// An array formula whose arrays would hold more values than officekit works out at once.
+    /// An array formula whose arrays would hold more values than officekit works out at once, or
+    /// whose range has more cells than a recalculation writes at once.
     #[error("the formula's arrays would hold more values than officekit works out at once")]
     TooLarge,
     /// The formula calls a function [`FUNCTIONS`] does not have; the name as the formula writes
@@ -283,6 +284,30 @@ pub enum Why {
 }
 
 impl<'book> Calculation<'book> {
+    /// The element of the array formula at index `formula` of the sheet at index `sheet`'s
+    /// [`Book::arrays`] that the cell `row` rows and `column` columns from its range's first cell
+    /// takes, for a cell the sheet holds no element for.
+    ///
+    /// # Errors
+    ///
+    /// The [`Why`] of an array formula that is not worked out.
+    pub(super) fn array_element(
+        &mut self,
+        sheet: usize,
+        formula: usize,
+        row: u32,
+        column: u32,
+    ) -> Result<Value, Why> {
+        let key = Key::Array { formula, sheet };
+        self.work(key);
+        match self.state.slots.get(&key) {
+            Some(Slot::Array(array)) => Ok(element(array, row, column)),
+            Some(Slot::Value(found)) => Ok(found.clone()),
+            Some(Slot::Left(why)) => Err(why.clone()),
+            Some(Slot::Visiting(_)) | None => Err(Why::Cycle),
+        }
+    }
+
     /// The value of `tree` as the cell `at` of the sheet at index `sheet` holds it, worked out
     /// in place of the cell's own formula.
     fn formula(&mut self, tree: Expression, sheet: usize, at: CellReference) -> Result<Value, Why> {

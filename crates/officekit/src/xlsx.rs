@@ -20,7 +20,6 @@ use std::path::Path;
 use crate::parts::kinds::SpreadsheetKind;
 #[cfg(feature = "strict")]
 use crate::parts::pivot_table_cache_definition;
-#[cfg(any(feature = "strict", feature = "transitional"))]
 use crate::parts::worksheet;
 #[cfg(feature = "strict")]
 use crate::parts::{pivot_table, table_definition};
@@ -53,6 +52,7 @@ use crate::validation::fix::{Fix, Validation};
 use crate::validation::validator::Validator;
 use crate::xlsx::color::Palette;
 use crate::xlsx::format::CellFormats;
+use crate::xlsx::formula::{Book, Given, Recalculated};
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::sheets::SheetEntry;
 use crate::xlsx::value::SharedStrings;
@@ -280,6 +280,50 @@ impl Xlsx {
         Ok(Palette::new(
             styles.as_ref().and_then(|sheet| sheet.colors.as_deref()),
         ))
+    }
+
+    /// Works out every formula of the workbook and writes each value into its cell, beside the
+    /// formula. Returns what was written and what was not worked out.
+    ///
+    /// Each value is written into its cell's `v` with the cell's `t` to match (`n`, `b`, `e` or
+    /// `str`); the `f`, the style and every other cell stay as they are. A cell of an array
+    /// formula's range the sheet holds no cell for is added; a range with more cells than officekit
+    /// writes at once is left whole as `Why::TooLarge`, none of its cells written. Each sheet with
+    /// a changed cell is
+    /// stored into its part in memory, in the file's class; nothing else is stored, and the
+    /// calculation chain and the calculation properties are not touched. A formula that was not
+    /// worked out keeps its stored value and is in [`Recalculated::left`](formula::Recalculated)
+    /// with its reason. `written` counts the cells whose type or value text changed.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Book::of`](formula::Book::of), of reading a worksheet and of storing it.
+    pub fn recalculate(&mut self, given: &Given) -> Result<Recalculated, PackageError> {
+        let entries = self.sheets()?;
+        let (changes, left) = {
+            let book = Book::of(self)?;
+            formula::work(&book, given)
+        };
+        let mut written = 0;
+        for changed in changes {
+            let Some(entry) = entries.get(changed.sheet()) else {
+                continue;
+            };
+            let mut sheet = worksheet::load(&self.package, &entry.part, self.options)?;
+            let count = formula::apply(&mut sheet, &changed);
+            if count > 0 {
+                file::store(
+                    &mut self.package,
+                    &entry.part,
+                    &sheet,
+                    worksheet::CONTENT_TYPE,
+                    self.class,
+                    self.write_options,
+                )?;
+                written += count;
+            }
+        }
+        Ok(Recalculated { left, written })
     }
 
     /// The root of the first part the workbook part relates to by `relationship_type`, loaded by

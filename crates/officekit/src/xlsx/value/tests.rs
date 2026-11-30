@@ -8,7 +8,7 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::write::WriteOptions;
 
-use super::{CellContent, SharedStrings, TextRun, content, unescape};
+use super::{CellContent, SharedStrings, TextRun, content, escape, unescape};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
 use crate::parts::shared_string_table;
@@ -310,4 +310,24 @@ fn a_workbook_gives_the_string_items_of_its_shared_string_part() {
     assert_eq!(strings.len(), 2);
     assert_eq!(strings.get(1), Some(vec![TextRun::new("two", None)]));
     assert_eq!(strings.get(2), None);
+}
+
+#[test]
+fn an_escaped_text_reads_back_as_it_was() {
+    for text in [
+        "plain",
+        "a\u{1}b",
+        "\u{FFFE}",
+        "_x0041_",
+        "_x",
+        "_x00_",
+        "a\tb\nc\rd",
+        "_",
+    ] {
+        assert_eq!(unescape(&escape(text)), text);
+    }
+    assert_eq!(escape("a\u{1}b"), "a_x0001_b");
+    assert_eq!(escape("_x0041_"), "_x005F_x0041_");
+    assert_eq!(escape("a\tb\nc\rd"), "a\tb\nc\rd");
+    assert!(matches!(escape("plain"), Cow::Borrowed(_)));
 }
