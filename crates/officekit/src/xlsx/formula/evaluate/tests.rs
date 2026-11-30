@@ -5,7 +5,7 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 use super::{Calculation, Given, Left, Why, evaluate, evaluate_with};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
-use crate::parts::{shared_string_table, worksheet};
+use crate::parts::{shared_string_table, table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::{
     Argument, Book, Context, ErrorValue, FUNCTIONS, Function, Operand, Source, Value,
@@ -14,7 +14,7 @@ use crate::xlsx::reference::{CellReference, cell, column_name};
 use officekit_markup::spreadsheet::{
     CalculationProperties, Cell, CellType, CellTypeMember, CellValue, DefinedName, DefinedNames,
     FormulaF, FormulaType, FormulaTypeMember, RichTextInline, Row, SharedStringTable,
-    SheetInformation, StringItem, Text, Worksheet,
+    SheetInformation, StringItem, Table, TableColumn, Text, Worksheet,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::packaging::part_name::PartName;
@@ -120,6 +120,7 @@ struct Built {
     names: Vec<DefinedName>,
     sheets: Vec<(String, Vec<Cell>)>,
     strings: Vec<String>,
+    tables: Vec<(u32, Table)>,
 }
 
 impl Built {
@@ -153,6 +154,25 @@ impl Built {
     /// The workbook with a shared string table of `strings`.
     fn strings(mut self, strings: &[&str]) -> Self {
         self.strings = strings.iter().map(|each| (*each).to_owned()).collect();
+        self
+    }
+
+    /// The workbook with the table `name` over `range` on the worksheet at `sheet`, counted from
+    /// 1, whose columns are named `columns`.
+    fn table(mut self, sheet: u32, name: &str, range: &str, columns: &[&str]) -> Self {
+        let mut built = Table::default();
+        built.display_name = Some(name.into());
+        built.name = Some(name.into());
+        built.r#ref = Some(range.into());
+        built.columns.table_column = columns
+            .iter()
+            .map(|column_name| {
+                let mut column = TableColumn::default();
+                column.name = Some((*column_name).into());
+                column
+            })
+            .collect();
+        self.tables.push((sheet, built));
         self
     }
 
@@ -232,6 +252,7 @@ impl Built {
                 )
                 .unwrap();
         }
+        store_tables(&mut xlsx, self.tables);
         let mut root = xlsx.workbook().unwrap();
         root.sheets.sheet_information = list;
         if !self.names.is_empty() {
@@ -242,6 +263,30 @@ impl Built {
         root.calculation_properties = self.calculation.map(Box::new);
         xlsx.set_workbook(&root).unwrap();
         xlsx
+    }
+}
+
+/// The tables `tables` stored in `xlsx`, each related from the worksheet at its number, counted
+/// from 1.
+fn store_tables(xlsx: &mut Xlsx, tables: Vec<(u32, Table)>) {
+    for (index, (sheet, held)) in (1_u32..).zip(tables) {
+        let part = PartName::new(&format!("/xl/tables/table{index}.xml")).unwrap();
+        store(
+            xlsx.package_mut(),
+            &part,
+            table_definition::CONTENT_TYPE,
+            &held,
+            ConformanceClass::Transitional,
+            WriteOptions::default(),
+        )
+        .unwrap();
+        xlsx.package_mut()
+            .relate(
+                Some(&PartName::new(&format!("/xl/worksheets/book{sheet}.xml")).unwrap()),
+                &part,
+                table_definition::RELATIONSHIP_TYPE.transitional,
+            )
+            .unwrap();
     }
 }
 
@@ -1213,4 +1258,200 @@ fn the_public_calculation_uses_the_table_of_officekit() {
         Err(Why::UnknownFunction("TOTAL".to_owned()))
     );
     assert_eq!(work.value(0, at("A2")), Ok(Value::Number(10.0)));
+}
+
+/// The result of `formula` worked out at `place` of the first sheet of `xlsx`.
+fn worked_in(xlsx: &Xlsx, formula: &str, place: &str) -> Result<Value, Why> {
+    let book = Book::of(xlsx).map_err(|_error| Why::UnreadFormula)?;
+    worked(formula, place, &book)
+}
+
+#[test]
+fn a_name_s_relative_references_move_from_a1_to_the_cell_that_uses_it() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", "1"),
+                number("C1", "3"),
+                number("C3", "33"),
+                number("D3", "44"),
+                number("E5", "5"),
+                number("F5", "6"),
+                number("E6", "7"),
+                number("F6", "8"),
+                number("A5", "10"),
+                number("B5", "20"),
+                number("A6", "30"),
+                number("B6", "40"),
+            ],
+        )
+        .sheet("Sheet2", Vec::new())
+        .name("Relative", None, "Sheet1!A1", false)
+        .name("Absolute", None, "Sheet1!$A$1", false)
+        .name("Row", None, "Sheet1!A$1", false)
+        .name("Right", None, "Sheet1!B1", false)
+        .name("Block", None, "Sheet1!A1:B2", false)
+        .name("Alias", None, "Relative", false)
+        .xlsx();
+    assert_eq!(
+        on_sheet_two(&xlsx, "TOTAL(Relative)", "C3"),
+        Ok(Value::Number(33.0))
+    );
+    assert_eq!(
+        on_sheet_two(&xlsx, "TOTAL(Absolute)", "C3"),
+        Ok(Value::Number(1.0))
+    );
+    assert_eq!(
+        on_sheet_two(&xlsx, "TOTAL(Row)", "C3"),
+        Ok(Value::Number(3.0))
+    );
+    assert_eq!(
+        on_sheet_two(&xlsx, "TOTAL(Right)", "C3"),
+        Ok(Value::Number(44.0))
+    );
+    assert_eq!(
+        on_sheet_two(&xlsx, "TOTAL(Block)", "E5"),
+        Ok(Value::Number(26.0))
+    );
+    assert_eq!(
+        on_sheet_two(&xlsx, "TOTAL(Alias)", "C3"),
+        Ok(Value::Number(33.0))
+    );
+}
+
+#[test]
+fn a_name_s_relative_range_is_an_array_moved_whole() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("H5", "1"),
+                number("I5", "2"),
+                number("H6", "3"),
+                number("I6", "4"),
+                array("H1", "H1:I2", "Block*10"),
+                number("I1", "0"),
+                number("H2", "0"),
+                number("I2", "0"),
+            ],
+        )
+        .name("Block", None, "Sheet1!A5:B6", false)
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    for (place, expected) in [
+        ("H1", 10.0_f64),
+        ("I1", 20.0_f64),
+        ("H2", 30.0_f64),
+        ("I2", 40.0_f64),
+    ] {
+        assert_eq!(
+            work.value(0, at(place)),
+            Ok(Value::Number(expected)),
+            "{place}"
+        );
+    }
+}
+
+#[test]
+fn a_name_s_relative_reference_goes_round_past_the_last_column() {
+    let xlsx = Built::default()
+        .sheet("Sheet1", vec![number("A1", "7"), number("B1", "8")])
+        .name("Right", None, "Sheet1!B1", false)
+        .xlsx();
+    assert_eq!(
+        worked_in(&xlsx, "TOTAL(Right)", "XFD1"),
+        Ok(Value::Number(7.0))
+    );
+}
+
+#[test]
+fn a_table_s_name_alone_is_its_data_rows() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", "100"),
+                number("B1", "200"),
+                number("A2", "1"),
+                number("B2", "2"),
+                number("A3", "3"),
+                number("B3", "4"),
+                number("A4", "5"),
+                number("B4", "6"),
+            ],
+        )
+        .table(1, "Table1", "A1:B4", &["X", "Y"])
+        .xlsx();
+    assert_eq!(
+        worked_in(&xlsx, "TOTAL(Table1)", "D1"),
+        Ok(Value::Number(21.0))
+    );
+    assert_eq!(
+        worked_in(&xlsx, "TOTAL(table1)", "D1"),
+        Ok(Value::Number(21.0))
+    );
+    assert_eq!(
+        worked_in(&xlsx, "TOTAL(Table1[])", "D1"),
+        Ok(Value::Number(21.0))
+    );
+    assert_eq!(
+        worked_in(&xlsx, "TOTAL(NoSuchName)", "D1"),
+        Ok(Value::Error(ErrorValue::Name))
+    );
+}
+
+#[test]
+fn a_defined_name_comes_before_a_table_of_the_same_name() {
+    let xlsx = Built::default()
+        .sheet("Sheet1", vec![number("A1", "100"), number("A2", "1")])
+        .table(1, "Table1", "A1:A2", &["X"])
+        .name("Table1", None, "5", false)
+        .xlsx();
+    assert_eq!(
+        worked_in(&xlsx, "TOTAL(Table1)", "D1"),
+        Ok(Value::Number(5.0))
+    );
+}
+
+#[test]
+fn an_array_formula_over_a_sparse_whole_sheet_reference_is_left_as_too_large() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("XFD1048576", "2"),
+        array("C1", "C1:C2", "A:XFD+1"),
+        number("C2", "0"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("C1")), Err(Why::TooLarge));
+    assert_eq!(work.value(0, at("C2")), Err(Why::TooLarge));
+}
+
+#[test]
+fn an_array_formula_over_a_three_by_three_reference_is_unchanged() {
+    let mut cells = Vec::new();
+    for (index, place) in ["A1", "B1", "C1", "A2", "B2", "C2", "A3", "B3", "C3"]
+        .iter()
+        .enumerate()
+    {
+        cells.push(number(place, &index.to_string()));
+    }
+    cells.push(array("E1", "E1:G3", "A1:C3+1"));
+    for place in ["F1", "G1", "E2", "F2", "G2", "E3", "F3", "G3"] {
+        cells.push(number(place, "0"));
+    }
+    let xlsx = one_sheet(cells);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("E1")), Ok(Value::Number(1.0)));
+    assert_eq!(work.value(0, at("G2")), Ok(Value::Number(6.0)));
+    assert_eq!(work.value(0, at("G3")), Ok(Value::Number(9.0)));
+}
+
+/// The result of `formula` worked out at `place` of the second sheet of `xlsx`.
+fn on_sheet_two(xlsx: &Xlsx, formula: &str, place: &str) -> Result<Value, Why> {
+    let book = Book::of(xlsx).map_err(|_error| Why::UnreadFormula)?;
+    evaluate_with(TABLE, formula, 1, at(place), &book, &Given::new())
 }

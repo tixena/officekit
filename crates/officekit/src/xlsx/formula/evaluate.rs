@@ -41,14 +41,21 @@ use core::mem;
 
 use officekit_markup::spreadsheet::Cell;
 
-use super::book::{Book, Definition, References, Sheets, operation, prefixed, resolve, structured};
+use super::book::{
+    Book, Definition, References, Sheets, operation, prefixed, resolve, structured, table_data,
+};
 use super::functions::{Argument, Context, FUNCTIONS, Function, Source, Work, find};
 use super::parse::{Expression, Infix, MAX_DEPTH, Postfix, Prefix, parse};
-use super::shared::Held;
+use super::shared::{Held, wrapped};
 use super::value::{self, Array, ErrorValue, Operand, Value};
 use crate::xlsx::number_format::{DateSystem, cell_date, serial_date_time};
 use crate::xlsx::reference::{Area, CellReference};
 use crate::xlsx::value::{CellContent, content};
+
+/// The most values an array formula's dense array of a reference holds: past it the formula is
+/// left as [`Why::TooLarge`] and nothing is allocated. officekit's own bound; the standard
+/// states none.
+const MOST_ARRAY_VALUES: usize = 50_000_000;
 
 /// A calculation over a [`Book`]: each formula worked out once, on demand, its result kept; the
 /// cycles found; and what was left, and why.
@@ -254,6 +261,9 @@ pub enum Why {
     /// another formula reads it, so no formula of such a workbook is worked out.
     #[error("the workbook calculates with the values its cells show")]
     PrecisionAsShown,
+    /// An array formula whose arrays would hold more values than officekit works out at once.
+    #[error("the formula's arrays would hold more values than officekit works out at once")]
+    TooLarge,
     /// The formula calls a function [`FUNCTIONS`] does not have; the name as the formula writes
     /// it.
     #[error("the formula calls a function officekit does not work out: {0}")]
@@ -746,13 +756,17 @@ impl Walk<'_> {
                 range.last_row,
             ),
         );
-        let mut missing = Vec::new();
-        let found = self.gather(sheet, area, &mut missing);
-        self.missed(missing)?;
         let columns =
             usize::try_from(area.last_column.saturating_sub(area.first_column) + 1).unwrap_or(0);
         let rows = usize::try_from(area.last_row.saturating_sub(area.first_row) + 1).unwrap_or(0);
-        let mut values = vec![Value::Blank; columns * rows];
+        let size = columns
+            .checked_mul(rows)
+            .filter(|size| *size <= MOST_ARRAY_VALUES)
+            .ok_or(Why::TooLarge)?;
+        let mut missing = Vec::new();
+        let found = self.gather(sheet, area, &mut missing);
+        self.missed(missing)?;
+        let mut values = vec![Value::Blank; size];
         for (at, held) in found {
             let row = usize::try_from(at.row.saturating_sub(area.first_row)).unwrap_or(0);
             let column = usize::try_from(at.column.saturating_sub(area.first_column)).unwrap_or(0);
@@ -865,7 +879,10 @@ impl Walk<'_> {
         }
         let book = self.book;
         let Some(defined) = book.name(text, self.here.0) else {
-            return Ok(Operand::Value(Value::Error(ErrorValue::Name)));
+            return Ok(table_data(text, book).map_or(
+                Operand::Value(Value::Error(ErrorValue::Name)),
+                Operand::References,
+            ));
         };
         let tree = match &defined.definition {
             Definition::Formula(tree) => tree,
@@ -879,7 +896,12 @@ impl Walk<'_> {
         }
         let index = self.names.len();
         self.names.push((key, None));
-        let result = self.tree(tree);
+        let moved = wrapped(
+            tree,
+            i64::from(self.here.1.column) - 1,
+            i64::from(self.here.1.row) - 1,
+        );
+        let result = self.tree(&moved);
         match result.as_ref().ok().filter(|_done| !self.stopped) {
             Some(done) => {
                 if let Some(entry) = self.names.get_mut(index) {

@@ -2,7 +2,7 @@ use core::ptr;
 
 use super::{
     Book, Code, Definition, Reference, References, Sheets, intersection, range, references,
-    references_at, resolve, union,
+    references_at, resolve, table_data, union,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
@@ -529,6 +529,24 @@ fn tables() -> Xlsx {
         ),
         (2, table("Table3", "D1:E3", Some("0"), None, &["X", "Y"])),
     ])
+}
+
+#[test]
+fn a_table_s_name_alone_gives_what_a_structured_reference_with_no_items_gives() {
+    let xlsx = tables();
+    let book = Book::of(&xlsx).unwrap();
+    let alone = table_data("table1", &book).unwrap();
+    assert_eq!(alone.areas.len(), 1);
+    assert_eq!(
+        alone.areas.first().map(|one| one.area),
+        structured_area(&book, "Table1[]", None)
+    );
+    assert_eq!(
+        alone.areas.first().map(|one| one.area),
+        Some(Area::new(2, 3, 5, 5))
+    );
+    assert_eq!(table_data("Table9", &book), None);
+    assert_eq!(table_data("Sheet1!Table1", &book), None);
 }
 
 #[test]

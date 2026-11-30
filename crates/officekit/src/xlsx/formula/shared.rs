@@ -89,6 +89,15 @@ struct Master {
     tree: Result<Expression, Reason>,
 }
 
+/// What a part moved off the sheet becomes.
+#[derive(Clone, Copy)]
+enum Beyond {
+    /// The whole reference is `#REF!`.
+    Error,
+    /// The part goes round to the other side of the sheet.
+    Wrap,
+}
+
 /// How a cell's formula is stored, by `t`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Kind {
@@ -295,16 +304,39 @@ fn kind(formula: &FormulaF) -> Kind {
 /// `#REF!`.
 #[must_use = "this only returns the value"]
 pub fn moved(expression: &Expression, columns: i64, rows: i64) -> Expression {
-    let again = |inner: &Expression| Box::new(moved(inner, columns, rows));
+    shifted(expression, columns, rows, Beyond::Error)
+}
+
+/// `expression` with each relative part of each reference moved `columns` right and `rows` down,
+/// wrapping past the sheet's edge to its other side.
+///
+/// This is how a defined name's formula is read from the cell that uses it, its relative
+/// references being relative to A1.
+///
+/// The references are read and written as [`moved`] does. Sections 18.2.5 and 18.17.2.5 state no
+/// rule for a defined name's relative reference; the going round is officekit's own, the value
+/// Excel stores.
+#[must_use = "this only returns the value"]
+pub fn wrapped(expression: &Expression, columns: i64, rows: i64) -> Expression {
+    shifted(expression, columns, rows, Beyond::Wrap)
+}
+
+/// [`moved`] or [`wrapped`], by `beyond`.
+fn shifted(expression: &Expression, columns: i64, rows: i64, beyond: Beyond) -> Expression {
+    let again = |inner: &Expression| Box::new(shifted(inner, columns, rows, beyond));
     match expression {
-        Expression::Reference(text) => match moved_reference(text, columns, rows) {
+        Expression::Reference(text) => match moved_reference(text, columns, rows, beyond) {
             written if written == "#REF!" => Expression::Error(ErrorValue::Reference),
             written => Expression::Reference(written),
         },
         Expression::Call { arguments, name } => Expression::Call {
             arguments: arguments
                 .iter()
-                .map(|argument| argument.as_ref().map(|inner| moved(inner, columns, rows)))
+                .map(|argument| {
+                    argument
+                        .as_ref()
+                        .map(|inner| shifted(inner, columns, rows, beyond))
+                })
                 .collect(),
             name: name.clone(),
         },
@@ -339,14 +371,14 @@ pub fn moved(expression: &Expression, columns: i64, rows: i64) -> Expression {
 }
 
 /// The text of the reference `text` moved; `#REF!` after its prefix when a part leaves the sheet.
-fn moved_reference(text: &str, columns: i64, rows: i64) -> String {
+fn moved_reference(text: &str, columns: i64, rows: i64, beyond: Beyond) -> String {
     let (prefix, rest) = split_prefix(text);
     if rest.is_empty() {
         return text.to_owned();
     }
     let parts: Result<Vec<String>, Off> = rest
         .split(':')
-        .map(|part| moved_part(part, columns, rows))
+        .map(|part| moved_part(part, columns, rows, beyond))
         .collect();
     match parts {
         Ok(written) => format!("{prefix}{}", written.join(":")),
@@ -355,7 +387,7 @@ fn moved_reference(text: &str, columns: i64, rows: i64) -> String {
 }
 
 /// One side of a reference, a cell, a column or a row, moved; as it is when it is none of them.
-fn moved_part(part: &str, columns: i64, rows: i64) -> Result<String, Off> {
+fn moved_part(part: &str, columns: i64, rows: i64, beyond: Beyond) -> Result<String, Off> {
     let Some((found, marks)) = marked_area(&format!("{part}:{part}")) else {
         return Ok(part.to_owned());
     };
@@ -370,12 +402,13 @@ fn moved_part(part: &str, columns: i64, rows: i64) -> Result<String, Off> {
             columns,
             first.column,
             LAST_COLUMN,
+            beyond,
         )?)
     };
     let row = if whole_column {
         None
     } else {
-        Some(shift(found.first_row, rows, first.row, LAST_ROW)?)
+        Some(shift(found.first_row, rows, first.row, LAST_ROW, beyond)?)
     };
     let dollar = |mark: bool| if mark { "$" } else { "" };
     let mut written = String::new();
@@ -418,13 +451,21 @@ fn shared(at: CellReference, formula: &FormulaF, masters: &BTreeMap<&str, Master
         })
 }
 
-/// `value` moved by `delta`, left alone when `absolute`; `Off` when it leaves 1 to `last`.
-fn shift(value: u32, delta: i64, absolute: bool, last: u32) -> Result<u32, Off> {
+/// `value` moved by `delta`, left alone when `absolute`; past 1 to `last` it is `Off` or goes
+/// round, by `beyond`.
+fn shift(value: u32, delta: i64, absolute: bool, last: u32, beyond: Beyond) -> Result<u32, Off> {
     if absolute {
         return Ok(value);
     }
     let moved_value = i64::from(value).saturating_add(delta);
-    u32::try_from(moved_value)
+    let placed = match beyond {
+        Beyond::Error => moved_value,
+        Beyond::Wrap => moved_value
+            .saturating_sub(1)
+            .rem_euclid(i64::from(last))
+            .saturating_add(1),
+    };
+    u32::try_from(placed)
         .ok()
         .filter(|number| (1..=last).contains(number))
         .ok_or(Off)

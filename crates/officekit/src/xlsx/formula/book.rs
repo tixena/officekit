@@ -90,6 +90,12 @@ pub struct Defined {
 /// What a defined name stands for: "A name is an alias for a constant, a cell reference, or a
 /// formula" (section 18.17.2.5).
 ///
+/// A relative reference in the formula, one with no `$` on a part, is relative to cell A1 and
+/// moves with the cell that uses the name: from column `c` and row `r` each relative part moves
+/// `c - 1` columns and `r - 1` rows, and a part past the last column or row goes round to the
+/// first (see [`wrapped`](super::shared::wrapped)). Sections 18.2.5 and 18.17.2.5 state no rule
+/// for it; this one is officekit's own, the value Excel stores.
+///
 /// A reference in the formula with no sheet's prefix is on [`Sheets::Own`], the sheet of the cell
 /// that uses the name. Sections 18.2.5 and 18.17.2.5 name no sheet for it, and section 18.17.2.3
 /// says "By default, a cell reference is understood to refer to one or more cells in the current
@@ -259,7 +265,10 @@ impl<'xlsx> Book<'xlsx> {
     /// local to a span. A sheet the workbook lacks gives `None`.
     ///
     /// A structured reference to a table's columns (`Table1[Amount]`) is no defined name: its text
-    /// gives `None`, and [`references`] resolves its tree.
+    /// gives `None`, and [`references`] resolves its tree. A table's name alone (`Table1`) is no
+    /// defined name either, and gives `None`; [`table_data`] reads it. The standard states no rule
+    /// for a name that no defined name and no table holds, and a defined name of the same text as
+    /// a table's name comes first: both are officekit's own rules, the value Excel stores.
     #[must_use = "this only returns the value"]
     pub fn name(&self, name: &str, sheet: usize) -> Option<&Defined> {
         let (sheets, bare) = prefixed(name, self).ok()?;
@@ -777,6 +786,15 @@ pub fn structured(
         Absolute::default(),
         Sheets::One(sheet),
     ))
+}
+
+/// The data rows of the table whose `displayName` is `name`, without regard to case, as a
+/// structured reference with no items gives them (`Table1` is `Table1[]`); `None` when no table
+/// has that name. Section 18.17.3 states no rule for a table's name written alone; this one is
+/// officekit's own, the value Excel stores.
+#[must_use = "this only returns the value"]
+pub fn table_data(name: &str, book: &Book<'_>) -> Option<References> {
+    structured(&[], Some(name), book, None).map(References::from)
 }
 
 /// The cells of `left` and those of `right`, the union operator's result: "one reference to all

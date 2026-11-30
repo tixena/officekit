@@ -1,6 +1,6 @@
 use alloc::collections::BTreeMap;
 
-use super::{Formulas, Held, Reason, moved};
+use super::{Formulas, Held, Reason, moved, wrapped};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
 use crate::parts::worksheet;
@@ -143,6 +143,29 @@ fn a_part_that_leaves_the_sheet_makes_the_reference_an_error() {
     assert_eq!(moved_text("A1048576", 0, 1), "#REF!");
     assert_eq!(moved_text("Sheet2!A1", -1, 0), "Sheet2!#REF!");
     assert_eq!(moved_text("$A$1", -5, -5), "$A$1");
+}
+
+fn wrapped_text(text: &str, columns: i64, rows: i64) -> String {
+    written(&wrapped(&parse(text).unwrap(), columns, rows))
+}
+
+#[test]
+fn a_wrapped_reference_goes_round_past_the_last_column_and_row() {
+    assert_eq!(wrapped_text("B1", 16_383, 0), "A1");
+    assert_eq!(wrapped_text("A1", 16_383, 0x000F_FFFF), "XFD1048576");
+    assert_eq!(wrapped_text("XFD1048576", 1, 1), "A1");
+    assert_eq!(wrapped_text("A1:B2", 4, 4), "E5:F6");
+    assert_eq!(wrapped_text("$A$1+A$1+$A1", 2, 2), "$A$1+C$1+$A3");
+    assert_eq!(wrapped_text("Sheet2!B1", 16_383, 0), "Sheet2!A1");
+}
+
+#[test]
+fn a_wrapped_tree_changes_only_its_references() {
+    assert_eq!(
+        wrapped_text("IF(Total>1,\"A1\",{1,2})", 3, 3),
+        "IF(Total>1,\"A1\",{1,2})"
+    );
+    assert_eq!(wrapped_text("Rate*A1+SUM(B:C)", 1, 1), "Rate*B2+SUM(C:D)");
 }
 
 #[test]
