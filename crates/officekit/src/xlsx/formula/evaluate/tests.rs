@@ -76,6 +76,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "COUNTED",
+        passed: &[],
         ranges: Ranges::None,
         run: counted,
         volatile: false,
@@ -83,6 +84,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 0..=0,
         name: "MOMENT",
+        passed: &[],
         ranges: Ranges::None,
         run: moment,
         volatile: true,
@@ -90,6 +92,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 3..=3,
         name: "PICK",
+        passed: &[],
         ranges: Ranges::None,
         run: pick,
         volatile: false,
@@ -97,6 +100,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "PLACE",
+        passed: &[],
         ranges: Ranges::None,
         run: place,
         volatile: false,
@@ -104,6 +108,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "SPAN",
+        passed: &[],
         ranges: Ranges::None,
         run: span,
         volatile: false,
@@ -111,6 +116,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "TALLIED",
+        passed: &[],
         ranges: Ranges::None,
         run: tallied,
         volatile: false,
@@ -118,6 +124,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 0..=255,
         name: "TOTAL",
+        passed: &[],
         ranges: Ranges::None,
         run: total,
         volatile: false,
@@ -125,6 +132,7 @@ static TABLE: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "WHERE",
+        passed: &[],
         ranges: Ranges::None,
         run: source,
         volatile: false,
@@ -1793,4 +1801,218 @@ fn a_rule_is_worked_out_with_the_cell_as_its_place_in_a_table_of_functions() {
     let work = calculation(&book);
     assert_eq!(work.holds("PLACE(0)=7", 0, at("A1"), at("C7")), Ok(true));
     assert_eq!(work.holds("PLACE(0)=7", 0, at("A1"), at("C8")), Ok(false));
+}
+
+/// The values of `places` on the first sheet of `xlsx`, worked out with the table of officekit.
+fn values_of(xlsx: &Xlsx, places: &[&str]) -> Vec<Result<Value, Why>> {
+    let book = Book::of(xlsx).unwrap();
+    let mut work = Calculation::new(&book, &Given::new());
+    places
+        .iter()
+        .map(|place| work.value(0, at(place)))
+        .collect()
+}
+
+/// `numbers` as the results of formulas.
+fn numbers(numbers: &[f64]) -> Vec<Result<Value, Why>> {
+    numbers
+        .iter()
+        .map(|number| Ok(Value::Number(*number)))
+        .collect()
+}
+
+#[test]
+fn a_function_of_one_value_over_a_row_of_cells_is_worked_out_for_each_cell() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("B1", "400"),
+        number("C1", "800"),
+        array("A2", "A2:C2", "YEAR(A1:C1)"),
+        number("B2", "0"),
+        number("C2", "0"),
+        array("A3", "A3:A3", "YEAR(A1:C1)"),
+    ]);
+    // Serial 1 is 1900-01-01, 400 is 1901-02-03 and 800 is 1902-03-10. A single cell takes the
+    // first, as section 18.17.2.4's SQRT(A1:A4) returns 1 in an array formula of one cell.
+    assert_eq!(
+        values_of(&xlsx, &["A2", "B2", "C2", "A3"]),
+        numbers(&[1900.0_f64, 1901.0_f64, 1902.0_f64, 1900.0_f64])
+    );
+}
+
+#[test]
+fn a_defined_name_over_a_row_of_texts_is_read_text_by_text_through_nested_calls() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                text_cell("A1", "2019x"),
+                text_cell("B1", "2020x"),
+                text_cell("C1", "2021x"),
+                array("A2", "A2:C2", "YEAR(DATE(LEFT(N,4),1,1))"),
+                number("B2", "0"),
+                number("C2", "0"),
+            ],
+        )
+        .name("N", None, "Sheet1!$A$1:$C$1", false)
+        .xlsx();
+    assert_eq!(
+        values_of(&xlsx, &["A2", "B2", "C2"]),
+        numbers(&[2019.0_f64, 2020.0_f64, 2021.0_f64])
+    );
+}
+
+#[test]
+fn index_with_an_array_of_row_numbers_gives_each_row_s_first_value() {
+    // INDEX({2,3;4,5},1) is the first row {2,3} and INDEX({2,3;4,5},2) the second, {4,5}: each
+    // cell takes the first value of its row.
+    let xlsx = one_sheet(vec![
+        array("A1", "A1:B1", "INDEX({2,3;4,5},{1,2})"),
+        number("B1", "0"),
+    ]);
+    assert_eq!(
+        values_of(&xlsx, &["A1", "B1"]),
+        numbers(&[2.0_f64, 4.0_f64])
+    );
+}
+
+#[test]
+fn countif_with_an_array_of_criteria_counts_for_each_criterion() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("A2", "2"),
+        number("A3", "1"),
+        number("A4", "3"),
+        number("A5", "1"),
+        array("C1", "C1:D1", "COUNTIF(A1:A5,{1,2})"),
+        number("D1", "0"),
+    ]);
+    // Three cells hold 1 and one holds 2.
+    assert_eq!(
+        values_of(&xlsx, &["C1", "D1"]),
+        numbers(&[3.0_f64, 1.0_f64])
+    );
+}
+
+#[test]
+fn a_function_of_one_value_over_a_column_shorter_than_its_range_ends_in_not_available() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("A2", "4"),
+        number("A3", "9"),
+        number("A4", "16"),
+        array("A5", "A5:A9", "LEN(A1:A4)"),
+        number("A6", "0"),
+        number("A7", "0"),
+        number("A8", "0"),
+        number("A9", "0"),
+    ]);
+    let mut expected = numbers(&[1.0_f64, 1.0_f64, 1.0_f64, 2.0_f64]);
+    expected.push(Ok(Value::Error(ErrorValue::NotAvailable)));
+    assert_eq!(values_of(&xlsx, &["A5", "A6", "A7", "A8", "A9"]), expected);
+}
+
+#[test]
+fn a_function_of_one_value_over_a_row_of_cells_outside_an_array_formula_intersects() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("B1", "400"),
+        number("C1", "800"),
+        own("B5", "YEAR(A1:C1)", None),
+        own("D5", "YEAR(A1:C1)", None),
+    ]);
+    // B5 reads B1, serial 400 in 1901; column D meets no cell of A1:C1.
+    assert_eq!(
+        values_of(&xlsx, &["B5", "D5"]),
+        [
+            Ok(Value::Number(1901.0)),
+            Ok(Value::Error(ErrorValue::Value))
+        ]
+    );
+}
+
+#[test]
+fn arguments_of_one_column_and_one_row_are_repeated_to_their_broadcast_shape() {
+    let xlsx = one_sheet(vec![
+        array("A1", "A1:B2", "MOD({7;8},{3,5})"),
+        number("B1", "0"),
+        number("A2", "0"),
+        number("B2", "0"),
+    ]);
+    // 7 mod 3 and 7 mod 5, then 8 mod 3 and 8 mod 5.
+    assert_eq!(
+        values_of(&xlsx, &["A1", "B1", "A2", "B2"]),
+        numbers(&[1.0_f64, 2.0_f64, 2.0_f64, 3.0_f64])
+    );
+}
+
+#[test]
+fn a_place_one_argument_lacks_is_not_available() {
+    let xlsx = one_sheet(vec![
+        array("A1", "A1:C1", "MOD({7,8,9},{4,5})"),
+        number("B1", "0"),
+        number("C1", "0"),
+    ]);
+    // 7 mod 4 and 8 mod 5; the divisors have no third column.
+    let mut expected = numbers(&[3.0_f64, 3.0_f64]);
+    expected.push(Ok(Value::Error(ErrorValue::NotAvailable)));
+    assert_eq!(values_of(&xlsx, &["A1", "B1", "C1"]), expected);
+}
+
+#[test]
+fn a_branch_if_does_not_take_is_not_worked_out_in_an_array_formula() {
+    // NOW() would leave the formula, for no moment is given.
+    let xlsx = one_sheet(vec![
+        array("A1", "A1:B1", "IF(TRUE,1,NOW())"),
+        number("B1", "0"),
+    ]);
+    assert_eq!(
+        values_of(&xlsx, &["A1", "B1"]),
+        numbers(&[1.0_f64, 1.0_f64])
+    );
+}
+
+#[test]
+fn a_call_worked_out_for_more_elements_than_the_bound_is_left_as_too_large() {
+    // A column of 10,000 cells against a row of 16,383: 163,830,000 runs.
+    let xlsx = one_sheet(vec![
+        number("A10000", "1"),
+        number("XFD1", "1"),
+        array("B2", "B2:B2", "MOD(A1:A10000,B1:XFD1)"),
+    ]);
+    assert_eq!(values_of(&xlsx, &["B2"]), [Err(Why::TooLarge)]);
+}
+
+#[test]
+fn if_passes_a_reference_of_several_cells_through_whole_in_an_array_formula() {
+    let xlsx = one_sheet(vec![
+        number("A1", "2"),
+        number("A2", "4"),
+        number("A3", "6"),
+        number("B1", "5"),
+        array("C1", "C1:C3", "ROW(IF(TRUE,A1:A3))"),
+        number("C2", "0"),
+        number("C3", "0"),
+        array("D1", "D1:D1", "SUM(IF(TRUE,(A1,B1)))"),
+    ]);
+    // ROW reads the rows of A1:A3; SUM reads both areas, 2 + 5.
+    assert_eq!(
+        values_of(&xlsx, &["C1", "C2", "C3", "D1"]),
+        numbers(&[1.0_f64, 2.0_f64, 3.0_f64, 7.0_f64])
+    );
+}
+
+#[test]
+fn a_branch_of_several_cells_is_read_element_by_element_with_a_test_of_several_values() {
+    let xlsx = one_sheet(vec![
+        number("A1", "3"),
+        number("B1", "8"),
+        array("C1", "C1:D1", "IF({TRUE,FALSE},A1:B1,10)"),
+        number("D1", "0"),
+    ]);
+    // The first element takes A1, the second the value-if-false.
+    assert_eq!(
+        values_of(&xlsx, &["C1", "D1"]),
+        numbers(&[3.0_f64, 10.0_f64])
+    );
 }

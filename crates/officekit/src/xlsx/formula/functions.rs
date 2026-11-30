@@ -31,6 +31,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "AND",
+        passed: &[],
         ranges: Ranges::All,
         run: logic::and,
         volatile: false,
@@ -38,6 +39,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "AVERAGE",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::average,
         volatile: false,
@@ -45,6 +47,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "CONCATENATE",
+        passed: &[],
         ranges: Ranges::None,
         run: text::concatenate,
         volatile: false,
@@ -52,6 +55,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "COUNT",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::count_numbers,
         volatile: false,
@@ -59,6 +63,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "COUNTA",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::counta,
         volatile: false,
@@ -66,6 +71,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=2,
         name: "COUNTIF",
+        passed: &[],
         ranges: Ranges::AllBut(&[1]),
         run: sums::countif,
         volatile: false,
@@ -73,6 +79,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=254,
         name: "COUNTIFS",
+        passed: &[],
         ranges: Ranges::AllBut(&CRITERIA_OF_COUNTIFS),
         run: sums::countifs,
         volatile: false,
@@ -80,6 +87,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 3..=3,
         name: "DATE",
+        passed: &[],
         ranges: Ranges::None,
         run: dates::date,
         volatile: false,
@@ -87,6 +95,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 3..=3,
         name: "DAVERAGE",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::daverage,
         volatile: false,
@@ -94,6 +103,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "DAY",
+        passed: &[],
         ranges: Ranges::None,
         run: dates::day,
         volatile: false,
@@ -101,6 +111,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 3..=4,
         name: "HLOOKUP",
+        passed: &[],
         ranges: Ranges::Only(&[1]),
         run: lookups::hlookup,
         volatile: false,
@@ -108,6 +119,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=2,
         name: "HYPERLINK",
+        passed: &[],
         ranges: Ranges::None,
         run: lookups::hyperlink,
         volatile: false,
@@ -115,6 +127,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=3,
         name: "IF",
+        passed: &[1, 2],
         ranges: Ranges::None,
         run: logic::conditional,
         volatile: false,
@@ -122,6 +135,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=2,
         name: "IFERROR",
+        passed: &[0, 1],
         ranges: Ranges::None,
         run: logic::iferror,
         volatile: false,
@@ -129,6 +143,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=4,
         name: "INDEX",
+        passed: &[],
         ranges: Ranges::Only(&[0]),
         run: lookups::index,
         volatile: false,
@@ -136,6 +151,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=2,
         name: "INDIRECT",
+        passed: &[],
         ranges: Ranges::None,
         run: lookups::indirect,
         volatile: false,
@@ -143,6 +159,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "ISBLANK",
+        passed: &[],
         ranges: Ranges::None,
         run: logic::is_blank,
         volatile: false,
@@ -150,6 +167,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "ISNUMBER",
+        passed: &[],
         ranges: Ranges::None,
         run: logic::is_number,
         volatile: false,
@@ -157,6 +175,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=2,
         name: "LEFT",
+        passed: &[],
         ranges: Ranges::None,
         run: text::left,
         volatile: false,
@@ -164,6 +183,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "LEN",
+        passed: &[],
         ranges: Ranges::None,
         run: text::len,
         volatile: false,
@@ -171,6 +191,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=3,
         name: "LOOKUP",
+        passed: &[],
         ranges: Ranges::AllBut(&[0]),
         run: lookups::lookup,
         volatile: false,
@@ -178,6 +199,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=3,
         name: "MATCH",
+        passed: &[],
         ranges: Ranges::Only(&[1]),
         run: lookups::r#match,
         volatile: false,
@@ -185,6 +207,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "MAX",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::max,
         volatile: false,
@@ -192,6 +215,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "MIN",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::min,
         volatile: false,
@@ -199,6 +223,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=2,
         name: "MOD",
+        passed: &[],
         ranges: Ranges::None,
         run: sums::modulo,
         volatile: false,
@@ -206,6 +231,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "MONTH",
+        passed: &[],
         ranges: Ranges::None,
         run: dates::month,
         volatile: false,
@@ -213,6 +239,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "NOT",
+        passed: &[],
         ranges: Ranges::None,
         run: logic::not,
         volatile: false,
@@ -220,6 +247,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 0..=0,
         name: "NOW",
+        passed: &[],
         ranges: Ranges::None,
         run: dates::now,
         volatile: true,
@@ -227,6 +255,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 3..=5,
         name: "OFFSET",
+        passed: &[],
         ranges: Ranges::Only(&[0]),
         run: lookups::offset,
         volatile: false,
@@ -234,6 +263,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "OR",
+        passed: &[],
         ranges: Ranges::All,
         run: logic::or,
         volatile: false,
@@ -241,6 +271,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=2,
         name: "RIGHT",
+        passed: &[],
         ranges: Ranges::None,
         run: text::right,
         volatile: false,
@@ -248,6 +279,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=2,
         name: "ROUND",
+        passed: &[],
         ranges: Ranges::None,
         run: sums::round,
         volatile: false,
@@ -255,6 +287,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 0..=1,
         name: "ROW",
+        passed: &[],
         ranges: Ranges::Only(&[0]),
         run: lookups::row,
         volatile: false,
@@ -262,6 +295,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=255,
         name: "SUBTOTAL",
+        passed: &[],
         ranges: Ranges::AllBut(&[0]),
         run: sums::subtotal,
         volatile: false,
@@ -269,6 +303,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=255,
         name: "SUM",
+        passed: &[],
         ranges: Ranges::All,
         run: sums::sum,
         volatile: false,
@@ -276,6 +311,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 2..=3,
         name: "SUMIF",
+        passed: &[],
         ranges: Ranges::AllBut(&[1]),
         run: sums::sumif,
         volatile: false,
@@ -283,6 +319,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 3..=255,
         name: "SUMIFS",
+        passed: &[],
         ranges: Ranges::AllBut(&CRITERIA_OF_SUMIFS),
         run: sums::sumifs,
         volatile: false,
@@ -290,6 +327,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 0..=0,
         name: "TODAY",
+        passed: &[],
         ranges: Ranges::None,
         run: dates::today,
         volatile: true,
@@ -297,6 +335,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 3..=4,
         name: "VLOOKUP",
+        passed: &[],
         ranges: Ranges::Only(&[1]),
         run: lookups::vlookup,
         volatile: false,
@@ -304,6 +343,7 @@ pub static FUNCTIONS: &[Function] = &[
     Function {
         arguments: 1..=1,
         name: "YEAR",
+        passed: &[],
         ranges: Ranges::None,
         run: dates::year,
         volatile: false,
@@ -315,6 +355,11 @@ pub static FUNCTIONS: &[Function] = &[
 #[derive(Clone, Copy, Debug)]
 #[non_exhaustive]
 pub struct Argument<'tree> {
+    /// Where the evaluator keeps the argument once worked out, for a call of an array formula:
+    /// the call's place among the calls being worked out, and the argument's place in the call.
+    kept: Option<(usize, usize)>,
+    /// Whether the function passes the argument through whole, by its [`Function::passed`].
+    passed: bool,
     /// Whether the argument allows a range, by its function's [`Function::ranges`].
     range: bool,
     tree: Option<&'tree Expression>,
@@ -339,6 +384,14 @@ pub struct Function {
     pub arguments: RangeInclusive<usize>,
     /// The name, in capitals, as section 18.17.7 writes it.
     pub name: &'static str,
+    /// The arguments, each by its place counted from 0, that the function passes through whole:
+    /// of type "any" in its section, an array or a reference is what it gives back, as `IF`'s
+    /// value-if-true and value-if-false (section 18.17.7.147) and `IFERROR`'s value and
+    /// value-if-error (section 18.17.7.148). In an array formula such an argument does not work
+    /// the call out once per element (section 18.17.2.7); when another argument does, it is read
+    /// element by element with it. A place found to pass through is added here; every other
+    /// argument that allows no range is one of a single value.
+    pub passed: &'static [usize],
     /// The arguments that allow a range, from the list of section 18.17.2.4, which says: "For a
     /// normal (non-array) formula: Implicit intersection (§18.17.2.2) is performed on all
     /// arguments to functions except for those that allow a range." A function the list does
@@ -395,11 +448,11 @@ pub(super) trait Work {
     fn here(&self) -> (usize, CellReference);
     /// The caller's moment.
     fn moment(&self) -> Result<f64, Why>;
-    /// `tree` worked out, a reference kept; a blank for none. With `range`, the argument allows a
-    /// range and is worked out with no implicit intersection.
-    fn operand(&mut self, tree: Option<&Expression>, range: bool) -> Result<Operand, Why>;
-    /// `tree` worked out to one value; a blank for none. With `range`, as [`Work::operand`].
-    fn value(&mut self, tree: Option<&Expression>, range: bool) -> Result<Value, Why>;
+    /// `argument` worked out, a reference kept; a blank for one left empty. An argument that
+    /// allows a range is worked out with no implicit intersection.
+    fn operand(&mut self, argument: &Argument<'_>) -> Result<Operand, Why>;
+    /// `argument` worked out to one value; a blank for one left empty.
+    fn value(&mut self, argument: &Argument<'_>) -> Result<Value, Why>;
 }
 
 impl<'tree> Argument<'tree> {
@@ -409,10 +462,36 @@ impl<'tree> Argument<'tree> {
         self.tree.is_none()
     }
 
+    /// Where the evaluator keeps the argument once worked out; `None` for an argument worked out
+    /// each time it is read.
+    pub(super) const fn kept(&self) -> Option<(usize, usize)> {
+        self.kept
+    }
+
     /// The argument whose tree is `tree`, `None` for one left empty, allowing a range when
-    /// `range`.
-    pub(super) const fn new(tree: Option<&'tree Expression>, range: bool) -> Self {
-        Self { range, tree }
+    /// `range`, passed through whole when `passed`, kept by the evaluator at `kept` when given.
+    pub(super) const fn new(
+        tree: Option<&'tree Expression>,
+        range: bool,
+        passed: bool,
+        kept: Option<(usize, usize)>,
+    ) -> Self {
+        Self {
+            kept,
+            passed,
+            range,
+            tree,
+        }
+    }
+
+    /// Whether the function passes the argument through whole, by its [`Function::passed`].
+    pub(super) const fn passed(&self) -> bool {
+        self.passed
+    }
+
+    /// Whether the argument allows a range, by its function's [`Function::ranges`].
+    pub(super) const fn range(&self) -> bool {
+        self.range
     }
 
     /// The argument's tree; `None` for one left empty.
@@ -434,8 +513,9 @@ impl<'work> Context<'work> {
         self.work.array(references)
     }
 
-    /// Whether the formula is an array formula (section 18.17.2.7), whose functions are given
-    /// arrays whole: a function of one value works an array out value by value there.
+    /// Whether the formula is an array formula (section 18.17.2.7). There a call that reads a
+    /// single-value argument of several values is worked out by the evaluator once per value, and
+    /// the function is given one value at a time.
     #[must_use = "this only returns the value"]
     pub fn array_formula(&self) -> bool {
         self.work.array_formula()
@@ -517,13 +597,17 @@ impl<'work> Context<'work> {
     ///
     /// An argument that allows a range ([`Function::ranges`]) takes no implicit intersection:
     /// outside an array formula too, its operators read references as arrays and work element by
-    /// element.
+    /// element. In an array formula, a single-value argument of several values is given one
+    /// element at a time, an element of a reference as the reference to its one cell; a
+    /// single-value reference that [`Context::array`] cannot read is the error it gives. An
+    /// argument the function passes through ([`Function::passed`]) is given whole, unless another
+    /// argument has the call worked out once per element.
     ///
     /// # Errors
     ///
     /// A [`Why`] to pass on.
     pub fn operand(&mut self, argument: &Argument<'_>) -> Result<Operand, Why> {
-        self.work.operand(argument.tree, argument.range)
+        self.work.operand(argument)
     }
 
     /// `argument` worked out, then read as text by [`value::text`].
@@ -542,18 +626,20 @@ impl<'work> Context<'work> {
     /// value. For an array value or constant, the value of the expression is the value of the
     /// first element within that array value or constant. For a cell range, the first element
     /// can be used, or implicit intersection can be performed—the exact behavior is
-    /// unspecified." An array gives its first value. officekit's choice for references, the one
-    /// that gives the values Excel stores: outside an array formula, the cell [`value::single`]
-    /// picks in the formula's row or column; in an array formula, the first cell of the first
-    /// area. An argument that allows a range ([`Function::ranges`]) takes no implicit
-    /// intersection, as [`Context::operand`] says, and gives the first cell of the first area
-    /// outside an array formula too. References on a span of sheets give `#VALUE!`.
+    /// unspecified." That is the reading outside an array formula; in one, a single-value
+    /// argument of several values is given one element at a time, as [`Context::operand`] says.
+    /// An array gives its first value. officekit's choice for references, the one that gives the
+    /// values Excel stores: outside an array formula, the cell [`value::single`] picks in the
+    /// formula's row or column; in an array formula, the first cell of the first area. An
+    /// argument that allows a range ([`Function::ranges`]) takes no implicit intersection, as
+    /// [`Context::operand`] says, and gives the first cell of the first area outside an array
+    /// formula too. References on a span of sheets give `#VALUE!`.
     ///
     /// # Errors
     ///
     /// A [`Why`] to pass on.
     pub fn value(&mut self, argument: &Argument<'_>) -> Result<Value, Why> {
-        self.work.value(argument.tree, argument.range)
+        self.work.value(argument)
     }
 }
 

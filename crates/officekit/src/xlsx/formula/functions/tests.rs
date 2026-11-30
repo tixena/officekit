@@ -131,6 +131,7 @@ fn line(name: &'static str, least: usize, most: usize) -> Function {
     Function {
         arguments: least..=most,
         name,
+        passed: &[],
         ranges: Ranges::None,
         run: first,
         volatile: false,

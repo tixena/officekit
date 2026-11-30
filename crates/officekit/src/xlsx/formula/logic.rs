@@ -2,9 +2,11 @@
 //! .233 and .246): `AND`, `IF`, `IFERROR`, `ISBLANK`, `ISNUMBER`, `NOT` and `OR`, each a line of
 //! [`FUNCTIONS`](super::FUNCTIONS).
 //!
-//! `IF` and `IFERROR` work out only the argument they take, through [`Context::operand`]. Each
-//! function of one value is worked out for each element of an array in an array formula (section
-//! 18.17.2.7), by [`zip`](super::helpers::zip).
+//! `IF` and `IFERROR` work out only the argument they take, through [`Context::operand`]. In an
+//! array formula the evaluator works each function out once for each element of an argument of
+//! several values (section 18.17.2.7). `IF`'s branches and `IFERROR`'s arguments, of type "any",
+//! are passed through whole ([`Function::passed`](super::Function::passed)): `IFERROR` works an
+//! array out element by element itself, by [`zip`](super::helpers::zip).
 
 #[cfg(test)]
 mod tests;
@@ -47,9 +49,12 @@ pub(super) fn and(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Resu
 /// does not touch the result; and the result keeps its kind, a reference a reference. The test is
 /// converted by [`value::logical`], and a text that is no logical value is `#VALUE!`. The limit of
 /// seven levels of nested calls is the limit of the program that writes formulas, not of the
-/// standard's language: any depth the reader allows is worked out. With a test that is an array in
-/// an array formula, every branch is worked out and each element takes the branch its test
-/// element chooses.
+/// standard's language: any depth the reader allows is worked out. Both branches are of type
+/// "any" and passed through whole ([`Function::passed`](super::Function::passed)), so that
+/// `ROW(IF(TRUE,A1:A3))` reads the reference in an array formula too. In an array formula a test
+/// of several values has the evaluator work every argument out and the call once per element,
+/// each branch of several values read element by element with the test, so each element takes
+/// the branch its test element chooses.
 pub(super) fn conditional(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -59,26 +64,9 @@ pub(super) fn conditional(
     else {
         return Err(Why::UnreadFormula);
     };
-    let choice = operand(context, *test)?;
-    let Operand::Value(single) = &choice else {
-        let (yes, no) = (
-            branch(context, Some(when_true), false)?,
-            branch(context, when_false, true)?,
-        );
-        return Ok(zip(&[choice, yes, no], |values| {
-            let [test_value, yes_value, no_value] = values else {
-                return Value::Error(ErrorValue::Value);
-            };
-            match value::logical(test_value) {
-                Ok(true) => (*yes_value).clone(),
-                Ok(false) => (*no_value).clone(),
-                Err(error) => Value::Error(error),
-            }
-        }));
-    };
-    match value::logical(single) {
-        Ok(true) => branch_kept(context, Some(when_true), false),
-        Ok(false) => branch_kept(context, when_false, true),
+    match context.logical(test)? {
+        Ok(true) => branch(context, Some(when_true), false),
+        Ok(false) => branch(context, when_false, true),
         Err(error) => Ok(Operand::Value(Value::Error(error))),
     }
 }
@@ -94,8 +82,10 @@ pub(super) fn conditional(
 /// Return type: "value, if value is not an error; otherwise, value-if-error. If value is an array
 /// formula, an array of results for each cell in the range specified in value, is returned." The
 /// second argument is worked out only when the first is an error (an element of it, for an array).
-/// A formula that is not worked out at all, as one with an unknown function in `value`, is no
-/// error value: the evaluator leaves the whole formula.
+/// Both arguments are of type "any" and passed through whole
+/// ([`Function::passed`](super::Function::passed)): in an array formula the call is worked out
+/// over the shape of `value`, read by [`whole`]. A formula that is not worked out at all, as one
+/// with an unknown function in `value`, is no error value: the evaluator leaves the whole formula.
 pub(super) fn iferror(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -103,7 +93,7 @@ pub(super) fn iferror(
     let [checked, fallback] = arguments else {
         return Err(Why::UnreadFormula);
     };
-    let first = operand(context, *checked)?;
+    let first = whole(context, checked)?;
     let trapped = match &first {
         Operand::Array(array) => array
             .values()
@@ -115,7 +105,7 @@ pub(super) fn iferror(
     if !trapped {
         return Ok(zip(&[first], |values| emptied(values[0])));
     }
-    let second = operand(context, *fallback)?;
+    let second = whole(context, fallback)?;
     Ok(zip(&[first, second], |values| {
         let [checked_value, fallback_value] = values else {
             return Value::Error(ErrorValue::Value);
@@ -143,21 +133,11 @@ pub(super) fn is_blank(
     let [argument] = arguments else {
         return Err(Why::UnreadFormula);
     };
-    let reached = context.operand(argument)?;
-    let blank = |values: &[&Value]| Value::Boolean(matches!(values[0], Value::Blank));
-    let never = |_values: &[&Value]| Value::Boolean(false);
-    match reached {
-        Operand::References(references) if context.array_formula() => {
-            let held = context.array(&references)?;
-            Ok(zip(&[held], blank))
-        }
-        Operand::References(_) => Ok(Operand::Value(Value::Boolean(matches!(
-            context.value(argument)?,
-            Value::Blank
-        )))),
-        other if context.array_formula() => Ok(zip(&[other], never)),
-        Operand::Array(_) | Operand::Value(_) => Ok(Operand::Value(Value::Boolean(false))),
-    }
+    let blank = match context.operand(argument)? {
+        Operand::References(_) => matches!(context.value(argument)?, Value::Blank),
+        Operand::Array(_) | Operand::Value(_) => false,
+    };
+    Ok(Operand::Value(Value::Boolean(blank)))
 }
 
 /// Whether the argument is a number.
@@ -213,29 +193,30 @@ pub(super) fn or(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Resul
     tested(arguments, context, false)
 }
 
-/// The value of the branch `argument`, worked out through [`operand`] (an array, element by
-/// element); an argument left empty is 0, and one not written is false when `last`.
+/// The value of the branch `argument`, a reference kept as one; an argument left empty is 0, and
+/// one not written is false when `last`.
 fn branch(
     context: &mut Context<'_>,
     argument: Option<&Argument<'_>>,
     last: bool,
 ) -> Result<Operand, Why> {
     match argument {
+        Some(written) if !written.is_empty() => context.operand(written),
         None if last => Ok(Operand::Value(Value::Boolean(false))),
-        Some(written) if !written.is_empty() => operand(context, *written),
         Some(_) | None => Ok(Operand::Value(Value::Number(0.0))),
     }
 }
 
-/// The branch `argument` as [`branch`] gives it, a reference kept as one.
-fn branch_kept(
-    context: &mut Context<'_>,
-    argument: Option<&Argument<'_>>,
-    last: bool,
-) -> Result<Operand, Why> {
-    match argument {
-        Some(written) if !written.is_empty() => context.operand(written),
-        other => branch(context, other, last),
+/// `argument`, of type "any", as `IFERROR` reads it: in an array formula an array, or the cells of
+/// a reference as an array (section 18.17.2.7), so that the call is worked out for each element;
+/// elsewhere one value, as [`Context::value`] gives it.
+fn whole(context: &mut Context<'_>, argument: &Argument<'_>) -> Result<Operand, Why> {
+    if !context.array_formula() {
+        return context.value(argument).map(Operand::Value);
+    }
+    match context.operand(argument)? {
+        Operand::References(references) => context.array(&references),
+        other @ (Operand::Array(_) | Operand::Value(_)) => Ok(other),
     }
 }
 

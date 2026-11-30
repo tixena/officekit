@@ -4,8 +4,8 @@
 //! A character is a UTF-16 unit, the unit a file saved by Excel counts in: the standard's
 //! sentences speak of single-byte and double-byte character sets and say nothing of it, so the
 //! unit is officekit's own choice. A character outside the basic plane, an emoji, is two units.
-//! Each function is worked out for each element of an array in an array formula (section
-//! 18.17.2.7), by [`zip`](super::helpers::zip).
+//! In an array formula the evaluator works each function out once for each element of an argument
+//! of several values (section 18.17.2.7).
 
 #[cfg(test)]
 mod tests;

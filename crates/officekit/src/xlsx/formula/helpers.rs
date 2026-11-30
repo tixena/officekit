@@ -20,22 +20,16 @@ pub(super) fn count(number: usize) -> f64 {
     u32::try_from(number).map_or_else(|_error| f64::from(u32::MAX), f64::from)
 }
 
-/// `argument` worked out as a function of one value takes it (section 18.17.2.4): outside an array
-/// formula, one value, as [`Context::value`] gives it; in an array formula (section 18.17.2.7),
-/// an array or the cells of a reference as an array, so that the function is worked out for each
-/// element.
+/// `argument` worked out as a function of one value takes it (section 18.17.2.4): one value, as
+/// [`Context::value`] gives it. In an array formula the evaluator works the call out once per
+/// element of an argument of several values (section 18.17.2.7), so the function is given one
+/// value there too.
 ///
 /// # Errors
 ///
 /// A [`Why`] to pass on.
 pub(super) fn operand(context: &mut Context<'_>, argument: Argument<'_>) -> Result<Operand, Why> {
-    if !context.array_formula() {
-        return context.value(&argument).map(Operand::Value);
-    }
-    match context.operand(&argument)? {
-        Operand::References(references) => context.array(&references),
-        other @ (Operand::Array(_) | Operand::Value(_)) => Ok(other),
-    }
+    context.value(&argument).map(Operand::Value)
 }
 
 /// `number` cut to its whole part; `None` for a number that is not finite or is past 2^53, above

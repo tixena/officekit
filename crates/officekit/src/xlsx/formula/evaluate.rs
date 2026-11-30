@@ -43,7 +43,8 @@ use core::mem;
 use officekit_markup::spreadsheet::Cell;
 
 use super::book::{
-    Book, Definition, References, Sheets, operation, prefixed, resolve, structured, table_data,
+    Book, Definition, Reference, References, Sheets, operation, prefixed, resolve, structured,
+    table_data,
 };
 use super::functions::{Argument, Context, FUNCTIONS, Function, Source, Work, find};
 use super::parse::{Expression, Infix, MAX_DEPTH, Postfix, Prefix, parse};
@@ -54,8 +55,9 @@ use crate::xlsx::reference::{Area, CellReference};
 use crate::xlsx::value::{CellContent, content};
 
 /// The most values a dense array of a reference holds, in an array formula or in an argument that
-/// allows a range: past it the formula is left as [`Why::TooLarge`] and nothing is allocated.
-/// officekit's own bound; the standard states none.
+/// allows a range, and the most results of a call an array formula works out once per element:
+/// past it the formula is left as [`Why::TooLarge`] and nothing is allocated. officekit's own
+/// bound; the standard states none.
 const MOST_ARRAY_VALUES: usize = 50_000_000;
 
 /// A calculation over a [`Book`]: each formula worked out once, on demand, its result kept; the
@@ -80,6 +82,16 @@ struct Kept {
     /// The formula [`evaluate`] or a rule's formula was given.
     root: Option<Root>,
     state: State,
+}
+
+/// An argument of a call in an array formula, worked out once and kept for the call's runs.
+#[derive(Clone, Debug)]
+struct KeptArgument {
+    /// The rows and the columns of a single-value argument of several values, which the call is
+    /// worked out once per element of; `None` for an argument the call reads as it is.
+    each: Option<(usize, usize)>,
+    /// What the call reads.
+    operand: Operand,
 }
 
 /// A calculation while a call works: [`Calculation`] with what it kept in hand.
@@ -225,6 +237,9 @@ struct Visit {
 /// The walk of one formula's tree, in its place.
 struct Walk<'work> {
     book: &'work Book<'work>,
+    /// The arguments of the calls of an array formula being worked out, the innermost last, each
+    /// kept once worked out.
+    calls: Vec<Vec<Option<KeptArgument>>>,
     /// The levels of the tree the walk is in, names' formulas counted.
     depth: usize,
     /// Whether a cell not worked out yet is read as unknown, `#GETTING_DATA`, rather than
@@ -290,8 +305,9 @@ pub enum Why {
     #[error("the workbook calculates with the values its cells show")]
     PrecisionAsShown,
     /// A formula whose arrays would hold more values than officekit works out at once (an array
-    /// formula's, or those of an argument that allows a range), or an array formula whose range
-    /// has more cells than a recalculation writes at once.
+    /// formula's, those of an argument that allows a range, or the results of a call an array
+    /// formula works out once per element), or an array formula whose range has more cells than a
+    /// recalculation writes at once.
     #[error("the formula's arrays would hold more values than officekit works out at once")]
     TooLarge,
     /// The formula calls a function [`FUNCTIONS`] does not have; the name as the formula writes
@@ -646,6 +662,7 @@ impl Working<'_> {
         };
         let mut walk = Walk {
             book,
+            calls: Vec::new(),
             depth: 0,
             discover,
             given,
@@ -957,23 +974,50 @@ impl Walk<'_> {
         ))
     }
 
-    /// A call of the function `name` with `arguments`.
+    /// A call of the function `name` with `arguments`; in an array formula, one that takes a
+    /// single-value argument is [`lifted`](Self::lifted).
     fn call(&mut self, name: &str, arguments: &[Option<Expression>]) -> Result<Operand, Why> {
         let function =
             find(self.table, name).ok_or_else(|| Why::UnknownFunction(name.to_owned()))?;
         if !function.arguments.contains(&arguments.len()) {
             return Err(Why::UnreadFormula);
         }
-        let given: Vec<Argument<'_>> = arguments
-            .iter()
-            .enumerate()
-            .map(|(place, argument)| {
-                Argument::new(argument.as_ref(), function.ranges.allows(place))
+        let single = (0..arguments.len())
+            .any(|place| !function.ranges.allows(place) && !function.passed.contains(&place));
+        if self.range.is_none() || !single {
+            let given: Vec<Argument<'_>> = arguments
+                .iter()
+                .enumerate()
+                .map(|(place, argument)| {
+                    Argument::new(
+                        argument.as_ref(),
+                        function.ranges.allows(place),
+                        function.passed.contains(&place),
+                        None,
+                    )
+                })
+                .collect();
+            return self.run(function, &given);
+        }
+        let call = self.calls.len();
+        self.calls.push(vec![None; arguments.len()]);
+        let result = self.lifted(function, arguments, call);
+        self.calls.truncate(call);
+        result
+    }
+
+    /// The value of the first cell of the first area of `references`, the cell a formula reads
+    /// where it needs one value and does no implicit intersection; `#VALUE!` for no area or for a
+    /// span of sheets.
+    fn first_cell(&mut self, references: &References) -> Result<Value, Why> {
+        let Some(reference) = references.areas.first() else {
+            return Ok(Value::Error(ErrorValue::Value));
+        };
+        let at = CellReference::new(reference.area.first_column, reference.area.first_row);
+        self.sheet_of(reference.sheets)?
+            .map_or(Ok(Value::Error(ErrorValue::Value)), |sheet| {
+                self.read(sheet, at)
             })
-            .collect();
-        let run = function.run;
-        let result = run(&given, &mut Context::new(self));
-        if self.stopped { Err(waiting()) } else { result }
     }
 
     /// The cells of `area` on the sheet at index `sheet` that the sheet holds, each with its
@@ -1021,6 +1065,105 @@ impl Walk<'_> {
         let first_read = self.values(first)?;
         let second_read = self.values(second)?;
         Ok(value::infix_operands(operator, &first_read, &second_read))
+    }
+
+    /// A call of `function` with `arguments` in an array formula, its arguments kept at index
+    /// `call` of [`Walk::calls`]: worked out once per element of its single-value arguments of
+    /// several values.
+    ///
+    /// Section 18.17.2.7 lists among what array formulas do: "Executing one formula several times
+    /// to generate an array of results. [Example: The array formula SIN(A1:A3) returns an array
+    /// with three elements, those being the sines of A1, A2 and A3, respectively. end example]".
+    /// Section 18.17.2.4's example: "SQRT(A1:A4) ... If it is used in an array formula spanning
+    /// multiple contiguous cells in a column, it will return 1, 1.41, 1.73, 2, #N/A, …,
+    /// respectively, in the cells in its vertical output range."
+    ///
+    /// The single-value arguments are those the function's [`Function::ranges`] does not allow
+    /// and its [`Function::passed`] does not list. The call is run once, each argument worked out
+    /// when the function first reads it and kept, an argument passed through kept whole; when no
+    /// single-value argument it read holds several values, that run is the result, so an argument
+    /// the function does not read, as the branch `IF` does not take, is never worked out.
+    /// Otherwise every argument that allows no range is worked out, an argument passed through
+    /// read as a single-value one is, and the call is run once per place of the broadcast shape of
+    /// those of several values, the largest rows and columns among them: an argument of one row is
+    /// repeated down the rows and one of one column across the columns, and a place an argument
+    /// lacks is `#N/A`. Each run reads each such argument's element at its place, a reference's as
+    /// the reference to that one cell of the cut [`Walk::array_of`] reads, and every other
+    /// argument as given; it gives one value, the first of what the function gives. A shape of
+    /// more than [`MOST_ARRAY_VALUES`] places leaves the formula as [`Why::TooLarge`].
+    fn lifted(
+        &mut self,
+        function: &Function,
+        arguments: &[Option<Expression>],
+        call: usize,
+    ) -> Result<Operand, Why> {
+        let given: Vec<Argument<'_>> = arguments
+            .iter()
+            .enumerate()
+            .map(|(place, argument)| {
+                let kept = argument.as_ref().map(|_tree| (call, place));
+                Argument::new(
+                    argument.as_ref(),
+                    function.ranges.allows(place),
+                    function.passed.contains(&place),
+                    kept,
+                )
+            })
+            .collect();
+        let once = self.run(function, &given)?;
+        let lifts = self
+            .calls
+            .get(call)
+            .is_some_and(|kept| kept.iter().flatten().any(|found| found.each.is_some()));
+        if !lifts {
+            return Ok(once);
+        }
+        let mut several = Vec::new();
+        for (place, argument) in given.iter().enumerate() {
+            if argument.range() {
+                continue;
+            }
+            let worked = Work::operand(self, argument)?;
+            let whole = if argument.passed() {
+                let spread = self.spread(worked)?;
+                if let Some(slot) = self
+                    .calls
+                    .get_mut(call)
+                    .and_then(|kept| kept.get_mut(place))
+                {
+                    *slot = Some(spread.clone());
+                }
+                spread
+            } else {
+                match self.calls.get(call).and_then(|kept| kept.get(place)) {
+                    Some(Some(found)) => found.clone(),
+                    Some(None) | None => continue,
+                }
+            };
+            if whole.each.is_some() {
+                several.push((place, whole));
+            }
+        }
+        let (rows, columns) = several
+            .iter()
+            .filter_map(|(_place, whole)| whole.each)
+            .fold((1, 1), |(rows, columns), (more_rows, more_columns)| {
+                (rows.max(more_rows), columns.max(more_columns))
+            });
+        let size = rows
+            .checked_mul(columns)
+            .filter(|size| *size <= MOST_ARRAY_VALUES)
+            .ok_or(Why::TooLarge)?;
+        let mut values = Vec::with_capacity(size);
+        for row in 0..rows {
+            for column in 0..columns {
+                values.push(self.run_at(function, &given, call, &several, (row, column))?);
+            }
+        }
+        Ok(Array::new(columns, values).map_or(
+            Operand::Value(Value::Error(ErrorValue::Value)),
+            Operand::Array,
+        ))
     }
 
     /// What the cell at `at` of the sheet at index `sheet`, whose element is `held` when known,
@@ -1185,6 +1328,43 @@ impl Walk<'_> {
         }
     }
 
+    /// `function` run on `given`; the walk's reason to stop when it waits for a cell.
+    fn run(&mut self, function: &Function, given: &[Argument<'_>]) -> Result<Operand, Why> {
+        let run = function.run;
+        let result = run(given, &mut Context::new(self));
+        if self.stopped { Err(waiting()) } else { result }
+    }
+
+    /// The value of a [`lifted`](Self::lifted) call's run at `place`, a row and a column of its
+    /// shape: each argument of `several`, by its place in the call kept at index `call` of
+    /// [`Walk::calls`], read at its element there; `#N/A` where one lacks it.
+    fn run_at(
+        &mut self,
+        function: &Function,
+        given: &[Argument<'_>],
+        call: usize,
+        several: &[(usize, KeptArgument)],
+        place: (usize, usize),
+    ) -> Result<Value, Why> {
+        for (argument_place, whole) in several {
+            let Some(operand) = element_of(whole, place.0, place.1) else {
+                return Ok(Value::Error(ErrorValue::NotAvailable));
+            };
+            if let Some(slot) = self
+                .calls
+                .get_mut(call)
+                .and_then(|kept| kept.get_mut(*argument_place))
+            {
+                *slot = Some(KeptArgument {
+                    each: None,
+                    operand,
+                });
+            }
+        }
+        let result = self.run(function, given)?;
+        self.single(&result)
+    }
+
     /// The sheet `sheets` names for a formula here; `None` for a span of sheets.
     const fn sheet_of(&self, sheets: Sheets) -> Result<Option<usize>, Why> {
         match sheets {
@@ -1193,6 +1373,38 @@ impl Walk<'_> {
             Sheets::Own => Ok(Some(self.here.0)),
             Sheets::Span(..) => Ok(None),
         }
+    }
+
+    /// The one value of `operand` a cell takes: a value, an array's first value, or the first
+    /// cell of the first area of references.
+    fn single(&mut self, operand: &Operand) -> Result<Value, Why> {
+        match operand {
+            Operand::Array(_) => Ok(value::first(operand)),
+            Operand::References(references) => self.first_cell(references),
+            Operand::Value(found) => Ok(found.clone()),
+        }
+    }
+
+    /// An argument of a call in an array formula read as a single-value one, worked out to
+    /// `operand`, as the call keeps it: an array of several values, or a reference whose cells
+    /// [`Walk::array_of`] reads as several values, is given to the call one element at a time; a
+    /// reference it reads as one value stays the reference, and one it cannot read is the error
+    /// it gives.
+    fn spread(&mut self, operand: Operand) -> Result<KeptArgument, Why> {
+        let each = match &operand {
+            Operand::Array(array) => several(array),
+            Operand::References(references) => match self.array_of(references)? {
+                Operand::Array(array) => several(&array),
+                read @ (Operand::References(_) | Operand::Value(_)) => {
+                    return Ok(KeptArgument {
+                        each: None,
+                        operand: read,
+                    });
+                }
+            },
+            Operand::Value(_) => None,
+        };
+        Ok(KeptArgument { each, operand })
     }
 
     /// `tree` worked out, one level deeper.
@@ -1232,6 +1444,15 @@ impl Walk<'_> {
             Operand::Array(_) | Operand::References(_) => Done::Value(value::first(&read)),
         })
     }
+
+    /// `tree` worked out as an argument, a reference kept, in an argument that allows a range
+    /// when `range`.
+    fn worked(&mut self, tree: &Expression, range: bool) -> Result<Operand, Why> {
+        let outer = mem::replace(&mut self.whole, range);
+        let result = self.tree(tree);
+        self.whole = outer;
+        result
+    }
 }
 
 impl Work for Walk<'_> {
@@ -1270,35 +1491,43 @@ impl Work for Walk<'_> {
         self.given.now.ok_or(Why::NoMoment)
     }
 
-    fn operand(&mut self, tree: Option<&Expression>, range: bool) -> Result<Operand, Why> {
-        let Some(given) = tree else {
+    fn operand(&mut self, argument: &Argument<'_>) -> Result<Operand, Why> {
+        let Some(tree) = argument.tree() else {
             return Ok(Operand::Value(Value::Blank));
         };
-        let outer = mem::replace(&mut self.whole, range);
-        let result = self.tree(given);
-        self.whole = outer;
-        result
+        let Some((call, place)) = argument.kept() else {
+            return self.worked(tree, argument.range());
+        };
+        if let Some(Some(found)) = self.calls.get(call).and_then(|kept| kept.get(place)) {
+            return Ok(found.operand.clone());
+        }
+        let worked = self.worked(tree, argument.range())?;
+        let found = if argument.range() || argument.passed() {
+            KeptArgument {
+                each: None,
+                operand: worked,
+            }
+        } else {
+            self.spread(worked)?
+        };
+        let operand = found.operand.clone();
+        if let Some(slot) = self
+            .calls
+            .get_mut(call)
+            .and_then(|kept| kept.get_mut(place))
+        {
+            *slot = Some(found);
+        }
+        Ok(operand)
     }
 
-    fn value(&mut self, tree: Option<&Expression>, range: bool) -> Result<Value, Why> {
-        Ok(match self.operand(tree, range)? {
+    fn value(&mut self, argument: &Argument<'_>) -> Result<Value, Why> {
+        Ok(match self.operand(argument)? {
             Operand::Value(found) => found,
             Operand::Array(array) => value::first(&Operand::Array(array)),
             Operand::References(references) => {
-                if self.range.is_some() || range {
-                    let Some(reference) = references.areas.first() else {
-                        return Ok(Value::Error(ErrorValue::Value));
-                    };
-                    match self.sheet_of(reference.sheets)? {
-                        Some(sheet) => self.read(
-                            sheet,
-                            CellReference::new(
-                                reference.area.first_column,
-                                reference.area.first_row,
-                            ),
-                        )?,
-                        None => Value::Error(ErrorValue::Value),
-                    }
+                if self.range.is_some() || argument.range() {
+                    self.first_cell(&references)?
                 } else {
                     self.one(&references)?
                 }
@@ -1394,6 +1623,46 @@ fn element(array: &Array, row: u32, column: u32) -> Value {
         .get(wanted_row, wanted_column)
         .cloned()
         .unwrap_or(Value::Error(ErrorValue::NotAvailable))
+}
+
+/// What `whole`, an argument of several values, gives a lifted call's run at `row` and `column`
+/// of its shape: its element there, one row repeated down the rows and one column across the
+/// columns, a reference's as the reference to that one cell; `None` for a place it lacks.
+fn element_of(whole: &KeptArgument, row: usize, column: usize) -> Option<Operand> {
+    let (rows, columns) = whole.each?;
+    let wanted_row = if rows == 1 { 0 } else { row };
+    let wanted_column = if columns == 1 { 0 } else { column };
+    if wanted_row >= rows || wanted_column >= columns {
+        return None;
+    }
+    match &whole.operand {
+        Operand::Array(array) => array
+            .get(wanted_row, wanted_column)
+            .cloned()
+            .map(Operand::Value),
+        Operand::References(references) => {
+            let reference = references.areas.first()?;
+            let at_column = reference
+                .area
+                .first_column
+                .checked_add(u32::try_from(wanted_column).ok()?)?;
+            let at_row = reference
+                .area
+                .first_row
+                .checked_add(u32::try_from(wanted_row).ok()?)?;
+            Some(Operand::References(References::from(Reference::new(
+                Area::new(at_column, at_row, at_column, at_row),
+                reference.absolute,
+                reference.sheets,
+            ))))
+        }
+        Operand::Value(_) => None,
+    }
+}
+
+/// The rows and the columns of `array` when it holds several values.
+fn several(array: &Array) -> Option<(usize, usize)> {
+    (array.values().len() > 1).then_some((array.rows(), array.columns()))
 }
 
 /// Whether a structured reference's table, `[1]!Table1`, is in another workbook.
