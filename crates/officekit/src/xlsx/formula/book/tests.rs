@@ -2,7 +2,7 @@ use core::ptr;
 
 use super::{
     Book, Code, Definition, Reference, References, Sheets, intersection, range, references,
-    references_at, resolve, table_data, union,
+    references_at, resolve, structured, table_data, union,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
@@ -1095,4 +1095,66 @@ fn a_cell_whose_formula_contains_a_call_of_subtotal_is_told_from_one_that_does_n
         .map(|row| book.subtotal(0, CellReference::new(1, row)))
         .collect();
     assert_eq!(told, [true, true, false, true, false, true, false, false]);
+}
+
+/// `Table1` on Sheet1 over `A1:E3` whose columns are written with escapes and spaces at their ends.
+fn written_columns() -> Xlsx {
+    tabled(vec![(
+        1,
+        table(
+            "Table_x0031_",
+            "A1:E3",
+            None,
+            None,
+            &["Unit_x000a_ cost", "A_x0009_B", "Amount ", " Lead", "Plain"],
+        ),
+    )])
+}
+
+#[test]
+fn a_column_is_found_by_its_name_with_its_escapes_undone() {
+    let xlsx = written_columns();
+    let book = Book::of(&xlsx).unwrap();
+    for (column, area) in [
+        ("Unit\n cost", Some(Area::new(1, 2, 1, 3))),
+        ("A\tB", Some(Area::new(2, 2, 2, 3))),
+        ("Plain", Some(Area::new(5, 2, 5, 3))),
+        ("Unit_x000a_ cost", None),
+    ] {
+        let items = [StructuredItem::Column(column.to_owned())];
+        let found = structured(&items, Some("Table1"), &book, None);
+        assert_eq!(found.map(|one| one.area), area, "{column:?}");
+    }
+}
+
+#[test]
+fn a_column_with_spaces_at_its_ends_is_found_by_every_form() {
+    let xlsx = written_columns();
+    let book = Book::of(&xlsx).unwrap();
+    let row = Some((0, CellReference::new(3, 2)));
+    for (formula, at, area) in [
+        ("Table1[[Amount ]]", None, Some(Area::new(3, 2, 3, 3))),
+        ("Table1[Amount]", None, Some(Area::new(3, 2, 3, 3))),
+        ("Table1[Lead]", None, Some(Area::new(4, 2, 4, 3))),
+        ("Table1[[ Lead]]", None, Some(Area::new(4, 2, 4, 3))),
+        ("Table1[@Amount]", row, Some(Area::new(3, 2, 3, 2))),
+        ("Table1[Plain]", None, Some(Area::new(5, 2, 5, 3))),
+    ] {
+        assert_eq!(structured_area(&book, formula, at), area, "{formula}");
+    }
+}
+
+#[test]
+fn only_a_column_is_matched_without_the_spaces_at_its_ends() {
+    let xlsx = written_columns();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(table_data("Table1 ", &book), None);
+    assert_eq!(
+        table_data("Table1", &book).map(|found| found.areas.len()),
+        Some(1)
+    );
+    let other = tables();
+    let named = Book::of(&other).unwrap();
+    assert_eq!(named.sheet("Sheet1 "), None);
+    assert_eq!(named.sheet("Sheet1"), Some(0));
 }

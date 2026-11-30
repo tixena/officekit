@@ -26,7 +26,7 @@ use crate::xlsx::reference::{
     Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks, area, cell, marked_area,
 };
 use crate::xlsx::sheets::{self, SheetEntry, SheetKind};
-use crate::xlsx::value::SharedStrings;
+use crate::xlsx::value::{SharedStrings, unescape};
 
 /// The keyword items of a structured reference, one bit each.
 const ALL: u8 = 1;
@@ -168,9 +168,11 @@ struct Sheet {
 struct TableRange {
     /// The table's range, `ref`.
     area: Area,
-    /// The names of the table's columns in order, empty for a column that states none.
+    /// The names of the table's columns in order, empty for a column that states none, each read
+    /// with its `_xHHHH_` escapes undone (section 22.9.2.19, `ST_Xstring`).
     columns: Vec<String>,
-    /// `displayName`; empty when the table states none.
+    /// `displayName`, an `ST_Xstring` read with its escapes undone; empty when the table states
+    /// none.
     display_name: String,
     /// The area of the table's autofilter when it holds a condition.
     filter: Option<Area>,
@@ -528,7 +530,10 @@ impl TableRange {
     /// unknown or more than one item names columns.
     fn columns(&self, items: &[StructuredItem]) -> Option<(u32, u32)> {
         let place = |name: &str| {
-            let index = self.columns.iter().position(|held| same_name(held, name))?;
+            let index = self
+                .columns
+                .iter()
+                .position(|held| same_column(held, name))?;
             let column = self
                 .area
                 .first_column
@@ -863,8 +868,10 @@ pub fn resolve_r1c1(
 /// Any other keywords give `None`: the rows would not be one rectangle. The columns are every
 /// column of `ref` for no column item, the column named by a `Column`, and the columns from one
 /// named by a `ColumnRange` to the other, whichever comes first. A column is found by its
-/// `tableColumn`'s `name` without regard to case, and its place counts from the first column of
-/// `ref`. An unknown column, or more than one column item, gives `None`.
+/// `tableColumn`'s `name`, read with its `_xHHHH_` escapes undone (section 22.9.2.19), without
+/// regard to case and to the spaces at the ends of either name (the value Excel stores; the
+/// standard is silent), and its place counts from the first column of `ref`. An unknown column,
+/// or more than one column item, gives `None`.
 ///
 /// The edges carry no `$` mark.
 #[must_use = "this only returns the value"]
@@ -1203,6 +1210,14 @@ fn same_name(one: &str, other: &str) -> bool {
         .eq(other.chars().flat_map(char::to_lowercase))
 }
 
+/// Whether `one` and `other` name the same table column: the same name without regard to case
+/// once the spaces at the ends of both are removed. Section 18.17.3 is silent on a column's name
+/// with spaces at its ends, so this is the value Excel stores; the names of sheets, tables and
+/// defined names are compared by [`same_name`] alone.
+fn same_column(one: &str, other: &str) -> bool {
+    same_name(one.trim_matches(' '), other.trim_matches(' '))
+}
+
 /// The sheets `prefix`, a `work-sheet-prefix` without its apostrophes and its `!`, names in
 /// `book`: another workbook's when it has a workbook in brackets, which no sheet's name may hold;
 /// the sheets from one to the other for two names and `:`; else the sheet of that name.
@@ -1262,9 +1277,9 @@ fn tables_of(xlsx: &Xlsx, sheet: &PartName) -> Result<Vec<TableRange>, PackageEr
                 .columns
                 .table_column
                 .iter()
-                .map(|column| column.name.as_deref().unwrap_or_default().to_owned())
+                .map(|column| unescape(column.name.as_deref().unwrap_or_default()).into_owned())
                 .collect(),
-            display_name: table.display_name.as_deref().unwrap_or_default().to_owned(),
+            display_name: unescape(table.display_name.as_deref().unwrap_or_default()).into_owned(),
             filter: table.autofilter_settings.as_deref().and_then(filter_area),
             header_rows: count(table.header_row_count.as_deref(), 1),
             totals_rows: count(table.totals_row_count.as_deref(), 0),

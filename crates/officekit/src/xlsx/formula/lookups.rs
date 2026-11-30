@@ -25,10 +25,12 @@ use core::ops::Range;
 
 use super::book::{
     Definition, Reference, References, Sheets, prefixed, references_at, resolve, resolve_r1c1,
+    structured,
 };
 use super::criteria::wildcard;
 use super::evaluate::Why;
 use super::functions::{Argument, Context};
+use super::parse::{Expression, parse};
 use super::value::{Array, ErrorValue, Operand, Value, compare};
 use crate::xlsx::reference::{Absolute, Area, LAST_COLUMN, LAST_ROW};
 
@@ -226,7 +228,11 @@ pub(super) fn index(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Re
 /// The text is read by [`resolve`], or by [`resolve_r1c1`] relative to the formula's own cell,
 /// and failing that as a defined name. The result is the reference, read when its value is used.
 /// officekit's constraint on a name: its formula is a reference expression, as [`references_at`]
-/// reads one; any other is `#REF!`. officekit opens no other workbook: a text that names one
+/// reads one; any other is `#REF!`. An A1-style text that is a structured reference, such as
+/// `Table1[Amount]`, is read by [`structured`] before a name is looked up, "Locates the reference
+/// specified by ref-text": `[#This Row]` and `@` take the formula's own row, and a table that is
+/// not found, or a reference [`structured`] cannot resolve, is `#REF!`. The R1C1 style reads no
+/// structured reference. officekit opens no other workbook: a text that names one
 /// leaves the formula as [`Why::ExternalWorkbook`]. An `A1-ref-style-flag` written empty is FALSE,
 /// the R1C1 style, as Excel reads it.
 pub(super) fn indirect(
@@ -704,6 +710,11 @@ fn named_reference(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Res
     };
     if let Ok(reference) = read {
         return Ok(Operand::References(References::from(reference)));
+    }
+    if a1 && let Ok(Expression::StructuredReference { items, table }) = parse(&text) {
+        let found = structured(&items, table.as_deref(), book, Some((sheet, here)))
+            .ok_or(ErrorValue::Reference)?;
+        return Ok(Operand::References(References::from(found)));
     }
     let defined = book.name(&text, sheet).ok_or(ErrorValue::Reference)?;
     let Definition::Formula(tree) = &defined.definition else {

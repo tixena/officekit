@@ -3,7 +3,7 @@ use alloc::collections::BTreeMap;
 use super::{Mode, find, whole};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
-use crate::parts::worksheet;
+use crate::parts::{table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::{
     Book, Calculation, ErrorValue, Given, Reference, Sheets, Value, Why, evaluate, function,
@@ -12,7 +12,7 @@ use crate::xlsx::formula::{
 use crate::xlsx::reference::{Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks, cell};
 use officekit_markup::spreadsheet::{
     Cell, CellType, CellTypeMember, CellValue, DefinedName, DefinedNames, FormulaF, FormulaType,
-    FormulaTypeMember, Row, SheetInformation, Worksheet,
+    FormulaTypeMember, Row, SheetInformation, Table, TableColumn, Worksheet,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::packaging::part_name::PartName;
@@ -691,6 +691,138 @@ fn indirect_reads_either_style_a_name_and_gives_ref_for_no_reference() {
         );
     }
     assert_eq!(found("INDIRECT(1/0)"), Ok(failed(ErrorValue::DivideByZero)));
+}
+
+/// `xlsx` with the table `Table1` over `range` on its first sheet, its columns named `columns` as
+/// the table part writes them.
+fn with_table(mut xlsx: Xlsx, range: &str, columns: &[&str]) -> Xlsx {
+    let mut held = Table::default();
+    held.display_name = Some("Table1".into());
+    held.name = Some("Table1".into());
+    held.r#ref = Some(range.into());
+    held.columns.table_column = columns
+        .iter()
+        .map(|column_name| {
+            let mut column = TableColumn::default();
+            column.name = Some((*column_name).into());
+            column
+        })
+        .collect();
+    let part = PartName::new("/xl/tables/table1.xml").unwrap();
+    store(
+        xlsx.package_mut(),
+        &part,
+        table_definition::CONTENT_TYPE,
+        &held,
+        ConformanceClass::Transitional,
+        WriteOptions::default(),
+    )
+    .unwrap();
+    xlsx.package_mut()
+        .relate(
+            Some(&PartName::new("/xl/worksheets/sheet1.xml").unwrap()),
+            &part,
+            table_definition::RELATIONSHIP_TYPE.transitional,
+        )
+        .unwrap();
+    xlsx
+}
+
+#[test]
+fn indirect_reads_a_structured_reference_to_a_table() {
+    let xlsx = with_table(
+        workbook(
+            vec![(
+                "Sheet1",
+                vec![
+                    text("A1", "Name"),
+                    text("B1", "Amount"),
+                    text("A2", "pear"),
+                    number("B2", "5"),
+                    text("A3", "plum"),
+                    number("B3", "7"),
+                    text("A4", "pear"),
+                    number("B4", "11"),
+                    text("D1", "Amount"),
+                ],
+            )],
+            &[],
+        ),
+        "A1:B4",
+        &["Name", "Amount"],
+    );
+    let book = Book::of(&xlsx).unwrap();
+    let found = |formula_text: &str, place: &str| worked(formula_text, place, &book);
+    assert_eq!(
+        found("SUM(INDIRECT(\"Table1[Amount]\"))", "F1"),
+        Ok(numeric(23.0))
+    );
+    assert_eq!(
+        found("SUM(INDIRECT(\"Table1[\"&D1&\"]\"))", "F1"),
+        Ok(numeric(23.0))
+    );
+    assert_eq!(
+        found("INDIRECT(\"Table1[[#Headers],[Amount]]\")", "F1"),
+        Ok(written("Amount"))
+    );
+    assert_eq!(
+        found("INDIRECT(\"Table1[@Amount]\")", "F3"),
+        Ok(numeric(7.0))
+    );
+    assert_eq!(
+        found(
+            "SUMIFS(INDIRECT(\"Table1[\"&D1&\"]\"),INDIRECT(\"Table1[Name]\"),\"pear\")",
+            "F1"
+        ),
+        Ok(numeric(16.0))
+    );
+    for no_reference in [
+        "INDIRECT(\"Nope[Amount]\")",
+        "INDIRECT(\"Table1[Nope]\")",
+        "INDIRECT(\"Table1[Amount]\",FALSE)",
+    ] {
+        assert_eq!(
+            found(no_reference, "F1"),
+            Ok(failed(ErrorValue::Reference)),
+            "{no_reference}"
+        );
+    }
+    assert_eq!(
+        found("IFERROR(SUM(INDIRECT(\"Table1[Amount]\")),0)", "F1"),
+        Ok(numeric(23.0))
+    );
+}
+
+#[test]
+fn a_column_written_with_an_escape_is_found_by_the_character_in_a_formula() {
+    let xlsx = with_table(
+        workbook(
+            vec![(
+                "Sheet1",
+                vec![
+                    text("A1", "Unit\n cost"),
+                    text("B1", "A\tB"),
+                    number("A2", "2"),
+                    number("B2", "10"),
+                    number("A3", "3"),
+                    number("B3", "20"),
+                ],
+            )],
+            &[],
+        ),
+        "A1:B3",
+        &["Unit_x000a_ cost", "A_x0009_B"],
+    );
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        worked("SUBTOTAL(109,Table1[Unit\n cost])", "D1", &book),
+        Ok(numeric(5.0))
+    );
+    assert_eq!(worked("SUM(Table1[A\tB])", "D1", &book), Ok(numeric(30.0)));
+    assert_eq!(
+        worked("SUM(Table1[Unit_x000a_ cost])", "D1", &book),
+        Ok(failed(ErrorValue::Reference))
+    );
 }
 
 #[test]
