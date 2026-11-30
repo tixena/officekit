@@ -8,13 +8,14 @@ use officekit_markup::spreadsheet::{
     Bold, Cell, CellType, CellValue, ColorScale, ConditionalFormatOperatorsMember,
     ConditionalFormatTypeMember, ConditionalFormatValueObject,
     ConditionalFormatValueObjectTypeMember, ConditionalFormatting, ConditionalFormattingRule,
-    DataBar, DataBarColor, Extension, Font, FontContent, FormatId, Formula,
-    FutureFeatureDataStorageArea, IconSet, IconSetTypeMember, ReferenceSequence, Row,
+    DataBar, DataBarColor, Extension, Fill, FillContent, Font, FontContent, FormatId, Formula,
+    FutureFeatureDataStorageArea, IconSet, IconSetTypeMember, Pattern, ReferenceSequence, Row,
     SharedStringTable, StringItem, Text, TimePeriodTypesMember, Worksheet,
 };
 use officekit_markup::{Write, generic};
 
 use super::{Conditional, Holds, Icon, IconSetName, Outcome, Rule, Serial, SetIcon, WHOLE};
+use crate::xlsx::format::Differential;
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{CellReference, cell as reference};
 use crate::xlsx::value::SharedStrings;
@@ -1181,6 +1182,32 @@ fn a_newer_rule_alone_holds_with_the_format_it_holds() {
         .and_then(|format| format.font.as_deref())
         .map(|bold| &bold.content);
     assert_eq!(held, Some(&font.content));
+}
+
+#[test]
+fn a_newer_rule_s_format_is_laid_through_the_differential_builder_and_finds_its_fill() {
+    let mut fill = Fill::default();
+    fill.content = Some(Box::new(FillContent::from(Pattern::default())));
+    let mut dxf = Dxf::default();
+    dxf.fill = Some(Box::new(fill.clone()));
+    let mut above = newer_rule(ConditionalFormatTypeMember::CellIs, Some("1"));
+    above.operator = Some(ConditionalFormatOperatorsMember::GreaterThan.into());
+    above.f = vec![xm_formula("60")];
+    above.dxf = Some(Box::new(dxf));
+    let mut worksheet = sheet(numbers(&["100"]), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1"), vec![above])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let outcomes = conditional.rules(at("A1"), None);
+    let laid = outcomes[0].format.map(Differential::of);
+    let found = laid
+        .and_then(|found| found.fill)
+        .map(|found| &found.content);
+    assert_eq!(found, Some(&fill.content));
+    assert!(fill.content.is_some());
 }
 
 #[test]

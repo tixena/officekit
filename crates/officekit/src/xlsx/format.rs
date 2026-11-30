@@ -34,8 +34,8 @@ mod tests;
 use officekit_markup::common_simple_types::VerticalPositioningLocationMember;
 use officekit_markup::spreadsheet::{
     Alignment, Border, BorderLineStylesMember, Cell, ColumnInformation, ColumnWidthFormatting,
-    DataBarColor, Fill, FillContent, Font, FontContent, FontSchemeStylesMember, Gradient,
-    HorizontalAlignmentTypeMember, Pattern, PatternTypeMember, Row, RunProperties,
+    DataBarColor, Fill, FillContent, Font, FontContent, FontSchemeStylesMember, Formatting,
+    Gradient, HorizontalAlignmentTypeMember, Pattern, PatternTypeMember, Row, RunProperties,
     RunPropertiesContent, StyleSheet, TextRotationMember, UnderlineTypesMember,
     VerticalAlignmentTypesMember,
 };
@@ -242,17 +242,7 @@ impl CellFormats {
     #[must_use = "this only returns the value"]
     pub fn differential(&self, index: u32) -> Option<Differential<'_>> {
         let list = &self.styles.as_ref()?.formats.as_deref()?.formatting;
-        let entry = at(list, Some(i64::from(index)))?;
-        Some(Differential {
-            alignment: entry.alignment.as_deref(),
-            border: entry.border.as_deref(),
-            fill: entry.fill.as_deref(),
-            font: entry.font.as_deref(),
-            number_format: entry
-                .number_format
-                .as_deref()
-                .and_then(|format| format.format_code.as_deref()),
-        })
+        Some(Differential::of(at(list, Some(i64::from(index)))?))
     }
 
     /// The entry of `cellXfs` at `index`, with the font, fill and border its ids name in `fonts`,
@@ -568,6 +558,24 @@ pub struct Differential<'styles> {
     pub font: Option<&'styles Font>,
     /// The `formatCode` of its `numFmt`.
     pub number_format: Option<&'styles str>,
+}
+
+impl<'styles> Differential<'styles> {
+    /// What the dxf `entry` states: an entry of the styles part's `dxfs` or the `x14:dxf` of a
+    /// newer conditional format rule alike (section 18.8.14).
+    #[must_use = "this only returns the value"]
+    pub fn of(entry: &'styles Formatting) -> Self {
+        Self {
+            alignment: entry.alignment.as_deref(),
+            border: entry.border.as_deref(),
+            fill: entry.fill.as_deref(),
+            font: entry.font.as_deref(),
+            number_format: entry
+                .number_format
+                .as_deref()
+                .and_then(|format| format.format_code.as_deref()),
+        }
+    }
 }
 
 /// What a fill states (section 18.8.20): a pattern's type and its two colours, or a gradient.

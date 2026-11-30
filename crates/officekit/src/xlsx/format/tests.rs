@@ -17,8 +17,8 @@ use officekit_markup::spreadsheet::{
 };
 
 use super::{
-    AlignmentProperties, CellFormat, CellFormats, CellLook, FillProperties, FontProperties,
-    LineProperties, PatternProperties, pattern_cells,
+    AlignmentProperties, CellFormat, CellFormats, CellLook, Differential, FillProperties,
+    FontProperties, LineProperties, PatternProperties, pattern_cells,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
@@ -793,6 +793,28 @@ fn a_differential_alignment_replaces_each_attribute_it_states() {
         ..AlignmentProperties::default()
     };
     assert_eq!(look.alignment(), &expected);
+}
+
+#[test]
+fn a_differential_built_from_one_dxf_gives_each_piece_it_states() {
+    let mut alignment = Alignment::default();
+    alignment.horizontal = Some(HorizontalAlignmentType::from("center".to_owned()));
+    let font = font_of(vec![font_color("9C0006")]);
+    let fill = pattern_fill(Some("solid"), Some("FFC7CE"), Some("FFC7CE"));
+    let mut dxf = differential(Some(font.clone()), Some(fill.clone()), Some(boxed()));
+    dxf.alignment = Some(Box::new(alignment.clone()));
+    dxf.number_format = Some(Box::new(number_format("164", "0.00")));
+    let built = Differential::of(&dxf);
+    assert_eq!(built.alignment, Some(&alignment));
+    assert_eq!(built.border, Some(&boxed()));
+    assert_eq!(built.fill, Some(&fill));
+    assert_eq!(built.font, Some(&font));
+    assert_eq!(built.number_format, Some("0.00"));
+    let bare = Formatting::default();
+    let nothing = Differential::of(&bare);
+    assert!(nothing.alignment.is_none() && nothing.border.is_none());
+    assert!(nothing.fill.is_none() && nothing.font.is_none());
+    assert_eq!(nothing.number_format, None);
 }
 
 #[test]
