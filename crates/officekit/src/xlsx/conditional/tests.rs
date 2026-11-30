@@ -1,15 +1,35 @@
+use officekit_markup::drawing::AnyElementContent;
+use officekit_markup::office_excel_2006_main::{F, Sqref};
+use officekit_markup::office_spreadsheetml_2009_9_main::{
+    self as x14, BorderColor, CfIcon, CfRule, Cfvo, CfvoTypeMember, DataBarAxisPositionMember,
+    DataBarDirectionMember, Dxf, FillColor, NegativeFillColor, SparklineGroups,
+};
 use officekit_markup::spreadsheet::{
-    Cell, CellType, CellValue, ColorScale, ConditionalFormatOperatorsMember,
+    Bold, Cell, CellType, CellValue, ColorScale, ConditionalFormatOperatorsMember,
     ConditionalFormatTypeMember, ConditionalFormatValueObject,
     ConditionalFormatValueObjectTypeMember, ConditionalFormatting, ConditionalFormattingRule,
-    DataBar, DataBarColor, FormatId, Formula, IconSet, IconSetTypeMember, ReferenceSequence, Row,
+    DataBar, DataBarColor, Extension, Font, FontContent, FormatId, Formula,
+    FutureFeatureDataStorageArea, IconSet, IconSetTypeMember, ReferenceSequence, Row,
     SharedStringTable, StringItem, Text, TimePeriodTypesMember, Worksheet,
 };
+use officekit_markup::{Write, generic};
 
-use super::{Conditional, Holds, Outcome, Serial, WHOLE};
+use super::{Conditional, Holds, Icon, IconSetName, Outcome, Rule, Serial, SetIcon, WHOLE};
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{CellReference, cell as reference};
 use crate::xlsx::value::SharedStrings;
+
+/// The `x14:id` of a plain data bar and its newer form.
+const PAIRED: &str = "{6C1B8F2A-3D4E-4F50-8A61-7B2C9D0E1F23}";
+
+/// An `x14:id` no rule of the sheet holds.
+const UNPAIRED: &str = "{0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D}";
+
+/// The `uri` of a worksheet's `ext` that holds its newer conditional formats.
+const WORKSHEET_FORMATS: &str = "{78C0D931-6437-407D-A8EE-F0AAD7539E65}";
+
+/// The `uri` of a plain rule's `ext` that holds its `x14:id`.
+const RULE_ID: &str = "{B025F937-C7B1-47D3-B67F-A62EFF666E3E}";
 
 /// The cell `name` names.
 fn at(name: &str) -> CellReference {
@@ -887,4 +907,596 @@ fn a_transitional_date_cell_counts_the_false_leap_day() {
             "{text}"
         );
     }
+}
+
+fn border(rgb: &str) -> BorderColor {
+    let mut node = BorderColor::default();
+    node.rgb = Some(rgb.to_owned().into());
+    node
+}
+
+fn cf_icon(set: x14::IconSetTypeMember, id: &str) -> CfIcon {
+    let mut node = CfIcon::default();
+    node.icon_set = Some(set.into());
+    node.icon_id = Some(id.into());
+    node
+}
+
+/// `worksheet` with `formats` in an `x14:conditionalFormattings` of its extension list.
+fn extend(worksheet: &mut Worksheet, formats: Vec<x14::ConditionalFormatting>) {
+    let mut formattings = x14::ConditionalFormattings::default();
+    formattings.conditional_formatting = formats;
+    worksheet.future_feature_data_storage_area = Some(Box::new(extension_list(vec![extension(
+        WORKSHEET_FORMATS,
+        &formattings,
+    )])));
+}
+
+/// An `ext` of `uri` holding the node `item` is written as, which the typed tree keeps as a
+/// node it does not declare.
+fn extension<T>(uri: &str, item: &T) -> Extension
+where
+    T: Write,
+{
+    let mut node = Extension::default();
+    node.uri = Some(uri.into());
+    node.content = Box::new(AnyElementContent::Other(Box::new(generic(item))));
+    node
+}
+
+fn extension_list(extensions: Vec<Extension>) -> FutureFeatureDataStorageArea {
+    let mut node = FutureFeatureDataStorageArea::default();
+    node.extension = extensions;
+    node
+}
+
+fn fill(rgb: &str) -> FillColor {
+    let mut node = FillColor::default();
+    node.rgb = Some(rgb.to_owned().into());
+    node
+}
+
+/// `node` with an `x14:id` of `id` in its extension list.
+fn identified(mut node: ConditionalFormattingRule, id: &str) -> ConditionalFormattingRule {
+    let mut held = x14::Id::default();
+    held.value = id.into();
+    node.future_feature_data_storage_area =
+        Some(Box::new(extension_list(vec![extension(RULE_ID, &held)])));
+    node
+}
+
+/// A newer data bar from `autoMin` to `autoMax`, its bars 0 to 100 percent long, filled blue.
+fn newer_bar() -> x14::DataBar {
+    let mut node = x14::DataBar::default();
+    node.cfvo = vec![
+        newer_threshold(CfvoTypeMember::AutoMin, None),
+        newer_threshold(CfvoTypeMember::AutoMax, None),
+    ];
+    node.min_length = Some("0".into());
+    node.max_length = Some("100".into());
+    node.fill_color = Some(Box::new(fill("FF638EC6")));
+    node
+}
+
+/// The bar the newer data bar `data_bar` of priority 1 over A1 to A3 gives each of `values`.
+fn newer_bars(
+    data_bar: x14::DataBar,
+    values: &[&str],
+) -> Vec<(Option<u32>, Option<[u32; 2]>, u32)> {
+    let mut node = newer_rule(ConditionalFormatTypeMember::DataBar, Some("1"));
+    node.data_bar = Some(Box::new(data_bar));
+    let mut worksheet = sheet(numbers(values), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A3"), vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let bar_rule = worksheet_rule(&conditional, "A1");
+    ["A1", "A2", "A3"]
+        .iter()
+        .take(values.len())
+        .map(|name| {
+            let found = conditional.bar(bar_rule, at(name)).unwrap();
+            (found.axis, found.ends, found.length)
+        })
+        .collect()
+}
+
+/// An `x14:conditionalFormatting` over `sqref`, when given, of `rules`.
+fn newer_formatting(sqref: Option<&str>, rules: Vec<CfRule>) -> x14::ConditionalFormatting {
+    let mut node = x14::ConditionalFormatting::default();
+    node.sqref = sqref.map(|text| {
+        let mut range = Sqref::default();
+        range.value = text.into();
+        Box::new(range)
+    });
+    node.cf_rule = rules;
+    node
+}
+
+/// The icons the newer icon set `set` of priority 1 gives each of `values`, from A1 down.
+fn newer_icons(set: x14::IconSet, values: &[&str]) -> Vec<Icon> {
+    let mut node = newer_rule(ConditionalFormatTypeMember::IconSet, Some("1"));
+    node.icon_set = Some(Box::new(set));
+    let mut worksheet = sheet(numbers(values), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A5"), vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let set_rule = worksheet_rule(&conditional, "A1");
+    (1..=values.len())
+        .map(|row| conditional.icon(set_rule, at(&format!("A{row}"))).unwrap())
+        .collect()
+}
+
+/// A newer rule of `kind`, with `priority` when given.
+fn newer_rule(kind: ConditionalFormatTypeMember, priority: Option<&str>) -> CfRule {
+    let mut node = CfRule::default();
+    node.r#type = Some(kind.into());
+    node.priority = priority.map(Into::into);
+    node
+}
+
+/// A newer threshold of `kind`, its `xm:f` `value` when given.
+fn newer_threshold(kind: CfvoTypeMember, value: Option<&str>) -> Cfvo {
+    let mut node = Cfvo::default();
+    node.r#type = Some(kind.into());
+    node.f = value.map(|text| Box::new(xm_formula(text)));
+    node
+}
+
+/// A newer icon set of `set` over thresholds at 0, 33 and 67 percent.
+fn newer_set(set: x14::IconSetTypeMember) -> x14::IconSet {
+    let mut node = x14::IconSet::default();
+    node.icon_set = Some(set.into());
+    node.cfvo = ["0", "33", "67"]
+        .into_iter()
+        .map(|value| newer_threshold(CfvoTypeMember::Percent, Some(value)))
+        .collect();
+    node
+}
+
+/// The rule of the one outcome for `name`.
+fn worksheet_rule<'rule>(conditional: &'rule Conditional<'_>, name: &str) -> Rule<'rule> {
+    let outcomes = conditional.rules(at(name), None);
+    assert_eq!(outcomes.len(), 1, "{name}");
+    outcomes[0].rule
+}
+
+fn xm_formula(text: &str) -> F {
+    let mut node = F::default();
+    node.value = text.into();
+    node
+}
+
+#[test]
+fn an_extension_list_of_other_content_changes_no_rule() {
+    let mut shown = rule(ConditionalFormatTypeMember::NotContainsBlanks, "1");
+    shown.dxf_id = Some(FormatId::from("4".to_owned()));
+    let plain = sheet(numbers(&["5"]), vec![formatting("A1", vec![shown])]);
+    let mut extended = plain.clone();
+    // Sparklines, and an `ext` holding no element at all.
+    extended.future_feature_data_storage_area = Some(Box::new(extension_list(vec![
+        extension(
+            "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}",
+            &SparklineGroups::default(),
+        ),
+        Extension::default(),
+    ])));
+    let strings = SharedStrings::default();
+    let before = Conditional::new(&plain, &strings, DateSystem::V1900Transitional);
+    let after = Conditional::new(&extended, &strings, DateSystem::V1900Transitional);
+    let outcomes = after.rules(at("A1"), None);
+    assert_eq!(before.rules(at("A1"), None), outcomes);
+    assert_eq!(
+        outcomes[0].rule,
+        Rule::Plain(&extended.conditional_formatting[0].rule[0])
+    );
+    assert_eq!(
+        (outcomes[0].differential, outcomes[0].format),
+        (Some(4), None)
+    );
+}
+
+#[test]
+fn a_plain_data_bar_and_its_newer_form_are_one_rule_the_newer() {
+    let mut plain_bar = DataBar::default();
+    plain_bar.color = Box::new(color("FF5B9BD5"));
+    plain_bar.conditional_format_value_object = vec![
+        threshold(ConditionalFormatValueObjectTypeMember::Min, "0"),
+        threshold(ConditionalFormatValueObjectTypeMember::Max, "0"),
+    ];
+    let mut plain = rule(ConditionalFormatTypeMember::DataBar, "2");
+    plain.data_bar = Some(Box::new(plain_bar));
+    let first = rule(ConditionalFormatTypeMember::NotContainsBlanks, "1");
+    let mut solid = newer_bar();
+    solid.fill_color = None;
+    solid.gradient = Some("0".into());
+    solid.border = Some("1".into());
+    solid.border_color = Some(Box::new(border("FF5B9BD5")));
+    let mut negative = NegativeFillColor::default();
+    negative.rgb = Some("FFFF0000".to_owned().into());
+    solid.negative_fill_color = Some(Box::new(negative));
+    let mut newer = newer_rule(ConditionalFormatTypeMember::DataBar, None);
+    newer.id = Some(PAIRED.into());
+    newer.data_bar = Some(Box::new(solid));
+    let mut worksheet = sheet(
+        numbers(&["0", "50", "100"]),
+        vec![formatting("A1:A3", vec![identified(plain, PAIRED), first])],
+    );
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A3"), vec![newer])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let outcomes = conditional.rules(at("A2"), None);
+    // The plain bar is left out; its newer form takes its priority, 2, after the rule of 1.
+    assert_eq!(holds(&outcomes), [Holds::Yes, Holds::Yes]);
+    assert_eq!(
+        outcomes[0].rule,
+        &worksheet.conditional_formatting[0].rule[1]
+    );
+    assert!(matches!(outcomes[1].rule, Rule::Newer(found) if found.id.as_deref() == Some(PAIRED)));
+    let found = conditional.bar(outcomes[1].rule, at("A2")).unwrap();
+    assert_eq!((found.gradient, found.border), (Some(false), Some(true)));
+    // A newer bar with no priority states no fill: the plain rule's colour is its fill.
+    assert_eq!(found.color, &color("FF5B9BD5"));
+    assert_eq!(found.border_color, Some(&color("FF5B9BD5")));
+    assert_eq!(found.negative_fill_color, Some(&color("FFFF0000")));
+    // autoMin is the smaller of 0 and the least value, 0, and autoMax the larger of 0 and the
+    // greatest, 100: 50 is half way, and the bars run from 0 to 100 percent.
+    assert_eq!(found.length, WHOLE / 2);
+    let plain_rule = &worksheet.conditional_formatting[0].rule[0];
+    assert_eq!(conditional.bar(plain_rule, at("A2")), None);
+}
+
+#[test]
+fn a_newer_rule_alone_holds_with_the_format_it_holds() {
+    let mut font = Font::default();
+    font.content
+        .push(FontContent::Bold(Box::new(Bold::default())));
+    let mut dxf = Dxf::default();
+    dxf.font = Some(Box::new(font.clone()));
+    let mut above = newer_rule(ConditionalFormatTypeMember::CellIs, Some("1"));
+    above.operator = Some(ConditionalFormatOperatorsMember::GreaterThan.into());
+    above.f = vec![xm_formula("60")];
+    above.dxf = Some(Box::new(dxf));
+    let mut worksheet = sheet(numbers(&["50", "100"]), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A2"), vec![above])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    assert_eq!(one(&conditional, "A1"), Holds::No);
+    let outcomes = conditional.rules(at("A2"), None);
+    assert_eq!(holds(&outcomes), [Holds::Yes]);
+    assert_eq!(outcomes[0].differential, None);
+    let held = outcomes[0]
+        .format
+        .and_then(|format| format.font.as_deref())
+        .map(|bold| &bold.content);
+    assert_eq!(held, Some(&font.content));
+}
+
+#[test]
+fn an_unmatched_id_leaves_each_rule_a_rule_of_its_own() {
+    let plain = identified(
+        rule(ConditionalFormatTypeMember::NotContainsBlanks, "1"),
+        PAIRED,
+    );
+    // No plain rule holds this one's id, and it has no priority.
+    let mut stray = newer_rule(ConditionalFormatTypeMember::DataBar, None);
+    stray.id = Some(UNPAIRED.into());
+    stray.data_bar = Some(Box::new(newer_bar()));
+    // A priority: its id is ignored, and it pairs with no rule.
+    let mut own = newer_rule(ConditionalFormatTypeMember::NotContainsBlanks, Some("2"));
+    own.id = Some(PAIRED.into());
+    let mut worksheet = sheet(numbers(&["5"]), vec![formatting("A1", vec![plain])]);
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1"), vec![stray, own])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let outcomes = conditional.rules(at("A1"), None);
+    assert_eq!(holds(&outcomes), [Holds::Yes, Holds::Yes, Holds::No]);
+    assert_eq!(
+        outcomes[0].rule,
+        &worksheet.conditional_formatting[0].rule[0]
+    );
+    assert!(matches!(outcomes[1].rule, Rule::Newer(found) if found.priority.is_some()));
+    assert!(matches!(outcomes[2].rule, Rule::Newer(found) if found.priority.is_none()));
+    assert_eq!(conditional.bar(outcomes[2].rule, at("A1")), None);
+}
+
+#[test]
+fn a_solid_newer_bar_with_a_border_and_the_defaults_it_leaves_out() {
+    let mut solid = newer_bar();
+    solid.gradient = Some("0".into());
+    solid.border = Some("1".into());
+    solid.border_color = Some(Box::new(border("FF000000")));
+    solid.min_length = None;
+    solid.max_length = None;
+    let mut node = newer_rule(ConditionalFormatTypeMember::DataBar, Some("1"));
+    node.data_bar = Some(Box::new(solid));
+    let mut worksheet = sheet(numbers(&["0", "100"]), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A2"), vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let found = conditional
+        .bar(worksheet_rule(&conditional, "A1"), at("A1"))
+        .unwrap();
+    assert_eq!((found.gradient, found.border), (Some(false), Some(true)));
+    assert_eq!(found.color, &color("FF638EC6"));
+    assert_eq!(found.border_color, Some(&color("FF000000")));
+    assert_eq!(
+        (found.axis_color, found.negative_border_color),
+        (None, None)
+    );
+    // [MS-XLSX]'s defaults: lengths of 10 and 90 percent, a direction from context, an axis
+    // placed automatically, a negative fill of its own and a negative border like the positive.
+    assert_eq!(
+        (found.min_length, found.max_length),
+        (WHOLE / 10, WHOLE * 9 / 10)
+    );
+    assert_eq!(found.direction, Some(DataBarDirectionMember::Context));
+    assert_eq!(
+        found.axis_position,
+        Some(DataBarAxisPositionMember::Automatic)
+    );
+    assert_eq!(
+        (
+            found.negative_bar_color_same_as_positive,
+            found.negative_bar_border_color_same_as_positive
+        ),
+        (Some(false), Some(true))
+    );
+    assert!(found.show_value);
+    // 0 is the least value, at the shortest bar.
+    assert_eq!(found.length, WHOLE / 10);
+}
+
+#[test]
+fn a_plain_bar_states_none_of_the_newer_properties() {
+    let mut plain_bar = DataBar::default();
+    plain_bar.color = Box::new(color("FF638EC6"));
+    plain_bar.conditional_format_value_object = vec![
+        threshold(ConditionalFormatValueObjectTypeMember::Min, "0"),
+        threshold(ConditionalFormatValueObjectTypeMember::Max, "0"),
+    ];
+    let mut node = rule(ConditionalFormatTypeMember::DataBar, "1");
+    node.data_bar = Some(Box::new(plain_bar));
+    let worksheet = sheet(
+        numbers(&["0", "100"]),
+        vec![formatting("A1:A2", vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let found = conditional
+        .bar(&worksheet.conditional_formatting[0].rule[0], at("A2"))
+        .unwrap();
+    assert_eq!(
+        (found.border, found.gradient, found.direction),
+        (None, None, None)
+    );
+    assert_eq!((found.axis, found.axis_position), (None, None));
+    assert_eq!(found.ends, Some([0, WHOLE * 9 / 10]));
+    assert_eq!(
+        (found.min_length, found.max_length),
+        (WHOLE / 10, WHOLE * 9 / 10)
+    );
+}
+
+#[test]
+fn negative_values_give_the_axis_and_the_ends_ms_xlsx_states() {
+    let placed = |position: DataBarAxisPositionMember| {
+        let mut data_bar = newer_bar();
+        data_bar.axis_position = Some(position.into());
+        newer_bars(data_bar, &["-50", "0", "50"])
+    };
+    // autoMin is the smaller of 0 and -50, and autoMax the larger of 0 and 50: with bars 0 to
+    // 100 percent long, -50 is at 0, 0 half way, and 50 at the whole width. Where the axis
+    // sits for `automatic`, and a bar against an axis or below zero, [MS-XLSX] does not state.
+    let lengths = [0, WHOLE / 2, WHOLE];
+    let automatic = placed(DataBarAxisPositionMember::Automatic);
+    assert_eq!(automatic, lengths.map(|length| (None, None, length)));
+    let middle = placed(DataBarAxisPositionMember::Middle);
+    assert_eq!(
+        middle,
+        lengths.map(|length| (Some(WHOLE / 2), None, length))
+    );
+    let unaxed = placed(DataBarAxisPositionMember::None);
+    assert_eq!(
+        unaxed,
+        [
+            (None, None, 0),
+            (None, Some([0, WHOLE / 2]), WHOLE / 2),
+            (None, Some([0, WHOLE]), WHOLE),
+        ]
+    );
+}
+
+#[test]
+fn newer_thresholds_reach_zero_as_ms_xlsx_states() {
+    // autoMin is the smaller of 0 and 10, 0, and autoMax the larger of 0 and 30, 30: 10 is a
+    // third of the way.
+    let auto = newer_bars(newer_bar(), &["10", "20", "30"]);
+    assert_eq!(auto[0].2, 33_333);
+    // A `formula` threshold of a number alone is 0, and a `num` threshold with no `xm:f` is 0:
+    // 20 is a quarter of the way from 0 to 80, not 0 from 20.
+    let mut stated = newer_bar();
+    stated.cfvo = vec![
+        newer_threshold(CfvoTypeMember::Formula, Some("20")),
+        newer_threshold(CfvoTypeMember::Num, Some("80")),
+    ];
+    assert_eq!(newer_bars(stated, &["20"])[0].2, WHOLE / 4);
+    let mut absent = newer_bar();
+    absent.cfvo = vec![
+        newer_threshold(CfvoTypeMember::Num, None),
+        newer_threshold(CfvoTypeMember::Num, Some("80")),
+    ];
+    assert_eq!(newer_bars(absent, &["20"])[0].2, WHOLE / 4);
+}
+
+#[test]
+fn a_newer_bar_is_shown_while_its_formula_is_not_zero() {
+    let shown = |formula: &str| {
+        let mut node = newer_rule(ConditionalFormatTypeMember::DataBar, Some("1"));
+        node.data_bar = Some(Box::new(newer_bar()));
+        node.active_present = Some("1".into());
+        node.f = vec![xm_formula(formula)];
+        let mut worksheet = sheet(numbers(&["1"]), Vec::new());
+        extend(
+            &mut worksheet,
+            vec![newer_formatting(Some("A1"), vec![node])],
+        );
+        let strings = SharedStrings::default();
+        let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+        one(&conditional, "A1")
+    };
+    assert_eq!(shown("1"), Holds::Yes);
+    assert_eq!(shown("0"), Holds::No);
+    assert_eq!(shown("$B$1"), Holds::NeedsFormula);
+}
+
+#[test]
+fn a_newer_colour_scale_gives_its_own_colours() {
+    let mut scale = x14::ColorScale::default();
+    scale.cfvo = vec![
+        newer_threshold(CfvoTypeMember::Min, None),
+        newer_threshold(CfvoTypeMember::Max, None),
+    ];
+    scale.color = ["FFFFFFFF", "FF00B050"]
+        .into_iter()
+        .map(|rgb| {
+            let mut node = x14::Color::default();
+            node.rgb = Some(rgb.to_owned().into());
+            node
+        })
+        .collect();
+    let mut node = newer_rule(ConditionalFormatTypeMember::ColorScale, Some("1"));
+    node.color_scale = Some(Box::new(scale));
+    let mut worksheet = sheet(numbers(&["0", "25", "100"]), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A3"), vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let scaled = conditional
+        .scale(worksheet_rule(&conditional, "A2"), at("A2"))
+        .unwrap();
+    assert_eq!(
+        (scaled.from, scaled.share, scaled.to),
+        (&color("FFFFFFFF"), WHOLE / 4, &color("FF00B050"))
+    );
+}
+
+#[test]
+fn three_stars_is_a_newer_set_of_three() {
+    let icons = newer_icons(
+        newer_set(x14::IconSetTypeMember::Value3Stars),
+        &["0", "50", "100"],
+    );
+    let stars = IconSetName::Added(x14::IconSetTypeMember::Value3Stars);
+    // The thresholds are 33 and 67 percent of the way from 0 to 100: 33 and 67.
+    for (index, found) in icons.iter().enumerate() {
+        assert_eq!((found.index, found.set), (index, stars));
+        assert_eq!(
+            found.shown,
+            Some(SetIcon {
+                id: index,
+                set: stars
+            })
+        );
+    }
+}
+
+#[test]
+fn custom_icons_give_each_threshold_its_own_set_and_icon() {
+    let mut set = newer_set(x14::IconSetTypeMember::Value3TrafficLights1);
+    set.custom = Some("1".into());
+    // A custom set ignores `reverse`.
+    set.reverse = Some("1".into());
+    set.cf_icon = vec![
+        cf_icon(x14::IconSetTypeMember::Value3Arrows, "2"),
+        cf_icon(x14::IconSetTypeMember::Value3Stars, "1"),
+        cf_icon(x14::IconSetTypeMember::Value5Boxes, "4"),
+    ];
+    let icons = newer_icons(set, &["0", "50", "100"]);
+    let shown: Vec<Option<SetIcon>> = icons.iter().map(|found| found.shown).collect();
+    assert_eq!(
+        shown,
+        [
+            Some(SetIcon {
+                id: 2,
+                set: IconSetName::Standard(IconSetTypeMember::Value3Arrows),
+            }),
+            Some(SetIcon {
+                id: 1,
+                set: IconSetName::Added(x14::IconSetTypeMember::Value3Stars),
+            }),
+            Some(SetIcon {
+                id: 4,
+                set: IconSetName::Added(x14::IconSetTypeMember::Value5Boxes),
+            }),
+        ]
+    );
+    let indexes: Vec<(usize, bool)> = icons
+        .iter()
+        .map(|found| (found.index, found.reverse))
+        .collect();
+    assert_eq!(indexes, [(0, false), (1, false), (2, false)]);
+    assert_eq!(icons[0].set, IconSetTypeMember::Value3TrafficLights1);
+}
+
+#[test]
+fn no_icons_shows_no_icon_for_the_values_it_covers() {
+    let mut set = newer_set(x14::IconSetTypeMember::Value3Flags);
+    set.custom = Some("1".into());
+    set.cf_icon = vec![
+        cf_icon(x14::IconSetTypeMember::NoIcons, "0"),
+        cf_icon(x14::IconSetTypeMember::Value3Flags, "1"),
+        cf_icon(x14::IconSetTypeMember::Value3Flags, "0"),
+    ];
+    let shown: Vec<bool> = newer_icons(set, &["0", "50", "100"])
+        .iter()
+        .map(|found| found.shown.is_some())
+        .collect();
+    assert_eq!(shown, [false, true, true]);
+    let none = newer_icons(
+        newer_set(x14::IconSetTypeMember::NoIcons),
+        &["0", "50", "100"],
+    );
+    let placed: Vec<(usize, Option<SetIcon>)> = none
+        .iter()
+        .map(|found| (found.index, found.shown))
+        .collect();
+    assert_eq!(placed, [(0, None), (1, None), (2, None)]);
+}
+
+#[test]
+fn a_newer_rule_with_no_ranges_covers_no_cell() {
+    let mut worksheet = sheet(numbers(&["1"]), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(
+            None,
+            vec![newer_rule(
+                ConditionalFormatTypeMember::NotContainsBlanks,
+                Some("1"),
+            )],
+        )],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    assert_eq!(conditional.rules(at("A1"), None), Vec::new());
 }
