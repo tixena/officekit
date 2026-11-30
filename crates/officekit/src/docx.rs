@@ -326,11 +326,22 @@ impl Docx {
     /// The errors of [`Package::related_by_type`], [`numbering_definitions::load`] and
     /// [`Docx::style_sheet`].
     pub fn numbering(&self) -> Result<Numbering, PackageError> {
-        let Some(name) = self.related_part(&numbering_definitions::RELATIONSHIP_TYPE)? else {
+        let Some(name) = self.numbering_part()? else {
             return Ok(Numbering::default());
         };
         let definitions = numbering_definitions::load(&self.package, &name, self.options)?;
         Ok(Numbering::new(&definitions, &self.style_sheet()?))
+    }
+
+    /// The name of the numbering part the main part relates to, the part [`Docx::numbering`]
+    /// loads and the one the relationships of a numbering picture are read from; `None` when the
+    /// main part relates to none.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Package::related_by_type`].
+    pub fn numbering_part(&self) -> Result<Option<PartName>, PackageError> {
+        self.related_part(&numbering_definitions::RELATIONSHIP_TYPE)
     }
 
     /// The file at `path`, read through `system`.

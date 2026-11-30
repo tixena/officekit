@@ -3,13 +3,20 @@ use officekit_markup::wordprocessing::{
     CellLevelStructuredDocumentTagContent, RowLevelCustomXMLElement, RowLevelStructuredDocumentTag,
     RowLevelStructuredDocumentTagContent, TableCell,
 };
+use officekit_markup::wordprocessing::{
+    MeasurementOrPercentageValue, MeasurementOrPercentageValueMember, PreferredTableWidth,
+    TableWidthUnits, TableWidthUnitsMember,
+};
 
 use super::{
-    BlockContent, ContentCellContent, ContentRowContent, ParagraphContent, Table, TableRow,
-    TableRowPropertiesContent, TableRows as _, TextRunContent, every_cell, every_row,
+    BlockContent, ContentCellContent, ContentRowContent, ParagraphContent, PreferredWidth, Table,
+    TableRow, TableRowPropertiesContent, TableRows as _, TextRunContent, every_cell, every_row,
+    preferred_width,
 };
 use alloc::boxed::Box;
 use alloc::vec::Vec;
+
+const ROOM: u32 = 9360;
 
 fn two_rows() -> Table {
     let mut table = Table::default();
@@ -182,4 +189,153 @@ fn every_cell_takes_the_cells_inside_content_controls_and_custom_xml_in_order() 
         .map(|cell| cell.id.as_deref())
         .collect();
     assert_eq!(ids, [Some("a"), Some("b"), Some("c"), Some("d")]);
+}
+
+fn table_width(
+    units: Option<TableWidthUnitsMember>,
+    measure: Option<MeasurementOrPercentageValueMember>,
+) -> PreferredTableWidth {
+    let mut width = PreferredTableWidth::default();
+    width.r#type = units.map(TableWidthUnits::Member);
+    width.w = measure.map(MeasurementOrPercentageValue::Member);
+    width
+}
+
+fn bare(number: i64) -> MeasurementOrPercentageValueMember {
+    MeasurementOrPercentageValueMember::PercentageValueWithoutPercentSign(number)
+}
+
+#[test]
+fn a_dxa_width_is_its_twentieths() {
+    let width = table_width(Some(TableWidthUnitsMember::Dxa), Some(bare(4320)));
+    assert_eq!(
+        preferred_width(Some(&width), ROOM),
+        Some(PreferredWidth::Twentieths(4320))
+    );
+}
+
+#[test]
+fn a_pct_of_5000_is_all_of_the_room() {
+    let width = table_width(Some(TableWidthUnitsMember::Pct), Some(bare(5000)));
+    assert_eq!(
+        preferred_width(Some(&width), ROOM),
+        Some(PreferredWidth::Twentieths(ROOM))
+    );
+}
+
+#[test]
+fn a_pct_of_2500_is_half_of_the_room() {
+    let width = table_width(Some(TableWidthUnitsMember::Pct), Some(bare(2500)));
+    assert_eq!(
+        preferred_width(Some(&width), ROOM),
+        Some(PreferredWidth::Twentieths(ROOM / 2))
+    );
+}
+
+#[test]
+fn a_pct_past_a_hundred_percent_is_kept() {
+    let width = table_width(Some(TableWidthUnitsMember::Pct), Some(bare(7500)));
+    assert_eq!(
+        preferred_width(Some(&width), ROOM),
+        Some(PreferredWidth::Twentieths(ROOM * 3 / 2))
+    );
+}
+
+#[test]
+fn a_pct_with_a_percent_sign_is_that_share_of_the_room() {
+    let width = table_width(
+        Some(TableWidthUnitsMember::Pct),
+        Some(MeasurementOrPercentageValueMember::PercentageValueWithSign(
+            50.0,
+        )),
+    );
+    assert_eq!(
+        preferred_width(Some(&width), ROOM),
+        Some(PreferredWidth::Twentieths(ROOM / 2))
+    );
+}
+
+#[test]
+fn a_share_is_rounded_to_the_nearest_twentieth() {
+    let below = table_width(Some(TableWidthUnitsMember::Pct), Some(bare(3333)));
+    let exact = 9360 * 3333;
+    assert_eq!(exact % 5000, 1880);
+    assert_eq!(
+        preferred_width(Some(&below), ROOM),
+        Some(PreferredWidth::Twentieths(exact / 5000))
+    );
+    let above = table_width(Some(TableWidthUnitsMember::Pct), Some(bare(1)));
+    assert_eq!(ROOM % 5000, 4360);
+    assert_eq!(
+        preferred_width(Some(&above), ROOM),
+        Some(PreferredWidth::Twentieths(ROOM / 5000 + 1))
+    );
+}
+
+#[test]
+fn a_dxa_with_a_percent_sign_is_a_share_and_a_pct_with_a_length_is_that_length() {
+    let share = table_width(
+        Some(TableWidthUnitsMember::Dxa),
+        Some(MeasurementOrPercentageValueMember::PercentageValueWithSign(
+            25.0,
+        )),
+    );
+    assert_eq!(
+        preferred_width(Some(&share), ROOM),
+        Some(PreferredWidth::Twentieths(ROOM / 4))
+    );
+    let length = table_width(
+        Some(TableWidthUnitsMember::Pct),
+        MeasurementOrPercentageValue::parse("3in").ok(),
+    );
+    assert_eq!(
+        preferred_width(Some(&length), ROOM),
+        Some(PreferredWidth::Twentieths(3 * 1440))
+    );
+}
+
+#[test]
+fn auto_is_auto_whatever_its_value() {
+    let width = table_width(Some(TableWidthUnitsMember::Auto), Some(bare(4320)));
+    assert_eq!(
+        preferred_width(Some(&width), ROOM),
+        Some(PreferredWidth::Auto)
+    );
+}
+
+#[test]
+fn nil_and_an_absent_element_are_no_width() {
+    let width = table_width(Some(TableWidthUnitsMember::Nil), Some(bare(4320)));
+    assert_eq!(preferred_width(Some(&width), ROOM), None);
+    assert_eq!(preferred_width(None, ROOM), None);
+}
+
+#[test]
+fn a_value_that_is_no_value_is_no_width() {
+    let mut width = table_width(Some(TableWidthUnitsMember::Dxa), None);
+    width.w = Some(MeasurementOrPercentageValue::Spelled(Box::from("wide")));
+    assert_eq!(preferred_width(Some(&width), ROOM), None);
+    let mut unit = table_width(None, Some(bare(4320)));
+    unit.r#type = Some(TableWidthUnits::Spelled(Box::from("em")));
+    assert_eq!(preferred_width(Some(&unit), ROOM), None);
+}
+
+#[test]
+fn a_width_below_zero_is_no_width() {
+    let width = table_width(Some(TableWidthUnitsMember::Dxa), Some(bare(-1)));
+    assert_eq!(preferred_width(Some(&width), ROOM), None);
+}
+
+#[test]
+fn an_absent_type_reads_as_dxa_and_an_absent_value_as_zero() {
+    let typeless = table_width(None, Some(bare(4320)));
+    assert_eq!(
+        preferred_width(Some(&typeless), ROOM),
+        Some(PreferredWidth::Twentieths(4320))
+    );
+    let valueless = table_width(Some(TableWidthUnitsMember::Pct), None);
+    assert_eq!(
+        preferred_width(Some(&valueless), ROOM),
+        Some(PreferredWidth::Twentieths(0))
+    );
 }

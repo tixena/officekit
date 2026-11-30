@@ -4,17 +4,19 @@ use alloc::vec::Vec;
 
 use officekit_markup::wordprocessing::{
     AbstractNumberingDefinition, DecimalNumberValue, DisplayAllLevelsUsingArabicNumerals,
-    LanguagesForRunContent, NumberingDefinitionInstance, NumberingDefinitionInstanceReferenceNumId,
-    NumberingDefinitionInstanceReferenceNumPr, NumberingDefinitions, NumberingFormat,
-    NumberingLevelDefinitionOverride, NumberingLevelOverrideDefinition, NumberingLevelReference,
-    NumberingLevelStartingValueOverride, NumberingLevelText, NumberingStyleDefinition,
-    NumberingStyleReference, ParagraphProperties, ParagraphPropertiesPPrGeneral,
+    DrawingMLObject, LanguagesForRunContent, NumberingDefinitionInstance,
+    NumberingDefinitionInstanceReferenceNumId, NumberingDefinitionInstanceReferenceNumPr,
+    NumberingDefinitions, NumberingFormat, NumberingLevelDefinitionOverride,
+    NumberingLevelOverrideDefinition, NumberingLevelReference, NumberingLevelStartingValueOverride,
+    NumberingLevelText, NumberingStyleDefinition, NumberingStyleReference, ParagraphProperties,
+    ParagraphPropertiesPPrGeneral, PictureNumberingSymbolDefinition,
+    PictureNumberingSymbolDefinitionContent, PictureNumberingSymbolDefinitionReference,
     ReferencedParagraphStyle, RestartNumberingLevelSymbol, RunProperties, RunPropertiesContent,
     StNumberFormat, StNumberFormatMember, StartingValue, StyleDefinition, StyleDefinitions,
-    StyleTypes, StyleTypesMember,
+    StyleTypes, StyleTypesMember, VMLObject,
 };
 
-use super::{ListCounters, Numbering};
+use super::{ListCounters, ListLabel, Numbering};
 use crate::docx::effective::StyleSheet;
 
 fn number(value: i64) -> DecimalNumberValue {
@@ -758,4 +760,255 @@ fn a_custom_format_of_a_level_counted_from_zero_writes_zero_in_the_val() {
         "001",
     )]));
     assert_eq!(labels_of(&numbering, &[0, 0]), ["0", "001"]);
+}
+
+/// The label of the first item of the level 0 of the instance 5 of `levels`.
+fn first_label(levels: Vec<NumberingLevelOverrideDefinition>) -> ListLabel {
+    let numbering = single(levels);
+    ListCounters::default().label(&numbering, &numbering.level(5, 0).unwrap())
+}
+
+#[test]
+fn a_level_with_no_writer_for_its_format_is_written_in_decimal_and_says_so() {
+    let found = first_label(Vec::from([level(
+        0,
+        StNumberFormatMember::OrdinalText,
+        "%1",
+    )]));
+    assert_eq!(found.text, "1");
+    assert!(found.fell_back);
+}
+
+#[test]
+fn a_level_whose_format_has_a_writer_in_its_language_does_not_fall_back() {
+    let found = first_label(Vec::from([in_language(
+        level(0, StNumberFormatMember::OrdinalText, "%1"),
+        "es-ES",
+    )]));
+    assert_eq!(found.text, "Primero");
+    assert!(!found.fell_back);
+}
+
+#[test]
+fn a_number_that_fell_back_marks_the_whole_label() {
+    let numbering = single(Vec::from([
+        level(0, StNumberFormatMember::Decimal, "%1."),
+        level(1, StNumberFormatMember::OrdinalText, "%1.%2"),
+    ]));
+    let mut counters = ListCounters::default();
+    let outer = counters.label(&numbering, &numbering.level(5, 0).unwrap());
+    let inner = counters.label(&numbering, &numbering.level(5, 1).unwrap());
+    assert_eq!((outer.text.as_str(), outer.fell_back), ("1.", false));
+    assert_eq!((inner.text.as_str(), inner.fell_back), ("1.1", true));
+}
+
+#[test]
+fn decimal_and_bullet_levels_do_not_fall_back() {
+    let decimal = first_label(Vec::from([level(0, StNumberFormatMember::Decimal, "%1")]));
+    assert_eq!((decimal.text.as_str(), decimal.fell_back), ("1", false));
+    let bullet = first_label(Vec::from([level(
+        0,
+        StNumberFormatMember::Bullet,
+        "\u{2022}",
+    )]));
+    assert_eq!(
+        (bullet.text.as_str(), bullet.fell_back),
+        ("\u{2022}", false)
+    );
+}
+
+#[test]
+fn a_legal_level_over_an_ordinal_text_level_does_not_fall_back() {
+    let mut legal = level(1, StNumberFormatMember::Decimal, "%1.%2");
+    legal.display_all_levels_using_arabic_numerals =
+        Some(Box::new(DisplayAllLevelsUsingArabicNumerals::default()));
+    let numbering = single(Vec::from([
+        level(0, StNumberFormatMember::OrdinalText, "%1"),
+        legal,
+    ]));
+    let mut counters = ListCounters::default();
+    let _outer = counters.label(&numbering, &numbering.level(5, 0).unwrap());
+    let inner = counters.label(&numbering, &numbering.level(5, 1).unwrap());
+    assert_eq!((inner.text.as_str(), inner.fell_back), ("1.1", false));
+}
+
+#[test]
+fn next_gives_the_text_of_the_label() {
+    let numbering = single(Vec::from([level(
+        0,
+        StNumberFormatMember::OrdinalText,
+        "%1",
+    )]));
+    let mut counters = ListCounters::default();
+    assert_eq!(
+        counters.next(&numbering, &numbering.level(5, 0).unwrap()),
+        "1"
+    );
+}
+
+/// `definition` with a `w:lvlPicBulletId` of `id`.
+fn pictured(
+    mut definition: NumberingLevelOverrideDefinition,
+    id: &str,
+) -> NumberingLevelOverrideDefinition {
+    let mut reference = PictureNumberingSymbolDefinitionReference::default();
+    reference.val = Some(DecimalNumberValue::from(id.to_owned()));
+    definition.picture_numbering_symbol_definition_reference = Some(Box::new(reference));
+    definition
+}
+
+/// A `w:numPicBullet` of id `id` holding a `w:pict` (`vml`) or a `w:drawing` (not `vml`).
+fn bullet(id: i64, vml: bool) -> PictureNumberingSymbolDefinition {
+    let mut found = PictureNumberingSymbolDefinition::default();
+    found.num_pic_bullet_id = Some(number(id));
+    found.content = Box::new(if vml {
+        PictureNumberingSymbolDefinitionContent::from(VMLObject::default())
+    } else {
+        PictureNumberingSymbolDefinitionContent::from(DrawingMLObject::default())
+    });
+    found
+}
+
+fn with_bullets(
+    abstracts: Vec<AbstractNumberingDefinition>,
+    instances: Vec<NumberingDefinitionInstance>,
+    bullets: Vec<PictureNumberingSymbolDefinition>,
+) -> Numbering {
+    let mut part = NumberingDefinitions::default();
+    part.abstract_numbering_definition = abstracts;
+    part.numbering_definition_instance = instances;
+    part.picture_numbering_symbol_definition = bullets;
+    Numbering::new(&part, &StyleSheet::default())
+}
+
+#[test]
+fn a_level_names_the_picture_bullet_its_id_names() {
+    let numbering = with_bullets(
+        Vec::from([abstract_of(
+            4,
+            Vec::from([pictured(
+                level(0, StNumberFormatMember::Bullet, "\u{F0B7}"),
+                "1",
+            )]),
+        )]),
+        Vec::from([instance(5, 4, Vec::new())]),
+        Vec::from([bullet(0, false), bullet(1, true)]),
+    );
+    let level = numbering.level(5, 0).unwrap();
+    assert_eq!(numbering.picture_bullet(&level), Some(&bullet(1, true)));
+}
+
+#[test]
+fn a_level_with_no_picture_reference_has_no_picture_bullet() {
+    let numbering = with_bullets(
+        Vec::from([abstract_of(
+            4,
+            Vec::from([level(0, StNumberFormatMember::Bullet, "o")]),
+        )]),
+        Vec::from([instance(5, 4, Vec::new())]),
+        Vec::from([bullet(1, true)]),
+    );
+    assert_eq!(
+        numbering.picture_bullet(&numbering.level(5, 0).unwrap()),
+        None
+    );
+}
+
+#[test]
+fn an_id_with_no_definition_or_no_number_names_no_picture_bullet() {
+    let numbering = with_bullets(
+        Vec::from([abstract_of(
+            4,
+            Vec::from([
+                pictured(level(0, StNumberFormatMember::Bullet, "o"), "7"),
+                pictured(level(1, StNumberFormatMember::Bullet, "o"), "seven"),
+            ]),
+        )]),
+        Vec::from([instance(5, 4, Vec::new())]),
+        Vec::from([bullet(1, true)]),
+    );
+    assert_eq!(
+        numbering.picture_bullet(&numbering.level(5, 0).unwrap()),
+        None
+    );
+    assert_eq!(
+        numbering.picture_bullet(&numbering.level(5, 1).unwrap()),
+        None
+    );
+}
+
+#[test]
+fn a_level_an_override_replaces_names_the_picture_of_the_override() {
+    let numbering = with_bullets(
+        Vec::from([abstract_of(
+            4,
+            Vec::from([pictured(level(0, StNumberFormatMember::Bullet, "o"), "1")]),
+        )]),
+        Vec::from([instance(
+            6,
+            4,
+            Vec::from([level_override(
+                0,
+                Some(pictured(level(0, StNumberFormatMember::Bullet, "o"), "2")),
+                None,
+            )]),
+        )]),
+        Vec::from([bullet(1, true), bullet(2, false)]),
+    );
+    let level = numbering.level(6, 0).unwrap();
+    assert_eq!(numbering.picture_bullet(&level), Some(&bullet(2, false)));
+}
+
+#[test]
+fn a_level_a_style_link_resolves_gives_the_picture_of_the_linked_definition() {
+    let mut part = linked(Vec::from([pictured(
+        level(0, StNumberFormatMember::Bullet, "o"),
+        "3",
+    )]));
+    part.picture_numbering_symbol_definition = Vec::from([bullet(3, true)]);
+    let styles = sheet_of(Vec::from([style_with(
+        "ListStyle",
+        StyleTypesMember::Numbering,
+        num_pr(Some(9), None),
+    )]));
+    let numbering = Numbering::new(&part, &styles);
+    let level = numbering.level(3, 0).unwrap();
+    assert_eq!(level.abstract_id, 7);
+    assert_eq!(numbering.picture_bullet(&level), Some(&bullet(3, true)));
+}
+
+#[test]
+fn two_levels_naming_one_picture_give_the_same_definition() {
+    let numbering = with_bullets(
+        Vec::from([
+            abstract_of(
+                4,
+                Vec::from([pictured(level(0, StNumberFormatMember::Bullet, "o"), "1")]),
+            ),
+            abstract_of(
+                8,
+                Vec::from([pictured(level(0, StNumberFormatMember::Bullet, "o"), "1")]),
+            ),
+        ]),
+        Vec::from([instance(5, 4, Vec::new()), instance(6, 8, Vec::new())]),
+        Vec::from([bullet(1, true)]),
+    );
+    let first = numbering.picture_bullet(&numbering.level(5, 0).unwrap());
+    let second = numbering.picture_bullet(&numbering.level(6, 0).unwrap());
+    assert_eq!(first, Some(&bullet(1, true)));
+    assert_eq!(first, second);
+}
+
+#[test]
+fn of_two_definitions_with_one_id_the_first_in_document_order_is_kept() {
+    let numbering = with_bullets(
+        Vec::from([abstract_of(
+            4,
+            Vec::from([pictured(level(0, StNumberFormatMember::Bullet, "o"), "1")]),
+        )]),
+        Vec::from([instance(5, 4, Vec::new())]),
+        Vec::from([bullet(1, false), bullet(1, true)]),
+    );
+    let level = numbering.level(5, 0).unwrap();
+    assert_eq!(numbering.picture_bullet(&level), Some(&bullet(1, false)));
 }

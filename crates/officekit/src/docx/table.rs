@@ -2,13 +2,28 @@
 //! [`every_row`] and [`every_cell`] over the rows and cells the document has.
 
 use alloc::boxed::Box;
+use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
 use officekit_markup::wordprocessing::{
-    BlockContent, ContentCellContent, ContentRowContent, Paragraph, ParagraphContent,
-    RepeatTableRow, Table, TableCell, TableRow, TableRowProperties, TableRowPropertiesContent,
-    Text, TextRun, TextRunContent,
+    BlockContent, ContentCellContent, ContentRowContent, MeasurementOrPercentageValueMember,
+    Paragraph, ParagraphContent, PreferredTableWidth, RepeatTableRow, Table, TableCell, TableRow,
+    TableRowProperties, TableRowPropertiesContent, TableWidthUnitsMember, Text, TextRun,
+    TextRunContent,
 };
+use officekit_xml::values::{Measure, MeasureUnit};
+
+use super::lines::{scaled, universal_twentieths};
+
+/// A table's preferred width, `w:tblW`, for a room `room` twentieths of a point wide.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum PreferredWidth {
+    /// `auto`: the table's columns decide its width.
+    Auto,
+    /// A width in twentieths of a point: `dxa` as stated, `pct` as its share of the room.
+    Twentieths(u32),
+}
 
 /// Row operations on a [`Table`].
 pub trait TableRows {
@@ -103,6 +118,80 @@ pub fn every_row(table: &Table) -> Vec<&TableRow> {
     let mut rows = Vec::new();
     push_rows(&table.content_row_content, &mut rows);
     rows
+}
+
+/// The preferred width `width`, a `w:tblW`, states for a room of `room` twentieths of a point;
+/// `None` for `nil`, for an absent element, and for a value that is no value of its type.
+///
+/// Section 17.4.63: "This value is specified in the units applied via its type attribute. Any
+/// width value of type pct for this element shall be calculated relative to the text extents of
+/// the page (page width excluding margins)." That extent is `room`.
+///
+/// Section 17.4.87: "If this attribute is omitted, then its value shall be assumed to be dxa
+/// (twentieths of a point)", so an absent `w:type` reads as `dxa`; and, of `w:w`, "If this
+/// attribute is omitted, then its value shall be assumed to be 0". "If the value of the type
+/// attribute and the actual measurement specified by the w attribute are contradictory, the type
+/// specified by the type attribute shall be ignored": a `w:w` with a percent sign is a share of
+/// `room` and one with a unit of length (`72pt`) is that length, whatever the type says.
+///
+/// Section 17.18.90, for `ST_TblWidth`: `auto` is a width "automatically determined by the table
+/// layout algorithm" (so `w:w` is not read); `dxa` is "interpreted as twentieths of a point
+/// (1/1440 of an inch)"; `nil` is "No Width", which is no preferred width; and `pct` is
+/// "interpreted as whole percentage point when a percent sign (U+0025) is present". A `pct` with
+/// a bare number is in fiftieths of a percent: the standard's worked example of a table with
+/// `<w:tblW w:w="5000" w:type="pct"/>` calls it "100% of page width" and says "pct specifies a
+/// measurement of fiftieths of a percent" (Part 1, Annex L.1.5.1), so `5000` is all of the room.
+///
+/// A share is rounded to the nearest twentieth, a half away from zero, and a share past 100% is
+/// kept as stated. A width below zero is no width, and `None`.
+#[must_use = "this only returns the value"]
+pub fn preferred_width(width: Option<&PreferredTableWidth>, room: u32) -> Option<PreferredWidth> {
+    let stated = width?;
+    let units = match &stated.r#type {
+        None => TableWidthUnitsMember::Dxa,
+        Some(kind) => kind.value().ok()?,
+    };
+    let percent_of_room = match units {
+        TableWidthUnitsMember::Auto => return Some(PreferredWidth::Auto),
+        TableWidthUnitsMember::Nil => return None,
+        TableWidthUnitsMember::Pct => true,
+        TableWidthUnitsMember::Dxa | _ => false,
+    };
+    let Some(value) = &stated.w else {
+        return Some(PreferredWidth::Twentieths(0));
+    };
+    let twentieths = match value.value().ok()? {
+        MeasurementOrPercentageValueMember::PercentageValueWithSign(percent) => {
+            scaled(&percent.to_string(), i128::from(room), 100)
+        }
+        MeasurementOrPercentageValueMember::PercentageValueWithoutPercentSign(number) => {
+            if percent_of_room {
+                scaled(&number.to_string(), i128::from(room), 5000)
+            } else {
+                Some(number)
+            }
+        }
+        MeasurementOrPercentageValueMember::UniversalMeasurement(length) => {
+            length_twentieths(length)
+        }
+        _ => None,
+    }?;
+    u32::try_from(twentieths)
+        .ok()
+        .map(PreferredWidth::Twentieths)
+}
+
+/// A length in twentieths of a point.
+fn length_twentieths(measure: Measure) -> Option<i64> {
+    let suffix = match measure.unit {
+        MeasureUnit::Centimeters => "cm",
+        MeasureUnit::Inches => "in",
+        MeasureUnit::Millimeters => "mm",
+        MeasureUnit::Picas => "pc",
+        MeasureUnit::Points => "pt",
+        _ => return None,
+    };
+    universal_twentieths(&alloc::format!("{}{suffix}", measure.value), measure.unit)
 }
 
 const fn is_header(item: &TableRowPropertiesContent) -> bool {

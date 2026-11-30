@@ -768,7 +768,7 @@ fn rgb_of(value: u32) -> Rgb {
 
 /// The decimal number `text`, `-?[0-9]+(\.[0-9]+)?`, times `numerator / denominator`, to the
 /// nearest whole number.
-fn scaled(text: &str, numerator: i128, denominator: i128) -> Option<i64> {
+pub(super) fn scaled(text: &str, numerator: i128, denominator: i128) -> Option<i64> {
     let (negative, digits) = text
         .strip_prefix('-')
         .map_or((false, text), |rest| (true, rest));

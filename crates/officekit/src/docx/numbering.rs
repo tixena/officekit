@@ -15,7 +15,7 @@ use officekit_markup::common_simple_types::OnOffValue;
 use officekit_markup::wordprocessing::{
     AbstractNumberingDefinition, DecimalNumberValue, NumberingDefinitionInstance,
     NumberingDefinitions, NumberingLevelOverrideDefinition, ParagraphProperties,
-    RunPropertiesContent, StNumberFormatMember, StyleDefinition,
+    PictureNumberingSymbolDefinition, RunPropertiesContent, StNumberFormatMember, StyleDefinition,
 };
 
 pub use format::{format_custom, format_number, format_number_in};
@@ -38,9 +38,15 @@ pub struct ListCounters {
 }
 
 impl ListCounters {
-    /// Counts the next list item, numbered with `level`, and gives the text of its label
-    /// (sections 17.9.11 and 17.9.17).
-    pub fn next(&mut self, numbering: &Numbering, level: &ListLevel) -> String {
+    /// Counts the next list item, numbered with `level`, and gives its label: the same count and
+    /// text as [`ListCounters::next`], and whether a number in the text was written in decimal
+    /// because officekit writes no text in the level's number format.
+    ///
+    /// A bullet level, an empty `w:lvlText`, a number a custom `w:format` writes and a level the
+    /// `w:isLgl` of the definition makes decimal never set it (sections 17.9.4, 17.9.11 and
+    /// 17.9.17).
+    #[must_use = "the item is counted, and this is its label"]
+    pub fn label(&mut self, numbering: &Numbering, level: &ListLevel) -> ListLabel {
         let first = self.begun.insert((level.num_id, level.ilvl));
         let counters = self.counters.entry(level.abstract_id).or_default();
         let value = match (first, level.start_override) {
@@ -53,6 +59,29 @@ impl ListCounters {
         counters.insert(level.ilvl, value);
         counters.retain(|deeper, _| *deeper <= level.ilvl || !restarts(numbering, level, *deeper));
         label_text(numbering, level, counters)
+    }
+
+    /// Counts the next list item, numbered with `level`, and gives the text of its label
+    /// (sections 17.9.11 and 17.9.17).
+    pub fn next(&mut self, numbering: &Numbering, level: &ListLevel) -> String {
+        self.label(numbering, level).text
+    }
+}
+
+/// The label of a list item: its text, and whether a number in it was written in decimal because
+/// officekit writes no text in its level's number format.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct ListLabel {
+    /// Whether a number in it was written in decimal for want of its format.
+    pub fell_back: bool,
+    /// Its text.
+    pub text: String,
+}
+
+impl ListLabel {
+    const fn new(text: String, fell_back: bool) -> Self {
+        Self { fell_back, text }
     }
 }
 
@@ -80,6 +109,9 @@ pub struct ListLevel {
 pub struct Numbering {
     abstracts: BTreeMap<i64, AbstractNumberingDefinition>,
     instances: BTreeMap<i64, NumberingDefinitionInstance>,
+    /// For each `w:numPicBulletId`, the `w:numPicBullet` that has it; the first in document order
+    /// when two have one id.
+    picture_bullets: BTreeMap<i64, PictureNumberingSymbolDefinition>,
     /// For each style an abstract definition's `w:styleLink` names, that definition's id.
     style_links: BTreeMap<String, i64>,
     /// For each style an abstract definition's `w:numStyleLink` names, the `w:numId` of the
@@ -205,6 +237,14 @@ impl Numbering {
                 .entry(id)
                 .or_insert_with(|| definition.clone());
         }
+        for bullet in &numbering.picture_numbering_symbol_definition {
+            if let Some(id) = decimal(bullet.num_pic_bullet_id.as_ref()) {
+                built
+                    .picture_bullets
+                    .entry(id)
+                    .or_insert_with(|| bullet.clone());
+            }
+        }
         for instance in &numbering.numbering_definition_instance {
             if let Some(id) = decimal(instance.num_id.as_ref()) {
                 built
@@ -214,6 +254,23 @@ impl Numbering {
             }
         }
         built
+    }
+
+    /// The picture `level` uses as its bullet: the `w:numPicBullet` its `w:lvlPicBulletId` names
+    /// (ECMA-376 Part 1, sections 17.9.9 and 17.9.20), for the level definition [`Numbering::level`]
+    /// resolves; `None` when the level has no such element, when its value is no number, and when no
+    /// definition has that id.
+    #[must_use = "this only returns the value"]
+    pub fn picture_bullet(&self, level: &ListLevel) -> Option<&PictureNumberingSymbolDefinition> {
+        let id = decimal(
+            level
+                .definition
+                .picture_numbering_symbol_definition_reference
+                .as_deref()?
+                .val
+                .as_ref(),
+        )?;
+        self.picture_bullets.get(&id)
     }
 
     /// The abstract definition `abstract_id` stands for, with its id: through the numbering
@@ -314,7 +371,7 @@ fn language_of(definition: &NumberingLevelOverrideDefinition) -> Option<&str> {
 
 /// The text of a label of `item`: its level's `w:lvlText` with `%1` to `%9` replaced by the
 /// counters (sections 17.9.4, 17.9.11 and 17.9.17).
-fn label_text(numbering: &Numbering, item: &ListLevel, counters: &BTreeMap<u8, i64>) -> String {
+fn label_text(numbering: &Numbering, item: &ListLevel, counters: &BTreeMap<u8, i64>) -> ListLabel {
     let definition = &item.definition;
     let level_text = definition.numbering_level_text.as_deref();
     let text = level_text
@@ -324,16 +381,17 @@ fn label_text(numbering: &Numbering, item: &ListLevel, counters: &BTreeMap<u8, i
         let null = level_text
             .and_then(|found| found.null.as_ref())
             .is_some_and(on);
-        return if null { "\0".to_owned() } else { String::new() };
+        return ListLabel::new(if null { "\0".to_owned() } else { String::new() }, false);
     }
     if matches!(format_of(definition), StNumberFormatMember::Bullet) {
-        return text.to_owned();
+        return ListLabel::new(text.to_owned(), false);
     }
     let legal = definition
         .display_all_levels_using_arabic_numerals
         .as_deref()
         .is_some_and(|found| found.val.as_ref().is_none_or(on));
     let mut label = String::new();
+    let mut fell_back = false;
     let mut characters = text.chars().peekable();
     while let Some(character) = characters.next() {
         let place = characters
@@ -344,12 +402,14 @@ fn label_text(numbering: &Numbering, item: &ListLevel, counters: &BTreeMap<u8, i
         match (character, place) {
             ('%', Some(found)) => {
                 characters.next();
-                label.push_str(&number(numbering, item, counters, found - 1, legal));
+                let (written, fallen) = number(numbering, item, counters, found - 1, legal);
+                label.push_str(&written);
+                fell_back |= fallen;
             }
             _ => label.push(character),
         }
     }
-    label
+    ListLabel::new(label, fell_back)
 }
 
 /// Whether `definition` holds a `w:pStyle` naming `style` (section 17.9.23).
@@ -363,16 +423,16 @@ fn names_style(definition: &NumberingLevelOverrideDefinition, style: &str) -> bo
 
 /// The text of level `at`'s number in a label of `item`, in the language of the item's level:
 /// nothing for a level deeper than the item's; for a level no item has counted, its `w:start`
-/// (section 17.9.11).
+/// (section 17.9.11); and whether it was written in decimal for want of a writer of its format.
 fn number(
     numbering: &Numbering,
     item: &ListLevel,
     counters: &BTreeMap<u8, i64>,
     at: u8,
     legal: bool,
-) -> String {
+) -> (String, bool) {
     if at > item.ilvl {
-        return String::new();
+        return (String::new(), false);
     }
     let definition = if at == item.ilvl {
         Some(&item.definition)
@@ -388,19 +448,18 @@ fn number(
             .and_then(custom_token)
             .and_then(|token| format_custom(value, token))
     {
-        return text;
+        return (text, false);
     }
     let format = if legal {
         StNumberFormatMember::Decimal
     } else {
         definition.map_or(StNumberFormatMember::Decimal, format_of)
     };
-    language_of(&item.definition)
-        .map_or_else(
-            || format_number(value, format),
-            |language| format_number_in(value, format, language),
-        )
-        .unwrap_or_else(|| value.to_string())
+    let written = language_of(&item.definition).map_or_else(
+        || format_number(value, format),
+        |language| format_number_in(value, format, language),
+    );
+    written.map_or_else(|| (value.to_string(), true), |text| (text, false))
 }
 
 fn on(value: &OnOffValue) -> bool {

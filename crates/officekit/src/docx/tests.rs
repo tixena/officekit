@@ -1287,6 +1287,34 @@ fn numbering_reads_the_numbering_part_the_main_part_relates_to() {
     assert_eq!(found.definition, level);
 }
 
+#[cfg(feature = "transitional")]
+#[test]
+fn numbering_part_names_the_part_numbering_loads() {
+    use crate::parts::numbering_definitions;
+    use officekit_markup::wordprocessing::NumberingDefinitions;
+    use officekit_xml::write::WriteOptions as PartWriteOptions;
+
+    let mut docx = Docx::new(WordprocessingKind::Document).unwrap();
+    assert_eq!(docx.numbering_part().unwrap(), None);
+    let main = docx.main_document_part().clone();
+    let part = name("/word/numbering.xml");
+    numbering_definitions::store_transitional(
+        docx.package_mut(),
+        &part,
+        &NumberingDefinitions::default(),
+        PartWriteOptions::default(),
+    )
+    .unwrap();
+    docx.package_mut()
+        .relate(
+            Some(&main),
+            &part,
+            numbering_definitions::RELATIONSHIP_TYPE.transitional,
+        )
+        .unwrap();
+    assert_eq!(docx.numbering_part().unwrap(), Some(part));
+}
+
 #[test]
 fn a_word_file_with_no_numbering_part_has_no_level() {
     let docx = Docx::new(WordprocessingKind::Document).unwrap();
