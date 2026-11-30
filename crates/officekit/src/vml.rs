@@ -38,6 +38,8 @@ use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelatedPart, Target};
 use officekit_xml::parse::parse;
+use officekit_xml::values::Measure;
+use officekit_xml::values::parse::measure;
 
 use crate::docx::lines::Stated;
 use crate::drawing::color::Rgba;
@@ -263,6 +265,18 @@ pub struct LegacyShape {
     pub shape: ShapeDefinition,
     /// Every `v:shapetype` of the part, for [`TypedShape::new`].
     pub shapetypes: Vec<ShapeTemplate>,
+}
+
+/// The shapes of the VML drawing parts a sheet's `legacyDrawingHF` elements name, as
+/// [`header_footer_shapes`] gives them.
+#[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct HeaderFooterShapes {
+    /// The `v:shape` elements of every readable part, in order, each with its part and shapetypes.
+    pub shapes: Vec<LegacyShape>,
+    /// How many of the named parts gave no shape: a relationship with no part, a part that is
+    /// missing and a part that is not XML.
+    pub unreadable: usize,
 }
 
 /// A line's end in the terms of `DrawingML`: what `a:headEnd` and `a:tailEnd` state (Part 1,
@@ -1514,6 +1528,115 @@ pub fn legacy_shape_of(
         .find(|related| related.id == relationship_id)
         .and_then(|related| drawing_part(&related));
     name.map_or(Ok(None), |part| find_shape(package, &part, id, options))
+}
+
+/// Every shape of the VML drawing parts that the `legacyDrawingHF` elements of `holder` name (Part
+/// 4, section 15.4.1.2), each part read once.
+///
+/// A worksheet and a chart sheet (section 18.1.2.1) name them the same way. A relationship that
+/// names no part, a part that is missing and a part that is not XML are counted in
+/// [`HeaderFooterShapes::unreadable`], not an error.
+///
+/// # Errors
+///
+/// [`PackageError::MissingPart`] when `holder` is missing; [`PackageError::Xml`] when `holder` is
+/// not XML.
+pub fn header_footer_shapes(
+    package: &Package,
+    holder: &PartName,
+    options: OpenOptions,
+) -> Result<HeaderFooterShapes, PackageError> {
+    let ids = header_footer_ids(package, holder)?;
+    let mut found = HeaderFooterShapes::default();
+    let mut read: Vec<PartName> = Vec::new();
+    for id in &ids {
+        let related = package
+            .relationships_of(Some(holder))
+            .into_iter()
+            .filter_map(Result::ok)
+            .find(|related| &related.id == id);
+        let Some(name) = related.as_ref().and_then(drawing_part) else {
+            found.unreadable += 1;
+            continue;
+        };
+        if read.contains(&name) {
+            continue;
+        }
+        read.push(name.clone());
+        match all_shapes(package, &name, options) {
+            Some(shapes) => found.shapes.extend(shapes),
+            None => found.unreadable += 1,
+        }
+    }
+    Ok(found)
+}
+
+/// Every shape of the VML drawing part `name`; `None` when the part is missing or is not XML.
+fn all_shapes(
+    package: &Package,
+    name: &PartName,
+    options: OpenOptions,
+) -> Option<Vec<LegacyShape>> {
+    if !package.contains(name) {
+        return None;
+    }
+    let bytes = without_conditional_markers(&package.part_bytes(name).ok()?);
+    let mut document = parse(&bytes).ok()?;
+    document
+        .process_markup_compatibility(options.markup_compatibility)
+        .ok()?;
+    let vml = Namespace::from_uri(VML_NAMESPACE);
+    let mut shapes = Vec::new();
+    let mut shapetypes = Vec::new();
+    collect_shapes(&document.root, &vml, &mut shapes, &mut shapetypes);
+    Some(
+        shapes
+            .into_iter()
+            .map(|shape| LegacyShape {
+                name: name.clone(),
+                shape,
+                shapetypes: shapetypes.clone(),
+            })
+            .collect(),
+    )
+}
+
+/// The length of the CSS declaration `property` of a VML `style` (Part 4, section 19.1.2.19).
+///
+/// `None` when the style has no such declaration or its value is not a number with `cm`, `in`,
+/// `mm`, `pc`, `pt`, `px` or no unit. A pixel, and a number with no unit, is given in points at 96
+/// pixels to the inch, worked out in decimal digits.
+#[must_use = "this only returns the value"]
+pub fn style_length(style: Option<&str>, property: &str) -> Option<Measure> {
+    let value = style?.split(';').find_map(|declaration| {
+        let (name, value) = declaration.split_once(':')?;
+        name.trim()
+            .eq_ignore_ascii_case(property)
+            .then(|| value.trim())
+    })?;
+    let pixels = value.strip_suffix("px").unwrap_or(value);
+    if pixels
+        .bytes()
+        .all(|byte| byte.is_ascii_digit() || byte == b'.')
+    {
+        return measure(&points_of_pixels(pixels)?);
+    }
+    measure(value)
+}
+
+/// `pixels`, digits with an optional fraction, at 0.75 points to the pixel, spelled as a measure in
+/// points; `None` for more than 15 digits or no digit.
+fn points_of_pixels(pixels: &str) -> Option<String> {
+    let (whole, fraction) = pixels.split_once('.').unwrap_or((pixels, ""));
+    let digits = format!("{whole}{fraction}");
+    if digits.is_empty() || digits.len() > 15 || fraction.contains('.') {
+        return None;
+    }
+    let scaled = digits.parse::<u64>().ok()?.checked_mul(75)?;
+    let places = fraction.len() + 2;
+    let padded = format!("{scaled:0>width$}", width = places + 1);
+    let (integer, decimals) = padded.split_at(padded.len() - places);
+    Some(format!("{integer}.{decimals}pt"))
 }
 
 /// The points of a `v:line` (Part 4, section 19.1.2.12): a move to `from`, then a line to `to`;

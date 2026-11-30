@@ -22,10 +22,152 @@
 #[cfg(test)]
 mod tests;
 
+use alloc::sync::Arc;
 use core::mem::take;
 
 use officekit_markup::spreadsheet::HeaderFooterSettings;
+use officekit_markup::vml::{ImageData, ShapeDefinition, ShapeDefinitionContent};
+use officekit_xml::packaging::error::PackageError;
+use officekit_xml::packaging::package::Package;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::{RelationshipType, Target};
+use officekit_xml::values::Measure;
 use officekit_xml::values::parse::boolean;
+
+use super::Xlsx;
+use super::sheets::SheetEntry;
+use crate::vml::{header_footer_shapes, style_length};
+
+/// The id of the shape of each place in the VML drawing part of a sheet's `legacyDrawingHF`.
+///
+/// The standard does not state this: Part 4, section 15.4.1.2 names only the part. The ids were
+/// read from a workbook that Aspose.Cells saved with a picture in each place: `LH`, `CH` and `RH`
+/// for the left, centre and right of the header, `LF`, `CF` and `RF` for the footer, and `EVEN` or
+/// `FIRST` after them for the even pages and the first page.
+const SHAPE_IDS: [(&str, Place); 18] = [
+    ("LH", Place::header(Section::Left, Pages::Odd)),
+    ("CH", Place::header(Section::Center, Pages::Odd)),
+    ("RH", Place::header(Section::Right, Pages::Odd)),
+    ("LF", Place::footer(Section::Left, Pages::Odd)),
+    ("CF", Place::footer(Section::Center, Pages::Odd)),
+    ("RF", Place::footer(Section::Right, Pages::Odd)),
+    ("LHEVEN", Place::header(Section::Left, Pages::Even)),
+    ("CHEVEN", Place::header(Section::Center, Pages::Even)),
+    ("RHEVEN", Place::header(Section::Right, Pages::Even)),
+    ("LFEVEN", Place::footer(Section::Left, Pages::Even)),
+    ("CFEVEN", Place::footer(Section::Center, Pages::Even)),
+    ("RFEVEN", Place::footer(Section::Right, Pages::Even)),
+    ("LHFIRST", Place::header(Section::Left, Pages::First)),
+    ("CHFIRST", Place::header(Section::Center, Pages::First)),
+    ("RHFIRST", Place::header(Section::Right, Pages::First)),
+    ("LFFIRST", Place::footer(Section::Left, Pages::First)),
+    ("CFFIRST", Place::footer(Section::Center, Pages::First)),
+    ("RFFIRST", Place::footer(Section::Right, Pages::First)),
+];
+
+/// The pages a header or a footer is for.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Pages {
+    /// The even pages.
+    Even,
+    /// The first page.
+    First,
+    /// The odd pages, and every page when no other header is stated.
+    Odd,
+}
+
+/// Whether a place is in the header or in the footer.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Band {
+    /// The footer.
+    Footer,
+    /// The header.
+    Header,
+}
+
+/// One of the eighteen places a header or footer picture can be: a section of the header or the
+/// footer of the odd pages, the even pages or the first page.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct Place {
+    /// The header or the footer.
+    pub band: Band,
+    /// The pages it is for.
+    pub pages: Pages,
+    /// The section of it.
+    pub section: Section,
+}
+
+impl Place {
+    /// The place `section` of the footer of `pages`.
+    #[must_use = "this only builds the value"]
+    pub const fn footer(section: Section, pages: Pages) -> Self {
+        Self {
+            band: Band::Footer,
+            pages,
+            section,
+        }
+    }
+
+    /// The place `section` of the header of `pages`.
+    #[must_use = "this only builds the value"]
+    pub const fn header(section: Section, pages: Pages) -> Self {
+        Self {
+            band: Band::Header,
+            pages,
+            section,
+        }
+    }
+}
+
+/// The picture of one section of a header or a footer, as its VML shape states it.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct HeaderPicture {
+    /// The image file's bytes.
+    pub bytes: Arc<[u8]>,
+    /// The image part's content type.
+    pub content_type: String,
+    /// The height of the shape's style, with its unit; `None` when the style states none.
+    pub height: Option<Measure>,
+    /// The shape's `v:imagedata`, whose `cropleft` and its siblings, `gain`, `blacklevel`,
+    /// `grayscale` and `bilevel` change the picture.
+    pub image_data: ImageData,
+    /// The width of the shape's style, with its unit; `None` when the style states none.
+    pub width: Option<Measure>,
+}
+
+/// The pictures of a sheet's headers and footers, as [`pictures`] gives them.
+#[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct HeaderPictures {
+    found: Vec<(Place, HeaderPicture)>,
+    skipped: usize,
+}
+
+impl HeaderPictures {
+    /// The picture at `place`.
+    #[must_use = "this only returns the value"]
+    pub fn get(&self, place: Place) -> Option<&HeaderPicture> {
+        self.found
+            .iter()
+            .find_map(|(held, picture)| (*held == place).then_some(picture))
+    }
+
+    /// Every picture with its place, in the order of the VML part.
+    pub fn iter(&self) -> impl Iterator<Item = (Place, &HeaderPicture)> {
+        self.found.iter().map(|(place, picture)| (*place, picture))
+    }
+
+    /// How many pictures of a known place were left out because the VML part is not VML, a
+    /// relationship names no part or the image part is missing.
+    #[must_use = "this only returns the value"]
+    pub const fn skipped(&self) -> usize {
+        self.skipped
+    }
+}
 
 /// What a piece of a header or a footer shows.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -199,11 +341,15 @@ pub enum Underline {
 }
 
 /// Which section a piece goes to; text before any section code is in the centre.
-#[derive(Clone, Copy, Default)]
-enum Section {
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Section {
+    /// The centre section, `&C`.
     #[default]
     Center,
+    /// The left section, `&L`.
     Left,
+    /// The right section, `&R`.
     Right,
 }
 
@@ -266,6 +412,59 @@ impl Sections {
             Section::Right => &mut self.right,
         }
     }
+}
+
+/// The pictures of the header and the footer of `sheet`: the shapes of the VML drawing part its
+/// `legacyDrawingHF` names (ECMA-376 Part 4, section 15.4.1.2), each by its section.
+///
+/// A sheet with no `legacyDrawingHF` gives no picture. A shape whose id is in no row of the table
+/// of places is left out; a picture whose image cannot be read is left out and counted in
+/// [`HeaderPictures::skipped`], as is a VML part that cannot be read.
+///
+/// # Errors
+///
+/// [`PackageError::MissingPart`] when the sheet's part is missing; [`PackageError::Xml`] when it
+/// is not XML.
+pub fn pictures(xlsx: &Xlsx, sheet: &SheetEntry) -> Result<HeaderPictures, PackageError> {
+    let package = xlsx.package();
+    let drawings = header_footer_shapes(package, &sheet.part, xlsx.options())?;
+    let mut found = HeaderPictures {
+        found: Vec::new(),
+        skipped: drawings.unreadable,
+    };
+    let mut images: Vec<(PartName, Arc<[u8]>)> = Vec::new();
+    for drawing in &drawings.shapes {
+        let Some(place) = drawing.shape.id.as_deref().and_then(place_of) else {
+            continue;
+        };
+        let Some(image_data) = image_data_of(&drawing.shape) else {
+            continue;
+        };
+        let Some(relationship) = image_data.relid.as_deref().or(image_data.r_id.as_deref()) else {
+            continue;
+        };
+        if found.get(place).is_some() {
+            continue;
+        }
+        let Some((bytes, content_type)) =
+            image_of(package, &drawing.name, relationship, &mut images)
+        else {
+            found.skipped += 1;
+            continue;
+        };
+        let style = drawing.shape.style.as_deref();
+        found.found.push((
+            place,
+            HeaderPicture {
+                bytes,
+                content_type,
+                height: style_length(style, "height"),
+                image_data: image_data.clone(),
+                width: style_length(style, "width"),
+            },
+        ));
+    }
+    Ok(found)
 }
 
 /// The sections of `text`, a header's or a footer's (section 18.3.1.46).
@@ -460,4 +659,49 @@ fn set_font(format: &mut Format, font: &str) {
     {
         format.style = style;
     }
+}
+
+/// The place whose shape id is `id`.
+fn place_of(id: &str) -> Option<Place> {
+    SHAPE_IDS
+        .iter()
+        .find_map(|(named, place)| (*named == id).then_some(*place))
+}
+
+/// The first `v:imagedata` of `shape`.
+fn image_data_of(shape: &ShapeDefinition) -> Option<&ImageData> {
+    shape.content.iter().find_map(|item| {
+        if let ShapeDefinitionContent::ImageData(data) = item {
+            Some(&**data)
+        } else {
+            None
+        }
+    })
+}
+
+/// The bytes and the content type of the image that the relationship `relationship` of the VML
+/// part `vml` names; the bytes of a part already in `read` are shared, not read again.
+fn image_of(
+    package: &Package,
+    vml: &PartName,
+    relationship: &str,
+    read: &mut Vec<(PartName, Arc<[u8]>)>,
+) -> Option<(Arc<[u8]>, String)> {
+    let related = package
+        .relationships_of(Some(vml))
+        .into_iter()
+        .filter_map(Result::ok)
+        .find(|candidate| {
+            candidate.id == relationship && RelationshipType::IMAGE.matches(&candidate.type_uri)
+        })?;
+    let Target::Part(name) = &related.target else {
+        return None;
+    };
+    let content_type = related.content_type.clone()?;
+    if let Some((_, held)) = read.iter().find(|(held_name, _)| held_name == name) {
+        return Some((Arc::clone(held), content_type));
+    }
+    let held: Arc<[u8]> = package.part_bytes(name).ok()?.into();
+    read.push((name.clone(), Arc::clone(&held)));
+    Some((held, content_type))
 }

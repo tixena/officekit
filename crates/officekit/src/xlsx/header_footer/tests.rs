@@ -4,9 +4,22 @@ use officekit_markup::spreadsheet::{
 };
 
 use super::{
-    Content, FontStyle, Format, HeaderColor, HeaderFooter, Piece, Script, Sections, Underline,
-    sections,
+    Band, Content, FontStyle, Format, HeaderColor, HeaderFooter, Pages, Piece, Place, SHAPE_IDS,
+    Script, Section, Sections, Underline, pictures, sections,
 };
+use crate::parts::kinds::SpreadsheetKind;
+use crate::xlsx::Xlsx;
+use crate::xlsx::sheets::{SheetEntry, SheetKind};
+use alloc::sync::Arc;
+use officekit_markup::spreadsheet::SheetVisibilityTypesMember;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::RelationshipType;
+use officekit_xml::values::Measure;
+use officekit_xml::values::parse::measure;
+
+const MAIN: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const RELATIONSHIPS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const VML_TYPE: &str = "application/vnd.openxmlformats-officedocument.vmlDrawing";
 
 fn text(content: &str) -> Content {
     Content::Text(content.to_owned())
@@ -364,4 +377,247 @@ fn a_text_that_is_absent_is_none() {
         HeaderFooter::for_page(&element, true, false),
         HeaderFooter::default()
     );
+}
+
+fn part(path: &str) -> PartName {
+    PartName::new(path).unwrap()
+}
+
+/// A shape with the id `id` and the style `style`, whose picture is named by `relid`.
+fn shape(id: &str, style: &str, relid: &str) -> String {
+    format!(
+        "<v:shape id=\"{id}\" style=\"{style}\"><v:imagedata o:relid=\"{relid}\" \
+         cropleft=\"0.1\"/></v:shape>"
+    )
+}
+
+/// A sheet of `kind` whose `legacyDrawingHF` names a VML part holding `shapes`; the images are
+/// related from that part in order as `rId1` and on, each with its bytes.
+fn workbook(kind: SheetKind, shapes: &str, images: &[&[u8]]) -> (Xlsx, SheetEntry) {
+    let mut xlsx = Xlsx::new(SpreadsheetKind::Workbook).unwrap();
+    let package = xlsx.package_mut();
+    let sheet = if kind == SheetKind::Chartsheet {
+        part("/xl/chartsheets/sheet1.xml")
+    } else {
+        part("/xl/worksheets/sheet1.xml")
+    };
+    let vml = part("/xl/drawings/vmlDrawing1.vml");
+    let bytes = format!(
+        "<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" \
+         xmlns:o=\"urn:schemas-microsoft-com:office:office\">{shapes}</xml>"
+    );
+    package
+        .set_part_bytes(&vml, VML_TYPE, bytes.as_bytes())
+        .unwrap();
+    for (index, image) in images.iter().enumerate() {
+        let target = part(&format!("/xl/media/image{}.png", index + 1));
+        package.set_part_bytes(&target, "image/png", image).unwrap();
+        package
+            .relate(Some(&vml), &target, RelationshipType::IMAGE.transitional)
+            .unwrap();
+    }
+    let id = package
+        .relate(
+            Some(&sheet),
+            &vml,
+            RelationshipType::VML_DRAWING.transitional,
+        )
+        .unwrap();
+    let root = if kind == SheetKind::Chartsheet {
+        "chartsheet"
+    } else {
+        "worksheet"
+    };
+    let xml = format!(
+        "<{root} xmlns=\"{MAIN}\" xmlns:r=\"{RELATIONSHIPS}\"><legacyDrawingHF r:id=\"{id}\"/>\
+         </{root}>"
+    );
+    package
+        .set_part_bytes(&sheet, "application/xml", xml.as_bytes())
+        .unwrap();
+    let entry = SheetEntry {
+        kind,
+        name: "Sheet1".to_owned(),
+        part: sheet,
+        position: 0,
+        state: SheetVisibilityTypesMember::Visible,
+    };
+    (xlsx, entry)
+}
+
+fn worksheet(shapes: &str, images: &[&[u8]]) -> (Xlsx, SheetEntry) {
+    workbook(SheetKind::Worksheet, shapes, images)
+}
+
+fn points(text: &str) -> Option<Measure> {
+    measure(text)
+}
+
+#[test]
+fn a_sheet_with_no_header_picture_part_has_none() {
+    let xlsx = Xlsx::new(SpreadsheetKind::Workbook).unwrap();
+    let entry = xlsx.sheets().unwrap().remove(0);
+    let found = pictures(&xlsx, &entry).unwrap();
+    assert_eq!(found.iter().count(), 0);
+    assert_eq!(found.skipped(), 0);
+    assert_eq!(found.get(Place::header(Section::Left, Pages::Odd)), None);
+}
+
+#[test]
+fn a_shape_of_a_place_gives_its_picture_there() {
+    let (xlsx, entry) = worksheet(
+        &shape(
+            "LH",
+            "position:absolute;margin-left:0px;width:96pt;height:32pt;z-index:1",
+            "rId1",
+        ),
+        &[b"logo"],
+    );
+    let found = pictures(&xlsx, &entry).unwrap();
+    let picture = found.get(Place::header(Section::Left, Pages::Odd)).unwrap();
+    assert_eq!(&*picture.bytes, b"logo");
+    assert_eq!(picture.content_type, "image/png");
+    assert_eq!(picture.width, points("96pt"));
+    assert_eq!(picture.height, points("32pt"));
+    assert_eq!(
+        picture.image_data.cropleft.as_deref(),
+        Some("0.1"),
+        "the picture's own changes are the typed node's attributes"
+    );
+    assert_eq!(found.iter().count(), 1);
+    assert_eq!(found.get(Place::header(Section::Right, Pages::Odd)), None);
+    assert_eq!(found.skipped(), 0);
+}
+
+#[test]
+fn a_chart_sheet_s_header_pictures_are_followed_the_same_way() {
+    let (xlsx, entry) = workbook(
+        SheetKind::Chartsheet,
+        &shape("CF", "width:1pt", "rId1"),
+        &[b"c"],
+    );
+    let found = pictures(&xlsx, &entry).unwrap();
+    assert_eq!(
+        found
+            .get(Place::footer(Section::Center, Pages::Odd))
+            .map(|picture| picture.bytes.to_vec()),
+        Some(b"c".to_vec())
+    );
+}
+
+#[test]
+fn every_place_has_its_own_picture() {
+    let mut shapes = String::new();
+    let mut expected = Vec::new();
+    let names = [(Band::Header, 'H'), (Band::Footer, 'F')];
+    let pages = [
+        (Pages::Odd, ""),
+        (Pages::Even, "EVEN"),
+        (Pages::First, "FIRST"),
+    ];
+    let sections = [
+        (Section::Left, 'L'),
+        (Section::Center, 'C'),
+        (Section::Right, 'R'),
+    ];
+    let mut images: Vec<Vec<u8>> = Vec::new();
+    for (band, band_letter) in names {
+        for (page, suffix) in pages {
+            for (section, section_letter) in sections {
+                let id = format!("{section_letter}{band_letter}{suffix}");
+                images.push(id.clone().into_bytes());
+                shapes.push_str(&shape(&id, "width:1pt", &format!("rId{}", images.len())));
+                expected.push((
+                    Place {
+                        band,
+                        pages: page,
+                        section,
+                    },
+                    id,
+                ));
+            }
+        }
+    }
+    let borrowed: Vec<&[u8]> = images.iter().map(Vec::as_slice).collect();
+    let (xlsx, entry) = worksheet(&shapes, &borrowed);
+    let found = pictures(&xlsx, &entry).unwrap();
+    assert_eq!(found.iter().count(), 18);
+    assert_eq!(SHAPE_IDS.len(), 18);
+    for (place, id) in expected {
+        let picture = found.get(place).unwrap();
+        assert_eq!(&*picture.bytes, id.as_bytes(), "{id}");
+    }
+}
+
+#[test]
+fn a_file_two_shapes_name_is_read_once() {
+    let shapes = format!(
+        "{}{}",
+        shape("LH", "width:1pt", "rId1"),
+        shape("RH", "width:2pt", "rId1")
+    );
+    let (xlsx, entry) = worksheet(&shapes, &[b"same"]);
+    let found = pictures(&xlsx, &entry).unwrap();
+    let left = found.get(Place::header(Section::Left, Pages::Odd)).unwrap();
+    let right = found
+        .get(Place::header(Section::Right, Pages::Odd))
+        .unwrap();
+    assert!(Arc::ptr_eq(&left.bytes, &right.bytes));
+    assert_eq!(left.width, points("1pt"));
+    assert_eq!(right.width, points("2pt"));
+}
+
+#[test]
+fn a_shape_of_no_section_is_left_out() {
+    let (xlsx, entry) = worksheet(&shape("_x0000_s1025", "width:1pt", "rId1"), &[b"x"]);
+    let found = pictures(&xlsx, &entry).unwrap();
+    assert_eq!(found.iter().count(), 0);
+    assert_eq!(found.skipped(), 0);
+}
+
+#[test]
+fn a_missing_image_is_left_out_and_counted() {
+    let shapes = format!(
+        "{}{}",
+        shape("LH", "width:1pt", "rId9"),
+        shape("CH", "width:1pt", "rId1")
+    );
+    let (xlsx, entry) = worksheet(&shapes, &[b"here"]);
+    let found = pictures(&xlsx, &entry).unwrap();
+    assert_eq!(found.iter().count(), 1);
+    assert_eq!(found.get(Place::header(Section::Left, Pages::Odd)), None);
+    assert_eq!(found.skipped(), 1);
+}
+
+#[test]
+fn a_part_that_is_not_vml_is_counted() {
+    let (mut xlsx, entry) = worksheet("", &[]);
+    let vml = part("/xl/drawings/vmlDrawing1.vml");
+    xlsx.package_mut()
+        .set_part_bytes(&vml, VML_TYPE, b"not xml at all")
+        .unwrap();
+    let found = pictures(&xlsx, &entry).unwrap();
+    assert_eq!(found.iter().count(), 0);
+    assert_eq!(found.skipped(), 1);
+}
+
+/// The width and the height of a shape whose style is `style`.
+fn size_of(style: &str) -> (Option<Measure>, Option<Measure>) {
+    let (xlsx, entry) = worksheet(&shape("LH", style, "rId1"), &[b"x"]);
+    let found = pictures(&xlsx, &entry).unwrap();
+    let picture = found.get(Place::header(Section::Left, Pages::Odd)).unwrap();
+    (picture.width, picture.height)
+}
+
+#[test]
+fn a_size_is_given_as_the_style_states_it() {
+    assert_eq!(
+        size_of("width:1in;height:0.5in"),
+        (points("1in"), points("0.5in"))
+    );
+    assert_eq!(
+        size_of("width:96px;height:32.5px"),
+        (points("72.00pt"), points("24.375pt"))
+    );
+    assert_eq!(size_of("height:2em"), (None, None));
 }
