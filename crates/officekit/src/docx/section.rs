@@ -10,10 +10,15 @@ use officekit_markup::Spelling as _;
 use officekit_markup::common_simple_types::{
     MeasurementInTwentiethsOfAPoint, MeasurementInTwentiethsOfAPointMember,
 };
-use officekit_markup::wordprocessing::{ColumnDefinitions, SingleColumnDefinition};
+use officekit_markup::wordprocessing::{
+    ColumnDefinitions, DocumentGrid as MarkupDocumentGrid, DocumentGridTypesMember,
+    PageBorderDisplayOptionsMember, PageBorderPositioningBaseMember, PageBorderZOrderMember,
+    PageBorders as MarkupPageBorders, SingleColumnDefinition, TableCellVerticalAlignment,
+    VerticalAlignmentTypeMember,
+};
 use officekit_xml::conformance::ConformanceClass;
 
-use super::lines::universal_twentieths;
+use super::lines::{BorderLine, universal_twentieths};
 
 /// `w:num` when absent: the schema's default for `CT_Columns`.
 const DEFAULT_COUNT: i64 = 1;
@@ -23,6 +28,42 @@ const DEFAULT_SPACE: u64 = 720;
 
 /// The most columns a section has: `CT_Columns` holds at most 45 `w:col`.
 const MOST_COLUMNS: u64 = 45;
+
+/// Where a page border's `w:space` is measured from, `w:offsetFrom` of `w:pgBorders` (section
+/// 17.6.10).
+///
+/// "If the value of this attribute is page, then the space attribute on each page border shall be
+/// interpreted as the distance from the edge of the page that shall be left before the page
+/// border. If the value of this attribute is text, then the space attribute on each page border
+/// shall be interpreted as the distance from the text margins that shall be left before the page
+/// border." The standard states no default; the schema's default for `CT_PageBorders` is `text`.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum BorderBase {
+    /// `page`: from the edge of the page.
+    Page,
+    /// `text`: from the text margins; the default, for an absent or unknown value.
+    #[default]
+    Text,
+}
+
+/// The pages of a section a page border is drawn on, `w:display` of `w:pgBorders` (section
+/// 17.6.10).
+///
+/// "Specifies the pages in this section on which the page border shall be printed. If this
+/// attribute is omitted, then the page borders shall be displayed on all pages in this section
+/// (equivalent to a value of allPages)."
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum BorderPages {
+    /// `allPages`: every page; the default, for an absent or unknown value.
+    #[default]
+    All,
+    /// `firstPage`: the first page only.
+    First,
+    /// `notFirstPage`: every page but the first.
+    NotFirst,
+}
 
 /// One text column of a section.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -59,6 +100,87 @@ impl Columns {
     pub const fn new(columns: Vec<Column>, separator: bool) -> Self {
         Self { columns, separator }
     }
+}
+
+/// A section's document grid, `w:docGrid` (section 17.6.5).
+///
+/// `w:linePitch` "is specified in twentieths of a point, and defines the pitch for each line of
+/// text on this page such that the desired number of single spaced lines of text fits on the
+/// current page."
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct DocumentGrid {
+    /// The type of the grid; `default` when absent.
+    pub kind: GridKind,
+    /// The line pitch in twentieths of a point that a page layout uses: `None` for a grid of
+    /// type `default`, for an absent line pitch and for a line pitch of 0 or less.
+    pub line_pitch: Option<u32>,
+}
+
+/// The type of a section's document grid, `w:type` of `w:docGrid` (section 17.6.5, `ST_DocGrid`,
+/// section 17.18.14).
+///
+/// The grid "enables precise layout of full-width East Asian language characters within a
+/// document by specifying the desired number of characters per line and lines per page". An
+/// absent or unknown type is `default`.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum GridKind {
+    /// `default`: no grid.
+    #[default]
+    Default,
+    /// `lines`: a grid of lines.
+    Lines,
+    /// `linesAndChars`: a grid of lines and characters.
+    LinesAndChars,
+    /// `snapToChars`: a grid of lines, with characters snapped to it.
+    SnapToChars,
+}
+
+/// A section's page borders, `w:pgBorders` (section 17.6.10): "the page borders for each page in
+/// this section", one for each of the four sides.
+///
+/// `w:zOrder` "specifies whether the page border is positioned above or below intersecting texts
+/// and objects in this document"; `back` puts it "behind all intersecting text and objects", and
+/// `front`, the schema's default for `CT_PageBorders`, above them.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct PageBorders {
+    /// Where the `space` of each border is measured from.
+    pub base: BorderBase,
+    /// The bottom border; `None` when absent.
+    pub bottom: Option<BorderLine>,
+    /// Whether the borders are over the page's content (`w:zOrder` of `front`, or absent or
+    /// unknown) rather than under it (`back`).
+    pub front: bool,
+    /// The left border; `None` when absent.
+    pub left: Option<BorderLine>,
+    /// The pages the borders are drawn on.
+    pub pages: BorderPages,
+    /// The right border; `None` when absent.
+    pub right: Option<BorderLine>,
+    /// The top border; `None` when absent.
+    pub top: Option<BorderLine>,
+}
+
+/// A section's vertical alignment, `w:vAlign` (section 17.6.23, `ST_VerticalJc`, section
+/// 17.18.101).
+///
+/// "This element specifies the vertical alignment for text on pages in the current section,
+/// relative to the top and bottom margins in the main document story on each page." An absent or
+/// unknown value is `top`.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VerticalAlignment {
+    /// `both`: justified between the margins.
+    Both,
+    /// `bottom`: at the bottom margin.
+    Bottom,
+    /// `center`: centered between the margins.
+    Center,
+    /// `top`: at the top margin; the default.
+    #[default]
+    Top,
 }
 
 /// The columns of a section whose text area is `width` twentieths of a point wide, "from margin to
@@ -109,6 +231,76 @@ pub fn columns(cols: Option<&ColumnDefinitions>, width: u32) -> Columns {
         found.filter(|list| !list.is_empty()).unwrap_or_else(whole),
         separator,
     )
+}
+
+/// The document grid `found` states; no `w:docGrid` is a grid of type `default` (section 17.6.5).
+#[must_use = "this only returns the value"]
+pub fn document_grid(found: Option<&MarkupDocumentGrid>) -> DocumentGrid {
+    let kind = found
+        .and_then(|grid| grid.r#type.as_ref())
+        .and_then(|value| value.value().ok())
+        .map_or(GridKind::Default, |member| match member {
+            DocumentGridTypesMember::Lines => GridKind::Lines,
+            DocumentGridTypesMember::LinesAndChars => GridKind::LinesAndChars,
+            DocumentGridTypesMember::SnapToChars => GridKind::SnapToChars,
+            DocumentGridTypesMember::Default | _ => GridKind::Default,
+        });
+    let line_pitch = match kind {
+        GridKind::Default => None,
+        GridKind::Lines | GridKind::LinesAndChars | GridKind::SnapToChars => found
+            .and_then(|grid| grid.line_pitch.as_ref())
+            .and_then(|value| value.value().ok())
+            .filter(|pitch| *pitch > 0)
+            .and_then(|pitch| u32::try_from(pitch).ok()),
+    };
+    DocumentGrid { kind, line_pitch }
+}
+
+/// The page borders `found` states, each attribute with its default (section 17.6.10); an unknown
+/// attribute value is as if absent.
+#[must_use = "this only returns the value"]
+pub fn page_borders(found: &MarkupPageBorders) -> PageBorders {
+    let base = match found
+        .offset_from
+        .as_ref()
+        .and_then(|value| value.value().ok())
+    {
+        Some(PageBorderPositioningBaseMember::Page) => BorderBase::Page,
+        _ => BorderBase::Text,
+    };
+    let pages = match found.display.as_ref().and_then(|value| value.value().ok()) {
+        Some(PageBorderDisplayOptionsMember::FirstPage) => BorderPages::First,
+        Some(PageBorderDisplayOptionsMember::NotFirstPage) => BorderPages::NotFirst,
+        _ => BorderPages::All,
+    };
+    let front = !matches!(
+        found.z_order.as_ref().and_then(|value| value.value().ok()),
+        Some(PageBorderZOrderMember::Back)
+    );
+    PageBorders {
+        base,
+        bottom: found.bottom_border.as_deref().map(BorderLine::from),
+        front,
+        left: found.left_border.as_deref().map(BorderLine::from),
+        pages,
+        right: found.right_border.as_deref().map(BorderLine::from),
+        top: found.top_border.as_deref().map(BorderLine::from),
+    }
+}
+
+/// The vertical alignment `found` states; no `w:vAlign` is `top` (section 17.6.23). The element
+/// is the same type as a table cell's.
+#[must_use = "this only returns the value"]
+pub fn vertical_alignment(found: Option<&TableCellVerticalAlignment>) -> VerticalAlignment {
+    match found
+        .and_then(|element| element.val.as_ref())
+        .and_then(|value| value.value().ok())
+    {
+        Some(VerticalAlignmentTypeMember::Both) => VerticalAlignment::Both,
+        Some(VerticalAlignmentTypeMember::Bottom) => VerticalAlignment::Bottom,
+        Some(VerticalAlignmentTypeMember::Center) => VerticalAlignment::Center,
+        _ => VerticalAlignment::Top,
+    }
 }
 
 /// `num` columns of one width `space` apart filling `width`, the last taking the remainder;

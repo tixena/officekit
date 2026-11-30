@@ -5,7 +5,16 @@ use officekit_markup::wordprocessing::{
     ColumnDefinitions, DecimalNumberValue, SingleColumnDefinition,
 };
 
-use super::{Column, Columns, columns};
+use officekit_markup::wordprocessing::{
+    BottomBorderWith, DocumentGrid, DocumentGridTypes, PageBorderDisplayOptions,
+    PageBorderPositioningBase, PageBorderZOrder, PageBorders as MarkupPageBorders,
+    TableCellVerticalAlignment, TopBorderWith, VerticalAlignmentType,
+};
+
+use super::{
+    BorderBase, BorderPages, Column, Columns, GridKind, VerticalAlignment, columns, document_grid,
+    page_borders, vertical_alignment,
+};
 
 /// An `ST_TwipsMeasure` of `value` twentieths of a point.
 fn twips(value: i64) -> MeasurementInTwentiethsOfAPoint {
@@ -290,4 +299,140 @@ fn a_space_that_is_no_value_is_as_if_absent() {
             false
         )
     );
+}
+
+#[test]
+fn page_borders_with_no_attribute_have_the_schemas_defaults() {
+    let found = page_borders(&MarkupPageBorders::default());
+    assert_eq!(found.base, BorderBase::Text);
+    assert_eq!(found.pages, BorderPages::All);
+    assert!(found.front);
+    assert_eq!(found.top, None);
+    assert_eq!(found.bottom, None);
+    assert_eq!(found.left, None);
+    assert_eq!(found.right, None);
+}
+
+#[test]
+fn page_borders_give_each_stated_value() {
+    let bases = [("page", BorderBase::Page), ("text", BorderBase::Text)];
+    for (text, expected) in bases {
+        let mut element = MarkupPageBorders::default();
+        element.offset_from = Some(PageBorderPositioningBase::from(text.to_owned()));
+        assert_eq!(page_borders(&element).base, expected, "{text}");
+    }
+    let displays = [
+        ("allPages", BorderPages::All),
+        ("firstPage", BorderPages::First),
+        ("notFirstPage", BorderPages::NotFirst),
+    ];
+    for (text, expected) in displays {
+        let mut element = MarkupPageBorders::default();
+        element.display = Some(PageBorderDisplayOptions::from(text.to_owned()));
+        assert_eq!(page_borders(&element).pages, expected, "{text}");
+    }
+    let orders = [("back", false), ("front", true)];
+    for (text, expected) in orders {
+        let mut element = MarkupPageBorders::default();
+        element.z_order = Some(PageBorderZOrder::from(text.to_owned()));
+        assert_eq!(page_borders(&element).front, expected, "{text}");
+    }
+}
+
+#[test]
+fn page_borders_with_an_unknown_value_have_the_default() {
+    let mut element = MarkupPageBorders::default();
+    element.offset_from = Some(PageBorderPositioningBase::from("margin".to_owned()));
+    element.display = Some(PageBorderDisplayOptions::from("secondPage".to_owned()));
+    element.z_order = Some(PageBorderZOrder::from("middle".to_owned()));
+    let found = page_borders(&element);
+    assert_eq!(found.base, BorderBase::Text);
+    assert_eq!(found.pages, BorderPages::All);
+    assert!(found.front);
+}
+
+#[test]
+fn page_borders_give_the_sides_that_are_present() {
+    let mut element = MarkupPageBorders::default();
+    element.top_border = Some(Box::new(TopBorderWith::default()));
+    element.bottom_border = Some(Box::new(BottomBorderWith::default()));
+    let found = page_borders(&element);
+    assert!(found.top.is_some());
+    assert!(found.bottom.is_some());
+    assert_eq!(found.left, None);
+    assert_eq!(found.right, None);
+}
+
+/// A `w:docGrid` of `kind` and `pitch`, each only when given.
+fn grid(kind: Option<&str>, pitch: Option<&str>) -> DocumentGrid {
+    let mut element = DocumentGrid::default();
+    element.r#type = kind.map(|text| DocumentGridTypes::from(text.to_owned()));
+    element.line_pitch = pitch.map(|text| DecimalNumberValue::from(text.to_owned()));
+    element
+}
+
+#[test]
+fn no_grid_or_a_grid_with_no_type_is_the_default_kind_with_no_pitch() {
+    for found in [
+        None,
+        Some(grid(None, Some("360"))),
+        Some(grid(Some("default"), Some("360"))),
+    ] {
+        let result = document_grid(found.as_ref());
+        assert_eq!(result.kind, GridKind::Default);
+        assert_eq!(result.line_pitch, None);
+    }
+}
+
+#[test]
+fn a_grid_of_lines_gives_its_line_pitch() {
+    let kinds = [
+        ("lines", GridKind::Lines),
+        ("linesAndChars", GridKind::LinesAndChars),
+        ("snapToChars", GridKind::SnapToChars),
+    ];
+    for (text, expected) in kinds {
+        let result = document_grid(Some(&grid(Some(text), Some("360"))));
+        assert_eq!(result.kind, expected, "{text}");
+        assert_eq!(result.line_pitch, Some(360), "{text}");
+    }
+}
+
+#[test]
+fn a_line_pitch_of_zero_or_less_or_none_gives_no_pitch() {
+    for pitch in [Some("0"), Some("-5"), Some("many"), None] {
+        let result = document_grid(Some(&grid(Some("lines"), pitch)));
+        assert_eq!(result.kind, GridKind::Lines);
+        assert_eq!(result.line_pitch, None, "{pitch:?}");
+    }
+}
+
+#[test]
+fn a_grid_of_an_unknown_type_is_the_default_kind() {
+    let result = document_grid(Some(&grid(Some("rows"), Some("360"))));
+    assert_eq!(result.kind, GridKind::Default);
+    assert_eq!(result.line_pitch, None);
+}
+
+#[test]
+fn no_vertical_alignment_is_top() {
+    assert_eq!(vertical_alignment(None), VerticalAlignment::Top);
+    let empty = TableCellVerticalAlignment::default();
+    assert_eq!(vertical_alignment(Some(&empty)), VerticalAlignment::Top);
+}
+
+#[test]
+fn each_stated_vertical_alignment_is_given() {
+    let values = [
+        ("both", VerticalAlignment::Both),
+        ("bottom", VerticalAlignment::Bottom),
+        ("center", VerticalAlignment::Center),
+        ("top", VerticalAlignment::Top),
+        ("middle", VerticalAlignment::Top),
+    ];
+    for (text, expected) in values {
+        let mut element = TableCellVerticalAlignment::default();
+        element.val = Some(VerticalAlignmentType::from(text.to_owned()));
+        assert_eq!(vertical_alignment(Some(&element)), expected, "{text}");
+    }
 }
