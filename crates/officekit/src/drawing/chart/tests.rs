@@ -1,28 +1,32 @@
 use super::{
     Chart, ExtendedSeries, Kind, Label, LabelKind, Labels, Layout, Number, NumberKind, Numbers,
     POINT_LIMIT, Series, SeriesNode, Source, Text, date_system, display_divisor, extended, groups,
-    parts, reference, regions, sheet_chart,
+    inverted_fill, parts, reference, regions, sheet_chart,
 };
 use crate::parts::drawings;
 use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
 use crate::xlsx::number_format::{DateSystem, NumberFormat};
 use crate::xlsx::sheets::{SheetEntry, SheetKind};
-use officekit_markup::Read as _;
 use officekit_markup::chart::{
     Area3DChart, AreaChartSeries, AreaCharts, AxisDataSourceContent, AxisID, Bar3DChart,
     BarChartSeries, BarCharts, BubbleChartSeries, BubbleCharts, BubbleSize,
-    BuiltInDisplayUnitValue, BuiltInUnitMember, CategoryAxisDataCat, ChartSpace, CustomDisplayUnit,
-    Date1904, DisplayUnits, DisplayUnitsContent, DoughnutCharts, FormatCode, Index, Level,
-    Line3DChart, LineChartSeries, LineCharts, MultiLevelStringCache, MultiLevelStringReference,
-    NumberCache, NumberDataSourceContent, NumberLiteral, NumberReference, NumericPoint,
-    NumericValue, Order, Pie3DChart, PieChartSeries, PieCharts, PieOfPieCharts,
-    PlotAreaChartContent, PointCount, RadarChartSeries, RadarCharts, ScatterChartSeries,
-    ScatterCharts, SeriesText, SeriesTextContent, StockCharts, StringCache, StringLiteral,
-    StringPoint, StringReference, Surface3DChart, SurfaceChartSeries, SurfaceCharts, Values,
-    XValues, YValues,
+    BuiltInDisplayUnitValue, BuiltInUnitMember, CategoryAxisDataCat, ChartExtensibility,
+    ChartSpace, CustomDisplayUnit, Date1904, DisplayUnits, DisplayUnitsContent, DoughnutCharts,
+    Extension, FormatCode, Index, Level, Line3DChart, LineChartSeries, LineCharts,
+    MultiLevelStringCache, MultiLevelStringReference, NumberCache, NumberDataSourceContent,
+    NumberLiteral, NumberReference, NumericPoint, NumericValue, Order, Pie3DChart, PieChartSeries,
+    PieCharts, PieOfPieCharts, PlotAreaChartContent, PointCount, RadarChartSeries, RadarCharts,
+    ScatterChartSeries, ScatterCharts, SeriesText, SeriesTextContent, StockCharts, StringCache,
+    StringLiteral, StringPoint, StringReference, Surface3DChart, SurfaceChartSeries, SurfaceCharts,
+    Values, XValues, YValues,
 };
-use officekit_markup::drawing::{Coordinate, PositiveCoordinate};
+use officekit_markup::common_simple_types::HexadecimalColorValue;
+use officekit_markup::drawing::{
+    AnyElementContent, ColorContent, Coordinate, FillPropertiesContent, PositiveCoordinate,
+    RGBColorModelHexVariant, SolidFill,
+};
+use officekit_markup::office_drawing_2007_8_2_chart::{InvertSolidFillFmt, SpPr};
 use officekit_markup::office_drawing_2014_chartex::{
     self as chartex, DataContent, GeographyCacheContent, NumericDimensionContent,
     NumericDimensionType, NumericDimensionTypeMember, SeriesLayout, SeriesLayoutMember,
@@ -31,6 +35,7 @@ use officekit_markup::office_drawing_2014_chartex::{
 };
 use officekit_markup::spreadsheet::SheetVisibilityTypesMember;
 use officekit_markup::spreadsheet_drawing::{ObjectContent, WorksheetDrawingContent};
+use officekit_markup::{Read as _, Write, generic};
 use officekit_xml::element::Node;
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
@@ -1896,4 +1901,83 @@ fn a_ring_across_the_date_line_and_a_repeated_point_decode() {
     let across: Vec<(f64, f64)> = vec![(179.0, 0.0), (-179.0, 0.0), (179.0, 1.0)];
     let repeated: Vec<(f64, f64)> = vec![(2.0, 1.0), (2.0, 1.0)];
     assert_eq!(found.list[0].rings, [across, repeated, Vec::new()]);
+}
+
+/// A bar series whose `c:extLst` holds `ext` and nothing else.
+fn bar_with_extension(extension: Extension) -> BarChartSeries {
+    let mut list = ChartExtensibility::default();
+    list.extension = vec![extension];
+    let mut series = BarChartSeries::default();
+    series.chart_extensibility = Some(Box::new(list));
+    series
+}
+
+/// An `ext` holding the node `item` writes as, which the typed tree keeps as a node it does not
+/// declare.
+fn extension_of<T>(item: &T) -> Extension
+where
+    T: Write,
+{
+    let mut extension = Extension::default();
+    extension.uri = Some(Box::from("{6F2A1B3C-4D5E-4F60-8A71-82B3C4D5E6F7}"));
+    *extension.content = AnyElementContent::Other(Box::new(generic(item)));
+    extension
+}
+
+/// A `c14:spPr` that fills with the colour of six hexadecimal digits.
+fn solid_sp_pr(digits: &str) -> SpPr {
+    let mut color = RGBColorModelHexVariant::default();
+    color.val = Some(digits.to_owned().into());
+    let mut solid = SolidFill::default();
+    solid.content = Some(Box::new(ColorContent::from(color)));
+    let mut sp_pr = SpPr::default();
+    sp_pr.fill_properties_content = Some(Box::new(FillPropertiesContent::SolidFill(solid)));
+    sp_pr
+}
+
+#[test]
+fn a_bar_series_extension_holding_an_inverted_fill_gives_it() {
+    let mut format = InvertSolidFillFmt::default();
+    *format.sp_pr = solid_sp_pr("FF0000");
+    let series = bar_with_extension(extension_of(&format));
+
+    let found = inverted_fill(SeriesNode::Bar(&series)).unwrap();
+    let red = HexadecimalColorValue::from("FF0000".to_owned());
+    let solid = found.fill_properties_content.as_deref();
+    let Some(FillPropertiesContent::SolidFill(fill)) = solid else {
+        return assert!(solid.is_some(), "the inverted fill states no solid fill");
+    };
+    let color = fill.content.as_deref();
+    assert!(matches!(
+        color,
+        Some(ColorContent::RGBColorModelHexVariant(hex)) if hex.val.as_ref() == Some(&red)
+    ));
+}
+
+#[test]
+fn a_series_without_an_inverted_fill_gives_none() {
+    let series = BarChartSeries::default();
+    assert_eq!(inverted_fill(SeriesNode::Bar(&series)), None);
+
+    let empty = bar_with_extension(Extension::default());
+    assert_eq!(inverted_fill(SeriesNode::Bar(&empty)), None);
+}
+
+#[test]
+fn an_extension_of_another_kind_gives_none() {
+    let other = extension_of(&solid_sp_pr("FF0000"));
+    let series = bar_with_extension(other);
+    assert_eq!(inverted_fill(SeriesNode::Bar(&series)), None);
+}
+
+#[test]
+fn a_kind_of_series_that_is_no_bar_or_bubble_series_gives_none() {
+    let mut format = InvertSolidFillFmt::default();
+    *format.sp_pr = solid_sp_pr("FF0000");
+    let mut list = ChartExtensibility::default();
+    list.extension = vec![extension_of(&format)];
+    let mut series = LineChartSeries::default();
+    series.chart_extensibility = Some(Box::new(list));
+
+    assert_eq!(inverted_fill(SeriesNode::Line(&series)), None);
 }

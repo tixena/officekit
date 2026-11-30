@@ -44,13 +44,16 @@ use officekit_markup::chart::{
     Surface3DChart, SurfaceChartSeries, SurfaceCharts,
 };
 use officekit_markup::drawing::{AnyElementContent, GraphicObjectData, ThemeOverride};
+use officekit_markup::office_drawing_2007_8_2_chart::{InvertSolidFillFmt, SpPr};
 use officekit_markup::office_drawing_2014_chartex::{
     self as chartex, Clear, DataContent, GeoPolygon, GeographyCacheContent, LvlStringLevel, NumDim,
     NumericDimensionContent, NumericDimensionType, NumericDimensionTypeMember, SeriesLayout,
     SeriesLayoutMember, StrDim, StringDimensionContent, StringDimensionType,
     StringDimensionTypeMember, TextContent, TextDataContent, Tx,
 };
-use officekit_markup::{office_drawing_2012_chart_style, spreadsheet, spreadsheet_drawing};
+use officekit_markup::{
+    Read as _, office_drawing_2012_chart_style, spreadsheet, spreadsheet_drawing,
+};
 use officekit_xml::element::Node;
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::error::PackageError;
@@ -102,6 +105,7 @@ macro_rules! by_value {
     }};
 }
 
+const SERIES_FORMAT_NAMESPACE: &str = "http://schemas.microsoft.com/office/drawing/2007/8/2/chart";
 const CHARTEX_NAMESPACE: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
 const RELATIONSHIPS_NAMESPACE: &str =
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -788,6 +792,39 @@ pub fn reference(data: &GraphicObjectData) -> Option<&str> {
             return element.attribute(&relationships, "id");
         }
         None
+    })
+}
+
+/// The colour a bar or bubble series draws its negative points in, the `c14:spPr` of the
+/// `c14:invertSolidFillFmt` that an `ext` of the series' `c:extLst` holds.
+///
+/// [MS-ODRAWXML] section 2.7.1.1 says the element is "A `CT_InvertSolidFillFmt` element that
+/// specifies the color of the negative data points of the chart series"; its `c14:spPr` "MUST have
+/// a child `CT_SolidColorFillProperties` element". `None` for a series with no such extension, and
+/// for a kind of series that is no bar or bubble series, whose list cannot hold it.
+#[must_use = "this only returns the value"]
+pub fn inverted_fill(node: SeriesNode<'_>) -> Option<SpPr> {
+    let list = match node {
+        SeriesNode::Bar(series) => series.chart_extensibility.as_deref(),
+        SeriesNode::Bubble(series) => series.chart_extensibility.as_deref(),
+        SeriesNode::Area(_)
+        | SeriesNode::Line(_)
+        | SeriesNode::Pie(_)
+        | SeriesNode::Radar(_)
+        | SeriesNode::Scatter(_)
+        | SeriesNode::Surface(_) => None,
+    }?;
+    let format = Namespace::from_uri(SERIES_FORMAT_NAMESPACE);
+    list.extension.iter().find_map(|extension| {
+        if let AnyElementContent::Other(other) = &*extension.content
+            && let Node::Element(element) = &**other
+            && &*element.name.local == "invertSolidFillFmt"
+            && element.name.namespace == format
+        {
+            Some(*InvertSolidFillFmt::read(element).sp_pr)
+        } else {
+            None
+        }
     })
 }
 
