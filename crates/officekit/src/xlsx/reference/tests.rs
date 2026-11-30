@@ -1,4 +1,7 @@
-use super::{Area, CellReference, LAST_COLUMN, LAST_ROW, area, cell, column_name};
+use super::{
+    Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks, area, cell, column_name,
+    marked_area,
+};
 
 #[test]
 fn a_cell_gives_its_column_and_row() {
@@ -95,4 +98,38 @@ fn every_column_s_letters_give_it_back() {
             "{letters}"
         );
     }
+}
+
+#[test]
+fn each_mark_stays_with_its_edge() {
+    let marked = |first: [bool; 2], last: [bool; 2]| {
+        Absolute::new(Marks::new(first[0], first[1]), Marks::new(last[0], last[1]))
+    };
+    assert_eq!(
+        marked_area("$B$2"),
+        Some((Area::new(2, 2, 2, 2), marked([true, true], [true, true])))
+    );
+    assert_eq!(
+        marked_area("$D9:C$3"),
+        Some((Area::new(3, 3, 4, 9), marked([false, true], [true, false])))
+    );
+    assert_eq!(
+        marked_area("$C3:C5"),
+        Some((Area::new(3, 3, 3, 5), marked([true, false], [false, false])))
+    );
+    assert_eq!(
+        marked_area("$5:3"),
+        Some((
+            Area::new(1, 3, LAST_COLUMN, 5),
+            marked([false, false], [false, true])
+        ))
+    );
+    assert_eq!(
+        marked_area("B:$A"),
+        Some((
+            Area::new(1, 1, 2, LAST_ROW),
+            marked([true, false], [false, false])
+        ))
+    );
+    assert_eq!(marked_area("A1:3"), None);
 }

@@ -1,5 +1,5 @@
-//! A workbook's formulas (ECMA-376 Part 1, section 18.17): a formula's text read into a tree, and
-//! the tree written back as text.
+//! A workbook's formulas (ECMA-376 Part 1, section 18.17): a formula's text read into a tree, the
+//! tree written back as text, and what its references and names stand for in a [`Book`].
 //!
 //! ```
 //! use officekit::xlsx::formula::{Expression, Infix, parse, written};
@@ -26,8 +26,13 @@
 //! # Ok::<(), officekit::xlsx::formula::ParseError>(())
 //! ```
 
+mod book;
 mod parse;
 
+pub use book::{
+    Book, Code, Defined, Definition, Reference, References, Sheets, intersection, range,
+    references, resolve, union,
+};
 pub use parse::{
     ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix,
     StructuredItem, parse, parse_defined_name, written,

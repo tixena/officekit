@@ -1,0 +1,692 @@
+use core::ptr;
+
+use super::{
+    Book, Code, Definition, Reference, References, Sheets, intersection, range, references,
+    resolve, union,
+};
+use crate::parts::kinds::SpreadsheetKind;
+use crate::parts::part_root::store;
+use crate::parts::{chartsheet, worksheet};
+use crate::xlsx::Xlsx;
+use crate::xlsx::formula::{ErrorValue, Expression, StructuredItem, parse, parse_defined_name};
+use crate::xlsx::number_format::DateSystem;
+use crate::xlsx::reference::{Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks};
+use officekit_markup::spreadsheet::{
+    Cell, CellValue, ChartSheet, DefinedName, DefinedNames, FormulaF, Row, SheetInformation,
+    Worksheet,
+};
+use officekit_xml::conformance::ConformanceClass;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::write::WriteOptions;
+
+/// The sheets of the workbook most tests resolve references in, in order.
+const SHEETS: [&str; 8] = [
+    "Sheet1",
+    "Sheet2",
+    "It's",
+    "Jan",
+    "Feb",
+    "Mar",
+    "My Sheet",
+    "\u{c4}rger",
+];
+
+/// What a sheet of a workbook built for a test holds.
+enum Holds {
+    /// A chart sheet.
+    Chart,
+    /// A worksheet of these rows.
+    Rows(Vec<Row>),
+}
+
+/// The marks `first` of the first column and row and `last` of the last ones.
+const fn absolute(first: [bool; 2], last: [bool; 2]) -> Absolute {
+    Absolute::new(Marks::new(first[0], first[1]), Marks::new(last[0], last[1]))
+}
+
+/// A worksheet of one cell at each place `cells` names, each cell holding its place's text.
+fn cells_at(cells: &[&str]) -> Holds {
+    Holds::Rows(
+        cells
+            .iter()
+            .map(|at| row(None, vec![number(Some(at), at)]))
+            .collect(),
+    )
+}
+
+/// The defined name `defined_name` of `formula`, local to the sheet at `local` of the sheet list
+/// when given.
+fn defined(defined_name: &str, local: Option<&str>, formula: &str) -> DefinedName {
+    let mut element = DefinedName::default();
+    element.name = Some(defined_name.into());
+    element.local_sheet_id = local.map(Box::from);
+    element.value = formula.into();
+    element
+}
+
+/// A workbook of empty worksheets named `names`, in order.
+fn empty_sheets(names: &[&str]) -> Xlsx {
+    workbook(
+        names
+            .iter()
+            .map(|sheet_name| (*sheet_name, Holds::Rows(Vec::new())))
+            .collect(),
+        Vec::new(),
+    )
+}
+
+fn name(text: &str) -> PartName {
+    PartName::new(text).unwrap()
+}
+
+/// The cell at `reference`, when it states one, holding `value`.
+fn number(reference: Option<&str>, value: &str) -> Cell {
+    let mut stored = CellValue::default();
+    stored.value = value.into();
+    let mut held = Cell::default();
+    held.r = reference.map(Box::from);
+    held.value = Some(Box::new(stored));
+    held
+}
+
+/// The row numbered `row_number`, when it states one, holding `cells`.
+fn row(row_number: Option<&str>, cells: Vec<Cell>) -> Row {
+    let mut built = Row::default();
+    built.r = row_number.map(Box::from);
+    built.cell = cells;
+    built
+}
+
+/// The text of the value `held` holds.
+fn value(held: Option<&Cell>) -> Option<&str> {
+    held?.value.as_deref().map(|stored| &*stored.value)
+}
+
+/// A workbook whose sheet list is `sheets`, each a name and what it holds, in order, and whose
+/// defined names are `names`.
+fn workbook(sheets: Vec<(&str, Holds)>, names: Vec<DefinedName>) -> Xlsx {
+    let mut xlsx = Xlsx::new(SpreadsheetKind::Workbook).unwrap();
+    let main = xlsx.workbook_part().clone();
+    let mut list = Vec::new();
+    for (index, (sheet_name, holds)) in (1_u32..).zip(sheets) {
+        let (part, relationship_type) = match holds {
+            Holds::Chart => {
+                let chart = name(&format!("/xl/chartsheets/sheet{index}.xml"));
+                store(
+                    xlsx.package_mut(),
+                    &chart,
+                    chartsheet::CONTENT_TYPE,
+                    &ChartSheet::default(),
+                    ConformanceClass::Transitional,
+                    WriteOptions::default(),
+                )
+                .unwrap();
+                (chart, chartsheet::RELATIONSHIP_TYPE)
+            }
+            Holds::Rows(rows) => {
+                let sheet = name(&format!("/xl/worksheets/book{index}.xml"));
+                let mut root = Worksheet::default();
+                root.sheet_data.row = rows;
+                store(
+                    xlsx.package_mut(),
+                    &sheet,
+                    worksheet::CONTENT_TYPE,
+                    &root,
+                    ConformanceClass::Transitional,
+                    WriteOptions::default(),
+                )
+                .unwrap();
+                (sheet, worksheet::RELATIONSHIP_TYPE)
+            }
+        };
+        let id = xlsx
+            .package_mut()
+            .relate(Some(&main), &part, relationship_type.transitional)
+            .unwrap();
+        let mut information = SheetInformation::default();
+        information.id = Some(id.into());
+        information.name = Some(sheet_name.into());
+        information.sheet_id = Some(index.to_string().into());
+        list.push(information);
+    }
+    let mut root = xlsx.workbook().unwrap();
+    root.sheets.sheet_information = list;
+    if !names.is_empty() {
+        let mut list_of_names = DefinedNames::default();
+        list_of_names.defined_name = names;
+        root.defined_names = Some(Box::new(list_of_names));
+    }
+    xlsx.set_workbook(&root).unwrap();
+    xlsx
+}
+
+#[test]
+fn a_cell_and_a_rectangle_give_their_area_with_its_edges_in_order() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let found =
+        |text: &str| resolve(text, &book).map(|reference| (reference.area, reference.sheets));
+    assert_eq!(found("C3"), Ok((Area::new(3, 3, 3, 3), Sheets::Own)));
+    assert_eq!(found("C3:D9"), Ok((Area::new(3, 3, 4, 9), Sheets::Own)));
+    assert_eq!(found("D9:C3"), found("C3:D9"));
+    assert_eq!(found("d3:C9"), found("C3:D9"));
+}
+
+#[test]
+fn each_dollar_mark_is_kept_with_its_edge() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let marks = |text: &str| resolve(text, &book).map(|reference| reference.absolute);
+    assert_eq!(marks("C3"), Ok(Absolute::default()));
+    assert_eq!(marks("$C3"), Ok(absolute([true, false], [true, false])));
+    assert_eq!(marks("C$3"), Ok(absolute([false, true], [false, true])));
+    assert_eq!(marks("$C$3:D9"), Ok(absolute([true, true], [false, false])));
+    // $D9:C$3 is C3:D9 whose last column and first row were written with $.
+    assert_eq!(
+        resolve("$D9:C$3", &book).map(|reference| (reference.area, reference.absolute)),
+        Ok((
+            Area::new(3, 3, 4, 9),
+            absolute([false, true], [true, false])
+        ))
+    );
+}
+
+#[test]
+fn a_whole_column_and_a_whole_row_reach_the_sheet_s_limits() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let found =
+        |text: &str| resolve(text, &book).map(|reference| (reference.area, reference.absolute));
+    assert_eq!(
+        found("C:C"),
+        Ok((Area::new(3, 1, 3, LAST_ROW), Absolute::default()))
+    );
+    assert_eq!(
+        found("3:3"),
+        Ok((Area::new(1, 3, LAST_COLUMN, 3), Absolute::default()))
+    );
+    assert_eq!(
+        found("$D:C"),
+        Ok((
+            Area::new(3, 1, 4, LAST_ROW),
+            absolute([false, false], [true, false])
+        ))
+    );
+    assert_eq!(
+        resolve("Sheet2!$5:3", &book),
+        Ok(Reference::new(
+            Area::new(1, 3, LAST_COLUMN, 5),
+            absolute([false, false], [false, true]),
+            Sheets::One(1)
+        ))
+    );
+}
+
+#[test]
+fn another_sheet_s_name_gives_its_index_without_regard_to_case() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let sheets = |text: &str| resolve(text, &book).map(|reference| reference.sheets);
+    assert_eq!(sheets("Sheet2!A1"), Ok(Sheets::One(1)));
+    assert_eq!(sheets("SHEET2!A1"), Ok(Sheets::One(1)));
+    assert_eq!(sheets("Sheet1!A1"), Ok(Sheets::One(0)));
+    assert_eq!(book.sheet("my sheet"), Some(6));
+    assert_eq!(book.sheet("\u{e4}rger"), Some(7));
+    assert_eq!(book.sheet("Sheet3"), None);
+    assert_eq!(book.sheet_name(1), Some("Sheet2"));
+    assert_eq!(book.sheet_name(8), None);
+    assert_eq!(book.sheet_count(), 8);
+}
+
+#[test]
+fn a_quoted_name_reads_two_apostrophes_as_one() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let sheets = |text: &str| resolve(text, &book).map(|reference| reference.sheets);
+    assert_eq!(sheets("'It''s'!A1"), Ok(Sheets::One(2)));
+    assert_eq!(sheets("'My Sheet'!$A$1:B2"), Ok(Sheets::One(6)));
+    assert_eq!(sheets("'Sheet2'!A1"), Ok(Sheets::One(1)));
+    // The reader gives the reference as written, apostrophes and all.
+    let tree = parse("'It''s'!A1").unwrap();
+    assert_eq!(tree, Expression::Reference("'It''s'!A1".to_owned()));
+    assert_eq!(
+        references(&tree, &book).map(|found| found.map(|areas| areas.areas)),
+        Some(Ok(vec![Reference::new(
+            Area::new(1, 1, 1, 1),
+            Absolute::default(),
+            Sheets::One(2)
+        )]))
+    );
+}
+
+#[test]
+fn a_span_runs_from_the_first_sheet_to_the_last_in_the_workbook_s_order() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let sheets = |text: &str| resolve(text, &book).map(|reference| reference.sheets);
+    assert_eq!(sheets("Jan:Mar!C3"), Ok(Sheets::Span(3, 5)));
+    assert_eq!(sheets("Mar:Jan!C3"), Ok(Sheets::Span(3, 5)));
+    assert_eq!(sheets("'Jan:Feb'!C3"), Ok(Sheets::Span(3, 4)));
+    assert_eq!(sheets("Feb:feb!C3"), Ok(Sheets::One(4)));
+}
+
+#[test]
+fn a_sheet_the_workbook_lacks_and_a_ref_give_ref() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    for text in [
+        "Nope!A1",
+        "'Nope'!A1",
+        "Jan:Nope!A1",
+        "Sheet1!#REF!",
+        "#REF!",
+        "#REF!A1",
+        "'Sheet1!A1",
+        "'Sheet1'A1",
+        "Sheet1!",
+        "Sheet1!A0",
+        "Rate",
+    ] {
+        assert_eq!(resolve(text, &book), Err(ErrorValue::Reference), "{text}");
+    }
+}
+
+#[test]
+fn a_workbook_in_brackets_is_another_workbook() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    for text in [
+        "[Book2.xlsx]Sheet1!A1",
+        "[1]Sheet1!$A$1",
+        "'[Book 2.xlsx]My Sheet'!A1",
+        "[1]Jan:Mar!A1",
+        "'C:\\Data\\[Source.xlsx]Sheet1'!A1",
+    ] {
+        assert_eq!(
+            resolve(text, &book).map(|reference| (reference.area, reference.sheets)),
+            Ok((Area::new(1, 1, 1, 1), Sheets::External)),
+            "{text}"
+        );
+    }
+    assert_eq!(
+        resolve("[1]Sheet1!#REF!", &book),
+        Err(ErrorValue::Reference)
+    );
+}
+
+#[test]
+fn the_range_holds_both_the_union_has_both_and_the_intersection_what_is_common() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let rectangle = resolve("A1:B2", &book).unwrap();
+    let corner = resolve("C3", &book).unwrap();
+    assert_eq!(
+        range(&rectangle, &corner).map(|reference| reference.area),
+        Ok(Area::new(1, 1, 3, 3))
+    );
+    assert_eq!(
+        union(&References::from(rectangle), &References::from(corner)).areas,
+        [rectangle, corner]
+    );
+    assert_eq!(
+        intersection(&References::from(rectangle), &References::from(corner)),
+        Err(ErrorValue::Null)
+    );
+    let areas = |text: &str| {
+        references(&parse(text).unwrap(), &book).map(|found| {
+            found.map(|list| {
+                list.areas
+                    .iter()
+                    .map(|reference| reference.area)
+                    .collect::<Vec<Area>>()
+            })
+        })
+    };
+    // Section 18.17.2.2's two examples of the intersection.
+    assert_eq!(
+        areas("(B1:C1) (C1:D1)"),
+        Some(Ok(vec![Area::new(3, 1, 3, 1)]))
+    );
+    assert_eq!(
+        areas("(B1:D1) (B1,D1)"),
+        Some(Ok(vec![Area::new(2, 1, 2, 1), Area::new(4, 1, 4, 1)]))
+    );
+    assert_eq!(areas("A1:B2 C3"), Some(Err(ErrorValue::Null)));
+    assert_eq!(
+        areas("(A1:B2,C3)"),
+        Some(Ok(vec![Area::new(1, 1, 2, 2), Area::new(3, 3, 3, 3)]))
+    );
+    assert_eq!(areas("A1:B2:C3"), Some(Ok(vec![Area::new(1, 1, 3, 3)])));
+}
+
+#[test]
+fn a_range_stays_on_one_sheet() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |text: &str| {
+        references(&parse(text).unwrap(), &book).map(|areas| areas.map(|list| list.areas))
+    };
+    // The reader parts Sheet2!A1:B2 into Sheet2!A1, the range operator and B2.
+    assert_eq!(
+        found("Sheet2!$A1:B2"),
+        Some(Ok(vec![Reference::new(
+            Area::new(1, 1, 2, 2),
+            absolute([true, false], [false, false]),
+            Sheets::One(1)
+        )]))
+    );
+    assert_eq!(found("Sheet1!A1:Sheet2!B2"), Some(Err(ErrorValue::Value)));
+    assert_eq!(found("(A1,B2):C3"), Some(Err(ErrorValue::Value)));
+    assert_eq!(found("Sheet1!A1 Sheet2!A1"), Some(Err(ErrorValue::Null)));
+    assert_eq!(found("Nope!A1:B2"), Some(Err(ErrorValue::Reference)));
+    let own = resolve("A1", &book).unwrap();
+    let other = resolve("Sheet2!B2", &book).unwrap();
+    assert_eq!(range(&own, &other), Err(ErrorValue::Value));
+    // Each edge keeps the mark of the operand it comes from.
+    let left = resolve("$A1", &book).unwrap();
+    let right = resolve("B$2", &book).unwrap();
+    assert_eq!(
+        range(&left, &right).map(|reference| reference.absolute),
+        Ok(absolute([true, false], [false, true]))
+    );
+}
+
+#[test]
+fn what_is_no_reference_expression_gives_none() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    for text in [
+        "A1+B1",
+        "Rate",
+        "SUM(A1:B2)",
+        "1",
+        "-A1",
+        "A1%",
+        "{1,2}",
+        "\"A1\"",
+    ] {
+        assert_eq!(references(&parse(text).unwrap(), &book), None, "{text}");
+    }
+}
+
+#[test]
+fn a_structured_reference_is_left_to_the_task_that_reads_tables() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let tree = parse("Table1[Amount]").unwrap();
+    assert_eq!(
+        tree,
+        Expression::StructuredReference {
+            items: vec![StructuredItem::Column("Amount".to_owned())],
+            table: Some("Table1".to_owned()),
+        }
+    );
+    assert_eq!(references(&tree, &book), None);
+    assert_eq!(
+        references(&parse("Table1[Amount] A1").unwrap(), &book),
+        None
+    );
+    assert_eq!(book.name("Table1[Amount]", 0), None);
+}
+
+#[test]
+fn a_sheet_s_own_name_comes_before_the_workbook_s() {
+    let xlsx = workbook(
+        vec![
+            ("Sheet1", Holds::Rows(Vec::new())),
+            ("Sheet2", Holds::Rows(Vec::new())),
+        ],
+        vec![
+            defined("Rate", None, "0.1"),
+            defined("rate", Some("1"), "0.2"),
+            defined("Only", Some("1"), "Sheet2!$A$1"),
+        ],
+    );
+    let book = Book::of(&xlsx).unwrap();
+    let found = |defined_name: &str, sheet: usize| {
+        book.name(defined_name, sheet)
+            .map(|defined| (defined.sheet, defined.definition.clone()))
+    };
+    assert_eq!(
+        found("RATE", 1),
+        Some((Some(1), Definition::Formula(Expression::Number(0.2))))
+    );
+    assert_eq!(
+        found("Rate", 0),
+        Some((None, Definition::Formula(Expression::Number(0.1))))
+    );
+    assert_eq!(book.name("Only", 0), None);
+    assert_eq!(
+        book.name("only", 1).map(|defined| defined.name.as_str()),
+        Some("Only")
+    );
+    assert_eq!(book.name("Missing", 0), None);
+}
+
+#[test]
+fn a_name_marked_as_code_or_unreadable_is_given_as_such() {
+    let mut function = defined("Fn", None, "");
+    function.function = Some("1".into());
+    let mut macro_name = defined("Mac", None, "");
+    macro_name.xlm = Some("true".into());
+    let mut procedure = defined("Proc", None, "");
+    procedure.vb_procedure = Some("1".into());
+    let mut unmarked = defined("Off", None, "1");
+    unmarked.function = Some("0".into());
+    let xlsx = workbook(
+        vec![("Sheet1", Holds::Rows(Vec::new()))],
+        vec![
+            function,
+            macro_name,
+            procedure,
+            unmarked,
+            defined("Broken", None, "SUM("),
+            defined("Titles", Some("0"), "Sheet1!$A:$A,Sheet1!$1:$1"),
+            defined("Lost", Some("5"), "1"),
+        ],
+    );
+    let book = Book::of(&xlsx).unwrap();
+    let definition = |defined_name: &str| {
+        book.name(defined_name, 0)
+            .map(|found| found.definition.clone())
+    };
+    assert_eq!(definition("fn"), Some(Definition::Code(Code::Function)));
+    assert_eq!(definition("mac"), Some(Definition::Code(Code::Macro)));
+    assert_eq!(definition("proc"), Some(Definition::Code(Code::Procedure)));
+    assert_eq!(
+        definition("Off"),
+        Some(Definition::Formula(Expression::Number(1.0)))
+    );
+    assert_eq!(
+        definition("Broken"),
+        Some(Definition::Unreadable(
+            parse_defined_name("SUM(").unwrap_err()
+        ))
+    );
+    assert_eq!(
+        definition("Titles"),
+        Some(Definition::Formula(
+            parse_defined_name("Sheet1!$A:$A,Sheet1!$1:$1").unwrap()
+        ))
+    );
+    assert_eq!(definition("Lost"), None);
+}
+
+#[test]
+fn a_reference_in_a_name_s_formula_with_no_sheet_is_on_the_using_cell_s_sheet() {
+    let xlsx = workbook(
+        vec![
+            ("Sheet1", Holds::Rows(Vec::new())),
+            ("Sheet2", Holds::Rows(Vec::new())),
+        ],
+        vec![
+            defined("Here", None, "$B$2"),
+            defined("There", None, "Sheet2!$B$2"),
+        ],
+    );
+    let book = Book::of(&xlsx).unwrap();
+    let sheets = |defined_name: &str| {
+        let formula = match book.name(defined_name, 0).map(|found| &found.definition) {
+            Some(Definition::Formula(tree)) => Some(tree),
+            Some(Definition::Code(_) | Definition::Unreadable(_)) | None => None,
+        }?;
+        references(formula, &book)?
+            .ok()
+            .map(|list| list.areas.iter().map(|one| one.sheets).collect::<Vec<_>>())
+    };
+    assert_eq!(sheets("Here"), Some(vec![Sheets::Own]));
+    assert_eq!(sheets("There"), Some(vec![Sheets::One(1)]));
+}
+
+#[test]
+fn the_used_area_is_the_smallest_that_holds_every_cell() {
+    let xlsx = workbook(
+        vec![
+            ("Data", cells_at(&["C10", "B4", "D2", "C5"])),
+            ("Empty", Holds::Rows(Vec::new())),
+            ("Chart", Holds::Chart),
+        ],
+        Vec::new(),
+    );
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(book.used(0), Area::new(2, 2, 4, 10));
+    assert_eq!(book.used(1), Area::new(1, 1, 1, 1));
+    assert_eq!(book.used(2), Area::new(1, 1, 1, 1));
+    assert_eq!(book.used(3), Area::new(1, 1, 1, 1));
+}
+
+#[test]
+fn a_chart_sheet_is_a_sheet_with_no_cells() {
+    let xlsx = workbook(
+        vec![("Data", cells_at(&["A1"])), ("Chart", Holds::Chart)],
+        Vec::new(),
+    );
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(book.sheet("chart"), Some(1));
+    assert_eq!(
+        resolve("Chart!A1", &book).map(|reference| reference.sheets),
+        Ok(Sheets::One(1))
+    );
+    assert_eq!(book.cell(1, CellReference::new(1, 1)), None);
+    let everything = Area::new(1, 1, LAST_COLUMN, LAST_ROW);
+    assert_eq!(book.cells(1, everything).count(), 0);
+    assert_eq!(book.cells(0, everything).count(), 1);
+    assert_eq!(book.cells(2, everything).count(), 0);
+}
+
+#[test]
+fn a_cell_is_found_among_ten_thousand_by_its_row_and_column() {
+    let rows: Vec<Row> = (1_u32..=100)
+        .map(|row_number| {
+            let cells = (1_u32..=100)
+                .map(|column| number(None, &format!("{row_number}.{column}")))
+                .collect();
+            row(Some(&row_number.to_string()), cells)
+        })
+        .collect();
+    let xlsx = workbook(vec![("Grid", Holds::Rows(rows))], Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        value(book.cell(0, CellReference::new(57, 83))),
+        Some("83.57")
+    );
+    assert_eq!(
+        value(book.cell(0, CellReference::new(100, 100))),
+        Some("100.100")
+    );
+    assert_eq!(book.cell(0, CellReference::new(101, 1)), None);
+    assert_eq!(book.used(0), Area::new(1, 1, 100, 100));
+    let column: Vec<(CellReference, Option<&str>)> = book
+        .cells(0, resolve("C:C", &book).unwrap().area)
+        .map(|(at, held)| (at, value(Some(held))))
+        .collect();
+    assert_eq!(column.len(), 100);
+    assert_eq!(
+        column.first(),
+        Some(&(CellReference::new(3, 1), Some("1.3")))
+    );
+    assert_eq!(
+        column.last(),
+        Some(&(CellReference::new(3, 100), Some("100.3")))
+    );
+    let block: Vec<CellReference> = book
+        .cells(0, Area::new(3, 3, 2, 2))
+        .map(|(at, _held)| at)
+        .collect();
+    assert_eq!(
+        block,
+        [
+            CellReference::new(2, 2),
+            CellReference::new(3, 2),
+            CellReference::new(2, 3),
+            CellReference::new(3, 3),
+        ]
+    );
+}
+
+#[test]
+fn a_cell_or_a_row_with_no_r_follows_the_one_before_it() {
+    let rows = vec![
+        row(
+            Some("2"),
+            vec![
+                number(None, "a"),
+                number(Some("D2"), "b"),
+                number(None, "c"),
+            ],
+        ),
+        row(None, vec![number(None, "d")]),
+        row(
+            Some("7"),
+            vec![
+                number(Some("B7"), "e"),
+                number(Some("B7"), "f"),
+                number(Some("nonsense"), "g"),
+                number(None, "h"),
+            ],
+        ),
+    ];
+    let xlsx = workbook(vec![("Sheet1", Holds::Rows(rows))], Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    let placed: Vec<(CellReference, Option<&str>)> = book
+        .cells(0, Area::new(1, 1, LAST_COLUMN, LAST_ROW))
+        .map(|(at, held)| (at, value(Some(held))))
+        .collect();
+    assert_eq!(
+        placed,
+        [
+            (CellReference::new(1, 2), Some("a")),
+            (CellReference::new(4, 2), Some("b")),
+            (CellReference::new(5, 2), Some("c")),
+            (CellReference::new(1, 3), Some("d")),
+            (CellReference::new(2, 7), Some("e")),
+            (CellReference::new(3, 7), Some("h")),
+        ]
+    );
+}
+
+#[test]
+fn a_cell_is_given_as_the_typed_tree_holds_it() {
+    let mut held = number(Some("A1"), "7");
+    let mut formula = FormulaF::default();
+    formula.value = "1+1".into();
+    held.formula_f = Some(Box::new(formula));
+    let xlsx = workbook(
+        vec![(
+            "Sheet1",
+            Holds::Rows(vec![row(Some("1"), vec![held.clone()])]),
+        )],
+        Vec::new(),
+    );
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(book.cell(0, CellReference::new(1, 1)), Some(&held));
+}
+
+#[test]
+fn the_book_keeps_the_date_system_the_shared_strings_and_the_workbook() {
+    let xlsx = empty_sheets(&["Sheet1"]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(book.date_system(), DateSystem::V1900Transitional);
+    assert!(book.strings().is_empty());
+    assert!(ptr::eq(book.xlsx(), &raw const xlsx));
+}
