@@ -37,6 +37,7 @@
 mod tests;
 
 use alloc::collections::BTreeMap;
+use core::cell::RefCell;
 use core::mem;
 
 use officekit_markup::spreadsheet::Cell;
@@ -46,7 +47,7 @@ use super::book::{
 };
 use super::functions::{Argument, Context, FUNCTIONS, Function, Source, Work, find};
 use super::parse::{Expression, Infix, MAX_DEPTH, Postfix, Prefix, parse};
-use super::shared::{Held, wrapped};
+use super::shared::{Held, moved, wrapped};
 use super::value::{self, Array, ErrorValue, Operand, Value};
 use crate::xlsx::number_format::{DateSystem, cell_date, in_transitional_1900, serial_date_time};
 use crate::xlsx::reference::{Area, CellReference};
@@ -67,7 +68,25 @@ const MOST_ARRAY_VALUES: usize = 50_000_000;
 pub struct Calculation<'book> {
     book: &'book Book<'book>,
     given: Given,
-    /// The formula [`evaluate`] was given, which stands for its cell's own.
+    /// What the work kept, taken out while a call works and put back after it, so that a call
+    /// that only asks needs no `&mut`.
+    kept: RefCell<Kept>,
+    table: &'book [Function],
+}
+
+/// What a calculation keeps between calls.
+#[derive(Debug, Default)]
+struct Kept {
+    /// The formula [`evaluate`] or a rule's formula was given.
+    root: Option<Root>,
+    state: State,
+}
+
+/// A calculation while a call works: [`Calculation`] with what it kept in hand.
+#[derive(Debug)]
+struct Working<'book> {
+    book: &'book Book<'book>,
+    given: Given,
     root: Option<Root>,
     state: State,
     table: &'book [Function],
@@ -157,6 +176,9 @@ enum Look {
 #[derive(Debug)]
 struct Root {
     at: CellReference,
+    /// Whether it stands for its cell's own formula, which a formula that reads the cell then
+    /// reaches; a rule's formula only has the cell as its place.
+    replaces: bool,
     sheet: usize,
     tree: Expression,
 }
@@ -185,6 +207,8 @@ struct State {
     /// The formulas being worked out, each waiting for the one after it.
     frames: Vec<Frame>,
     left: Vec<Left>,
+    /// Whether a rule's formula that is left is not listed in `left`: it is no cell's formula.
+    quiet: bool,
     slots: BTreeMap<Key, Slot>,
     /// The visited formulas that are not settled yet, in the order of visit.
     stack: Vec<Key>,
@@ -292,6 +316,146 @@ impl<'book> Calculation<'book> {
     ///
     /// The [`Why`] of an array formula that is not worked out.
     pub(super) fn array_element(
+        &self,
+        sheet: usize,
+        formula: usize,
+        row: u32,
+        column: u32,
+    ) -> Result<Value, Why> {
+        self.working(|working| working.array_element(sheet, formula, row, column))
+    }
+
+    /// The value of `tree` as the cell `at` of the sheet at index `sheet` holds it, worked out
+    /// in place of the cell's own formula.
+    fn formula(&self, tree: Expression, sheet: usize, at: CellReference) -> Result<Value, Why> {
+        self.working(|working| working.formula(tree, sheet, at, true, false))
+    }
+
+    /// Whether the formula of a conditional format rule holds for the cell `cell` of the sheet at
+    /// index `sheet`, its range's top-left cell being `first`: each relative reference of the
+    /// formula is moved by the distance from `first`, and the formula is worked out with `cell` as
+    /// its place, so that `ROW()` is the cell's row.
+    ///
+    /// The formula holds when its value is a logical true or a number other than zero (section
+    /// 18.3.1.43: "The content of this element is a formula whose calculated value specifies the
+    /// criteria for the conditional formatting rule"). A logical false, zero and a blank do not
+    /// hold. The standard says nothing of text or an error value: officekit's reading is that the
+    /// rule does not hold for either.
+    ///
+    /// Unlike [`evaluate`], the formula does not stand for any cell's own: a formula that reads
+    /// `cell` reads the value the cell has. Each cell it reads is worked out once for the whole
+    /// calculation, and a formula that is not worked out is not listed by [`left`](Self::left).
+    ///
+    /// # Errors
+    ///
+    /// [`Why::UnreadFormula`] for a text the reader refuses, and the [`Why`] of a formula that is
+    /// not worked out.
+    pub fn holds(
+        &self,
+        formula: &str,
+        sheet: usize,
+        first: CellReference,
+        cell: CellReference,
+    ) -> Result<bool, Why> {
+        Ok(match self.worked(formula, sheet, first, cell)? {
+            Value::Boolean(logical) => logical,
+            Value::Number(number) => number != 0.0,
+            Value::Blank | Value::Error(_) | Value::Text(_) => false,
+        })
+    }
+
+    /// Every formula the calculation did not work out so far, in the order it found them.
+    #[must_use = "this only returns the value"]
+    pub fn left(&mut self) -> &[Left] {
+        &self.kept.get_mut().state.left
+    }
+
+    /// A calculation over `book`, the caller giving `given`, with every function of
+    /// [`FUNCTIONS`].
+    #[must_use = "this only builds the value"]
+    pub fn new(book: &'book Book<'_>, given: &Given) -> Self {
+        Self::with_table(book, given, FUNCTIONS)
+    }
+
+    /// The value of the cell `at` of the sheet at index `sheet`: its formula worked out, or the
+    /// value it stores when it holds no formula.
+    ///
+    /// A cell's stored value is read as section 18.17.6.6 writes it: a number's text as a double,
+    /// a shared or an inline string as text, a logical value, an error's text as its error value,
+    /// and no value as a blank. A date cell (section 18.17.6.7: "the value of the cell is
+    /// expressed as a string conforming to one of the ISO 8601 lexical formats specified in
+    /// §18.17.4") is its serial date-time in the workbook's 1900 or 1904 date system, by the
+    /// conversion officekit makes of a date cell when it saves a Transitional file
+    /// ([`serial_date_time`]). In a Transitional workbook of the 1900 system a date before
+    /// 1900-01-01 is `#NUM!`: ECMA-376 Part 4, section 15.3.4 makes a serial date-time below 1
+    /// invalid, and section 18.17.3 names `#NUM!` for "a value that is outside the domain over
+    /// which that function is defined", the nearest error the standard gives; the choice is
+    /// officekit's. A Strict workbook keeps Part 1's serials. A stored value its type cannot read
+    /// is a blank, as [`CellContent::Blank`] holds it.
+    ///
+    /// # Errors
+    ///
+    /// The [`Why`] of a formula that is not worked out.
+    pub fn value(&mut self, sheet: usize, at: CellReference) -> Result<Value, Why> {
+        self.working(|working| working.value(sheet, at))
+    }
+
+    /// A calculation over `book` with the functions of `table`, sorted by name.
+    fn with_table(book: &'book Book<'_>, given: &Given, table: &'book [Function]) -> Self {
+        Self {
+            book,
+            given: *given,
+            kept: RefCell::new(Kept::default()),
+            table,
+        }
+    }
+
+    /// The value of the formula of a rule written for `first`, moved to `cell` and worked out
+    /// there, as [`holds`](Self::holds) reads it.
+    pub(crate) fn worked(
+        &self,
+        formula: &str,
+        sheet: usize,
+        first: CellReference,
+        cell: CellReference,
+    ) -> Result<Value, Why> {
+        let written = parse(formula).map_err(|_error| Why::UnreadFormula)?;
+        let tree = if first == cell {
+            written
+        } else {
+            moved(
+                &written,
+                i64::from(cell.column) - i64::from(first.column),
+                i64::from(cell.row) - i64::from(first.row),
+            )
+        };
+        self.working(|working| working.formula(tree, sheet, cell, false, true))
+    }
+
+    /// Run `work` over what the calculation kept, and keep what it leaves.
+    fn working<T>(&self, work: impl FnOnce(&mut Working<'book>) -> T) -> T {
+        let kept = self.kept.take();
+        let mut working = Working {
+            book: self.book,
+            given: self.given,
+            root: kept.root,
+            state: kept.state,
+            table: self.table,
+        };
+        let found = work(&mut working);
+        self.kept.replace(Kept {
+            root: working.root,
+            state: working.state,
+        });
+        found
+    }
+}
+
+impl Working<'_> {
+    /// The element of the array formula at index `formula` of the sheet at index `sheet`'s
+    /// [`Book::arrays`] that the cell `row` rows and `column` columns from its range's first cell
+    /// takes.
+    fn array_element(
         &mut self,
         sheet: usize,
         formula: usize,
@@ -309,9 +473,22 @@ impl<'book> Calculation<'book> {
     }
 
     /// The value of `tree` as the cell `at` of the sheet at index `sheet` holds it, worked out
-    /// in place of the cell's own formula.
-    fn formula(&mut self, tree: Expression, sheet: usize, at: CellReference) -> Result<Value, Why> {
-        self.root = Some(Root { at, sheet, tree });
+    /// in place of the cell's own formula when `replaces`.
+    fn formula(
+        &mut self,
+        tree: Expression,
+        sheet: usize,
+        at: CellReference,
+        replaces: bool,
+        quiet: bool,
+    ) -> Result<Value, Why> {
+        self.root = Some(Root {
+            at,
+            replaces,
+            sheet,
+            tree,
+        });
+        self.state.quiet = quiet;
         self.state.slots.remove(&Key::Given);
         self.work(Key::Given);
         match self.state.slots.get(&Key::Given) {
@@ -319,19 +496,6 @@ impl<'book> Calculation<'book> {
             Some(Slot::Left(why)) => Err(why.clone()),
             Some(Slot::Array(_) | Slot::Visiting(_)) | None => Err(Why::UnreadFormula),
         }
-    }
-
-    /// Every formula the calculation did not work out so far, in the order it found them.
-    #[must_use = "this only returns the value"]
-    pub fn left(&self) -> &[Left] {
-        &self.state.left
-    }
-
-    /// A calculation over `book`, the caller giving `given`, with every function of
-    /// [`FUNCTIONS`].
-    #[must_use = "this only builds the value"]
-    pub fn new(book: &'book Book<'_>, given: &Given) -> Self {
-        Self::with_table(book, given, FUNCTIONS)
     }
 
     /// Settle `key` after a walk: wait for the cells it read, walk it again to find what a
@@ -390,26 +554,8 @@ impl<'book> Calculation<'book> {
         self.state.resolve(key, slot, place);
     }
 
-    /// The value of the cell `at` of the sheet at index `sheet`: its formula worked out, or the
-    /// value it stores when it holds no formula.
-    ///
-    /// A cell's stored value is read as section 18.17.6.6 writes it: a number's text as a double,
-    /// a shared or an inline string as text, a logical value, an error's text as its error value,
-    /// and no value as a blank. A date cell (section 18.17.6.7: "the value of the cell is
-    /// expressed as a string conforming to one of the ISO 8601 lexical formats specified in
-    /// §18.17.4") is its serial date-time in the workbook's 1900 or 1904 date system, by the
-    /// conversion officekit makes of a date cell when it saves a Transitional file
-    /// ([`serial_date_time`]). In a Transitional workbook of the 1900 system a date before
-    /// 1900-01-01 is `#NUM!`: ECMA-376 Part 4, section 15.3.4 makes a serial date-time below 1
-    /// invalid, and section 18.17.3 names `#NUM!` for "a value that is outside the domain over
-    /// which that function is defined", the nearest error the standard gives; the choice is
-    /// officekit's. A Strict workbook keeps Part 1's serials. A stored value its type cannot read
-    /// is a blank, as [`CellContent::Blank`] holds it.
-    ///
-    /// # Errors
-    ///
-    /// The [`Why`] of a formula that is not worked out.
-    pub fn value(&mut self, sheet: usize, at: CellReference) -> Result<Value, Why> {
+    /// The value of the cell `at` of the sheet at index `sheet`.
+    fn value(&mut self, sheet: usize, at: CellReference) -> Result<Value, Why> {
         let Some(place) = key_of(self.book, self.root.as_ref(), &mut self.state, sheet, at) else {
             return Ok(stored_at(self.book, sheet, at));
         };
@@ -511,17 +657,6 @@ impl<'book> Calculation<'book> {
         Walked {
             result,
             wait: walk.wait,
-        }
-    }
-
-    /// A calculation over `book` with the functions of `table`, sorted by name.
-    fn with_table(book: &'book Book<'_>, given: &Given, table: &'book [Function]) -> Self {
-        Self {
-            book,
-            given: *given,
-            root: None,
-            state: State::default(),
-            table,
         }
     }
 
@@ -710,7 +845,9 @@ impl State {
 
     /// Settle `key` as `slot`, recording it at `place` when it is left.
     fn resolve(&mut self, key: Key, slot: Slot, place: (usize, CellReference)) {
-        if let Slot::Left(why) = &slot {
+        if let Slot::Left(why) = &slot
+            && !(self.quiet && key == Key::Given)
+        {
             self.left.push(Left {
                 cell: place.1,
                 sheet: place.0,
@@ -1016,7 +1153,7 @@ impl Walk<'_> {
         let sheets = references
             .areas
             .iter()
-            .find(|reference| holds(reference.area, at))
+            .find(|reference| covers(reference.area, at))
             .map_or(Sheets::Own, |reference| reference.sheets);
         self.sheet_of(sheets)?
             .map_or(Ok(Value::Error(ErrorValue::Value)), |sheet| {
@@ -1176,6 +1313,26 @@ pub fn evaluate(
     evaluate_with(FUNCTIONS, formula, sheet, at, book, given)
 }
 
+/// Whether a conditional format rule's formula holds for `cell` of the sheet at index `sheet`.
+///
+/// `first` is the top-left cell of the rule's range, for which the file writes the formula. The
+/// answer is `None` when the formula is not worked out.
+///
+/// This is [`Calculation::holds`] over a calculation of its own, an error turned into `None`.
+#[must_use = "this only returns the value"]
+pub fn holds(
+    formula: &str,
+    sheet: usize,
+    first: CellReference,
+    cell: CellReference,
+    book: &Book<'_>,
+    given: &Given,
+) -> Option<bool> {
+    Calculation::new(book, given)
+        .holds(formula, sheet, first, cell)
+        .ok()
+}
+
 /// [`evaluate`] with the functions of `table`, sorted by name.
 fn evaluate_with(
     table: &[Function],
@@ -1254,7 +1411,7 @@ fn formula_of<'work>(
 }
 
 /// Whether `area` holds `at`.
-const fn holds(area: Area, at: CellReference) -> bool {
+const fn covers(area: Area, at: CellReference) -> bool {
     area.first_column <= at.column
         && at.column <= area.last_column
         && area.first_row <= at.row
@@ -1271,7 +1428,7 @@ fn key_of(
     sheet: usize,
     at: CellReference,
 ) -> Option<Place> {
-    if root.is_some_and(|given| given.sheet == sheet && given.at == at) {
+    if root.is_some_and(|given| given.replaces && given.sheet == sheet && given.at == at) {
         return Some(Place {
             column: 0,
             key: Key::Given,

@@ -42,8 +42,8 @@
 //! gives an error (section 18.17.2.2).
 //!
 //! A rule whose answer needs a formula worked out, an `expression`, an operand or a threshold that
-//! is no constant, gives [`Holds::NeedsFormula`]. officekit's formula module is not called here:
-//! a caller asks it and passes nothing back in.
+//! is no constant, gives [`Holds::NeedsFormula`], unless [`Conditional::with_formulas`] gives the
+//! module a calculation over the workbook to work the formula out with.
 //!
 //! ```
 //! use officekit::xlsx::conditional::{Conditional, Holds, Outcome, WHOLE};
@@ -122,6 +122,7 @@ mod exact;
 #[cfg(test)]
 mod tests;
 
+use alloc::borrow::Cow;
 use alloc::collections::BTreeMap;
 use core::cmp::Ordering;
 use core::ptr;
@@ -146,6 +147,7 @@ use officekit_xml::values::DateTime;
 use officekit_xml::values::parse::{boolean, date_time as iso_date_time};
 
 use self::exact::{Exact, share};
+use crate::xlsx::formula::{Calculation, Value as Calculated, Why};
 use crate::xlsx::number_format::{DAY, DateSystem, date_time, days_from_civil};
 use crate::xlsx::reference::{Area, CellReference, LAST_ROW, area, cell as cell_reference};
 use crate::xlsx::value::{CellContent, SharedStrings, content};
@@ -249,7 +251,7 @@ pub struct Conditional<'sheet> {
     newer: Vec<Newer<'sheet>>,
     /// What each `conditionalFormatting` reads of its range: the standard's in document order,
     /// then the extension list's.
-    ranges: Vec<Range>,
+    ranges: Vec<Range<'sheet>>,
     /// The value of each stored cell inside a range, by its row and its column.
     values: BTreeMap<(u32, u32), Value<'sheet>>,
 }
@@ -277,7 +279,7 @@ impl<'sheet> Conditional<'sheet> {
         rule: Rule<'_>,
         cell: CellReference,
         kind: ConditionalFormatTypeMember,
-    ) -> Option<(Source<'_>, &Range, &Exact)> {
+    ) -> Option<(Source<'_>, &Range<'_>, &Exact)> {
         let (entry, source) = self.entries.iter().find_map(|entry| {
             let source = self.source(entry.rule)?;
             source.rule().is(rule).then_some((entry, source))
@@ -319,7 +321,7 @@ impl<'sheet> Conditional<'sheet> {
         system: DateSystem,
     ) -> Self {
         let extended = newer_formattings(worksheet);
-        let mut ranges: Vec<Range> = worksheet
+        let mut ranges: Vec<Range<'sheet>> = worksheet
             .conditional_formatting
             .iter()
             .map(|formatting| Range::new(formatting.sqref.as_ref().map(|sqref| &*sqref.0)))
@@ -360,10 +362,10 @@ impl<'sheet> Conditional<'sheet> {
                 continue;
             };
             let attributes = Attributes::of(source.rule());
-            let holds = if entry.priority.is_some() {
-                holds(range, source, &attributes, value, today)
+            let (holds, why) = if entry.priority.is_some() {
+                holds(range, source, &attributes, value, cell, today)
             } else {
-                Holds::No
+                (Holds::No, None)
             };
             let (differential, format) = match source {
                 Source::Newer(newer) => (None, newer.format.as_ref()),
@@ -380,6 +382,7 @@ impl<'sheet> Conditional<'sheet> {
                 format,
                 holds,
                 rule: source.rule(),
+                why,
             });
             if holds == Holds::Yes && flag(attributes.stop_if_true, false) == Ok(true) {
                 break;
@@ -409,6 +412,25 @@ impl<'sheet> Conditional<'sheet> {
             Held::Newer(at) => self.newer.get(at).map(Source::Newer),
             Held::Plain(rule) => Some(Source::Plain(rule)),
         }
+    }
+
+    /// These conditional formats answering through `calculation`, a calculation over the workbook,
+    /// for the sheet at index `sheet`: the formulas of an `expression` rule, of a `cellIs` operand
+    /// and of a threshold of the type `formula` are worked out by it, so that
+    /// [`Holds::NeedsFormula`] is left for a formula it does not work out, with the reason in
+    /// [`Outcome::why`]. A rule's formula is written for the top-left cell of the first area its
+    /// range names, and each other cell reads it moved by its distance from that cell; officekit's
+    /// reading for a range of several areas, which the standard does not state. A threshold's
+    /// formula is worked out for that cell alone.
+    ///
+    /// The same calculation can serve every sheet's rules: a cell more than one formula reads is
+    /// worked out once.
+    #[must_use = "this only builds the value"]
+    pub fn with_formulas(mut self, calculation: &'sheet Calculation<'sheet>, sheet: usize) -> Self {
+        for range in &mut self.ranges {
+            range.worked = Some(Worked { calculation, sheet });
+        }
+        self
     }
 }
 
@@ -478,7 +500,7 @@ impl PartialEq<IconSetTypeMember> for IconSetName {
 }
 
 /// A rule that covers a cell, and whether it holds for it.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct Outcome<'rule> {
     /// The rule's `dxfId`, "an index to a dxf element in the Styles Part"; `None` when it states
@@ -493,6 +515,9 @@ pub struct Outcome<'rule> {
     pub holds: Holds,
     /// The rule.
     pub rule: Rule<'rule>,
+    /// Why the formula the rule needs was not worked out, for [`Holds::NeedsFormula`] after
+    /// [`Conditional::with_formulas`]; `None` otherwise, and when no calculation was given.
+    pub why: Option<Why>,
 }
 
 /// A conditional format rule of either list.
@@ -656,7 +681,7 @@ struct Colors {
 enum Constant<'rule> {
     Boolean(bool),
     /// A number, and its text as the formula writes it.
-    Number(Exact, &'rule str),
+    Number(Exact, Cow<'rule, str>),
     Text(String),
 }
 
@@ -666,7 +691,7 @@ impl Constant<'_> {
         match self {
             Self::Boolean(true) => "TRUE".to_owned(),
             Self::Boolean(false) => "FALSE".to_owned(),
-            Self::Number(_, written) => (*written).to_owned(),
+            Self::Number(_, written) => written.clone().into_owned(),
             Self::Text(text) => text.clone(),
         }
     }
@@ -736,10 +761,10 @@ enum Key {
 }
 
 /// Why a rule gives no answer.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 enum Miss {
-    /// It needs a formula worked out.
-    Formula,
+    /// It needs a formula worked out: none was asked, or this is why it was not worked out.
+    Formula(Option<Why>),
     /// It cannot be read.
     No,
     /// It needs today's date.
@@ -797,19 +822,23 @@ impl<'sheet> Newer<'sheet> {
 
 /// What the rules of a `conditionalFormatting` read of its range.
 #[derive(Clone, Debug, Default)]
-struct Range {
+struct Range<'sheet> {
     areas: Vec<Area>,
     /// How many cells hold each value.
     counts: BTreeMap<Key, usize>,
+    /// The top-left cell of the first area written, for which a rule's formulas are written.
+    first: Option<CellReference>,
     /// The numbers, ascending once every cell is taken.
     numbers: Vec<Exact>,
     /// The sum of the squares of the numbers.
     squares: Exact,
     /// The sum of the numbers.
     sum: Exact,
+    /// The calculation that works its rules' formulas out, when the caller gave one.
+    worked: Option<Worked<'sheet>>,
 }
 
-impl Range {
+impl Range<'_> {
     /// How many cells of the range hold `value`; 0 for a blank and an error.
     fn count(&self, value: &Value<'_>) -> usize {
         value
@@ -829,13 +858,17 @@ impl Range {
     /// The range the references `sqref` names, each of its references an area; a reference that
     /// is none is passed over.
     fn new(sqref: Option<&str>) -> Self {
+        let areas: Vec<Area> = sqref.map_or_default(|sequence| {
+            sequence
+                .split([' ', '\t', '\n', '\r'])
+                .filter_map(area)
+                .collect()
+        });
         Self {
-            areas: sqref.map_or_default(|sequence| {
-                sequence
-                    .split([' ', '\t', '\n', '\r'])
-                    .filter_map(area)
-                    .collect()
-            }),
+            first: areas
+                .first()
+                .map(|first| CellReference::new(first.first_column, first.first_row)),
+            areas,
             ..Self::default()
         }
     }
@@ -952,6 +985,13 @@ impl<'sheet> Value<'sheet> {
     }
 }
 
+/// The calculation that works a sheet's rules' formulas out, and the sheet.
+#[derive(Clone, Copy, Debug)]
+struct Worked<'sheet> {
+    calculation: &'sheet Calculation<'sheet>,
+    sheet: usize,
+}
+
 /// Whether `aboveAverage` holds for `value` (section 18.3.1.10): above the average of the range's
 /// numbers, or below it when `aboveAverage` is 0, the average itself included when
 /// `equalAverage` is 1. "If a value is present for stdDev and the rule type = aboveAverage, then
@@ -959,7 +999,11 @@ impl<'sheet> Value<'sheet> {
 /// many standard deviations above or below the average, the standard deviation of the
 /// population, STDEVP (section 18.17.7.301), as the rule reads every value of its range; that
 /// is officekit's reading, which the standard does not state.
-fn above_average(rule: &Attributes<'_>, range: &Range, value: &Value<'_>) -> Result<bool, Miss> {
+fn above_average(
+    rule: &Attributes<'_>,
+    range: &Range<'_>,
+    value: &Value<'_>,
+) -> Result<bool, Miss> {
     let above = flag(rule.above_average, true)?;
     let equal = flag(rule.equal_average, false)?;
     let deviations = rule
@@ -1007,16 +1051,33 @@ fn against_root(left: &Exact, factor: i64, square: &Exact) -> Ordering {
 }
 
 /// Where `number` puts the data bar `source`.
-fn bar<'rule>(source: Source<'rule>, range: &Range, number: &Exact) -> Result<Bar<'rule>, Miss> {
+fn bar<'rule>(
+    source: Source<'rule>,
+    range: &Range<'_>,
+    number: &Exact,
+) -> Result<Bar<'rule>, Miss> {
     match source {
         Source::Newer(newer) => newer_bar(newer, range, number),
         Source::Plain(rule) => plain_bar(rule, range, number),
     }
 }
 
+/// The value a number the calculation gave stands for.
+fn calculated_number(number: f64) -> Result<(Exact, String), Miss> {
+    let text = number.to_string();
+    Exact::parse(&text)
+        .map(|exact| (exact, text))
+        .ok_or(Miss::No)
+}
+
 /// Whether `cellIs` holds for `value` (sections 18.3.1.10 and 18.18.15), its operands each a
 /// constant.
-fn cell_is(rule: &Attributes<'_>, value: &Value<'_>) -> Result<bool, Miss> {
+fn cell_is(
+    rule: &Attributes<'_>,
+    range: &Range<'_>,
+    value: &Value<'_>,
+    cell: CellReference,
+) -> Result<bool, Miss> {
     let operator = rule
         .operator
         .and_then(|stated| stated.value().ok())
@@ -1041,7 +1102,7 @@ fn cell_is(rule: &Attributes<'_>, value: &Value<'_>) -> Result<bool, Miss> {
         .collect::<Result<_, _>>()?;
     let operands: Vec<Constant<'_>> = formulas
         .into_iter()
-        .map(|formula| constant(formula).ok_or(Miss::Formula))
+        .map(|formula| operand(formula, range, cell))
         .collect::<Result<_, _>>()?;
     let [first, rest @ ..] = operands.as_slice() else {
         return Err(Miss::No);
@@ -1085,7 +1146,7 @@ fn cell_values<'sheet>(
     worksheet: &'sheet Worksheet,
     strings: &'sheet SharedStrings,
     system: DateSystem,
-    ranges: &mut [Range],
+    ranges: &mut [Range<'sheet>],
 ) -> BTreeMap<(u32, u32), Value<'sheet>> {
     let mut values = BTreeMap::new();
     let mut row_number = 0_u32;
@@ -1165,7 +1226,7 @@ fn constant(formula: &str) -> Option<Constant<'_>> {
     if text.eq_ignore_ascii_case("FALSE") {
         return Some(Constant::Boolean(false));
     }
-    Exact::parse(text).map(|number| Constant::Number(number, text))
+    Exact::parse(text).map(|number| Constant::Number(number, Cow::Borrowed(text)))
 }
 
 /// The icon a custom set's `x14:cfIcon` `chosen` names ([MS-XLSX] section 2.6.36): its `iconSet`
@@ -1205,8 +1266,19 @@ fn displayed(source: Source<'_>) -> Result<bool, Miss> {
         Some(Constant::Number(number, _)) => Ok(!number.is_zero()),
         Some(Constant::Boolean(shown)) => Ok(shown),
         Some(Constant::Text(_)) => Err(Miss::No),
-        None => Err(Miss::Formula),
+        None => Err(Miss::Formula(None)),
     }
+}
+
+/// A cell's rule `expression`: whether its formula holds for `cell`.
+fn expression(rule: &Attributes<'_>, range: &Range<'_>, cell: CellReference) -> Result<bool, Miss> {
+    let worked = range.worked.ok_or(Miss::Formula(None))?;
+    let first = range.first.ok_or(Miss::No)?;
+    let formula = rule.formulas.get(0).ok_or(Miss::No)?;
+    worked
+        .calculation
+        .holds(formula, worked.sheet, first, cell)
+        .map_err(|why| Miss::Formula(Some(why)))
 }
 
 /// The elements of the newer namespace named `local` that `extensions` hold, each an `ext` whose
@@ -1234,6 +1306,27 @@ fn flag(stated: Option<&str>, default: bool) -> Result<bool, Miss> {
     stated.map_or(Ok(default), |text| boolean(text).ok_or(Miss::No))
 }
 
+/// The number a threshold of the type `formula` stands for: a constant, or the formula worked out
+/// for the range's first cell.
+fn formula_threshold(formula: Option<&str>, range: &Range<'_>) -> Result<Exact, Miss> {
+    let text = formula.ok_or(Miss::No)?;
+    if let Some(Constant::Number(number, _)) = constant(text) {
+        return Ok(number);
+    }
+    let worked = range.worked.ok_or(Miss::Formula(None))?;
+    let first = range.first.ok_or(Miss::No)?;
+    match worked
+        .calculation
+        .worked(text, worked.sheet, first, first)
+        .map_err(|why| Miss::Formula(Some(why)))?
+    {
+        Calculated::Number(number) => calculated_number(number).map(|(exact, _)| exact),
+        Calculated::Blank | Calculated::Boolean(_) | Calculated::Error(_) | Calculated::Text(_) => {
+            Err(Miss::No)
+        }
+    }
+}
+
 /// Whether `pattern` is found in `text` as SEARCH finds it (section 18.17.7.285): without regard
 /// to case, `?` any one character, `*` any run of characters, and a `~` before a `?` or a `*`
 /// that character itself; an empty pattern is found in every text.
@@ -1259,14 +1352,15 @@ fn found(pattern: &str, text: &str) -> bool {
 
 /// Whether the rule `source`, read as `rule`, holds for a cell of `range` that holds `value`.
 fn holds(
-    range: &Range,
+    range: &Range<'_>,
     source: Source<'_>,
     rule: &Attributes<'_>,
     value: &Value<'_>,
+    cell: CellReference,
     today: Option<Serial>,
-) -> Holds {
+) -> (Holds, Option<Why>) {
     let Some(kind) = rule.kind() else {
-        return Holds::No;
+        return (Holds::No, None);
     };
     let answer = match kind {
         ConditionalFormatTypeMember::AboveAverage => above_average(rule, range, value),
@@ -1274,7 +1368,7 @@ fn holds(
         | ConditionalFormatTypeMember::ContainsText
         | ConditionalFormatTypeMember::EndsWith
         | ConditionalFormatTypeMember::NotContainsText => text_rule(rule, kind, value),
-        ConditionalFormatTypeMember::CellIs => cell_is(rule, value),
+        ConditionalFormatTypeMember::CellIs => cell_is(rule, range, value, cell),
         ConditionalFormatTypeMember::ColorScale => value.number().map_or(Ok(false), |number| {
             scale(source, range, number).map(|_| true)
         }),
@@ -1284,7 +1378,7 @@ fn holds(
             .number()
             .map_or(Ok(false), |number| bar(source, range, number).map(|_| true)),
         ConditionalFormatTypeMember::DuplicateValues => Ok(range.count(value) > 1),
-        ConditionalFormatTypeMember::Expression => Err(Miss::Formula),
+        ConditionalFormatTypeMember::Expression => expression(rule, range, cell),
         ConditionalFormatTypeMember::IconSet => value.number().map_or(Ok(false), |number| {
             icon(source, range, number).map(|_| true)
         }),
@@ -1296,15 +1390,15 @@ fn holds(
         _ => Err(Miss::No),
     };
     match answer {
-        Ok(true) => Holds::Yes,
-        Ok(false) | Err(Miss::No) => Holds::No,
-        Err(Miss::Formula) => Holds::NeedsFormula,
-        Err(Miss::Today) => Holds::NeedsToday,
+        Ok(true) => (Holds::Yes, None),
+        Ok(false) | Err(Miss::No) => (Holds::No, None),
+        Err(Miss::Formula(why)) => (Holds::NeedsFormula, why),
+        Err(Miss::Today) => (Holds::NeedsToday, None),
     }
 }
 
 /// The icon `number` takes in the icon set `source`.
-fn icon(source: Source<'_>, range: &Range, number: &Exact) -> Result<Icon, Miss> {
+fn icon(source: Source<'_>, range: &Range<'_>, number: &Exact) -> Result<Icon, Miss> {
     match source {
         Source::Newer(newer) => newer_icon(newer, range, number),
         Source::Plain(rule) => plain_icon(rule, range, number),
@@ -1396,7 +1490,7 @@ fn matches(tokens: &[Token], text: &[char]) -> bool {
 /// `negativeBarBorderColorSameAsPositive` true and `axisPosition` `automatic`.
 fn newer_bar<'rule>(
     newer: &'rule Newer<'rule>,
-    range: &Range,
+    range: &Range<'_>,
     number: &Exact,
 ) -> Result<Bar<'rule>, Miss> {
     if !displayed(Source::Newer(newer))? {
@@ -1474,7 +1568,7 @@ fn newer_formattings(worksheet: &Worksheet) -> Vec<x14::ConditionalFormatting> {
 /// be greater than or equal to three cfvo elements and MUST be less than or equal to five", as
 /// many as the set has icons, or, for a custom set, as many as its `x14:cfIcon`s, "If this value
 /// is "true", there MUST be the same number of cfIcon elements as cfvo elements".
-fn newer_icon(newer: &Newer<'_>, range: &Range, number: &Exact) -> Result<Icon, Miss> {
+fn newer_icon(newer: &Newer<'_>, range: &Range<'_>, number: &Exact) -> Result<Icon, Miss> {
     if !displayed(Source::Newer(newer))? {
         return Err(Miss::No);
     }
@@ -1533,7 +1627,7 @@ fn newer_icon(newer: &Newer<'_>, range: &Range, number: &Exact) -> Result<Icon, 
 /// alone ..., the formula is ignored and X is 0". `autoMin` is "The smaller of zero or the
 /// minimum value from the range of cells that the conditional formatting rule applies to", and
 /// `autoMax` "The larger of zero or the maximum value from the range of cells".
-fn newer_threshold(range: &Range, object: &Cfvo) -> Result<Exact, Miss> {
+fn newer_threshold(range: &Range<'_>, object: &Cfvo) -> Result<Exact, Miss> {
     let kind = object
         .r#type
         .as_ref()
@@ -1545,18 +1639,50 @@ fn newer_threshold(range: &Range, object: &Cfvo) -> Result<Exact, Miss> {
         None => Ok(Exact::integer(0)),
         Some(Some(Constant::Number(number, _))) => Ok(number),
         Some(Some(Constant::Boolean(_) | Constant::Text(_))) => Err(Miss::No),
-        Some(None) => Err(Miss::Formula),
+        Some(None) => Err(Miss::Formula(None)),
     };
     match kind {
         CfvoTypeMember::AutoMax => Ok(highest.clone().max(Exact::integer(0))),
         CfvoTypeMember::AutoMin => Ok(lowest.clone().min(Exact::integer(0))),
-        CfvoTypeMember::Formula => stated().map(|_ignored| Exact::integer(0)),
+        CfvoTypeMember::Formula => match object.f.as_deref() {
+            Some(formula) if constant(&formula.value).is_none() => {
+                formula_threshold(Some(&formula.value), range)
+            }
+            _ => stated().map(|_ignored| Exact::integer(0)),
+        },
         CfvoTypeMember::Max => Ok(highest.clone()),
         CfvoTypeMember::Min => Ok(lowest.clone()),
         CfvoTypeMember::Num => stated(),
         CfvoTypeMember::Percent => Ok(part_way(lowest, highest, &stated()?)),
         CfvoTypeMember::Percentile => percentile(&range.numbers, &stated()?),
         _ => Err(Miss::No),
+    }
+}
+
+/// The operand of a `cellIs` rule that `formula` writes: a constant, or the formula worked out
+/// for `cell`.
+fn operand<'rule>(
+    formula: &'rule str,
+    range: &Range<'_>,
+    cell: CellReference,
+) -> Result<Constant<'rule>, Miss> {
+    if let Some(found) = constant(formula) {
+        return Ok(found);
+    }
+    let worked = range.worked.ok_or(Miss::Formula(None))?;
+    let first = range.first.ok_or(Miss::No)?;
+    match worked
+        .calculation
+        .worked(formula, worked.sheet, first, cell)
+        .map_err(|why| Miss::Formula(Some(why)))?
+    {
+        Calculated::Blank => Ok(Constant::Number(Exact::integer(0), Cow::Borrowed("0"))),
+        Calculated::Boolean(logical) => Ok(Constant::Boolean(logical)),
+        Calculated::Number(number) => {
+            calculated_number(number).map(|(exact, text)| Constant::Number(exact, Cow::Owned(text)))
+        }
+        Calculated::Text(text) => Ok(Constant::Text(text)),
+        Calculated::Error(_) => Err(Miss::No),
     }
 }
 
@@ -1611,7 +1737,7 @@ fn percentile(numbers: &[Exact], percent: &Exact) -> Result<Exact, Miss> {
 /// Where `number` puts the data bar `rule` (section 18.3.1.28).
 fn plain_bar<'rule>(
     rule: &'rule ConditionalFormattingRule,
-    range: &Range,
+    range: &Range<'_>,
     number: &Exact,
 ) -> Result<Bar<'rule>, Miss> {
     let data_bar = rule.data_bar.as_deref().ok_or(Miss::No)?;
@@ -1648,7 +1774,7 @@ fn plain_bar<'rule>(
 /// The icon `number` takes in the icon set `rule` (section 18.3.1.49).
 fn plain_icon(
     rule: &ConditionalFormattingRule,
-    range: &Range,
+    range: &Range<'_>,
     number: &Exact,
 ) -> Result<Icon, Miss> {
     let set_node = rule.icon_set.as_deref().ok_or(Miss::No)?;
@@ -1709,7 +1835,7 @@ fn same_guid(one: &str, other: &str) -> bool {
 /// [MS-XLSX] section 2.6.29).
 fn scale<'rule>(
     source: Source<'rule>,
-    range: &Range,
+    range: &Range<'_>,
     number: &Exact,
 ) -> Result<Scaled<'rule>, Miss> {
     match source {
@@ -1742,11 +1868,11 @@ fn scale<'rule>(
 /// Where `number` is between `colors`, two or three, each at the threshold of `objects` that
 /// `place` places in `range`.
 fn scaled<'rule, T>(
-    range: &Range,
+    range: &Range<'_>,
     objects: &[T],
     colors: &'rule [DataBarColor],
     number: &Exact,
-    place: fn(&Range, &T) -> Result<Exact, Miss>,
+    place: fn(&Range<'_>, &T) -> Result<Exact, Miss>,
 ) -> Result<Scaled<'rule>, Miss> {
     if !(2..=3).contains(&objects.len()) || colors.len() != objects.len() {
         return Err(Miss::No);
@@ -1842,7 +1968,7 @@ fn stretch(number: &Exact, low: &Exact, high: &Exact, shortest: u32, longest: u3
 }
 
 /// The value a threshold `object` stands for in `range` (sections 18.3.1.11 and 18.18.13).
-fn threshold(range: &Range, object: &ConditionalFormatValueObject) -> Result<Exact, Miss> {
+fn threshold(range: &Range<'_>, object: &ConditionalFormatValueObject) -> Result<Exact, Miss> {
     let kind = object
         .r#type
         .as_ref()
@@ -1853,10 +1979,12 @@ fn threshold(range: &Range, object: &ConditionalFormatValueObject) -> Result<Exa
     let stated = || match constant(object.val.as_deref().ok_or(Miss::No)?) {
         Some(Constant::Number(number, _)) => Ok(number),
         Some(Constant::Boolean(_) | Constant::Text(_)) => Err(Miss::No),
-        None => Err(Miss::Formula),
+        None => Err(Miss::Formula(None)),
     };
     match kind {
-        ConditionalFormatValueObjectTypeMember::Formula => Err(Miss::Formula),
+        ConditionalFormatValueObjectTypeMember::Formula => {
+            formula_threshold(object.val.as_deref(), range)
+        }
         ConditionalFormatValueObjectTypeMember::Max => Ok(highest.clone()),
         ConditionalFormatValueObjectTypeMember::Min => Ok(lowest.clone()),
         ConditionalFormatValueObjectTypeMember::Num => stated(),
@@ -1946,7 +2074,7 @@ fn time_period(
 /// Whether `top10` holds for `value` (section 18.3.1.10): among the `rank` greatest numbers of the
 /// range, or the least when `bottom` is 1, or `rank` percent of them when `percent` is 1, the
 /// count rounded down; a number equal to the last counted is among them.
-fn top10(rule: &Attributes<'_>, range: &Range, value: &Value<'_>) -> Result<bool, Miss> {
+fn top10(rule: &Attributes<'_>, range: &Range<'_>, value: &Value<'_>) -> Result<bool, Miss> {
     let rank: u32 = rule
         .rank
         .and_then(|text| text.trim().parse().ok())

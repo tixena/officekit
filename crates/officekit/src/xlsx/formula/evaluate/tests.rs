@@ -2,11 +2,12 @@ use alloc::collections::BTreeMap;
 use core::fmt::Write as _;
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-use super::{Calculation, Given, Left, Why, evaluate, evaluate_with};
+use super::{Calculation, Given, Left, Why, evaluate, evaluate_with, holds};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
 use crate::parts::{shared_string_table, table_definition, worksheet};
 use crate::xlsx::Xlsx;
+use crate::xlsx::formula::fixture::text;
 use crate::xlsx::formula::{
     Argument, Book, Context, ErrorValue, FUNCTIONS, Function, Operand, Source, Value,
 };
@@ -22,6 +23,9 @@ use officekit_xml::write::WriteOptions;
 
 /// How many times `COUNTED` ran.
 static COUNTED_RUNS: AtomicUsize = AtomicUsize::new(0);
+
+/// How many times `TALLIED` ran.
+static TALLIED_RUNS: AtomicUsize = AtomicUsize::new(0);
 
 /// The forty function names of the formulas' first groups.
 const FORTY: [&str; 40] = [
@@ -97,6 +101,12 @@ static TABLE: &[Function] = &[
         arguments: 1..=1,
         name: "SPAN",
         run: span,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "TALLIED",
+        run: tallied,
         volatile: false,
     },
     Function {
@@ -331,6 +341,15 @@ fn place(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operan
 /// The argument as it is worked out, a reference kept.
 fn span(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
     context.operand(&arguments[0])
+}
+
+/// Its argument, counting its runs in [`TALLIED_RUNS`].
+fn tallied(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
+    TALLIED_RUNS.fetch_add(1, Ordering::SeqCst);
+    let [argument] = arguments else {
+        return Ok(Operand::Value(Value::Error(ErrorValue::Value)));
+    };
+    context.operand(argument)
 }
 
 /// The sum of every number of every argument; the first error is the result.
@@ -1507,4 +1526,154 @@ fn an_array_formula_over_a_three_by_three_reference_is_unchanged() {
 fn on_sheet_two(xlsx: &Xlsx, formula: &str, place: &str) -> Result<Value, Why> {
     let book = Book::of(xlsx).map_err(|_error| Why::UnreadFormula)?;
     evaluate_with(TABLE, formula, 1, at(place), &book, &Given::new())
+}
+
+/// Whether the rule formula `text`, written for A1, holds for `place`, over `book`.
+fn holds_at(text: &str, place: &str, book: &Book<'_>) -> Option<bool> {
+    holds(text, 0, at("A1"), at(place), book, &Given::new())
+}
+
+#[test]
+fn a_rule_that_shades_every_second_row_holds_for_the_rows_that_divide_by_two() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(holds_at("MOD(ROW(),2)=0", "C4", &book), Some(true));
+    assert_eq!(holds_at("MOD(ROW(),2)=0", "C5", &book), Some(false));
+    assert_eq!(holds_at("MOD(ROW(),2)=0", "A1", &book), Some(false));
+    assert_eq!(holds_at("MOD(ROW(),2)=0", "D10", &book), Some(true));
+}
+
+#[test]
+fn a_rule_that_reads_one_column_with_an_absolute_column_holds_across_the_row() {
+    let xlsx = one_sheet(vec![
+        text("D1", "Late"),
+        text("D2", "On time"),
+        text("D3", "late"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let rule = "$D1=\"Late\"";
+    for place in ["A1", "B1", "C1", "D1"] {
+        assert_eq!(holds_at(rule, place, &book), Some(true), "{place}");
+    }
+    for place in ["A2", "D2"] {
+        assert_eq!(holds_at(rule, place, &book), Some(false), "{place}");
+    }
+    assert_eq!(holds_at(rule, "C3", &book), Some(true));
+}
+
+#[test]
+fn a_relative_reference_is_moved_by_the_distance_from_the_first_cell() {
+    let xlsx = one_sheet(vec![
+        number("A1", "5"),
+        number("B1", "3"),
+        number("A2", "1"),
+        number("B2", "3"),
+        number("A3", "4"),
+        number("B3", "4"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(holds_at("A1>B1", "A1", &book), Some(true));
+    assert_eq!(holds_at("A1>B1", "A2", &book), Some(false));
+    assert_eq!(holds_at("A1>B1", "A3", &book), Some(false));
+    assert_eq!(holds_at("A1>=B1", "A3", &book), Some(true));
+}
+
+#[test]
+fn a_formula_that_reads_the_cell_it_is_asked_for_reads_the_cell_s_value() {
+    let xlsx = one_sheet(vec![number("A1", "7"), own("A2", "A1*2", Some("14"))]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(holds_at("A1>5", "A1", &book), Some(true));
+    assert_eq!(holds_at("A1>10", "A2", &book), Some(true));
+    assert_eq!(holds_at("A1>20", "A2", &book), Some(false));
+}
+
+#[test]
+fn a_rule_holds_for_true_and_for_a_number_other_than_zero_and_for_nothing_else() {
+    let xlsx = one_sheet(vec![
+        text("B1", "yes"),
+        stored("B2", Some(CellTypeMember::E), Some("#N/A")),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    for (rule, held) in [
+        ("TRUE", true),
+        ("5", true),
+        ("-0.5", true),
+        ("FALSE", false),
+        ("0", false),
+        ("Z9", false),
+        ("B1", false),
+        ("\"text\"", false),
+        ("B2", false),
+        ("1/0", false),
+    ] {
+        assert_eq!(holds_at(rule, "A1", &book), Some(held), "{rule}");
+    }
+}
+
+#[test]
+fn a_formula_that_is_not_worked_out_gives_no_answer_and_the_reason() {
+    let xlsx = one_sheet(vec![number("A1", "1")]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(holds_at("XIRR(A1:A3,B1:B3)=0", "A1", &book), None);
+    assert_eq!(holds_at("1+", "A1", &book), None);
+    let mut work = Calculation::new(&book, &Given::new());
+    assert_eq!(
+        work.holds("XIRR(A1:A3,B1:B3)=0", 0, at("A1"), at("B2")),
+        Err(Why::UnknownFunction("XIRR".to_owned()))
+    );
+    assert_eq!(
+        work.holds("1+", 0, at("A1"), at("A1")),
+        Err(Why::UnreadFormula)
+    );
+    assert_eq!(
+        work.holds("NOW()>0", 0, at("A1"), at("A1")),
+        Err(Why::NoMoment)
+    );
+    assert_eq!(work.left(), []);
+}
+
+#[test]
+fn a_rule_that_reads_the_moment_uses_the_one_given() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    let given = Given {
+        now: Some(45_000.5_f64),
+    };
+    assert_eq!(
+        holds("TODAY()=45000", 0, at("A1"), at("A1"), &book, &given),
+        Some(true)
+    );
+}
+
+#[test]
+fn a_cell_a_rule_reads_over_many_cells_is_worked_out_once() {
+    let xlsx = one_sheet(vec![own("Z1", "TALLIED(1)", None)]);
+    let book = Book::of(&xlsx).unwrap();
+    let work = calculation(&book);
+    let before = TALLIED_RUNS.load(Ordering::SeqCst);
+    for row in 1..=10_000_u32 {
+        assert_eq!(
+            work.holds("$Z$1>0", 0, at("A1"), CellReference::new(1, row)),
+            Ok(true)
+        );
+    }
+    assert_eq!(TALLIED_RUNS.load(Ordering::SeqCst) - before, 1);
+}
+
+#[test]
+fn a_rule_formula_that_reads_a_cell_in_a_cycle_gives_the_cycle() {
+    let xlsx = one_sheet(vec![own("B1", "B2", None), own("B2", "B1", None)]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.holds("B1>0", 0, at("A1"), at("A1")), Ok(false));
+    assert_eq!(left_cells(work.left()).len(), 2);
+}
+
+#[test]
+fn a_rule_is_worked_out_with_the_cell_as_its_place_in_a_table_of_functions() {
+    let xlsx = one_sheet(Vec::new());
+    let book = Book::of(&xlsx).unwrap();
+    let work = calculation(&book);
+    assert_eq!(work.holds("PLACE(0)=7", 0, at("A1"), at("C7")), Ok(true));
+    assert_eq!(work.holds("PLACE(0)=7", 0, at("A1"), at("C8")), Ok(false));
 }

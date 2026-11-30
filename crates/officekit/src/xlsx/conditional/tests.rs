@@ -1,3 +1,5 @@
+use alloc::collections::BTreeMap;
+
 use officekit_markup::drawing::AnyElementContent;
 use officekit_markup::office_excel_2006_main::{F, Sqref};
 use officekit_markup::office_spreadsheetml_2009_9_main::{
@@ -9,16 +11,24 @@ use officekit_markup::spreadsheet::{
     ConditionalFormatTypeMember, ConditionalFormatValueObject,
     ConditionalFormatValueObjectTypeMember, ConditionalFormatting, ConditionalFormattingRule,
     DataBar, DataBarColor, Extension, Fill, FillContent, Font, FontContent, FormatId, Formula,
-    FutureFeatureDataStorageArea, IconSet, IconSetTypeMember, Pattern, ReferenceSequence, Row,
-    SharedStringTable, StringItem, Text, TimePeriodTypesMember, Worksheet,
+    FormulaF, FutureFeatureDataStorageArea, IconSet, IconSetTypeMember, Pattern, ReferenceSequence,
+    Row, SharedStringTable, SheetInformation, StringItem, Text, TimePeriodTypesMember, Worksheet,
 };
 use officekit_markup::{Write, generic};
 
 use super::{Conditional, Holds, Icon, IconSetName, Outcome, Rule, Serial, SetIcon, WHOLE};
+use crate::parts::kinds::SpreadsheetKind;
+use crate::parts::part_root::store;
+use crate::parts::worksheet as worksheet_part;
+use crate::xlsx::Xlsx;
 use crate::xlsx::format::Differential;
+use crate::xlsx::formula::{Book, Calculation, Given, Why};
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{CellReference, cell as reference};
 use crate::xlsx::value::SharedStrings;
+use officekit_xml::conformance::ConformanceClass;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::write::WriteOptions;
 
 /// The `x14:id` of a plain data bar and its newer form.
 const PAIRED: &str = "{6C1B8F2A-3D4E-4F50-8A61-7B2C9D0E1F23}";
@@ -80,6 +90,22 @@ fn color_scale(thresholds: Vec<ConditionalFormatValueObject>) -> ConditionalForm
     node
 }
 
+/// A cell at `name` that holds the formula `text` and stores nothing.
+fn computed(name: &str, text: &str) -> Cell {
+    let mut found = cell(name, None, "0");
+    let mut written = FormulaF::default();
+    written.value = text.into();
+    found.formula_f = Some(Box::new(written));
+    found
+}
+
+/// The rule `text` as an `expression` rule of priority 1.
+fn expression(text: &str) -> ConditionalFormattingRule {
+    let mut node = rule(ConditionalFormatTypeMember::Expression, "1");
+    node.formula = vec![formula(text)];
+    node
+}
+
 fn formatting(sqref: &str, rules: Vec<ConditionalFormattingRule>) -> ConditionalFormatting {
     let mut node = ConditionalFormatting::default();
     node.sqref = Some(ReferenceSequence::from(sqref.to_owned()));
@@ -91,6 +117,25 @@ fn formula(text: &str) -> Formula {
     let mut node = Formula::default();
     node.value = text.into();
     node
+}
+
+/// A sheet whose rows hold `cells` together, in order, and `formats`.
+fn grid(cells: Vec<Cell>, formats: Vec<ConditionalFormatting>) -> Worksheet {
+    let mut rows: BTreeMap<u32, Vec<Cell>> = BTreeMap::new();
+    for found in cells {
+        let at = reference(found.r.as_deref().unwrap()).unwrap();
+        rows.entry(at.row).or_default().push(found);
+    }
+    let mut worksheet = Worksheet::default();
+    for (number, mut held) in rows {
+        held.sort_by_key(|found| reference(found.r.as_deref().unwrap()).unwrap().column);
+        let mut row = Row::default();
+        row.r = Some(number.to_string().into());
+        row.cell = held;
+        worksheet.sheet_data.row.push(row);
+    }
+    worksheet.conditional_formatting = formats;
+    worksheet
 }
 
 /// Whether each outcome holds.
@@ -190,6 +235,38 @@ fn top10(rank: &str) -> ConditionalFormattingRule {
     let mut node = rule(ConditionalFormatTypeMember::Top10, "1");
     node.rank = Some(rank.into());
     node
+}
+
+/// A workbook of one sheet, `Sheet1`, holding `worksheet`.
+fn workbook(worksheet: &Worksheet) -> Xlsx {
+    let mut xlsx = Xlsx::new(SpreadsheetKind::Workbook).unwrap();
+    let main = xlsx.workbook_part().clone();
+    let part = PartName::new("/xl/worksheets/book1.xml").unwrap();
+    store(
+        xlsx.package_mut(),
+        &part,
+        worksheet_part::CONTENT_TYPE,
+        worksheet,
+        ConformanceClass::Transitional,
+        WriteOptions::default(),
+    )
+    .unwrap();
+    let id = xlsx
+        .package_mut()
+        .relate(
+            Some(&main),
+            &part,
+            worksheet_part::RELATIONSHIP_TYPE.transitional,
+        )
+        .unwrap();
+    let mut information = SheetInformation::default();
+    information.id = Some(id.into());
+    information.name = Some("Sheet1".into());
+    information.sheet_id = Some("1".into());
+    let mut root = xlsx.workbook().unwrap();
+    root.sheets.sheet_information = vec![information];
+    xlsx.set_workbook(&root).unwrap();
+    xlsx
 }
 
 #[test]
@@ -1526,4 +1603,417 @@ fn a_newer_rule_with_no_ranges_covers_no_cell() {
     let strings = SharedStrings::default();
     let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
     assert_eq!(conditional.rules(at("A1"), None), Vec::new());
+}
+
+#[test]
+fn an_expression_rule_is_unanswered_without_a_calculation() {
+    let worksheet = grid(
+        Vec::new(),
+        vec![formatting("A1:D10", vec![expression("MOD(ROW(),2)=0")])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let outcomes = conditional.rules(at("C4"), None);
+    assert_eq!(holds(&outcomes), [Holds::NeedsFormula]);
+    assert_eq!(outcomes[0].why, None);
+}
+
+#[test]
+fn an_expression_rule_over_every_second_row_holds_for_the_even_rows() {
+    let worksheet = grid(
+        Vec::new(),
+        vec![formatting("A1:D10", vec![expression("MOD(ROW(),2)=0")])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    for (place, held) in [
+        ("C4", Holds::Yes),
+        ("C5", Holds::No),
+        ("A1", Holds::No),
+        ("D10", Holds::Yes),
+        ("B8", Holds::Yes),
+    ] {
+        let outcomes = conditional.rules(at(place), None);
+        assert_eq!(holds(&outcomes), [held], "{place}");
+        assert_eq!(outcomes[0].why, None, "{place}");
+    }
+}
+
+#[test]
+fn an_expression_rule_that_reads_a_column_shades_the_whole_row() {
+    let worksheet = grid(
+        vec![
+            cell("D1", Some("str"), "Late"),
+            cell("D2", Some("str"), "On time"),
+            cell("D3", Some("str"), "Late"),
+        ],
+        vec![formatting("A1:D3", vec![expression("$D1=\"Late\"")])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let rows: Vec<Vec<Holds>> = ["A1", "D1", "B2", "A3", "C3"]
+        .iter()
+        .map(|place| holds(&conditional.rules(at(place), None)))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            vec![Holds::Yes],
+            vec![Holds::Yes],
+            vec![Holds::No],
+            vec![Holds::Yes],
+            vec![Holds::Yes]
+        ]
+    );
+}
+
+#[test]
+fn a_relative_reference_of_an_expression_rule_compares_each_row_with_its_own() {
+    let worksheet = grid(
+        vec![
+            cell("A1", None, "5"),
+            cell("B1", None, "3"),
+            cell("A2", None, "1"),
+            cell("B2", None, "3"),
+            cell("A3", None, "4"),
+            cell("B3", None, "4"),
+        ],
+        vec![formatting("A1:A3", vec![expression("A1>B1")])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let outcomes: Vec<Holds> = ["A1", "A2", "A3"]
+        .iter()
+        .map(|place| one(&conditional, place))
+        .collect();
+    assert_eq!(outcomes, [Holds::Yes, Holds::No, Holds::No]);
+}
+
+#[test]
+fn a_range_of_several_areas_writes_its_formulas_for_the_first_cell_of_the_first_area() {
+    let worksheet = grid(
+        vec![cell("A1", None, "1"), cell("C5", None, "0")],
+        vec![formatting("C5:D6 A1:B2", vec![expression("C5>0")])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    assert_eq!(one(&conditional, "A1"), Holds::Yes);
+    assert_eq!(one(&conditional, "C5"), Holds::No);
+    assert_eq!(one(&conditional, "B2"), Holds::No);
+}
+
+#[test]
+fn a_cell_is_operand_that_is_a_reference_is_compared_for_each_cell() {
+    let greater = cell_is(ConditionalFormatOperatorsMember::GreaterThan, &["B1"]);
+    let between = cell_is(ConditionalFormatOperatorsMember::Between, &["B1", "B1+10"]);
+    let worksheet = grid(
+        vec![
+            cell("A1", None, "5"),
+            cell("A2", None, "2"),
+            cell("A3", None, "5"),
+            cell("B1", None, "10"),
+            cell("B2", None, "1"),
+            cell("B3", None, "5"),
+        ],
+        vec![
+            formatting("A1:A3", vec![greater]),
+            formatting(
+                "A1:A3",
+                vec![{
+                    let mut node = between;
+                    node.priority = Some("2".into());
+                    node
+                }],
+            ),
+        ],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let rows: Vec<Vec<Holds>> = ["A1", "A2", "A3"]
+        .iter()
+        .map(|place| holds(&conditional.rules(at(place), None)))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            vec![Holds::No, Holds::No],
+            vec![Holds::Yes, Holds::Yes],
+            vec![Holds::No, Holds::Yes]
+        ]
+    );
+    let bare = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    assert_eq!(
+        holds(&bare.rules(at("A1"), None)),
+        [Holds::NeedsFormula, Holds::NeedsFormula]
+    );
+}
+
+#[test]
+fn a_cell_is_operand_worked_out_to_text_compares_as_text() {
+    let equal = cell_is(ConditionalFormatOperatorsMember::Equal, &["B1&\"x\""]);
+    let worksheet = grid(
+        vec![
+            cell("A1", Some("str"), "ax"),
+            cell("A2", Some("str"), "bx"),
+            cell("B1", Some("str"), "a"),
+            cell("B2", Some("str"), "a"),
+        ],
+        vec![formatting("A1:A2", vec![equal])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    assert_eq!(one(&conditional, "A1"), Holds::Yes);
+    assert_eq!(one(&conditional, "A2"), Holds::No);
+}
+
+#[test]
+fn a_colour_scale_threshold_that_is_a_formula_is_the_number_it_works_out_to() {
+    let scale_rule = color_scale(vec![
+        threshold(ConditionalFormatValueObjectTypeMember::Formula, "$C$1"),
+        threshold(ConditionalFormatValueObjectTypeMember::Max, ""),
+    ]);
+    let worksheet = grid(
+        vec![
+            cell("A1", None, "0"),
+            cell("A2", None, "75"),
+            cell("A3", None, "100"),
+            computed("C1", "20*2.5"),
+        ],
+        vec![formatting("A1:A3", vec![scale_rule])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let rule_node = &worksheet.conditional_formatting[0].rule[0];
+    let shares: Vec<Option<u32>> = ["A1", "A2", "A3"]
+        .iter()
+        .map(|place| {
+            conditional
+                .scale(rule_node, at(place))
+                .map(|scaled| scaled.share)
+        })
+        .collect();
+    assert_eq!(shares, [Some(0), Some(WHOLE / 2), Some(WHOLE)]);
+    assert_eq!(one(&conditional, "A2"), Holds::Yes);
+    let bare = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    assert_eq!(one(&bare, "A2"), Holds::NeedsFormula);
+    assert_eq!(bare.scale(rule_node, at("A2")), None);
+}
+
+#[test]
+fn an_icon_set_threshold_that_is_a_formula_places_the_icon() {
+    let mut set = IconSet::default();
+    set.icon_set = Some(IconSetTypeMember::Value3TrafficLights1.into());
+    set.conditional_format_value_object = vec![
+        threshold(ConditionalFormatValueObjectTypeMember::Num, "0"),
+        threshold(ConditionalFormatValueObjectTypeMember::Formula, "$C$1"),
+        threshold(ConditionalFormatValueObjectTypeMember::Num, "80"),
+    ];
+    let mut node = rule(ConditionalFormatTypeMember::IconSet, "1");
+    node.icon_set = Some(Box::new(set));
+    let worksheet = grid(
+        vec![
+            cell("A1", None, "10"),
+            cell("A2", None, "60"),
+            cell("A3", None, "90"),
+            computed("C1", "25+25"),
+        ],
+        vec![formatting("A1:A3", vec![node])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let rule_node = &worksheet.conditional_formatting[0].rule[0];
+    let indexes: Vec<usize> = ["A1", "A2", "A3"]
+        .iter()
+        .map(|place| conditional.icon(rule_node, at(place)).unwrap().index)
+        .collect();
+    assert_eq!(indexes, [0, 1, 2]);
+}
+
+#[test]
+fn rules_that_the_attributes_answer_are_answered_as_before_with_a_calculation() {
+    let mut contains = rule(ConditionalFormatTypeMember::ContainsText, "2");
+    contains.text = Some("ab".into());
+    let cells = vec![cell("A1", Some("str"), "xABy"), cell("A2", None, "7")];
+    let formats = vec![formatting(
+        "A1:A2",
+        vec![expression("ISNUMBER(A1)"), contains, {
+            let mut node = cell_is(ConditionalFormatOperatorsMember::Equal, &["7"]);
+            node.priority = Some("3".into());
+            node
+        }],
+    )];
+    let worksheet = grid(cells, formats);
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let with = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let without = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    assert_eq!(
+        holds(&without.rules(at("A1"), None)),
+        [Holds::NeedsFormula, Holds::Yes, Holds::No]
+    );
+    assert_eq!(
+        holds(&with.rules(at("A1"), None)),
+        [Holds::No, Holds::Yes, Holds::No]
+    );
+    assert_eq!(
+        holds(&with.rules(at("A2"), None)),
+        [Holds::Yes, Holds::No, Holds::Yes]
+    );
+}
+
+#[test]
+fn a_formula_that_is_not_worked_out_leaves_needs_formula_with_the_reason() {
+    let unknown = "XIRR(A1:A3,B1:B3)=0";
+    let cell_rule = {
+        let mut node = cell_is(ConditionalFormatOperatorsMember::Equal, &["XIRR(A1,B1)"]);
+        node.priority = Some("2".into());
+        node
+    };
+    let scale_rule = {
+        let mut node = color_scale(vec![
+            threshold(
+                ConditionalFormatValueObjectTypeMember::Formula,
+                "XIRR(A1,B1)",
+            ),
+            threshold(ConditionalFormatValueObjectTypeMember::Max, ""),
+        ]);
+        node.priority = Some("3".into());
+        node
+    };
+    let worksheet = grid(
+        vec![cell("A1", None, "1"), cell("A2", None, "2")],
+        vec![formatting(
+            "A1:A2",
+            vec![expression(unknown), cell_rule, scale_rule],
+        )],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    let outcomes = conditional.rules(at("A2"), None);
+    assert_eq!(holds(&outcomes), [Holds::NeedsFormula; 3]);
+    let reasons: Vec<Option<Why>> = outcomes.iter().map(|outcome| outcome.why.clone()).collect();
+    assert_eq!(
+        reasons,
+        vec![Some(Why::UnknownFunction("XIRR".to_owned())); 3]
+    );
+    assert_eq!(
+        conditional.scale(&worksheet.conditional_formatting[0].rule[2], at("A2")),
+        None
+    );
+}
+
+#[test]
+fn an_expression_rule_that_reads_a_cell_that_holds_a_formula_reads_its_result() {
+    let worksheet = grid(
+        vec![cell("A1", None, "4"), computed("B1", "A1*2")],
+        vec![formatting("C1", vec![expression("B1=8")])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional)
+        .with_formulas(&calculation, 0);
+    assert_eq!(one(&conditional, "C1"), Holds::Yes);
+}
+
+/// The icon index each of `values`, in A1 down, takes in a newer 3-icon set whose middle threshold
+/// is of the type formula, `formula`, with `extra` cells, a calculation given when `worked`.
+fn formula_set_indexes(
+    formula: &str,
+    extra: Vec<Cell>,
+    values: &[&str],
+    worked: bool,
+) -> Vec<usize> {
+    let mut set = x14::IconSet::default();
+    set.icon_set = Some(x14::IconSetTypeMember::Value3TrafficLights1.into());
+    set.cfvo = vec![
+        newer_threshold(CfvoTypeMember::Num, Some("0")),
+        newer_threshold(CfvoTypeMember::Formula, Some(formula)),
+        newer_threshold(CfvoTypeMember::Num, Some("80")),
+    ];
+    let mut node = newer_rule(ConditionalFormatTypeMember::IconSet, Some("1"));
+    node.icon_set = Some(Box::new(set));
+    let mut cells = numbers(values);
+    cells.extend(extra);
+    let mut worksheet = grid(cells, Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A5"), vec![node])],
+    );
+    let xlsx = workbook(&worksheet);
+    let book = Book::of(&xlsx).unwrap();
+    let calculation = Calculation::new(&book, &Given::new());
+    let strings = SharedStrings::default();
+    let plain = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let conditional = if worked {
+        plain.with_formulas(&calculation, 0)
+    } else {
+        plain
+    };
+    let set_rule = worksheet_rule(&conditional, "A1");
+    (1..=values.len())
+        .map(|row| {
+            conditional
+                .icon(set_rule, at(&format!("A{row}")))
+                .unwrap()
+                .index
+        })
+        .collect()
+}
+
+#[test]
+fn a_newer_threshold_of_the_type_formula_that_is_a_number_alone_is_zero() {
+    assert_eq!(
+        formula_set_indexes("5", Vec::new(), &["4", "5", "6", "90"], false),
+        [1, 1, 1, 2]
+    );
+}
+
+#[test]
+fn a_newer_threshold_of_the_type_formula_that_reads_a_cell_uses_the_cell_s_value() {
+    let extra = vec![cell("C1", None, "50")];
+    assert_eq!(
+        formula_set_indexes("$C$1", extra, &["10", "49", "50", "60"], true),
+        [0, 0, 1, 1]
+    );
 }
