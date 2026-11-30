@@ -268,6 +268,11 @@ pub enum Why {
     /// it.
     #[error("the formula calls a function officekit does not work out: {0}")]
     UnknownFunction(String),
+    /// The formula gives a date as text, in a form officekit does not read. Section 18.17.7.78 and
+    /// its like allow "any date and/or time format", which depends on a place officekit does not
+    /// know; only the ISO 8601 forms of section 18.17.4 are read. No date is guessed.
+    #[error("the formula gives a date as text in a form officekit does not read")]
+    UnreadDate,
     /// The formula cannot be read or cannot be worked out as written: a text the reader refused,
     /// a shared formula whose group has no master, a formula that assigns a value to a name
     /// (`bx`), a call with fewer or more arguments than its function takes, a defined name marked

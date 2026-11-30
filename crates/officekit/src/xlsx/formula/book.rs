@@ -4,17 +4,20 @@
 #[cfg(test)]
 mod tests;
 
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-use officekit_markup::spreadsheet::{Cell, DefinedName, Table, Workbook, Worksheet};
+use officekit_markup::spreadsheet::{
+    AutoFilterSettings, Cell, DefinedName, Table, Workbook, Worksheet,
+};
 use officekit_xml::packaging::error::PackageError;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::Target;
 use officekit_xml::values::parse::boolean;
 
+use super::functions::function;
 use super::parse::{Expression, Infix, ParseError, StructuredItem, parse, parse_defined_name};
-use super::shared::Formulas;
+use super::shared::{Formulas, Held};
 use super::value::ErrorValue;
 use crate::parts::{table_definition, worksheet};
 use crate::xlsx::Xlsx;
@@ -136,8 +139,13 @@ pub struct References {
 /// A sheet of a [`Book`]: its name, its place in the sheet list, and its cells.
 #[derive(Debug)]
 struct Sheet {
+    /// The areas of the sheet's filters that hold a condition, the label row included: the sheet's
+    /// own autofilter, and its tables'.
+    filters: Vec<Area>,
     /// The table of the cells' formulas, built on the first lookup.
     formulas: OnceLock<Formulas>,
+    /// The rows the sheet marks hidden.
+    hidden: BTreeSet<u32>,
     name: String,
     /// The index of the sheet's element in the sheet list, the number `localSheetId` holds.
     position: u32,
@@ -158,6 +166,8 @@ struct TableRange {
     columns: Vec<String>,
     /// `displayName`; empty when the table states none.
     display_name: String,
+    /// The area of the table's autofilter when it holds a condition.
+    filter: Option<Area>,
     /// `headerRowCount`, 1 when absent.
     header_rows: u32,
     /// `totalsRowCount`, 0 when absent.
@@ -217,6 +227,25 @@ impl<'xlsx> Book<'xlsx> {
         self.date_system
     }
 
+    /// Whether a filter of the sheet at index `sheet` hides the row `row`: the row is marked hidden
+    /// and inside the area of an autofilter, the sheet's own or a table's, that holds a condition,
+    /// below its label row.
+    ///
+    /// Section 18.17.7.305 says `SUBTOTAL` "shall ignore any rows that are not included in the
+    /// result of a filter". A file records a filter's result as the rows it hides, and nothing tells
+    /// a row a filter hid from one a person hid inside the same area: officekit takes both as
+    /// filtered.
+    #[must_use = "this only returns the value"]
+    pub fn filtered(&self, sheet: usize, row: u32) -> bool {
+        self.sheets.get(sheet).is_some_and(|found| {
+            found.hidden.contains(&row)
+                && found
+                    .filters
+                    .iter()
+                    .any(|area| area.first_row < row && row <= area.last_row)
+        })
+    }
+
     /// The table of formulas of the sheet at index `sheet`, built on the first call.
     pub(super) fn formulas(&self, sheet: usize) -> Option<&Formulas> {
         let found = self.sheets.get(sheet)?;
@@ -235,6 +264,16 @@ impl<'xlsx> Book<'xlsx> {
     #[must_use = "this only returns the value"]
     pub const fn full_precision(&self) -> bool {
         self.full_precision
+    }
+
+    /// Whether the sheet at index `sheet` marks the row `row` hidden (section 18.3.1.73, `row`'s
+    /// `hidden`: "1 if the row is hidden, e.g., due to a collapsed outline or by manually selecting
+    /// and hiding a row").
+    #[must_use = "this only returns the value"]
+    pub fn hidden(&self, sheet: usize, row: u32) -> bool {
+        self.sheets
+            .get(sheet)
+            .is_some_and(|found| found.hidden.contains(&row))
     }
 
     /// Whether the workbook's calculation properties ask that a cycle be iterated (section
@@ -357,6 +396,28 @@ impl<'xlsx> Book<'xlsx> {
         &self.strings
     }
 
+    /// Whether the formula of the cell `at` of the sheet at index `sheet` contains a call of
+    /// `SUBTOTAL`, which a `SUBTOTAL` that reads the cell leaves out: section 18.17.7.305, "If any
+    /// argument contains a SUBTOTAL function call, that call shall be ignored to avoid double
+    /// counting."
+    ///
+    /// The call may be the formula or any part of it; a defined name's formula is not looked into.
+    #[must_use = "this only returns the value"]
+    pub fn subtotal(&self, sheet: usize, at: CellReference) -> bool {
+        match self.formula(sheet, at) {
+            Some(Held::Own(tree) | Held::Shared(tree)) => calls_subtotal(tree),
+            Some(Held::Array {
+                formula,
+                column: _column,
+                row: _row,
+            }) => self
+                .arrays(sheet)
+                .get(*formula)
+                .is_some_and(|found| calls_subtotal(&found.expression)),
+            Some(Held::DataTable | Held::Unread(_)) | None => false,
+        }
+    }
+
     /// The smallest area that holds every cell of the sheet at index `sheet`, so that a whole row
     /// or column is walked over the sheet's cells; `A1` alone for a sheet with no cell, and for an
     /// index past the last sheet.
@@ -428,21 +489,25 @@ impl References {
 impl Sheet {
     /// The sheet `entry` names: its cells when it is a worksheet, none when it is another kind.
     fn of(xlsx: &Xlsx, entry: SheetEntry) -> Result<Self, PackageError> {
-        let (rows, tables) = if entry.kind == SheetKind::Worksheet {
-            (
-                placed(worksheet::load(
-                    xlsx.package(),
-                    &entry.part,
-                    xlsx.options(),
-                )?),
-                tables_of(xlsx, &entry.part)?,
-            )
+        let (rows, hidden, mut filters, tables) = if entry.kind == SheetKind::Worksheet {
+            let loaded = worksheet::load(xlsx.package(), &entry.part, xlsx.options())?;
+            let own_filter = loaded
+                .autofilter_settings
+                .as_deref()
+                .and_then(filter_area)
+                .into_iter()
+                .collect::<Vec<_>>();
+            let (rows, hidden) = placed(loaded);
+            (rows, hidden, own_filter, tables_of(xlsx, &entry.part)?)
         } else {
-            (Rows::new(), Vec::new())
+            (Rows::new(), BTreeSet::new(), Vec::new(), Vec::new())
         };
+        filters.extend(tables.iter().filter_map(|table| table.filter));
         let area = used(&rows);
         Ok(Self {
+            filters,
             formulas: OnceLock::new(),
+            hidden,
             name: entry.name,
             position: entry.position,
             rows,
@@ -819,6 +884,54 @@ fn common(one: &Reference, other: &Reference) -> Option<Reference> {
     (met[0].0 <= met[2].0 && met[1].0 <= met[3].0).then(|| from_edges(met, one.sheets))
 }
 
+/// Whether `tree` holds a call of `SUBTOTAL`, a defined name not looked into.
+fn calls_subtotal(tree: &Expression) -> bool {
+    match tree {
+        Expression::Array(rows) => rows.iter().flatten().any(calls_subtotal),
+        Expression::Call { arguments, name } => {
+            function(name).is_some_and(|found| found.name == "SUBTOTAL")
+                || arguments.iter().flatten().any(calls_subtotal)
+        }
+        Expression::Infix {
+            left,
+            operator: _operator,
+            right,
+        } => calls_subtotal(left) || calls_subtotal(right),
+        Expression::Postfix {
+            operand,
+            operator: _operator,
+        } => calls_subtotal(operand),
+        Expression::Prefix {
+            operand,
+            operator: _operator,
+        } => calls_subtotal(operand),
+        Expression::StructuredReference {
+            items: _items,
+            table: _table,
+        } => false,
+        Expression::Error(_)
+        | Expression::Logical(_)
+        | Expression::Name(_)
+        | Expression::Number(_)
+        | Expression::Reference(_)
+        | Expression::Text(_) => false,
+    }
+}
+
+/// The area `filter` names when it holds a condition (section 18.3.2.7, `filterColumn`).
+fn filter_area(filter: &AutoFilterSettings) -> Option<Area> {
+    if filter.autofilter_column.is_empty() {
+        return None;
+    }
+    let range = filter.r#ref.as_deref().and_then(area)?;
+    Some(Area::new(
+        range.first_column.min(range.last_column),
+        range.first_row.min(range.last_row),
+        range.first_column.max(range.last_column),
+        range.first_row.max(range.last_row),
+    ))
+}
+
 /// The defined names of `workbook` by their name folded to lower case, each read once, the sheet
 /// a name is local to given by its index in `sheets`.
 fn defined_names(workbook: &Workbook, sheets: &[Sheet]) -> BTreeMap<String, Vec<Defined>> {
@@ -919,9 +1032,11 @@ pub(super) fn operation(operator: Infix) -> Option<Operation> {
     }
 }
 
-/// The cells of `worksheet` by row, then by column, placed as [`Book::of`] says.
-fn placed(worksheet: Worksheet) -> Rows {
+/// The cells of `worksheet` by row, then by column, placed as [`Book::of`] says, and the rows it
+/// marks hidden.
+fn placed(worksheet: Worksheet) -> (Rows, BTreeSet<u32>) {
     let mut rows = Rows::new();
+    let mut hidden = BTreeSet::new();
     let mut row_number = 0_u32;
     for row in worksheet.sheet_data.row {
         row_number = row
@@ -929,6 +1044,9 @@ fn placed(worksheet: Worksheet) -> Rows {
             .as_deref()
             .and_then(row_index)
             .unwrap_or_else(|| row_number.saturating_add(1));
+        if row.hidden.as_deref().and_then(boolean).unwrap_or(false) {
+            hidden.insert(row_number);
+        }
         let mut column = 0_u32;
         for found in row.cell {
             let place = found
@@ -947,7 +1065,7 @@ fn placed(worksheet: Worksheet) -> Rows {
                 .or_insert(found);
         }
     }
-    rows
+    (rows, hidden)
 }
 
 /// The sheets the prefix of `text` names in `book`, and the A1 reference or the name after the
@@ -1057,6 +1175,7 @@ fn tables_of(xlsx: &Xlsx, sheet: &PartName) -> Result<Vec<TableRange>, PackageEr
                 .map(|column| column.name.as_deref().unwrap_or_default().to_owned())
                 .collect(),
             display_name: table.display_name.as_deref().unwrap_or_default().to_owned(),
+            filter: table.autofilter_settings.as_deref().and_then(filter_area),
             header_rows: count(table.header_row_count.as_deref(), 1),
             totals_rows: count(table.totals_row_count.as_deref(), 0),
         });

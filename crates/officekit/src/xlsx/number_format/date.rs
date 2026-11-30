@@ -373,14 +373,10 @@ struct Clock {
 #[must_use = "this only returns the value"]
 pub fn date_time(serial: &str, system: DateSystem) -> Option<DateTime> {
     let nanoseconds = Decimal::parse(serial)?.times_rounded(DAY.unsigned_abs())?;
-    let date = Date::from_days(system.civil(i64::try_from(nanoseconds.div_euclid(DAY)).ok()?)?);
+    let (year, month, day) = serial_date(i64::try_from(nanoseconds.div_euclid(DAY)).ok()?, system)?;
     let clock = clock(nanoseconds.rem_euclid(DAY), NANOSECONDS);
     Some(DateTime::new(
-        (
-            i32::try_from(date.year).ok()?,
-            u8::try_from(date.month).ok()?,
-            u8::try_from(date.day).ok()?,
-        ),
+        (year, u8::try_from(month).ok()?, u8::try_from(day).ok()?),
         (
             u8::try_from(clock.hour).ok()?,
             u8::try_from(clock.minute).ok()?,
@@ -455,6 +451,33 @@ pub fn serial_date_time(date: &DateTime, date1904: bool) -> Option<f64> {
         (i128::from(date.hour) * 60 + i128::from(date.minute)) * 60 + i128::from(date.second);
     let total = i128::from(days) * DAY + seconds * 1_000_000_000 + i128::from(date.nanosecond);
     decimal(total, DAY).parse().ok()
+}
+
+/// The serial day of the `day`th day counted from the first of month `month` (1 to 12) of year
+/// `year`, in `system`: a day outside the month counts on into the months around it, as the `DATE`
+/// function of section 18.17.7.74 counts it.
+///
+/// This is the inverse of [`serial_date`]: both go through [`DateSystem::serial_day`] and
+/// [`DateSystem::civil`], so a serial day that one shows as a date is the one the other gives
+/// back. `None` when the day is outside the system's limits, as before 1900-01-01 in a
+/// Transitional file.
+#[must_use = "this only returns the value"]
+pub fn date_serial(year: i64, month: i64, day: i64, system: DateSystem) -> Option<i64> {
+    let days = days_from_civil(year, month, 1).checked_add(day.checked_sub(1)?)?;
+    let serial = system.serial_day(days)?;
+    system.civil(serial).map(|_days| serial)
+}
+
+/// The year, the month and the day of the serial day `serial` in `system`; `None` outside the
+/// system's limits, and for the serial days a Transitional file has no date for (0 and 60).
+#[must_use = "this only returns the value"]
+pub fn serial_date(serial: i64, system: DateSystem) -> Option<(i32, u32, u32)> {
+    let date = Date::from_days(system.civil(serial)?);
+    Some((
+        i32::try_from(date.year).ok()?,
+        u32::try_from(date.month).ok()?,
+        u32::try_from(date.day).ok()?,
+    ))
 }
 
 /// Days from 1970-01-01 to a date of the proleptic Gregorian calendar.

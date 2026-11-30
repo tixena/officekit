@@ -31,10 +31,17 @@
 
 mod book;
 pub mod criteria;
+mod dates;
 mod evaluate;
+#[cfg(test)]
+mod fixture;
 mod functions;
+mod helpers;
+mod logic;
 mod parse;
 mod shared;
+mod sums;
+mod text;
 pub mod value;
 
 pub use book::{

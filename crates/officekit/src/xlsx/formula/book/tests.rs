@@ -8,7 +8,9 @@ use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::part_root::store;
 use crate::parts::{chartsheet, table_definition, worksheet};
 use crate::xlsx::Xlsx;
-use crate::xlsx::formula::{ErrorValue, Expression, StructuredItem, parse, parse_defined_name};
+use crate::xlsx::formula::{
+    ErrorValue, Expression, StructuredItem, fixture, parse, parse_defined_name,
+};
 use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW, Marks};
 use officekit_markup::spreadsheet::{
@@ -1044,4 +1046,53 @@ fn a_defined_name_of_a_bare_exclamation_mark_reference_is_a_formula() {
             Sheets::Own
         )]
     );
+}
+
+#[test]
+fn a_sheet_knows_the_rows_it_marks_hidden_and_the_ones_a_filter_hides() {
+    let xlsx = fixture::Built::default()
+        .sheet(
+            "Sheet1",
+            vec![fixture::number("A1", "1"), fixture::number("A5", "5")],
+        )
+        .sheet("Sheet2", vec![fixture::number("A1", "1")])
+        .hide(0, 1)
+        .hide(0, 3)
+        .hide(0, 5)
+        .hide(0, 9)
+        .hide(1, 3)
+        .filter(0, "A1:A6")
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    for row in [1_u32, 3, 5, 9] {
+        assert!(book.hidden(0, row), "{row}");
+    }
+    assert!(!book.hidden(0, 2));
+    assert!(book.hidden(1, 3));
+    assert!(!book.hidden(7, 3));
+    // The label row of a filter and a row outside its area are hidden, and no filter's result.
+    assert!(book.filtered(0, 3));
+    assert!(book.filtered(0, 5));
+    assert!(!book.filtered(0, 1));
+    assert!(!book.filtered(0, 9));
+    assert!(!book.filtered(0, 2));
+    assert!(!book.filtered(1, 3));
+}
+
+#[test]
+fn a_cell_whose_formula_contains_a_call_of_subtotal_is_told_from_one_that_does_not() {
+    let xlsx = fixture::one_sheet(vec![
+        fixture::formula("A1", "SUBTOTAL(9,B1:B3)", None),
+        fixture::formula("A2", "1+SUBTOTAL(9,B1:B3)", None),
+        fixture::formula("A3", "SUM(B1:B3)", None),
+        fixture::formula("A4", "SUM(1,ecma.subtotal(9,B1))", None),
+        fixture::number("A5", "1"),
+        fixture::array("A6", "A6:A6", "-SUBTOTAL(9,B1:B3)"),
+        fixture::array("A7", "A7:A7", "SUM(B1:B3)"),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let told: Vec<bool> = (1_u32..=8)
+        .map(|row| book.subtotal(0, CellReference::new(1, row)))
+        .collect();
+    assert_eq!(told, [true, true, false, true, false, true, false, false]);
 }

@@ -15,11 +15,199 @@ use super::book::Book;
 use super::evaluate::Why;
 use super::parse::Expression;
 use super::value::{self, ErrorValue, Operand, Value};
+use super::{dates, logic, sums, text};
 use crate::xlsx::reference::CellReference;
 
 /// Every function officekit works out, sorted by name. A formula that names a function not
 /// here is reported as `UnknownFunction`.
-pub static FUNCTIONS: &[Function] = &[];
+pub static FUNCTIONS: &[Function] = &[
+    Function {
+        arguments: 1..=255,
+        name: "AND",
+        run: logic::and,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "AVERAGE",
+        run: sums::average,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "CONCATENATE",
+        run: text::concatenate,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "COUNT",
+        run: sums::count_numbers,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "COUNTA",
+        run: sums::counta,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=2,
+        name: "COUNTIF",
+        run: sums::countif,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=254,
+        name: "COUNTIFS",
+        run: sums::countifs,
+        volatile: false,
+    },
+    Function {
+        arguments: 3..=3,
+        name: "DATE",
+        run: dates::date,
+        volatile: false,
+    },
+    Function {
+        arguments: 3..=3,
+        name: "DAVERAGE",
+        run: sums::daverage,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "DAY",
+        run: dates::day,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=3,
+        name: "IF",
+        run: logic::conditional,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=2,
+        name: "IFERROR",
+        run: logic::iferror,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "ISBLANK",
+        run: logic::is_blank,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "ISNUMBER",
+        run: logic::is_number,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=2,
+        name: "LEFT",
+        run: text::left,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "LEN",
+        run: text::len,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "MAX",
+        run: sums::max,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "MIN",
+        run: sums::min,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=2,
+        name: "MOD",
+        run: sums::modulo,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "MONTH",
+        run: dates::month,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "NOT",
+        run: logic::not,
+        volatile: false,
+    },
+    Function {
+        arguments: 0..=0,
+        name: "NOW",
+        run: dates::now,
+        volatile: true,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "OR",
+        run: logic::or,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=2,
+        name: "RIGHT",
+        run: text::right,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=2,
+        name: "ROUND",
+        run: sums::round,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=255,
+        name: "SUBTOTAL",
+        run: sums::subtotal,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=255,
+        name: "SUM",
+        run: sums::sum,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=3,
+        name: "SUMIF",
+        run: sums::sumif,
+        volatile: false,
+    },
+    Function {
+        arguments: 3..=255,
+        name: "SUMIFS",
+        run: sums::sumifs,
+        volatile: false,
+    },
+    Function {
+        arguments: 0..=0,
+        name: "TODAY",
+        run: dates::today,
+        volatile: true,
+    },
+    Function {
+        arguments: 1..=1,
+        name: "YEAR",
+        run: dates::year,
+        volatile: false,
+    },
+];
 
 /// An argument of a call, not yet worked out: its tree, or nothing for an argument left empty,
 /// as the second of `F(1,,3)`.
