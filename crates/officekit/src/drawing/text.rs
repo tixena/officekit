@@ -272,9 +272,24 @@ style_list!(
 /// The font the labels 1 to 10 of `scheme` are characters of: `Wingdings` for
 /// `circleNumWdBlackPlain` and `circleNumWdWhitePlain`, `None` for the other schemes (section
 /// 20.1.10.61).
+///
+/// [`auto_number_label_font`] gives the font of one label.
 #[must_use = "this only returns the value"]
 pub fn auto_number_font(scheme: TextAutoNumberSchemesMember) -> Option<&'static str> {
     matches!(scheme_parts(scheme), Some((Sequence::Wingdings(_), _))).then_some(WINGDINGS)
+}
+
+/// The font of the label [`auto_number_label`] writes for `number` in `scheme`: `Wingdings` where
+/// the label is a Wingdings character, `None` where it is digits or letters of the text's font.
+#[must_use = "this only returns the value"]
+pub fn auto_number_label_font(
+    scheme: TextAutoNumberSchemesMember,
+    number: u32,
+) -> Option<&'static str> {
+    (1..=CIRCLED)
+        .contains(&number)
+        .then(|| auto_number_font(scheme))
+        .flatten()
 }
 
 /// The label of the auto-numbered bullet `number` in `scheme` (ECMA-376 Part 1, sections

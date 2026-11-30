@@ -17,7 +17,7 @@ use officekit_xml::write::Scope;
 
 use super::{
     ParagraphLevel as _, RunLevel, StyleList as _, TextLevels, auto_number_font, auto_number_label,
-    paragraph_over, run_over,
+    auto_number_label_font, paragraph_over, run_over,
 };
 
 /// A node of `$node`'s type stating `marL="457200"`, `algn="ctr"` and an `a:buChar`.
@@ -764,4 +764,15 @@ fn a_value_outside_the_type_has_no_label() {
         .ok()
         .and_then(|scheme| auto_number_label(scheme, 1));
     assert_eq!(label, None);
+}
+
+#[test]
+fn a_wingdings_label_names_its_font_only_to_the_last_circled_number() {
+    for scheme in [S::CircleNumWdBlackPlain, S::CircleNumWdWhitePlain] {
+        assert_eq!(auto_number_label_font(scheme, 1), Some("Wingdings"));
+        assert_eq!(auto_number_label_font(scheme, 10), Some("Wingdings"));
+        assert_eq!(auto_number_label_font(scheme, 11), None);
+        assert_eq!(auto_number_label_font(scheme, 0), None);
+    }
+    assert_eq!(auto_number_label_font(S::ArabicPeriod, 1), None);
 }
