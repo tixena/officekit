@@ -38,6 +38,7 @@ mod fixture;
 mod functions;
 mod helpers;
 mod logic;
+mod lookups;
 mod parse;
 mod shared;
 mod sums;
@@ -46,7 +47,7 @@ pub mod value;
 
 pub use book::{
     Book, Code, Defined, Definition, Reference, References, Sheets, intersection, range,
-    references, references_at, resolve, structured, union,
+    references, references_at, resolve, resolve_r1c1, structured, union,
 };
 pub use evaluate::{Calculation, Given, Left, Why, evaluate};
 pub use functions::{Argument, Context, FUNCTIONS, Function, Source, function};

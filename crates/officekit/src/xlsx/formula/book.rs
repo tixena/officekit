@@ -35,6 +35,12 @@ const HEADERS: u8 = 4;
 const THIS_ROW: u8 = 8;
 const TOTALS: u8 = 16;
 
+/// A row or a column of an R1C1-style reference, and whether it is absolute.
+type Edge = (u32, bool);
+
+/// The row and the column one R1C1-style reference writes, each `None` when it is not written.
+type Edges = (Option<Edge>, Option<Edge>);
+
 /// What a reference operator does with the areas of its two operands.
 type Operation = fn(&References, &References) -> Result<References, ErrorValue>;
 
@@ -792,6 +798,49 @@ pub fn resolve(text: &str, book: &Book<'_>) -> Result<Reference, ErrorValue> {
     Ok(Reference::new(area, absolute, sheets))
 }
 
+/// The cells the R1C1-style reference `text` names in `book` for a formula in the cell `at`
+/// (section 18.17.2.3.2).
+///
+/// A row is `R` and a number, absolute and marked `$`; `R[n]`, `n` rows from the row of `at`
+/// with an optional `-`; or `R` alone, the row of `at`. A column is the same with `C`. A row then
+/// a column is a cell (`R2C2`, `R[-1]C`); "A whole row is referenced by omitting the column, and
+/// a whole column is referenced by omitting the row"; and two of one kind joined by `:` are the
+/// area between them, its edges put in order with their marks. A `work-sheet-prefix` is read as
+/// [`resolve`] reads it. The section writes `R` and `C` in capitals; officekit reads them in
+/// either case too, as section 18.17.2.3.1 reads a column's letters.
+///
+/// # Errors
+///
+/// `#REF!` for a sheet's name the workbook does not have, for a row or a column off the sheet, and
+/// for a text that is no R1C1-style reference.
+pub fn resolve_r1c1(
+    text: &str,
+    at: CellReference,
+    book: &Book<'_>,
+) -> Result<Reference, ErrorValue> {
+    let (sheets, written) = prefixed(text, book)?;
+    let (start, end) = written.split_once(':').unwrap_or((written, written));
+    let first = r1c1_edges(start, at).ok_or(ErrorValue::Reference)?;
+    let last = r1c1_edges(end, at).ok_or(ErrorValue::Reference)?;
+    let [left, top, right, bottom] = match (first, last) {
+        ((Some(top), Some(left)), (Some(bottom), Some(right))) => [left, top, right, bottom],
+        ((Some(top), None), (Some(bottom), None)) => {
+            [(1, false), top, (LAST_COLUMN, false), bottom]
+        }
+        ((None, Some(left)), (None, Some(right))) => [left, (1, false), right, (LAST_ROW, false)],
+        _ => return Err(ErrorValue::Reference),
+    };
+    Ok(from_edges(
+        [
+            lower(left, right),
+            lower(top, bottom),
+            higher(right, left),
+            higher(bottom, top),
+        ],
+        sheets,
+    ))
+}
+
 /// The area a structured reference names in `book`, on the sheet that holds its table.
 ///
 /// `items` and `table` are those of [`Expression::StructuredReference`], and `at` is the formula's
@@ -1088,6 +1137,47 @@ pub(super) fn prefixed<'text>(
         Some((prefix, a1)) => Ok((sheets_named(prefix, book)?, a1)),
         None => Ok((Sheets::Own, text)),
     }
+}
+
+/// The row or the column `text` starts with after `letter`, in either case: from 1 to `last`,
+/// with whether it is absolute, `here` for the letter alone, and the text after it. `None` in place
+/// of the edge when `text` does not start with the letter; `None` for an edge off the sheet.
+fn r1c1_edge(text: &str, letter: char, here: u32, last: u32) -> Option<(Option<Edge>, &str)> {
+    let Some(after) = text.strip_prefix([letter, letter.to_ascii_lowercase()]) else {
+        return Some((None, text));
+    };
+    if let Some(bracketed) = after.strip_prefix('[') {
+        let (offset, rest) = bracketed.split_once(']')?;
+        let digits = offset.strip_prefix('-').unwrap_or(offset);
+        if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+        let place = i64::from(here).checked_add(offset.parse::<i64>().ok()?)?;
+        let edge = u32::try_from(place)
+            .ok()
+            .filter(|edge| (1..=last).contains(edge))?;
+        return Some((Some((edge, false)), rest));
+    }
+    let end = after
+        .find(|character: char| !character.is_ascii_digit())
+        .unwrap_or(after.len());
+    let (digits, rest) = after.split_at(end);
+    if digits.is_empty() {
+        return Some((Some((here, false)), rest));
+    }
+    let number = digits
+        .parse::<u32>()
+        .ok()
+        .filter(|number| (1..=last).contains(number))?;
+    Some((Some((number, true)), rest))
+}
+
+/// The row and the column one R1C1-style reference writes for a formula in the cell `at`, each
+/// `None` when it is not written; `None` for a text that is no such reference.
+fn r1c1_edges(text: &str, at: CellReference) -> Option<Edges> {
+    let (row, after_row) = r1c1_edge(text, 'R', at.row, LAST_ROW)?;
+    let (column, rest) = r1c1_edge(after_row, 'C', at.column, LAST_COLUMN)?;
+    (rest.is_empty() && (row.is_some() || column.is_some())).then_some((row, column))
 }
 
 /// The range operator on the areas of two operands, each one area.

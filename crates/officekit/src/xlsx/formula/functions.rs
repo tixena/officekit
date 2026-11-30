@@ -15,7 +15,7 @@ use super::book::Book;
 use super::evaluate::Why;
 use super::parse::Expression;
 use super::value::{self, ErrorValue, Operand, Value};
-use super::{dates, logic, sums, text};
+use super::{dates, logic, lookups, sums, text};
 use crate::xlsx::reference::CellReference;
 
 /// Every function officekit works out, sorted by name. A formula that names a function not
@@ -82,6 +82,18 @@ pub static FUNCTIONS: &[Function] = &[
         volatile: false,
     },
     Function {
+        arguments: 3..=4,
+        name: "HLOOKUP",
+        run: lookups::hlookup,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=2,
+        name: "HYPERLINK",
+        run: lookups::hyperlink,
+        volatile: false,
+    },
+    Function {
         arguments: 2..=3,
         name: "IF",
         run: logic::conditional,
@@ -91,6 +103,18 @@ pub static FUNCTIONS: &[Function] = &[
         arguments: 2..=2,
         name: "IFERROR",
         run: logic::iferror,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=4,
+        name: "INDEX",
+        run: lookups::index,
+        volatile: false,
+    },
+    Function {
+        arguments: 1..=2,
+        name: "INDIRECT",
+        run: lookups::indirect,
         volatile: false,
     },
     Function {
@@ -115,6 +139,18 @@ pub static FUNCTIONS: &[Function] = &[
         arguments: 1..=1,
         name: "LEN",
         run: text::len,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=3,
+        name: "LOOKUP",
+        run: lookups::lookup,
+        volatile: false,
+    },
+    Function {
+        arguments: 2..=3,
+        name: "MATCH",
+        run: lookups::r#match,
         volatile: false,
     },
     Function {
@@ -154,6 +190,12 @@ pub static FUNCTIONS: &[Function] = &[
         volatile: true,
     },
     Function {
+        arguments: 3..=5,
+        name: "OFFSET",
+        run: lookups::offset,
+        volatile: false,
+    },
+    Function {
         arguments: 1..=255,
         name: "OR",
         run: logic::or,
@@ -169,6 +211,12 @@ pub static FUNCTIONS: &[Function] = &[
         arguments: 2..=2,
         name: "ROUND",
         run: sums::round,
+        volatile: false,
+    },
+    Function {
+        arguments: 0..=1,
+        name: "ROW",
+        run: lookups::row,
         volatile: false,
     },
     Function {
@@ -200,6 +248,12 @@ pub static FUNCTIONS: &[Function] = &[
         name: "TODAY",
         run: dates::today,
         volatile: true,
+    },
+    Function {
+        arguments: 3..=4,
+        name: "VLOOKUP",
+        run: lookups::vlookup,
+        volatile: false,
     },
     Function {
         arguments: 1..=1,
