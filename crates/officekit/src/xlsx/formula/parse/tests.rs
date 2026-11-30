@@ -1,6 +1,6 @@
 use super::{
     ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, parse,
-    written,
+    parse_defined_name, written,
 };
 
 /// Every formula of the tests, each read and written back.
@@ -348,6 +348,59 @@ fn a_comma_in_grouping_parentheses_is_a_union() {
         parse("A1,B1"),
         Err(ParseError::new(2, ParseErrorReason::UnexpectedCharacter))
     );
+}
+
+#[test]
+fn a_comma_at_the_top_of_a_defined_name_is_a_union() {
+    let titles = infix(
+        reference("Sheet1!$A:$A"),
+        Infix::Union,
+        reference("Sheet1!$1:$1"),
+    );
+    let areas = infix(
+        infix(reference("D3"), Infix::Range, reference("D5")),
+        Infix::Union,
+        infix(reference("E12"), Infix::Range, reference("F15")),
+    );
+    for (text, tree) in [
+        ("Sheet1!$A:$A,Sheet1!$1:$1", titles),
+        ("D3:D5,E12:F15", areas),
+    ] {
+        assert_eq!(parse_defined_name(text), Ok(tree.clone()));
+        assert_eq!(
+            parse(text),
+            Err(ParseError::new(
+                text.find(',').unwrap_or_default(),
+                ParseErrorReason::UnexpectedCharacter
+            ))
+        );
+        let again = written(&tree);
+        assert_eq!(parse_defined_name(&again), Ok(tree.clone()));
+        assert_eq!(parse(&again), Ok(tree));
+    }
+    assert_eq!(
+        parse("Sheet1!$A:$A,Sheet1!$1:$1"),
+        Err(ParseError::new(12, ParseErrorReason::UnexpectedCharacter))
+    );
+}
+
+#[test]
+fn a_comma_in_a_call_of_a_defined_name_still_parts_arguments() {
+    assert_eq!(
+        parse_defined_name("SUM(A1,B1)"),
+        Ok(call(
+            "SUM",
+            vec![Some(reference("A1")), Some(reference("B1"))]
+        ))
+    );
+    assert_eq!(parse_defined_name("SUM(A1,B1)"), parse("SUM(A1,B1)"));
+}
+
+#[test]
+fn a_defined_name_reads_what_a_cell_reads() {
+    for formula in FORMULAS {
+        assert_eq!(parse_defined_name(formula), parse(formula), "{formula}");
+    }
 }
 
 #[test]

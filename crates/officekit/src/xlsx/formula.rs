@@ -30,5 +30,5 @@ mod parse;
 
 pub use parse::{
     ErrorValue, Expression, Infix, MAX_DEPTH, ParseError, ParseErrorReason, Postfix, Prefix, parse,
-    written,
+    parse_defined_name, written,
 };

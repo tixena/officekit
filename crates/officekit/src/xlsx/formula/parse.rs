@@ -62,7 +62,9 @@ enum Context {
     Argument,
     /// Grouping parentheses, where a comma is the union operator.
     Group,
-    /// The formula itself.
+    /// A defined name's formula, where a comma is the union operator.
+    Name,
+    /// A cell's formula, where a comma is no operator.
     Top,
 }
 
@@ -646,14 +648,17 @@ impl Reader {
 
     /// The operator after the operand `left`, and the index of its token; `None` when the next
     /// token is no operator here. A space is the intersection operator only between two operands
-    /// that can be references; a comma is the union operator only in grouping parentheses.
+    /// that can be references; a comma is the union operator only in grouping parentheses and at
+    /// the top of a defined name's formula.
     fn operator(&self, context: Context, left: &Expression) -> Option<(Following, usize)> {
         let spaced = self.peek().is_some_and(|token| token.kind == Kind::Space);
         let index = self.next + usize::from(spaced);
         let following = match self.tokens.get(index)?.kind {
             Kind::Infix(infix) => Following::Infix(infix),
             Kind::Percent => Following::Postfix(Postfix::Percent),
-            Kind::Comma if context == Context::Group => Following::Infix(Infix::Union),
+            Kind::Comma if matches!(context, Context::Group | Context::Name) => {
+                Following::Infix(Infix::Union)
+            }
             Kind::Function(_) | Kind::Name(_) | Kind::Open | Kind::Reference(_)
                 if spaced && can_be_reference(left) =>
             {
@@ -763,17 +768,24 @@ impl Node {
 /// [`ParseError`] when `text` is no formula of the standard's grammar, or one nested deeper than
 /// [`MAX_DEPTH`].
 pub fn parse(text: &str) -> Result<Expression, ParseError> {
-    let mut reader = Reader {
-        end: text.len(),
-        next: 0,
-        tokens: tokens(text, usize::from(text.starts_with('=')))?,
-    };
-    let tree = reader.expression(0, Context::Top, 1, false)?;
-    reader.skip_spaces();
-    match reader.peek() {
-        Some(token) => Err(unexpected(token.at)),
-        None => Ok(tree.expression),
-    }
+    read(text, Context::Top)
+}
+
+/// The tree of a defined name's formula (section 18.2.5): as [`parse`] reads a cell's, and a
+/// comma at its top level is the union operator, as section 18.17.2.3 writes "D3:D5,E12:F15".
+///
+/// Section 18.17.2.3 says "D3:D5,E12:F15 designates two areas (the comma (,) being the union
+/// operator)", and a defined name is where such a union stands: `_xlnm.Print_Titles` "specifies
+/// the row(s) or column(s) to repeat", which are two areas when both repeat, written
+/// `Sheet1!$A:$A,Sheet1!$1:$1`. A cell's formula keeps its rule: [`parse`] reads no comma at its
+/// top level as an operator.
+///
+/// # Errors
+///
+/// [`ParseError`] when `text` is no formula of the standard's grammar, or one nested deeper than
+/// [`MAX_DEPTH`].
+pub fn parse_defined_name(text: &str) -> Result<Expression, ParseError> {
+    read(text, Context::Name)
 }
 
 /// `expression` written back as a formula's text.
@@ -992,6 +1004,21 @@ fn quoted(text: &str, at: usize) -> Result<(Kind, usize), ParseError> {
         prefixed(text, at, index + 1)
     } else {
         Err(unexpected(index))
+    }
+}
+
+/// The tree of `text`, its top level read in `context`.
+fn read(text: &str, context: Context) -> Result<Expression, ParseError> {
+    let mut reader = Reader {
+        end: text.len(),
+        next: 0,
+        tokens: tokens(text, usize::from(text.starts_with('=')))?,
+    };
+    let tree = reader.expression(0, context, 1, false)?;
+    reader.skip_spaces();
+    match reader.peek() {
+        Some(token) => Err(unexpected(token.at)),
+        None => Ok(tree.expression),
     }
 }
 
