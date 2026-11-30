@@ -222,8 +222,9 @@ pub struct Tree<'data> {
     /// The number of connections the tree left out because of bad data: a `parOf` connection
     /// whose `srcId` or `destId` is absent or names no point of the list, or that joins a point to
     /// itself; a connection that gives a point a second parent, where the first by the file's
-    /// order is kept; and a connection that closes a cycle, cut where the walk from the root meets
-    /// a point a second time.
+    /// order is kept; and a connection that closes a cycle. Every cycle is cut, at the connection
+    /// that leads back to a point a walk has met. The walks start from the root, then from each
+    /// point with no parent, then from each point of a cycle left, in the data's order.
     pub skipped: usize,
 }
 
@@ -472,8 +473,21 @@ pub fn tree(data: &DataModel) -> Tree<'_> {
         }
     }
     let root = nodes.iter().position(|node| node.kind == Kind::Doc);
+    let mut seen = vec![false; nodes.len()];
     if let Some(start) = root {
-        skipped += cut_cycles(&mut nodes, start);
+        skipped += cut_cycles(&mut nodes, start, &mut seen);
+    }
+    for start in 0..nodes.len() {
+        let unmet = seen.get(start).is_some_and(|flag| !flag);
+        if unmet && nodes.get(start).is_some_and(|node| node.parent.is_none()) {
+            skipped += cut_cycles(&mut nodes, start, &mut seen);
+        }
+    }
+    for start in 0..nodes.len() {
+        let unmet = seen.get(start).is_some_and(|flag| !flag);
+        if unmet && on_cycle(&nodes, start) {
+            skipped += cut_cycles(&mut nodes, start, &mut seen);
+        }
     }
     Tree {
         nodes,
@@ -482,9 +496,24 @@ pub fn tree(data: &DataModel) -> Tree<'_> {
     }
 }
 
-/// Cut, from the tree under `start`, each child the walk meets a second time; the number cut.
-fn cut_cycles(nodes: &mut [Node<'_>], start: usize) -> usize {
-    let mut seen = vec![false; nodes.len()];
+/// Whether the parents of `start`, followed upward, lead back to `start`.
+fn on_cycle(nodes: &[Node<'_>], start: usize) -> bool {
+    let mut current = start;
+    for _ in 0..nodes.len() {
+        let Some(parent) = nodes.get(current).and_then(|node| node.parent) else {
+            return false;
+        };
+        if parent == start {
+            return true;
+        }
+        current = parent;
+    }
+    false
+}
+
+/// Cut, from the tree under `start`, each child the walk meets a second time, marking what it
+/// meets in `seen`; the number cut.
+fn cut_cycles(nodes: &mut [Node<'_>], start: usize, seen: &mut [bool]) -> usize {
     if let Some(flag) = seen.get_mut(start) {
         *flag = true;
     }

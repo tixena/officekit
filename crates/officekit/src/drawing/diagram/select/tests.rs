@@ -751,7 +751,7 @@ fn a_cycle_outside_the_root_is_walked_once() {
     let found = tree(&cyclic);
     assert_eq!(found.root, None);
     assert_eq!(select(&found, 0, &[("axis", "des")]), vec![1]);
-    assert_eq!(select(&found, 0, &[("axis", "ancst")]), vec![1]);
+    assert_eq!(select(&found, 0, &[("axis", "ancst")]), Vec::<usize>::new());
     assert_eq!(
         function(
             &found,

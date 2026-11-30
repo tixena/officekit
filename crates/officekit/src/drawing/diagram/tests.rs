@@ -622,6 +622,106 @@ fn a_cycle_is_cut_where_the_walk_meets_the_root_again() {
 }
 
 #[test]
+fn a_cycle_with_no_document_point_is_cut_at_its_first_point() {
+    let data = data_of(
+        vec![
+            point(1, PointTypeMember::Node),
+            point(2, PointTypeMember::Node),
+        ],
+        vec![connection(10, 1, 2, 0), connection(11, 2, 1, 0)],
+    );
+    let found = tree(&data);
+    assert_eq!(found.skipped, 1);
+    assert_eq!(found.nodes[0].parent, None);
+    assert_eq!(found.nodes[1].parent, Some(0));
+    assert_eq!(found.nodes[0].children, vec![1]);
+    assert_eq!(found.nodes[1].children, Vec::<usize>::new());
+}
+
+#[test]
+fn a_three_point_cycle_with_no_document_point_is_cut_at_its_first_point() {
+    let data = data_of(
+        vec![
+            point(1, PointTypeMember::Node),
+            point(2, PointTypeMember::Node),
+            point(3, PointTypeMember::Node),
+        ],
+        vec![
+            connection(10, 1, 2, 0),
+            connection(11, 2, 3, 0),
+            connection(12, 3, 1, 0),
+        ],
+    );
+    let found = tree(&data);
+    assert_eq!(found.skipped, 1);
+    assert_eq!(found.nodes[0].parent, None);
+    assert_eq!(found.nodes[0].children, vec![1]);
+    assert_eq!(found.nodes[1].children, vec![2]);
+    assert_eq!(found.nodes[2].children, Vec::<usize>::new());
+}
+
+#[test]
+fn a_cycle_the_document_point_does_not_reach_is_cut() {
+    let data = data_of(
+        vec![
+            point(1, PointTypeMember::Doc),
+            point(2, PointTypeMember::Node),
+            point(3, PointTypeMember::Node),
+            point(4, PointTypeMember::Node),
+        ],
+        vec![
+            connection(10, 1, 2, 0),
+            connection(11, 3, 4, 0),
+            connection(12, 4, 3, 0),
+        ],
+    );
+    let found = tree(&data);
+    assert_eq!(found.skipped, 1);
+    assert_eq!(found.nodes[0].children, vec![1]);
+    assert_eq!(found.nodes[1].parent, Some(0));
+    assert_eq!(found.nodes[2].parent, None);
+    assert_eq!(found.nodes[2].children, vec![3]);
+    assert_eq!(found.nodes[3].children, Vec::<usize>::new());
+}
+
+#[test]
+fn a_subtree_the_document_point_does_not_reach_keeps_every_connection() {
+    let data = data_of(
+        vec![
+            point(1, PointTypeMember::Doc),
+            point(2, PointTypeMember::Node),
+            point(3, PointTypeMember::Node),
+        ],
+        vec![connection(10, 2, 3, 0)],
+    );
+    let found = tree(&data);
+    assert_eq!(found.skipped, 0);
+    assert_eq!(found.nodes[1].children, vec![2]);
+    assert_eq!(found.nodes[2].parent, Some(1));
+}
+
+#[test]
+fn a_point_hanging_from_a_cycle_keeps_its_connection() {
+    let data = data_of(
+        vec![
+            point(1, PointTypeMember::Node),
+            point(2, PointTypeMember::Node),
+            point(3, PointTypeMember::Node),
+        ],
+        vec![
+            connection(10, 2, 3, 0),
+            connection(11, 1, 2, 0),
+            connection(12, 2, 1, 0),
+        ],
+    );
+    let found = tree(&data);
+    assert_eq!(found.skipped, 1);
+    assert_eq!(found.nodes[0].parent, None);
+    assert_eq!(found.nodes[1].children, vec![2]);
+    assert_eq!(found.nodes[2].parent, Some(1));
+}
+
+#[test]
 fn a_point_joined_to_itself_is_skipped() {
     let data = data_of(
         vec![point(1, PointTypeMember::Doc)],
