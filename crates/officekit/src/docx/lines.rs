@@ -25,13 +25,14 @@ use officekit_markup::wordprocessing::{
     ParagraphBorderBetweenIdenticalParagraphsWith, ParagraphShadingWith,
     PreferredTableCellWidthWith, PreferredTableWidthWith, PreferredWidthAfterTableRowWith,
     PreferredWidthBeforeTableRowWith, RightBorderWith, RightParagraphBorderTblWidthWith,
-    RightParagraphBorderWith, ShadingPatternsMember, TableCellLeadingEdgeBorderTblWidthWith,
-    TableCellLeadingEdgeBorderWith, TableCellTrailingMarginExceptionTblWidthWith,
-    TableCellTrailingMarginExceptionWith, TableIndentFromLeadingMarginWith,
-    TableInsideHorizontalEdgesBorderWith, TableInsideVerticalEdgesBorderWith,
-    TableRowCellSpacingWith, TableWidthUnits, TableWidthUnitsMember, TextBorderWith, ThemeColor,
-    ThemeColorMember, TopBorderWith, TopLeftBottomRightDiagonalBorderWith,
-    TopRightBottomLeftDiagonalBorderWith, TwoDigitHexadecimalValue,
+    RightParagraphBorderWith, RunContentColorWith, ShadingPatternsMember,
+    TableCellLeadingEdgeBorderTblWidthWith, TableCellLeadingEdgeBorderWith,
+    TableCellTrailingMarginExceptionTblWidthWith, TableCellTrailingMarginExceptionWith,
+    TableIndentFromLeadingMarginWith, TableInsideHorizontalEdgesBorderWith,
+    TableInsideVerticalEdgesBorderWith, TableRowCellSpacingWith, TableWidthUnits,
+    TableWidthUnitsMember, TextBorderWith, ThemeColor, ThemeColorMember, TopBorderWith,
+    TopLeftBottomRightDiagonalBorderWith, TopRightBottomLeftDiagonalBorderWith,
+    TwoDigitHexadecimalValue, UnderlineWith,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::values::MeasureUnit;
@@ -552,6 +553,42 @@ impl WordColor {
             Stated::Value(Some(reference)) => stated(reference.resolve(theme).map(HexColor::Rgb)),
             Stated::Unstated => Stated::Unstated,
         }
+    }
+}
+
+/// The colour of a run (`w:color`, section 17.3.2.6), as it is stated.
+///
+/// Section 17.3.2.6 says of `w:themeShade`: "If the themeTint is supplied, the value of this
+/// attribute shall be ignored."
+impl<X: UserData> From<&RunContentColorWith<X>> for WordColor {
+    fn from(color: &RunContentColorWith<X>) -> Self {
+        Self::read(
+            color.val.as_ref(),
+            ColorTheme {
+                name: color.theme_color.as_ref(),
+                shade: color.theme_shade.as_ref(),
+                tint: color.theme_tint.as_ref(),
+                tint_overrides_shade: true,
+            },
+        )
+    }
+}
+
+/// The colour of an underline (`w:color` of `w:u`, section 17.3.2.40), as it is stated.
+///
+/// Section 17.3.2.40 says of `w:themeShade`: "If the themeTint is supplied, the value of this
+/// attribute shall be ignored."
+impl<X: UserData> From<&UnderlineWith<X>> for WordColor {
+    fn from(underline: &UnderlineWith<X>) -> Self {
+        Self::read(
+            underline.color.as_ref(),
+            ColorTheme {
+                name: underline.theme_color.as_ref(),
+                shade: underline.theme_shade.as_ref(),
+                tint: underline.theme_tint.as_ref(),
+                tint_overrides_shade: true,
+            },
+        )
     }
 }
 

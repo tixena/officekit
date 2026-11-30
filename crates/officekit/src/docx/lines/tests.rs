@@ -11,12 +11,13 @@ use officekit_markup::wordprocessing::{
     ParagraphBorderBetweenFacingPages, ParagraphBorderBetweenIdenticalParagraphs, ParagraphShading,
     PreferredTableCellWidth, PreferredTableWidth, PreferredWidthAfterTableRow,
     PreferredWidthBeforeTableRow, RightBorder, RightParagraphBorder, RightParagraphBorderTblWidth,
-    ShadingPatterns, ShadingPatternsMember, TableCellLeadingEdgeBorder,
+    RunContentColor, ShadingPatterns, ShadingPatternsMember, TableCellLeadingEdgeBorder,
     TableCellLeadingEdgeBorderTblWidth, TableCellTrailingMarginException,
     TableCellTrailingMarginExceptionTblWidth, TableIndentFromLeadingMargin,
     TableInsideHorizontalEdgesBorder, TableInsideVerticalEdgesBorder, TableRowCellSpacing,
     TableWidthUnits, TextBorder, ThemeColor, ThemeColorMember, TopBorder,
     TopLeftBottomRightDiagonalBorder, TopRightBottomLeftDiagonalBorder, TwoDigitHexadecimalValue,
+    Underline,
 };
 
 use super::{
@@ -998,5 +999,78 @@ fn every_line_style_has_the_standards_border_number_and_its_count_of_lines() {
     }
     for member in [Member::Nil, Member::None, Member::Apples, Member::Custom] {
         assert_eq!(counted(member), (None, None), "{member:?}");
+    }
+}
+
+/// A run colour and an underline colour that state the same attributes.
+fn run_and_underline(
+    color_text: Option<&str>,
+    theme: Option<&str>,
+    tint_text: Option<&str>,
+    shade_text: Option<&str>,
+) -> [WordColor; 2] {
+    let value = color_text.map(|text| ColorValue::from(text.to_owned()));
+    let name = theme.map(|text| ThemeColor::from(text.to_owned()));
+    let tint = tint_text.map(two_digits);
+    let shade = shade_text.map(two_digits);
+    let mut run = RunContentColor::default();
+    run.val.clone_from(&value);
+    run.theme_color.clone_from(&name);
+    run.theme_tint.clone_from(&tint);
+    run.theme_shade.clone_from(&shade);
+    let mut underline = Underline::default();
+    underline.color = value;
+    underline.theme_color = name;
+    underline.theme_tint = tint;
+    underline.theme_shade = shade;
+    [WordColor::from(&run), WordColor::from(&underline)]
+}
+
+#[test]
+fn a_run_and_an_underline_colour_resolve_a_hexadecimal_value_and_auto() {
+    let theme = theme_with_accent2("4F81BD");
+    for found in run_and_underline(Some("FF0000"), None, None, None) {
+        assert_eq!(found.resolve(&theme), Stated::Value(hex("FF0000")));
+        assert_eq!(
+            found.resolve(&theme),
+            Stated::Value(HexColor::Rgb(Rgb::new(255, 0, 0)))
+        );
+    }
+    for found in run_and_underline(Some("auto"), None, None, None) {
+        assert_eq!(found.resolve(&theme), Stated::Value(HexColor::Automatic));
+    }
+}
+
+#[test]
+fn a_run_and_an_underline_tint_overrides_the_shade_beside_it() {
+    let theme = theme_with_accent2("4F81BD");
+    let both = run_and_underline(None, Some("accent2"), Some("99"), Some("BF"));
+    let tint_only = run_and_underline(None, Some("accent2"), Some("99"), None);
+    for (found, alone) in both.into_iter().zip(tint_only) {
+        assert_eq!(
+            found.theme,
+            Stated::Value(Some(ThemeReference {
+                change: Stated::Value(ThemeChange::Tint(0x99)),
+                name: ThemeColorMember::Accent2,
+            }))
+        );
+        // Section 17.3.4: 4F81BD under a tint of 99 is 95B3D7.
+        assert_eq!(found.resolve(&theme), Stated::Value(hex("95B3D7")));
+        assert_eq!(found.resolve(&theme), alone.resolve(&theme));
+    }
+}
+
+#[test]
+fn a_run_and_an_underline_shade_alone_shades_the_theme_colour() {
+    let theme = theme_with_accent2("C0504D");
+    for found in run_and_underline(Some("943634"), Some("accent2"), None, Some("BF")) {
+        assert_eq!(
+            found.theme,
+            Stated::Value(Some(ThemeReference {
+                change: Stated::Value(ThemeChange::Shade(0xBF)),
+                name: ThemeColorMember::Accent2,
+            }))
+        );
+        assert_eq!(found.resolve(&theme), Stated::Value(hex("953735")));
     }
 }
