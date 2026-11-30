@@ -16,16 +16,16 @@ use officekit_markup::drawing::{
     BottomLeftToTopRightBorderLineProperties, ColorContent, CompoundLineType,
     CompoundLineTypeMember, EffectContainerContent, EffectContainerEffectLst, EffectContainerType,
     EffectContainerTypeMember, EffectEffectReference, EffectPropertiesContent, EffectReference,
-    EndLineCap, EndLineCapMember, FillOverlayEffect, FillPropertiesContent, FillReference,
-    FixedAngle, FormatScheme, GlowEffect, GradientFill, GradientFillContent, InnerShadowEffect,
-    LeftBorderLineProperties, LineDashContent, LineFillContent, LineHeadEndStyle, LineJoinContent,
-    LineReference, LineWidth, OuterShadowEffect, Outline, PatternFill, Percentage, PictureFill,
-    PositiveCoordinate, PositiveFixedAngle, PositiveFixedPercentage,
-    PositivePercentageValueWithSign, PresetLineDashValueMember, PresetPatternValue, PresetShadow,
-    PresetShadowTypeMember, RectangleAlignments, RectangleAlignmentsMember, ReflectionEffect,
-    RightBorderLineProperties, SoftEdgeEffect, SolidFill, StyleMatrixColumnIndex,
-    TableCellProperties, TailLineEndStyle, TopBorderLineProperties,
-    TopLeftToBottomRightBorderLineProperties,
+    EffectStyle, EndLineCap, EndLineCapMember, FillOverlayEffect, FillPropertiesContent,
+    FillReference, FixedAngle, FormatScheme, GlowEffect, GradientFill, GradientFillContent,
+    InnerShadowEffect, LeftBorderLineProperties, LineDashContent, LineFillContent,
+    LineHeadEndStyle, LineJoinContent, LineReference, LineWidth, OuterShadowEffect, Outline,
+    PatternFill, Percentage, PictureFill, PositiveCoordinate, PositiveFixedAngle,
+    PositiveFixedPercentage, PositivePercentageValueWithSign, PresetLineDashValueMember,
+    PresetPatternValue, PresetShadow, PresetShadowTypeMember, RectangleAlignments,
+    RectangleAlignmentsMember, ReflectionEffect, RightBorderLineProperties, SoftEdgeEffect,
+    SolidFill, StyleMatrixColumnIndex, TableCellProperties, TailLineEndStyle,
+    TopBorderLineProperties, TopLeftToBottomRightBorderLineProperties,
 };
 use officekit_markup::{
     Spelling as _, chart, chart_drawing, diagram, drawing, office_drawing_2007_8_2_chart,
@@ -1243,7 +1243,10 @@ fn read_line_fill(
 }
 
 /// The colour a style matrix reference holds, which `phClr` stands for in the style it names.
-fn reference_color(content: Option<&ColorContent>, formats: Formats<'_>) -> Option<Rgba> {
+pub(super) fn reference_color(
+    content: Option<&ColorContent>,
+    formats: Formats<'_>,
+) -> Option<Rgba> {
     color(content?, formats.colors, None)
 }
 
@@ -1258,17 +1261,26 @@ fn reference_target(reference: &EffectEffectReference) -> Option<EffectReference
     })
 }
 
+/// The effect style `reference` names, the 1-based `idx` into the theme's `a:effectStyleLst`
+/// (section 20.1.4.2.8); `None` for 0, past the list's end or with no theme.
+pub(super) fn referenced_effect_style<'theme>(
+    reference: &EffectReference,
+    formats: Formats<'theme>,
+) -> Option<&'theme EffectStyle> {
+    formats
+        .scheme?
+        .effect_style_list
+        .effect_style
+        .get(index(reference.idx.as_ref())?.checked_sub(1)?)
+}
+
 /// The effects of the effect style `reference` names, the 1-based `idx` into the theme's
 /// `a:effectStyleLst` (section 20.1.4.2.8); `None` for 0, past the list's end or with no theme.
 pub(super) fn referenced_effects(
     reference: &EffectReference,
     formats: Formats<'_>,
 ) -> Option<Vec<Effect>> {
-    let style = formats
-        .scheme?
-        .effect_style_list
-        .effect_style
-        .get(index(reference.idx.as_ref())?.checked_sub(1)?)?;
+    let style = referenced_effect_style(reference, formats)?;
     let placeholder = reference_color(reference.content.as_deref(), formats);
     read_effects(&style.content, formats.colors, placeholder)
 }

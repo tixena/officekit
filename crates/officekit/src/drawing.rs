@@ -8,5 +8,6 @@ pub mod geometry;
 pub mod math;
 pub mod scheme;
 pub mod shape;
+pub mod solid;
 pub mod table;
 pub mod text;

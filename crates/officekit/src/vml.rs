@@ -7,6 +7,9 @@
 //!
 //! ECMA-376 Part 4, sections 19.1.2.1, 19.1.2.3 to 19.1.2.6, 19.1.2.12 to 19.1.2.15, 19.1.2.17,
 //! 19.1.2.19 to 19.1.2.21 and 20.1.2.3.
+//!
+//! Also the VML shape of a slide's or a sheet's legacy drawing that an embedded object or a control
+//! names by its legacy shape id (Part 4, section 16.4.1; Part 1, section 18.3.1.59).
 
 #[cfg(test)]
 mod tests;
@@ -18,15 +21,23 @@ use officekit_markup::drawing::{
     LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
     LineEndWidthMember,
 };
+use officekit_markup::vml::read::{shape_definition, shape_template};
 use officekit_markup::vml::{
     ArcSegmentWith, BezierCurveWith, DocumentBackgroundWith, ImageFileWith, LineStrokeSettingsWith,
     LineWith, MultiplePathLineContentWith, MultiplePathLineWith, OvalWith, RectangleWith,
-    RoundedRectangleWith, SetOfFormulasWith, ShapeDefinitionContentWith, ShapeDefinitionWith,
-    ShapeElementContentWith, ShapeFillPropertiesWith, ShapeGroupContentWith, ShapeGroupWith,
-    ShapePathWith, ShapeTemplateWith,
+    RoundedRectangleWith, SetOfFormulasWith, ShapeDefinition, ShapeDefinitionContentWith,
+    ShapeDefinitionWith, ShapeElementContentWith, ShapeFillPropertiesWith, ShapeGroupContentWith,
+    ShapeGroupWith, ShapePathWith, ShapeTemplate, ShapeTemplateWith,
 };
 use officekit_markup::{Spelling as _, UserData};
 use officekit_xml::conformance::ConformanceClass;
+use officekit_xml::element::{Element, Node, XmlError};
+use officekit_xml::name::Namespace;
+use officekit_xml::packaging::error::PackageError;
+use officekit_xml::packaging::package::{OpenOptions, Package};
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::{RelatedPart, Target};
+use officekit_xml::parse::parse;
 
 use crate::docx::lines::Stated;
 use crate::drawing::color::Rgba;
@@ -35,6 +46,7 @@ use crate::drawing::geometry::{
     ellipse_point, modulus, parameter, sine_cosine, square_root, unit,
 };
 use crate::drawing::shape::{DashStop, GradientStop};
+use crate::parts::vml_drawing::RELATIONSHIP_TYPE;
 
 /// `FillToggle` for elements whose `v:fill` children are items of `$content`.
 macro_rules! fill_toggles {
@@ -71,6 +83,16 @@ macro_rules! stroke_toggles {
         }
     )+};
 }
+
+/// The namespace of the VML elements.
+const VML_NAMESPACE: &str = "urn:schemas-microsoft-com:vml";
+
+/// The namespace of the `r:id` attributes that name a relationship.
+const RELATIONSHIP_NAMESPACE: &str =
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+/// The start of the legacy shape ids Office writes: `_x0000_s` and the number.
+const LEGACY_ID_PREFIX: &str = "_x0000_s";
 
 /// The adjust values a formula can name, `#0` to `#7` (Part 4, section 19.1.2.4).
 const ADJUST_VALUES: usize = 8;
@@ -228,6 +250,19 @@ struct Inputs<'text> {
     origin: Point,
     size: Point,
     stroked: bool,
+}
+
+/// The VML shape of a legacy drawing that a legacy shape id names, with the part it is in and the
+/// part's shapetypes.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct LegacyShape {
+    /// The name of the VML drawing part, which resolves the shape's `v:imagedata` relationship.
+    pub name: PartName,
+    /// The `v:shape`.
+    pub shape: ShapeDefinition,
+    /// Every `v:shapetype` of the part, for [`TypedShape::new`].
+    pub shapetypes: Vec<ShapeTemplate>,
 }
 
 /// A line's end in the terms of `DrawingML`: what `a:headEnd` and `a:tailEnd` state (Part 1,
@@ -1318,6 +1353,169 @@ fn layered_toggle<C, const N: usize>(
     toggle(attribute, child)
 }
 
+/// The `v:shape` and `v:shapetype` elements of `element` and what it holds, in document order,
+/// read as typed nodes.
+fn collect_shapes(
+    element: &Element,
+    vml: &Namespace,
+    shapes: &mut Vec<ShapeDefinition>,
+    shapetypes: &mut Vec<ShapeTemplate>,
+) {
+    for child in element.child_elements() {
+        if child.name.namespace == *vml && &*child.name.local == "shape" {
+            shapes.push(shape_definition(child));
+        } else if child.name.namespace == *vml && &*child.name.local == "shapetype" {
+            shapetypes.push(shape_template(child));
+        } else {
+            collect_shapes(child, vml, shapes, shapetypes);
+        }
+    }
+}
+
+/// The VML drawing part a relationship targets, `None` for any other relationship.
+fn drawing_part(related: &RelatedPart) -> Option<PartName> {
+    let kind = RELATIONSHIP_TYPE;
+    if related.type_uri != kind.transitional && related.type_uri != kind.strict {
+        return None;
+    }
+    if let Target::Part(name) = &related.target {
+        Some(name.clone())
+    } else {
+        None
+    }
+}
+
+/// The shape of the VML drawing part `name` that `id` names, with the part's shapetypes; `None`
+/// when the part is missing or holds no such shape.
+fn find_shape(
+    package: &Package,
+    name: &PartName,
+    id: &str,
+    options: OpenOptions,
+) -> Result<Option<LegacyShape>, PackageError> {
+    if !package.contains(name) {
+        return Ok(None);
+    }
+    let xml = |error: XmlError| PackageError::Xml {
+        error,
+        part: name.clone(),
+    };
+    let bytes = without_conditional_markers(&package.part_bytes(name)?);
+    let mut document = parse(&bytes).map_err(xml)?;
+    document
+        .process_markup_compatibility(options.markup_compatibility)
+        .map_err(xml)?;
+    let vml = Namespace::from_uri(VML_NAMESPACE);
+    let mut shapes = Vec::new();
+    let mut shapetypes = Vec::new();
+    collect_shapes(&document.root, &vml, &mut shapes, &mut shapetypes);
+    Ok(shapes
+        .into_iter()
+        .find(|shape| {
+            [shape.id.as_deref(), shape.spid.as_deref()]
+                .into_iter()
+                .flatten()
+                .any(|shape_id| matches(shape_id, id))
+        })
+        .map(|shape| LegacyShape {
+            name: name.clone(),
+            shape,
+            shapetypes,
+        }))
+}
+
+/// The relationship ids of `holder`'s `legacyDrawingHF` elements, the part of the header and footer
+/// pictures.
+fn header_footer_ids(package: &Package, holder: &PartName) -> Result<Vec<String>, PackageError> {
+    let document = parse(&package.part_bytes(holder)?).map_err(|error| PackageError::Xml {
+        error,
+        part: holder.clone(),
+    })?;
+    let relationships = Namespace::from_uri(RELATIONSHIP_NAMESPACE);
+    Ok(document
+        .root
+        .children
+        .iter()
+        .filter_map(|node| {
+            let Node::Element(child) = node else {
+                return None;
+            };
+            if &*child.name.local != "legacyDrawingHF" {
+                return None;
+            }
+            child.attribute(&relationships, "id").map(ToOwned::to_owned)
+        })
+        .collect())
+}
+
+/// The VML shape of a legacy drawing of `holder` that the legacy shape id `id` names (Part 4,
+/// section 16.4.1, for a slide; Part 1, section 18.3.1.59, for a sheet).
+///
+/// The result has the name of the part the shape is in. The legacy drawings are the VML drawing
+/// parts `holder` relates to but the one of its `legacyDrawingHF` element, each read once; the
+/// shape is the first whose `id` or `o:spid` matches (see `matches`). `None` when `holder` has no
+/// legacy drawing, when no shape matches and when a legacy drawing part is missing. A relationship
+/// whose target is not a valid part name is not taken for a legacy drawing.
+///
+/// # Errors
+///
+/// [`PackageError::MissingPart`] when `holder` is missing; [`PackageError::Xml`] for `holder` or a
+/// legacy drawing part that is not XML once the conditional-comment markers of VML are removed.
+pub fn legacy_shape(
+    package: &Package,
+    holder: &PartName,
+    id: &str,
+    options: OpenOptions,
+) -> Result<Option<LegacyShape>, PackageError> {
+    let drawings: Vec<(String, PartName)> = package
+        .relationships_of(Some(holder))
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter_map(|related| drawing_part(&related).map(|name| (related.id, name)))
+        .collect();
+    if drawings.is_empty() {
+        return Ok(None);
+    }
+    let header_footer = header_footer_ids(package, holder)?;
+    let mut searched: Vec<&PartName> = Vec::new();
+    for (relationship, name) in &drawings {
+        if header_footer.contains(relationship) || searched.contains(&name) {
+            continue;
+        }
+        searched.push(name);
+        if let Some(found) = find_shape(package, name, id, options)? {
+            return Ok(Some(found));
+        }
+    }
+    Ok(None)
+}
+
+/// Like `legacy_shape`, in the one VML drawing part that the relationship `relationship_id` of
+/// `holder` targets, as the `r:id` of a sheet's `legacyDrawing` element names it.
+///
+/// The result is `None` when `holder` has no such relationship, when it is not of the VML drawing
+/// type, when no shape matches and when the part is missing.
+///
+/// # Errors
+///
+/// [`PackageError::Xml`] for a legacy drawing part that is not XML once the conditional-comment
+/// markers of VML are removed.
+pub fn legacy_shape_of(
+    package: &Package,
+    holder: &PartName,
+    relationship_id: &str,
+    id: &str,
+    options: OpenOptions,
+) -> Result<Option<LegacyShape>, PackageError> {
+    let name = package
+        .relationships_of(Some(holder))
+        .into_iter()
+        .filter_map(Result::ok)
+        .find(|related| related.id == relationship_id)
+        .and_then(|related| drawing_part(&related));
+    name.map_or(Ok(None), |part| find_shape(package, &part, id, options))
+}
+
 /// The points of a `v:line` (Part 4, section 19.1.2.12): a move to `from`, then a line to `to`;
 /// `None` when one is not two coordinates. Absent, `from` "Default is "0,0"" and `to` "Default is
 /// "10,10"".
@@ -1350,6 +1548,18 @@ fn listed_stops(text: &str) -> Vec<GradientStop> {
         .collect();
     stops.sort_by_key(|stop| stop.position);
     stops
+}
+
+/// Whether the shape id `shape_id`, a `v:shape`'s `id` or `o:spid`, is the one the legacy shape id
+/// `legacy` of an embedded object or a control names: the same text, or `legacy` as the number
+/// after the `_x0000_s` of `shape_id`. Part 4 says a legacy shape id "is unique throughout the
+/// entire document" and does not state how it is written in a shape's `id`; the rule is what was
+/// read in files Office saved: a slide's `spid` is `_x0000_s` and the number, the shape's `id` or
+/// its `o:spid`; a control's `spid` is the bare number, the shape's `o:spid`; a sheet's `shapeId`
+/// is the number after the `_x0000_s` of the shape's `id`, or the shape's `o:spid` for an `ActiveX`
+/// control.
+fn matches(shape_id: &str, legacy: &str) -> bool {
+    shape_id == legacy || shape_id.strip_prefix(LEGACY_ID_PREFIX) == Some(legacy)
 }
 
 /// The VML `miterlimit` of `v:stroke` in thousandths of the line's thickness, an `xsd:decimal`;
@@ -1512,6 +1722,13 @@ pub fn oval(width: i64, height: i64) -> OutlinePath {
         pen.close();
         Some(())
     })
+}
+
+/// The place of `needle` in `haystack`.
+fn position(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack
+        .windows(needle.len())
+        .position(|window| window == needle)
 }
 
 /// The two numbers of a `coordsize`, a `coordorigin` or a `limo`, read as a path's parameters.
@@ -1973,6 +2190,33 @@ const fn turned_on(toggle: Toggle) -> bool {
             shape: _attribute,
         } => child,
     }
+}
+
+/// `bytes` without the conditional-comment markers Office writes in a VML part, `<![if ...]>` and
+/// `<![endif]>`, which are not well-formed XML; a CDATA section stays.
+fn without_conditional_markers(bytes: &[u8]) -> Vec<u8> {
+    let mut kept = Vec::with_capacity(bytes.len());
+    let mut rest = bytes;
+    while let Some(start) = position(rest, b"<![") {
+        let (before, marker) = rest.split_at_checked(start).unwrap_or_default();
+        kept.extend_from_slice(before);
+        let cdata = marker.starts_with(b"<![CDATA[");
+        let length = if cdata {
+            position(marker, b"]]>").map_or(marker.len(), |end| end.saturating_add(3))
+        } else {
+            marker
+                .iter()
+                .position(|&byte| byte == b'>')
+                .map_or(marker.len(), |end| end.saturating_add(1))
+        };
+        let (taken, after) = marker.split_at_checked(length).unwrap_or_default();
+        if cdata {
+            kept.extend_from_slice(taken);
+        }
+        rest = after;
+    }
+    kept.extend_from_slice(rest);
+    kept
 }
 
 /// The truth an `ST_TrueFalse` attribute states (Part 4, section 20.1.2.5); `None` when it is

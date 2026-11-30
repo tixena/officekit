@@ -20,14 +20,25 @@ use officekit_markup::vml::{
 use officekit_xml::conformance::ConformanceClass;
 
 use super::{
-    Command, Inputs, LineEnd, Parameter, Stated, Step, Toggle, TypedShape, VmlCoordinate,
-    VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc, arrow, color, curve,
-    dash_stops, filled, formulas, gradient, line, miter_limit, opacity, outline, oval, path_steps,
-    polyline, round_rectangle, shapetype, stroked,
+    Command, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle, TypedShape,
+    VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc, arrow,
+    color, curve, dash_stops, filled, formulas, gradient, legacy_shape, legacy_shape_of, line,
+    matches, miter_limit, opacity, outline, oval, path_steps, polyline, round_rectangle, shapetype,
+    stroked, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
 use crate::drawing::shape::{DashStop, GradientStop};
+use crate::parts::vml_drawing::RELATIONSHIP_TYPE;
+use officekit_xml::packaging::package::{OpenOptions, Package};
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::Target;
+
+const SHEET_TYPE: &str =
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml";
+const VML_TYPE: &str = "application/vnd.openxmlformats-officedocument.vmlDrawing";
+const RELATIONSHIP_NAMESPACE: &str =
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
 fn truth(text: &str) -> BooleanValue {
     BooleanValue::from(text.to_owned())
@@ -2393,4 +2404,234 @@ fn a_box_too_large_to_work_out_gives_no_commands() {
         None,
         "past an i64 of thousandths"
     );
+}
+
+fn part(path: &str) -> PartName {
+    PartName::new(path).unwrap()
+}
+
+fn drawing_type() -> &'static str {
+    RELATIONSHIP_TYPE.transitional
+}
+
+fn drawing(shapes: &str) -> Vec<u8> {
+    format!(
+        "<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\">\
+         <o:shapelayout v:ext=\"edit\"><o:idmap v:ext=\"edit\" data=\"1\"/></o:shapelayout>{shapes}</xml>"
+    )
+    .into_bytes()
+}
+
+fn slide_with(drawings: &[(&str, &[u8])]) -> (Package, PartName) {
+    let mut package = Package::new();
+    let slide = part("/ppt/slides/slide1.xml");
+    package
+        .set_part_bytes(&slide, "application/xml", b"<p:sld xmlns:p=\"urn:p\"/>")
+        .unwrap();
+    for &(id, bytes) in drawings {
+        let target = part(&format!("/ppt/drawings/vmlDrawing{id}.vml"));
+        package.set_part_bytes(&target, VML_TYPE, bytes).unwrap();
+        package
+            .add_relationship(Some(&slide), id, &Target::Part(target), drawing_type())
+            .unwrap();
+    }
+    (package, slide)
+}
+
+fn sheet_with(drawing_bytes: &[u8], header_bytes: Option<&[u8]>) -> (Package, PartName) {
+    let mut package = Package::new();
+    let sheet = part("/xl/worksheets/sheet1.xml");
+    let header = header_bytes.map_or(String::new(), |_| {
+        "<legacyDrawingHF r:id=\"rId2\"/>".to_owned()
+    });
+    let xml = format!(
+        "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" \
+         xmlns:r=\"{RELATIONSHIP_NAMESPACE}\"><legacyDrawing r:id=\"rId1\"/>{header}</worksheet>"
+    );
+    package
+        .set_part_bytes(&sheet, SHEET_TYPE, xml.as_bytes())
+        .unwrap();
+    let main = part("/xl/drawings/vmlDrawing1.vml");
+    package
+        .set_part_bytes(&main, VML_TYPE, drawing_bytes)
+        .unwrap();
+    package
+        .add_relationship(Some(&sheet), "rId1", &Target::Part(main), drawing_type())
+        .unwrap();
+    if let Some(bytes) = header_bytes {
+        let footer = part("/xl/drawings/vmlDrawing2.vml");
+        package.set_part_bytes(&footer, VML_TYPE, bytes).unwrap();
+        package
+            .add_relationship(Some(&sheet), "rId2", &Target::Part(footer), drawing_type())
+            .unwrap();
+    }
+    (package, sheet)
+}
+
+fn id_of(found: &LegacyShape) -> Option<&str> {
+    found.shape.id.as_deref()
+}
+
+#[test]
+fn a_slides_object_finds_its_shape_in_the_legacy_drawing() {
+    let bytes = drawing(
+        "<![if gte vml 1]><v:shape id=\"_x0000_s1025\" type=\"#_x0000_t75\"/>\
+         <v:shape id=\"_x0000_s1026\" type=\"#_x0000_t75\"><v:imagedata o:relid=\"rId1\"/></v:shape><![endif]>",
+    );
+    let (package, slide) = slide_with(&[("rId2", &bytes)]);
+    let found = legacy_shape(&package, &slide, "_x0000_s1026", OpenOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(id_of(&found), Some("_x0000_s1026"));
+    assert_eq!(found.name, part("/ppt/drawings/vmlDrawingrId2.vml"));
+}
+
+#[test]
+fn a_sheets_object_finds_its_shape_through_the_relationship_id() {
+    let bytes = drawing("<v:shape id=\"_x0000_s1025\"/><v:shape id=\"_x0000_s1026\"/>");
+    let (package, sheet) = sheet_with(&bytes, None);
+    let found = legacy_shape_of(&package, &sheet, "rId1", "1026", OpenOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(id_of(&found), Some("_x0000_s1026"));
+    assert_eq!(found.name, part("/xl/drawings/vmlDrawing1.vml"));
+    let through_holder = legacy_shape(&package, &sheet, "1026", OpenOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(id_of(&through_holder), Some("_x0000_s1026"));
+}
+
+#[test]
+fn a_shape_names_the_shapetype_of_its_part() {
+    let bytes = drawing(
+        "<v:shapetype id=\"_x0000_t201\"/><v:shapetype id=\"_x0000_t75\" filled=\"f\"/>\
+         <v:shape id=\"_x0000_s1025\" type=\"#_x0000_t75\"/>",
+    );
+    let (package, slide) = slide_with(&[("rId1", &bytes)]);
+    let found = legacy_shape(&package, &slide, "_x0000_s1025", OpenOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(found.shapetypes.len(), 2);
+    let typed = TypedShape::new(&found.shape, &found.shapetypes);
+    assert_eq!(
+        typed
+            .shapetype()
+            .and_then(|template| template.id.as_deref()),
+        Some("_x0000_t75")
+    );
+}
+
+#[test]
+fn a_shape_inside_a_group_is_found() {
+    let bytes = drawing("<v:group><v:shape id=\"_x0000_s2049\"/></v:group>");
+    let (package, slide) = slide_with(&[("rId1", &bytes)]);
+    let found = legacy_shape(&package, &slide, "_x0000_s2049", OpenOptions::default()).unwrap();
+    assert_eq!(found.as_ref().and_then(id_of), Some("_x0000_s2049"));
+}
+
+#[test]
+fn a_holder_with_no_legacy_drawing_gives_none() {
+    let (package, slide) = slide_with(&[]);
+    assert_eq!(
+        legacy_shape(&package, &slide, "_x0000_s1025", OpenOptions::default()).unwrap(),
+        None
+    );
+    assert_eq!(
+        legacy_shape_of(&package, &slide, "rId9", "1025", OpenOptions::default()).unwrap(),
+        None
+    );
+}
+
+#[test]
+fn an_id_no_shape_has_gives_none() {
+    let bytes = drawing("<v:shape id=\"_x0000_s1025\"/>");
+    let (package, slide) = slide_with(&[("rId1", &bytes)]);
+    assert_eq!(
+        legacy_shape(&package, &slide, "_x0000_s1099", OpenOptions::default()).unwrap(),
+        None
+    );
+    assert_eq!(
+        legacy_shape(&package, &slide, "99", OpenOptions::default()).unwrap(),
+        None
+    );
+}
+
+#[test]
+fn a_missing_legacy_drawing_part_gives_none() {
+    let bytes = drawing("<v:shape id=\"_x0000_s1025\"/>");
+    let (mut package, slide) = slide_with(&[("rId1", &bytes)]);
+    package
+        .add_relationship(
+            Some(&slide),
+            "rId7",
+            &Target::Part(part("/ppt/drawings/absent.vml")),
+            drawing_type(),
+        )
+        .unwrap();
+    assert_eq!(
+        legacy_shape_of(&package, &slide, "rId7", "1025", OpenOptions::default()).unwrap(),
+        None
+    );
+}
+
+#[test]
+fn a_legacy_drawing_that_is_not_xml_is_an_error() {
+    let (package, slide) = slide_with(&[("rId1", b"<xml><v:shape")]);
+    legacy_shape(&package, &slide, "_x0000_s1025", OpenOptions::default()).unwrap_err();
+}
+
+#[test]
+fn the_header_and_footer_part_is_not_searched() {
+    let main = drawing("<v:shape id=\"_x0000_s1026\"/>");
+    let header = drawing("<v:shape id=\"_x0000_s1025\"/>");
+    let (package, sheet) = sheet_with(&main, Some(&header));
+    assert_eq!(
+        legacy_shape_of(&package, &sheet, "rId1", "1025", OpenOptions::default()).unwrap(),
+        None
+    );
+    assert_eq!(
+        legacy_shape(&package, &sheet, "1025", OpenOptions::default()).unwrap(),
+        None
+    );
+    assert!(
+        legacy_shape(&package, &sheet, "1026", OpenOptions::default())
+            .unwrap()
+            .is_some()
+    );
+}
+
+#[test]
+fn a_legacy_shape_id_matches_a_shape_id_or_its_number() {
+    assert!(matches("_x0000_s1026", "_x0000_s1026"));
+    assert!(matches("1026", "1026"));
+    assert!(matches("_x0000_s1026", "1026"));
+    assert!(!matches("_x0000_s1026", "26"));
+    assert!(!matches("_x0000_s1026", "_x0000_s1027"));
+    assert!(!matches("Control 1", "1026"));
+}
+
+#[test]
+fn a_control_is_found_by_the_spid_of_its_shape() {
+    let bytes = drawing(
+        "<v:shape id=\"Control 1\" o:spid=\"1026\"/><v:shape id=\"Control 2\" o:spid=\"_x0000_s1027\"/>",
+    );
+    let (package, slide) = slide_with(&[("rId1", &bytes)]);
+    let control = legacy_shape(&package, &slide, "1026", OpenOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(id_of(&control), Some("Control 1"));
+    let object = legacy_shape(&package, &slide, "_x0000_s1027", OpenOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(id_of(&object), Some("Control 2"));
+}
+
+#[test]
+fn the_conditional_comment_markers_go_and_a_cdata_section_stays() {
+    assert_eq!(
+        without_conditional_markers(b"a<![if gte vml 1]>b<![endif]>c<![CDATA[<![if x]>]]>d"),
+        b"abc<![CDATA[<![if x]>]]>d"
+    );
+    assert_eq!(without_conditional_markers(b"a<![if"), b"a");
+    assert_eq!(without_conditional_markers(b"plain"), b"plain");
 }
