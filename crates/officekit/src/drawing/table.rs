@@ -3,8 +3,8 @@
 //!
 //! A cell's fill, the lines of its edges and its text properties are its own `a:tcPr` over the
 //! parts that reach it; the table's background is its own fill over the style's `a:tblBg`.
-//! Drawing them, and choosing which of two cells' lines an edge between them shows, are the
-//! caller's.
+//! Drawing the lines is the caller's; [`TableFormat::shared`] gives the one line of an edge two
+//! cells share.
 
 #[cfg(test)]
 mod tests;
@@ -111,6 +111,16 @@ pub const ORDER: [Part; 13] = [
     Part::SouthwestCell,
     Part::SoutheastCell,
 ];
+
+/// Which way two cells that share an edge stand.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Between {
+    /// The first is left of the second: the first's right edge and the second's left.
+    Columns,
+    /// The first is above the second: the first's bottom edge and the second's top.
+    Rows,
+}
 
 /// The background of a table: the shape as large as the whole table behind its cells (section
 /// 20.1.4.2.25).
@@ -490,22 +500,8 @@ impl<'table> TableFormat<'table> {
         edge: CellEdge,
         formats: Formats<'_>,
     ) -> Option<Line> {
-        layers
-            .iter()
-            .rev()
-            .find_map(|&(part, style)| {
-                let borders = style.cell?.table_cell_borders.as_deref()?;
-                match border(borders, edge, position, &self.region(part, position))? {
-                    ThemeableLineStyleContent::LineReference(reference) => {
-                        Some(referenced_line(reference, formats))
-                    }
-                    ThemeableLineStyleContent::Outline(outline) => {
-                        Some(Some(stated_line(outline, formats.colors)))
-                    }
-                    ThemeableLineStyleContent::Other(_) | _ => None,
-                }
-            })
-            .flatten()
+        let (_rank, line) = self.style_line(layers, position, edge, formats)?;
+        line
     }
 
     /// The format of a table whose `a:tblPr` is `properties`, in a presentation whose table
@@ -615,6 +611,73 @@ impl<'table> TableFormat<'table> {
             Part::Band1Horizontal
         } else {
             Part::Band2Horizontal
+        })
+    }
+
+    /// The line drawn at the edge the cells `first` and `second`, with their own properties,
+    /// share, `first` above or left of `second` as `between` says.
+    ///
+    /// A cell's own line wins over every line of the style: the second's own when it states one,
+    /// else the first's. Else the line of the part later in [`ORDER`] of the two parts that give
+    /// the two cells their lines for the edge, the second's when it is the same part. A part that
+    /// states no line for the edge leaves the earlier part's. `None` when nothing gives a line.
+    /// That reading is officekit's, measured with [`ORDER`] against another engine's drawing.
+    #[must_use = "this only returns the value"]
+    pub fn shared(
+        &self,
+        (first, first_own): (Position, Option<&TableCellProperties>),
+        (second, second_own): (Position, Option<&TableCellProperties>),
+        between: Between,
+        formats: Formats<'_>,
+    ) -> Option<Line> {
+        let (first_edge, second_edge) = match between {
+            Between::Columns => (CellEdge::Right, CellEdge::Left),
+            Between::Rows => (CellEdge::Bottom, CellEdge::Top),
+        };
+        if let Some(line) = second_own.and_then(|own| cell_line(own, second_edge, formats)) {
+            return Some(line);
+        }
+        if let Some(line) = first_own.and_then(|own| cell_line(own, first_edge, formats)) {
+            return Some(line);
+        }
+        let first_style = self.style_line(&self.layers(first), first, first_edge, formats);
+        let second_style = self.style_line(&self.layers(second), second, second_edge, formats);
+        match (first_style, second_style) {
+            (Some((first_rank, first_line)), Some((second_rank, second_line))) => {
+                if first_rank > second_rank {
+                    first_line
+                } else {
+                    second_line
+                }
+            }
+            (Some((_, line)), None) | (None, Some((_, line))) => line,
+            (None, None) => None,
+        }
+    }
+
+    /// The style's line for `edge` of the cell at `position`, from `layers`: the rank in
+    /// [`ORDER`] of the last part whose `a:tcBdr` states it, and the line it gives, `None` for an
+    /// `a:lnRef` that names no line of the theme. `None` when no part states it.
+    fn style_line(
+        &self,
+        layers: &[(Part, PartStyle<'_>)],
+        position: Position,
+        edge: CellEdge,
+        formats: Formats<'_>,
+    ) -> Option<(usize, Option<Line>)> {
+        layers.iter().rev().find_map(|&(part, style)| {
+            let borders = style.cell?.table_cell_borders.as_deref()?;
+            let line = match border(borders, edge, position, &self.region(part, position))? {
+                ThemeableLineStyleContent::LineReference(reference) => {
+                    referenced_line(reference, formats)
+                }
+                ThemeableLineStyleContent::Outline(outline) => {
+                    Some(stated_line(outline, formats.colors))
+                }
+                ThemeableLineStyleContent::Other(_) | _ => return None,
+            };
+            let rank = ORDER.iter().position(|&listed| listed == part)?;
+            Some((rank, line))
         })
     }
 

@@ -12,12 +12,12 @@ use officekit_markup::drawing::{
     TableBackgroundEffectContent, TableCellBorders, TableCellProperties, TableCellStyle,
     TableCellTextStyle, TableCellTextStyleFontContent, TableProperties,
     TablePropertiesStyleContent, TableStyle, TableStyleID, TableStyleList, TableStyleTblStyle,
-    ThemeableFillStyleContent, ThemeableLineStyleContent, TopBorder, TopLeftToBottomRightBorder,
-    TopRightToBottomLeftBorder, WholeTable,
+    ThemeableFillStyleContent, ThemeableLineStyleContent, TopBorder, TopBorderLineProperties,
+    TopLeftToBottomRightBorder, TopRightToBottomLeftBorder, WholeTable,
 };
 
 use super::{
-    Background, CellFont, CellFormat, CellText, ORDER, Part, Position, Styled, TableFormat,
+    Background, Between, CellFont, CellFormat, CellText, ORDER, Part, Position, Styled, TableFormat,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
@@ -782,4 +782,297 @@ fn the_background_takes_the_themes_fill_and_the_tables_own_wins() {
             fill: Fill::None,
         }
     );
+}
+
+/// An `a:ln` of `width` in `digits`, as a border's content.
+fn ln_in(width: &str, digits: &str) -> ThemeableLineStyleContent {
+    ThemeableLineStyleContent::from(outline(width, hex(digits)))
+}
+
+/// An `a:tcBdr` stating each of `lines`, named `top`, `bottom`, `left`, `right`, `insideH` or
+/// `insideV`, with its width and its colour.
+fn lines(lines: &[(&str, &str, &str)]) -> TableCellBorders {
+    let mut borders = TableCellBorders::default();
+    for &(name, width, digits) in lines {
+        match name {
+            "top" => borders.top_border = border!(TopBorder, ln_in(width, digits)),
+            "bottom" => borders.bottom_border = border!(BottomBorder, ln_in(width, digits)),
+            "left" => borders.left_border = border!(LeftBorder, ln_in(width, digits)),
+            "right" => borders.right_border = border!(RightBorder, ln_in(width, digits)),
+            "insideH" => {
+                borders.inside_horizontal_border =
+                    border!(InsideHorizontalBorder, ln_in(width, digits));
+            }
+            _ => {
+                borders.inside_vertical_border =
+                    border!(InsideVerticalBorder, ln_in(width, digits));
+            }
+        }
+    }
+    borders
+}
+
+/// A style whose `parts` each state their `a:tcBdr` lines.
+fn bordered(parts: &[(Part, TableCellBorders)]) -> TableStyleList {
+    let mut style = filling(&[]);
+    for (part, borders) in parts {
+        put(
+            &mut style,
+            *part,
+            Some(cell_style(None, Some(borders.clone()))),
+            None,
+        );
+    }
+    list(style)
+}
+
+/// The line drawn between the cells at `first` and `second`, in the theme of [`theme_colors`].
+fn shared_at(
+    format: &TableFormat<'_>,
+    (first, first_own): (Position, Option<&TableCellProperties>),
+    (second, second_own): (Position, Option<&TableCellProperties>),
+    between: Between,
+) -> Option<Line> {
+    let colors = theme_colors();
+    let matrix = scheme();
+    format.shared(
+        (first, first_own),
+        (second, second_own),
+        between,
+        Formats::new(&colors, Some(&matrix)),
+    )
+}
+
+/// Asserts `line` is a solid one of `width` in the colour of `red`, `green` and `blue`.
+fn assert_stated(line: Option<Line>, width: i64, (red, green, blue): (u8, u8, u8)) {
+    assert_eq!(
+        line.map(|found| (found.width, found.fill)),
+        Some((width, solid_rgb(red, green, blue)))
+    );
+}
+
+/// The cells of column `column` in rows `row` and the next.
+fn rows_at(row: usize, column: usize) -> (Position, Position) {
+    (Position::new(row, column), Position::new(row + 1, column))
+}
+
+/// The cells of row `row` in columns `column` and the next.
+fn columns_at(row: usize, column: usize) -> (Position, Position) {
+    (Position::new(row, column), Position::new(row, column + 1))
+}
+
+fn first_row_table() -> (TableProperties, TableStyleList) {
+    let styles = bordered(&[
+        (
+            Part::WholeTable,
+            lines(&[("insideH", "1000", "111111"), ("top", "1100", "121212")]),
+        ),
+        (
+            Part::FirstRow,
+            lines(&[("top", "2000", "222222"), ("bottom", "2100", "232323")]),
+        ),
+    ]);
+    (properties(Some(STYLE_ID), &["firstRow"]), styles)
+}
+
+#[test]
+fn a_header_rows_bottom_wins_over_the_rows_below_it() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    assert_stated(
+        shared_at(&format, (above, None), (below, None), Between::Rows),
+        2_100,
+        (0x23, 0x23, 0x23),
+    );
+}
+
+#[test]
+fn rows_below_the_header_share_the_whole_tables_inside_line() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(1, 2);
+    assert_stated(
+        shared_at(&format, (above, None), (below, None), Between::Rows),
+        1_000,
+        (0x11, 0x11, 0x11),
+    );
+}
+
+fn banded_table() -> (TableProperties, TableStyleList) {
+    let styles = bordered(&[
+        (Part::WholeTable, lines(&[("insideH", "1000", "111111")])),
+        (
+            Part::Band1Horizontal,
+            lines(&[("top", "3000", "333333"), ("bottom", "3100", "343434")]),
+        ),
+    ]);
+    (properties(Some(STYLE_ID), &["bandRow"]), styles)
+}
+
+#[test]
+fn a_bands_bottom_wins_when_the_band_is_the_upper_cell() {
+    let (named, styles) = banded_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 1);
+    assert_stated(
+        shared_at(&format, (above, None), (below, None), Between::Rows),
+        3_100,
+        (0x34, 0x34, 0x34),
+    );
+}
+
+#[test]
+fn a_bands_top_wins_when_the_band_is_the_lower_cell() {
+    let (named, styles) = banded_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(1, 1);
+    assert_stated(
+        shared_at(&format, (above, None), (below, None), Between::Rows),
+        3_000,
+        (0x33, 0x33, 0x33),
+    );
+}
+
+fn first_column_table() -> (TableProperties, TableStyleList) {
+    let styles = bordered(&[
+        (Part::WholeTable, lines(&[("insideV", "1000", "111111")])),
+        (
+            Part::FirstColumn,
+            lines(&[("left", "4000", "444444"), ("right", "4100", "454545")]),
+        ),
+    ]);
+    (properties(Some(STYLE_ID), &["firstCol"]), styles)
+}
+
+#[test]
+fn a_first_columns_right_wins_over_the_column_beside_it() {
+    let (named, styles) = first_column_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (left, right) = columns_at(2, 0);
+    assert_stated(
+        shared_at(&format, (left, None), (right, None), Between::Columns),
+        4_100,
+        (0x45, 0x45, 0x45),
+    );
+}
+
+#[test]
+fn columns_beside_the_first_share_the_whole_tables_inside_line() {
+    let (named, styles) = first_column_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (left, right) = columns_at(2, 1);
+    assert_stated(
+        shared_at(&format, (left, None), (right, None), Between::Columns),
+        1_000,
+        (0x11, 0x11, 0x11),
+    );
+}
+
+#[test]
+fn a_part_that_states_no_line_for_the_edge_leaves_the_earlier_parts() {
+    let styles = bordered(&[
+        (Part::WholeTable, lines(&[("insideH", "1000", "111111")])),
+        (Part::FirstRow, lines(&[("top", "2000", "222222")])),
+    ]);
+    let named = properties(Some(STYLE_ID), &["firstRow"]);
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    assert_stated(
+        shared_at(&format, (above, None), (below, None), Between::Rows),
+        1_000,
+        (0x11, 0x11, 0x11),
+    );
+}
+
+/// A cell stating an `a:lnT` of `width` in `digits`.
+fn own_top(width: &str, digits: &str) -> TableCellProperties {
+    let mut top = TopBorderLineProperties::default();
+    top.w = Some(LineWidth::from(width.to_owned()));
+    top.line_fill_content = Some(Box::new(LineFillContent::from(solid(hex(digits)))));
+    let mut cell = TableCellProperties::default();
+    cell.top_border_line_properties = Some(Box::new(top));
+    cell
+}
+
+/// A cell stating an `a:lnB` of `width` in `digits`.
+fn own_bottom(width: &str, digits: &str) -> TableCellProperties {
+    let mut bottom = BottomBorderLineProperties::default();
+    bottom.w = Some(LineWidth::from(width.to_owned()));
+    bottom.line_fill_content = Some(Box::new(LineFillContent::from(solid(hex(digits)))));
+    let mut cell = TableCellProperties::default();
+    cell.bottom_border_line_properties = Some(Box::new(bottom));
+    cell
+}
+
+#[test]
+fn the_second_cells_own_line_wins_over_the_style() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    let own = own_top("5000", "555555");
+    assert_stated(
+        shared_at(&format, (above, None), (below, Some(&own)), Between::Rows),
+        5_000,
+        (0x55, 0x55, 0x55),
+    );
+}
+
+#[test]
+fn only_the_first_cells_own_line_is_the_line_of_the_edge() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    let own = own_bottom("6000", "666666");
+    assert_stated(
+        shared_at(&format, (above, Some(&own)), (below, None), Between::Rows),
+        6_000,
+        (0x66, 0x66, 0x66),
+    );
+}
+
+#[test]
+fn when_both_cells_state_their_own_line_the_second_wins() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    let upper = own_bottom("6000", "666666");
+    let lower = own_top("5000", "555555");
+    assert_stated(
+        shared_at(
+            &format,
+            (above, Some(&upper)),
+            (below, Some(&lower)),
+            Between::Rows,
+        ),
+        5_000,
+        (0x55, 0x55, 0x55),
+    );
+}
+
+#[test]
+fn an_edge_nothing_gives_a_line_has_none() {
+    let bare = TableFormat::new(None, None, (5, 5));
+    let (above, below) = rows_at(0, 2);
+    assert_eq!(
+        shared_at(&bare, (above, None), (below, None), Between::Rows),
+        None
+    );
+    let (left, right) = columns_at(0, 2);
+    assert_eq!(
+        shared_at(&bare, (left, None), (right, None), Between::Columns),
+        None
+    );
+}
+
+#[test]
+fn a_cells_format_is_the_style_lines_whatever_shared_reads() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let header = cell_at(&format, Position::new(0, 2), None);
+    assert_stated(header.line(CellEdge::Bottom), 2_100, (0x23, 0x23, 0x23));
+    assert_stated(header.line(CellEdge::Top), 2_000, (0x22, 0x22, 0x22));
+    let body = cell_at(&format, Position::new(1, 2), None);
+    assert_stated(body.line(CellEdge::Top), 1_000, (0x11, 0x11, 0x11));
+    assert_stated(body.line(CellEdge::Bottom), 1_000, (0x11, 0x11, 0x11));
 }
