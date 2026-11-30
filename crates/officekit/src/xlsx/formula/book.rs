@@ -5,6 +5,7 @@
 mod tests;
 
 use alloc::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use officekit_markup::spreadsheet::{Cell, DefinedName, Table, Workbook, Worksheet};
 use officekit_xml::packaging::error::PackageError;
@@ -12,7 +13,10 @@ use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::Target;
 use officekit_xml::values::parse::boolean;
 
-use super::parse::{ErrorValue, Expression, Infix, ParseError, StructuredItem, parse_defined_name};
+use super::parse::{
+    ErrorValue, Expression, Infix, ParseError, StructuredItem, parse, parse_defined_name,
+};
+use super::shared::Formulas;
 use crate::parts::{table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::number_format::DateSystem;
@@ -33,7 +37,7 @@ const TOTALS: u8 = 16;
 type Operation = fn(&References, &References) -> Result<References, ErrorValue>;
 
 /// The cells of a sheet by row, then by column.
-type Rows = BTreeMap<u32, BTreeMap<u32, Cell>>;
+pub(super) type Rows = BTreeMap<u32, BTreeMap<u32, Cell>>;
 
 /// A view of a workbook as its formulas see it: every sheet's cells by row and column, the
 /// sheets' names, the defined names, the shared strings and the date system.
@@ -123,6 +127,8 @@ pub struct References {
 /// A sheet of a [`Book`]: its name, its place in the sheet list, and its cells.
 #[derive(Debug)]
 struct Sheet {
+    /// The table of the cells' formulas, built on the first lookup.
+    formulas: OnceLock<Formulas>,
     name: String,
     /// The index of the sheet's element in the sheet list, the number `localSheetId` holds.
     position: u32,
@@ -200,6 +206,16 @@ impl<'xlsx> Book<'xlsx> {
     #[must_use = "this only returns the value"]
     pub const fn date_system(&self) -> DateSystem {
         self.date_system
+    }
+
+    /// The table of formulas of the sheet at index `sheet`, built on the first call.
+    pub(super) fn formulas(&self, sheet: usize) -> Option<&Formulas> {
+        let found = self.sheets.get(sheet)?;
+        Some(
+            found
+                .formulas
+                .get_or_init(|| Formulas::of(&found.rows, &mut |text| parse(text))),
+        )
     }
 
     /// The defined name `name` as a formula on the sheet at index `sheet` sees it: "A name is an
@@ -384,6 +400,7 @@ impl Sheet {
         };
         let area = used(&rows);
         Ok(Self {
+            formulas: OnceLock::new(),
             name: entry.name,
             position: entry.position,
             rows,
