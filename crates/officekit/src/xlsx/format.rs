@@ -162,7 +162,8 @@ impl AlignmentProperties {
     }
 
     /// Each value of `self` that is stated, and `lower`'s for the others.
-    fn over(self, lower: Self) -> Self {
+    #[must_use = "this only returns the value"]
+    pub fn over(self, lower: Self) -> Self {
         Self {
             horizontal: self.horizontal.or(lower.horizontal),
             indent: self.indent.or(lower.indent),
@@ -201,7 +202,8 @@ pub struct BorderProperties<'styles> {
 impl BorderProperties<'_> {
     /// Each line of `self` laid on `lower`'s ([`LineProperties::over`]), and each flag of `self`
     /// that is stated, and `lower`'s for the others.
-    fn over(self, lower: Self) -> Self {
+    #[must_use = "this only returns the value"]
+    pub fn over(self, lower: Self) -> Self {
         Self {
             bottom: self.bottom.over(lower.bottom),
             diagonal: self.diagonal.over(lower.diagonal),
@@ -538,6 +540,50 @@ impl<'styles> CellLook<'styles> {
         }
         look
     }
+
+    /// This look with its alignment replaced by `alignment`.
+    #[must_use = "this only returns the value"]
+    pub const fn with_alignment(mut self, alignment: AlignmentProperties) -> Self {
+        self.alignment = alignment;
+        self
+    }
+
+    /// This look with its border replaced by `border`. The lines between the cells of a range
+    /// ([`Self::inner_horizontal`], [`Self::inner_vertical`]) stay.
+    #[must_use = "this only returns the value"]
+    pub const fn with_border(mut self, border: BorderProperties<'styles>) -> Self {
+        self.border = border;
+        self
+    }
+
+    /// This look with its fill replaced by `fill`, read as [`Self::with`] reads a differential
+    /// format's: a pattern's background colour and pattern type count as stated when `fill` has
+    /// them, and a gradient states neither.
+    #[must_use = "this only returns the value"]
+    pub const fn with_fill(mut self, fill: FillProperties<'styles>) -> Self {
+        (self.background_laid, self.pattern_laid) = match fill {
+            FillProperties::Pattern(pattern) => {
+                (pattern.background.is_some(), pattern.pattern_type.is_some())
+            }
+            FillProperties::Gradient(_) => (false, false),
+        };
+        self.fill = fill;
+        self
+    }
+
+    /// This look with its font replaced by `font`.
+    #[must_use = "this only returns the value"]
+    pub const fn with_font(mut self, font: FontProperties<'styles>) -> Self {
+        self.font = font;
+        self
+    }
+
+    /// This look with its number format's code replaced by `code`.
+    #[must_use = "this only returns the value"]
+    pub const fn with_number_format(mut self, code: &'styles str) -> Self {
+        self.number_format = code;
+        self
+    }
 }
 
 /// What one differential format (`dxf`) states, each piece `None` when it states none.
@@ -685,7 +731,8 @@ pub struct LineProperties<'styles> {
 impl LineProperties<'_> {
     /// This line laid on `lower`: all of it when it states a style, else its colour on `lower`'s
     /// style.
-    fn over(self, lower: Self) -> Self {
+    #[must_use = "this only returns the value"]
+    pub fn over(self, lower: Self) -> Self {
         if self.style.is_some() {
             return self;
         }

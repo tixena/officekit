@@ -17,8 +17,8 @@ use officekit_markup::spreadsheet::{
 };
 
 use super::{
-    AlignmentProperties, CellFormat, CellFormats, CellLook, Differential, FillProperties,
-    FontProperties, LineProperties, PatternProperties, pattern_cells,
+    AlignmentProperties, BorderProperties, CellFormat, CellFormats, CellLook, Differential,
+    FillProperties, FontProperties, LineProperties, PatternProperties, pattern_cells,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::xlsx::Xlsx;
@@ -909,4 +909,210 @@ fn the_grey_patterns_have_the_shares_their_names_give() {
     assert_eq!(set_cells(PatternTypeMember::DarkGray), 48);
     assert_eq!(set_cells(PatternTypeMember::MediumGray), 32);
     assert_eq!(set_cells(PatternTypeMember::LightGray), 16);
+}
+
+/// A line of `style` and `color`.
+fn line(
+    style: Option<BorderLineStylesMember>,
+    color: Option<SheetColor<'_>>,
+) -> LineProperties<'_> {
+    LineProperties { color, style }
+}
+
+/// The look of the cell format 1 of [`cells`], with a border, a fill and a font.
+fn own_look(formats: &CellFormats) -> CellLook<'_> {
+    CellLook::of(&formats.format(1))
+}
+
+#[test]
+fn with_alignment_replaces_the_alignment_and_leaves_the_others() {
+    let formats = cells(vec![]);
+    let own = own_look(&formats);
+    let alignment = AlignmentProperties {
+        wrap_text: Some(true),
+        ..AlignmentProperties::default()
+    };
+    let look = own.clone().with_alignment(alignment);
+    assert_eq!(look.alignment(), &alignment);
+    assert_eq!(look.border(), own.border());
+    assert_eq!(look.fill(), own.fill());
+    assert_eq!(look.font(), own.font());
+    assert_eq!(look.number_format(), own.number_format());
+}
+
+#[test]
+fn with_border_replaces_the_border_and_leaves_the_others() {
+    let formats = cells(vec![]);
+    let own = own_look(&formats);
+    let border = BorderProperties {
+        top: LineProperties {
+            color: None,
+            style: Some(BorderLineStylesMember::Double),
+        },
+        ..BorderProperties::default()
+    };
+    let look = own.clone().with_border(border);
+    assert_eq!(look.border(), &border);
+    assert_ne!(look.border(), own.border());
+    assert_eq!(look.alignment(), own.alignment());
+    assert_eq!(look.inner_vertical(), own.inner_vertical());
+    assert_eq!(look.fill(), own.fill());
+    assert_eq!(look.font(), own.font());
+}
+
+#[test]
+fn with_fill_replaces_the_fill_and_leaves_the_others() {
+    let formats = cells(vec![]);
+    let own = own_look(&formats);
+    let fill = FillProperties::Pattern(PatternProperties {
+        pattern_type: Some(PatternTypeMember::Gray125),
+        ..PatternProperties::default()
+    });
+    let look = own.clone().with_fill(fill);
+    assert_eq!(look.fill(), &fill);
+    assert_ne!(look.fill(), own.fill());
+    assert_eq!(look.border(), own.border());
+    assert_eq!(look.font(), own.font());
+    assert_eq!(look.alignment(), own.alignment());
+}
+
+#[test]
+fn with_font_replaces_the_font_and_leaves_the_others() {
+    let formats = cells(vec![]);
+    let own = own_look(&formats);
+    let font = FontProperties {
+        bold: Some(true),
+        ..FontProperties::default()
+    };
+    let look = own.clone().with_font(font);
+    assert_eq!(look.font(), &font);
+    assert_ne!(look.font(), own.font());
+    assert_eq!(look.fill(), own.fill());
+    assert_eq!(look.border(), own.border());
+    assert_eq!(look.number_format(), own.number_format());
+}
+
+#[test]
+fn with_number_format_replaces_the_code_and_leaves_the_others() {
+    let formats = cells(vec![]);
+    let own = own_look(&formats);
+    let look = own.clone().with_number_format("0.00");
+    assert_eq!(look.number_format(), "0.00");
+    assert_ne!(own.number_format(), "0.00");
+    assert_eq!(look.font(), own.font());
+    assert_eq!(look.alignment(), own.alignment());
+    assert_eq!(look.fill(), own.fill());
+}
+
+#[test]
+fn a_set_fill_with_only_a_background_colour_gives_that_colour() {
+    let formats = cells(vec![]);
+    let stated = background("FF0000");
+    let colour = SheetColor::from(&stated);
+    let fill = FillProperties::Pattern(PatternProperties {
+        background: Some(colour),
+        ..PatternProperties::default()
+    });
+    let look = CellLook::of(&formats.format(0)).with_fill(fill);
+    assert_eq!(look.fill_colour(), Some(colour));
+}
+
+#[test]
+fn a_set_fill_with_a_background_colour_and_a_pattern_type_gives_no_one_colour() {
+    let formats = cells(vec![]);
+    let stated = background("FF0000");
+    let fill = FillProperties::Pattern(PatternProperties {
+        background: Some(SheetColor::from(&stated)),
+        pattern_type: Some(PatternTypeMember::Gray125),
+        ..PatternProperties::default()
+    });
+    let look = CellLook::of(&formats.format(0)).with_fill(fill);
+    assert_eq!(look.fill_colour(), None);
+}
+
+#[test]
+fn a_line_with_a_style_laid_on_another_is_that_line() {
+    let stated = line_color("FF0000");
+    let lower_colour = line_color("00B050");
+    let upper = line(
+        Some(BorderLineStylesMember::Thin),
+        Some(SheetColor::from(&stated)),
+    );
+    let lower = line(
+        Some(BorderLineStylesMember::Double),
+        Some(SheetColor::from(&lower_colour)),
+    );
+    assert_eq!(upper.over(lower), upper);
+    let styled_only = line(Some(BorderLineStylesMember::Thin), None);
+    assert_eq!(styled_only.over(lower), styled_only);
+}
+
+#[test]
+fn a_line_with_only_a_colour_laid_on_another_is_its_colour_on_the_lower_style() {
+    let stated = line_color("FF0000");
+    let lower_colour = line_color("00B050");
+    let colour = SheetColor::from(&stated);
+    let upper = line(None, Some(colour));
+    let lower = line(
+        Some(BorderLineStylesMember::Double),
+        Some(SheetColor::from(&lower_colour)),
+    );
+    assert_eq!(
+        upper.over(lower),
+        line(Some(BorderLineStylesMember::Double), Some(colour))
+    );
+    assert_eq!(LineProperties::default().over(lower), lower);
+}
+
+#[test]
+fn an_alignment_laid_on_another_takes_each_stated_value_and_the_lower_one_for_the_rest() {
+    let upper = AlignmentProperties {
+        indent: Some(2),
+        wrap_text: Some(false),
+        ..AlignmentProperties::default()
+    };
+    let lower = AlignmentProperties {
+        indent: Some(1),
+        shrink_to_fit: Some(true),
+        wrap_text: Some(true),
+        ..AlignmentProperties::default()
+    };
+    assert_eq!(
+        upper.over(lower),
+        AlignmentProperties {
+            indent: Some(2),
+            shrink_to_fit: Some(true),
+            wrap_text: Some(false),
+            ..AlignmentProperties::default()
+        }
+    );
+}
+
+#[test]
+fn a_border_laid_on_another_lays_each_line_and_takes_each_stated_flag() {
+    let stated = line_color("FF0000");
+    let colour = SheetColor::from(&stated);
+    let upper = BorderProperties {
+        diagonal_up: Some(true),
+        left: line(Some(BorderLineStylesMember::Thin), None),
+        top: line(None, Some(colour)),
+        ..BorderProperties::default()
+    };
+    let lower = BorderProperties {
+        diagonal_down: Some(true),
+        diagonal_up: Some(false),
+        left: line(Some(BorderLineStylesMember::Double), None),
+        top: line(Some(BorderLineStylesMember::Medium), None),
+        ..BorderProperties::default()
+    };
+    assert_eq!(
+        upper.over(lower),
+        BorderProperties {
+            diagonal_down: Some(true),
+            diagonal_up: Some(true),
+            left: line(Some(BorderLineStylesMember::Thin), None),
+            top: line(Some(BorderLineStylesMember::Medium), Some(colour)),
+            ..BorderProperties::default()
+        }
+    );
 }
