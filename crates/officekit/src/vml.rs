@@ -285,6 +285,23 @@ pub struct LegacyShape {
     pub shapetypes: Vec<ShapeTemplate>,
 }
 
+impl LegacyShape {
+    /// Whether the legacy shape id `id` of an embedded object or a control names the shape, by its
+    /// `id` or its `o:spid`: the same text, or `id` as the number after the `_x0000_s` of either.
+    /// Part 4 says a legacy shape id "is unique throughout the entire document" and does not state
+    /// how it is written in a shape's `id`; the rule is what was read in files Office saved: a
+    /// slide's `spid` is `_x0000_s` and the number, the shape's `id` or its `o:spid`; a control's
+    /// `spid` is the bare number, the shape's `o:spid`; a sheet's `shapeId` is the number after the
+    /// `_x0000_s` of the shape's `id`, or the shape's `o:spid` for an `ActiveX` control.
+    #[must_use = "this only returns the answer"]
+    pub fn is_named(&self, id: &str) -> bool {
+        [self.shape.id.as_deref(), self.shape.spid.as_deref()]
+            .into_iter()
+            .flatten()
+            .any(|shape_id| matches(shape_id, id))
+    }
+}
+
 /// The shapes of the VML drawing parts a sheet's `legacyDrawingHF` elements name, as
 /// [`header_footer_shapes`] gives them.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1611,8 +1628,20 @@ fn find_shape(
     id: &str,
     options: OpenOptions,
 ) -> Result<Option<LegacyShape>, PackageError> {
+    Ok(shapes_of(package, name, options)?
+        .into_iter()
+        .find(|shape| shape.is_named(id)))
+}
+
+/// Every shape of the VML drawing part `name`, each with the part and its shapetypes; empty when
+/// the part is missing.
+fn shapes_of(
+    package: &Package,
+    name: &PartName,
+    options: OpenOptions,
+) -> Result<Vec<LegacyShape>, PackageError> {
     if !package.contains(name) {
-        return Ok(None);
+        return Ok(Vec::new());
     }
     let xml = |error: XmlError| PackageError::Xml {
         error,
@@ -1629,17 +1658,12 @@ fn find_shape(
     collect_shapes(&document.root, &vml, &mut shapes, &mut shapetypes);
     Ok(shapes
         .into_iter()
-        .find(|shape| {
-            [shape.id.as_deref(), shape.spid.as_deref()]
-                .into_iter()
-                .flatten()
-                .any(|shape_id| matches(shape_id, id))
-        })
         .map(|shape| LegacyShape {
             name: name.clone(),
             shape,
-            shapetypes,
-        }))
+            shapetypes: shapetypes.clone(),
+        })
+        .collect())
 }
 
 /// The relationship ids of `holder`'s `legacyDrawingHF` elements, the part of the header and footer
@@ -1732,6 +1756,30 @@ pub fn legacy_shape_of(
         .find(|related| related.id == relationship_id)
         .and_then(|related| drawing_part(&related));
     name.map_or(Ok(None), |part| find_shape(package, &part, id, options))
+}
+
+/// Like `legacy_shape_of`, every shape of the part, in the order `legacy_shape_of` searches them.
+///
+/// Each shape carries its own copy of the part's shapetypes. The list is empty when `holder` has no
+/// such relationship, when it is not of the VML drawing type and when the part is missing.
+///
+/// # Errors
+///
+/// [`PackageError::Xml`] for a legacy drawing part that is not XML once the conditional-comment
+/// markers of VML are removed.
+pub fn legacy_shapes_of(
+    package: &Package,
+    holder: &PartName,
+    relationship_id: &str,
+    options: OpenOptions,
+) -> Result<Vec<LegacyShape>, PackageError> {
+    let name = package
+        .relationships_of(Some(holder))
+        .into_iter()
+        .filter_map(Result::ok)
+        .find(|related| related.id == relationship_id)
+        .and_then(|related| drawing_part(&related));
+    name.map_or(Ok(Vec::new()), |part| shapes_of(package, &part, options))
 }
 
 /// The place of a sheet's VML shape: the first `x:Anchor` of its first `x:ClientData` (Part 4,
@@ -2114,14 +2162,7 @@ fn listed_stops(text: &str) -> Vec<GradientStop> {
     stops
 }
 
-/// Whether the shape id `shape_id`, a `v:shape`'s `id` or `o:spid`, is the one the legacy shape id
-/// `legacy` of an embedded object or a control names: the same text, or `legacy` as the number
-/// after the `_x0000_s` of `shape_id`. Part 4 says a legacy shape id "is unique throughout the
-/// entire document" and does not state how it is written in a shape's `id`; the rule is what was
-/// read in files Office saved: a slide's `spid` is `_x0000_s` and the number, the shape's `id` or
-/// its `o:spid`; a control's `spid` is the bare number, the shape's `o:spid`; a sheet's `shapeId`
-/// is the number after the `_x0000_s` of the shape's `id`, or the shape's `o:spid` for an `ActiveX`
-/// control.
+/// Whether the shape id `shape_id` is the one the legacy shape id `legacy` names.
 fn matches(shape_id: &str, legacy: &str) -> bool {
     shape_id == legacy || shape_id.strip_prefix(LEGACY_ID_PREFIX) == Some(legacy)
 }

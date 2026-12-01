@@ -26,8 +26,9 @@ use super::{
     ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
     TypedShape, VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc,
     arrow, client_anchor, color, control_state, control_text, curve, dash_stops, filled, formulas,
-    gradient, legacy_shape, legacy_shape_of, line, matches, miter_limit, opacity, outline, oval,
-    path_steps, polyline, prints, round_rectangle, shapetype, stroked, without_conditional_markers,
+    gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line, matches, miter_limit, opacity,
+    outline, oval, path_steps, polyline, prints, round_rectangle, shapetype, stroked,
+    without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -2502,6 +2503,76 @@ fn a_sheets_object_finds_its_shape_through_the_relationship_id() {
         .unwrap()
         .unwrap();
     assert_eq!(id_of(&through_holder), Some("_x0000_s1026"));
+}
+
+#[test]
+fn every_shape_of_a_sheets_legacy_drawing_is_listed_in_order() {
+    let bytes = drawing(
+        "<v:shapetype id=\"_x0000_t201\"/><v:shape id=\"_x0000_s1025\"/>\
+         <v:group><v:shape id=\"Control 1\" o:spid=\"_x0000_s1026\"/></v:group>\
+         <v:shape id=\"_x0000_s1027\"/>",
+    );
+    let (package, sheet) = sheet_with(&bytes, None);
+    let shapes = legacy_shapes_of(&package, &sheet, "rId1", OpenOptions::default()).unwrap();
+    let ids: Vec<Option<&str>> = shapes.iter().map(id_of).collect();
+    assert_eq!(
+        ids,
+        [
+            Some("_x0000_s1025"),
+            Some("Control 1"),
+            Some("_x0000_s1027")
+        ]
+    );
+    for shape in &shapes {
+        assert_eq!(shape.name, part("/xl/drawings/vmlDrawing1.vml"));
+        assert_eq!(shape.shapetypes.len(), 1);
+    }
+}
+
+#[test]
+fn a_legacy_shape_is_named_by_its_id_or_its_spid() {
+    let bytes =
+        drawing("<v:shape id=\"_x0000_s1025\"/><v:shape id=\"Control 1\" o:spid=\"1026\"/>");
+    let (package, sheet) = sheet_with(&bytes, None);
+    let shapes = legacy_shapes_of(&package, &sheet, "rId1", OpenOptions::default()).unwrap();
+    assert!(shapes[0].is_named("1025"));
+    assert!(shapes[0].is_named("_x0000_s1025"));
+    assert!(!shapes[0].is_named("1026"));
+    assert!(shapes[1].is_named("1026"));
+    assert!(!shapes[1].is_named("Control 2"));
+}
+
+#[test]
+fn a_holder_with_no_such_relationship_lists_no_shapes() {
+    let (package, slide) = slide_with(&[]);
+    assert_eq!(
+        legacy_shapes_of(&package, &slide, "rId9", OpenOptions::default()).unwrap(),
+        Vec::new()
+    );
+}
+
+#[test]
+fn a_missing_legacy_drawing_part_lists_no_shapes() {
+    let bytes = drawing("<v:shape id=\"_x0000_s1025\"/>");
+    let (mut package, slide) = slide_with(&[("rId1", &bytes)]);
+    package
+        .add_relationship(
+            Some(&slide),
+            "rId7",
+            &Target::Part(part("/ppt/drawings/absent.vml")),
+            drawing_type(),
+        )
+        .unwrap();
+    assert_eq!(
+        legacy_shapes_of(&package, &slide, "rId7", OpenOptions::default()).unwrap(),
+        Vec::new()
+    );
+}
+
+#[test]
+fn a_legacy_drawing_to_list_that_is_not_xml_is_an_error() {
+    let (package, slide) = slide_with(&[("rId1", b"<xml><v:shape")]);
+    legacy_shapes_of(&package, &slide, "rId1", OpenOptions::default()).unwrap_err();
 }
 
 #[test]
