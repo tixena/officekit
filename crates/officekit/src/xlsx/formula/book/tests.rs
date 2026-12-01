@@ -433,6 +433,52 @@ fn a_range_between_the_formula_s_own_sheet_and_a_reference_naming_it_is_on_that_
 }
 
 #[test]
+fn a_range_from_a_reference_to_one_naming_a_sheet_is_the_range_operator() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |text: &str, sheet: usize| {
+        references_at(
+            &parse(text).unwrap(),
+            &book,
+            Some((sheet, CellReference::new(9, 9))),
+        )
+        .map(|areas| areas.map(|list| list.areas))
+    };
+    let on = |sheets| {
+        Reference::new(
+            Area::new(1, 1, 2, 2),
+            absolute([false, false], [false, false]),
+            sheets,
+        )
+    };
+    assert_eq!(found("A1:Sheet1!B2", 0), Some(Ok(vec![on(Sheets::One(0))])));
+    assert_eq!(found("A1:Jan!B2", 0), Some(Err(ErrorValue::Value)));
+    assert_eq!(found("A1:Jan!B2", 3), Some(Ok(vec![on(Sheets::One(3))])));
+    assert_eq!(found("'A1:Sheet1'!B2", 0), Some(Err(ErrorValue::Reference)));
+}
+
+#[test]
+fn a_sheet_named_like_a_column_and_a_row_reads_as_a_sheet() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |text: &str| {
+        references_at(&parse(text).unwrap(), &book, None).map(|areas| areas.map(|list| list.areas))
+    };
+    let cell_on = |sheets| {
+        Reference::new(
+            Area::new(1, 1, 1, 1),
+            absolute([false, false], [false, false]),
+            sheets,
+        )
+    };
+    assert_eq!(found("Sheet2!A1"), Some(Ok(vec![cell_on(Sheets::One(1))])));
+    assert_eq!(
+        found("Sheet1:Sheet2!A1"),
+        Some(Ok(vec![cell_on(Sheets::Span(0, 1))]))
+    );
+}
+
+#[test]
 fn what_is_no_reference_expression_gives_none() {
     let xlsx = empty_sheets(&SHEETS);
     let book = Book::of(&xlsx).unwrap();

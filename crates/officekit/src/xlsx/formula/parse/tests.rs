@@ -1048,3 +1048,77 @@ fn a_bare_exclamation_mark_with_nothing_to_prefix_is_an_error() {
         assert_eq!(parse_defined_name(formula), error, "{formula}");
     }
 }
+
+#[test]
+fn a_line_break_between_tokens_is_refused_where_only_a_space_is_white_space() {
+    assert_eq!(
+        parse("SUM(\n1,2\n)"),
+        Err(ParseError::new(4, ParseErrorReason::UnexpectedCharacter))
+    );
+    assert_eq!(
+        parse("SUM(\r\n1,2\r\n)"),
+        Err(ParseError::new(4, ParseErrorReason::UnexpectedCharacter))
+    );
+    assert_eq!(
+        parse("SUM( 1, 2 )"),
+        Ok(call(
+            "SUM",
+            vec![Some(Expression::Number(1.0)), Some(Expression::Number(2.0))]
+        ))
+    );
+}
+
+#[test]
+fn a_name_reads_a_backslash_first_and_refuses_a_backslash_after_it_and_a_question_mark() {
+    assert_eq!(parse("\\name"), Ok(name("\\name")));
+    assert_eq!(parse("a.b_1"), Ok(name("a.b_1")));
+    for formula in ["AB\\10_1", "AB\\10_1<>0", "rate?", "IF(AB\\10_1<>0,1,0)"] {
+        assert!(parse(formula).is_err(), "{formula}");
+        assert!(parse_defined_name(formula).is_err(), "{formula}");
+    }
+}
+
+#[test]
+fn a_prefix_the_grammar_does_not_write_is_refused() {
+    for formula in [
+        "SUM('Sheet A':'Sheet B'!B1)",
+        "'Sheet A':'Sheet B'!B1",
+        "[1]!Func(\"x\")",
+        "[1]!'A #B'",
+        "\u{201c}abc\u{201d}",
+        "LAMBDA(x,x+1)(2)",
+    ] {
+        assert!(parse(formula).is_err(), "{formula}");
+    }
+}
+
+#[test]
+fn a_span_whose_first_name_is_a_reference_is_the_range_operator() {
+    let range = |left: &str, right: &str| infix(reference(left), Infix::Range, reference(right));
+    assert_eq!(parse("A1:Sheet1!B2"), Ok(range("A1", "Sheet1!B2")));
+    assert_eq!(parse("a1:Jan!B2"), Ok(range("a1", "Jan!B2")));
+    assert_eq!(parse("XFD1:Jan!B2"), Ok(range("XFD1", "Jan!B2")));
+    assert_eq!(
+        parse("R1C1:Jan!B2"),
+        Ok(infix(name("R1C1"), Infix::Range, reference("Jan!B2")))
+    );
+    assert_eq!(parse("C5:Jan!B2"), Ok(range("C5", "Jan!B2")));
+}
+
+#[test]
+fn a_span_whose_first_name_is_no_reference_is_a_prefix() {
+    for formula in [
+        "Jan:Feb!A1",
+        "Sheet1:Sheet2!A1",
+        "XFE1:Sheet1!B2",
+        "A1048577:Sheet1!B2",
+        "R0:Sheet1!B2",
+        "R1C16385:Sheet1!B2",
+        "RR:Sheet1!B2",
+        "'A1:Sheet1'!B2",
+        "[1]A1:Sheet1!B2",
+    ] {
+        assert_eq!(parse(formula), Ok(reference(formula)), "{formula}");
+    }
+    assert_eq!(parse("Sheet2!A1"), Ok(reference("Sheet2!A1")));
+}

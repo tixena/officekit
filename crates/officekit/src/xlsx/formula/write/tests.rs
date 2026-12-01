@@ -237,6 +237,20 @@ fn what_is_left_is_not_written_and_is_reported_in_order() {
 }
 
 #[test]
+fn a_formula_with_a_line_break_between_tokens_is_left_and_keeps_its_stored_value() {
+    let mut xlsx = one_sheet(vec![formula("A1", "SUM(\n1,2\n)", Some("3"))]);
+    let done = xlsx.recalculate(&Given::new()).unwrap();
+    assert_eq!(done.written, 0);
+    let left: Vec<_> = done
+        .left
+        .iter()
+        .map(|each: &Left| (each.cell, each.why.clone()))
+        .collect();
+    assert_eq!(left, [(cell("A1").unwrap(), Why::UnreadFormula)]);
+    assert_eq!(value_of(&xlsx, "A1").as_deref(), Some("3"));
+}
+
+#[test]
 fn without_a_moment_the_cells_that_need_it_are_left_and_every_other_is_written() {
     let cells = || {
         vec![

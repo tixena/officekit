@@ -751,6 +751,17 @@ fn a_data_table_s_cell_and_an_unread_formula_keep_their_stored_values() {
 }
 
 #[test]
+fn a_formula_with_a_line_break_between_tokens_is_left_as_unread() {
+    let xlsx = one_sheet(vec![own("C1", "SUM(\n1,2\n)", Some("13"))]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        calculation(&book).value(0, at("C1")),
+        Err(Why::UnreadFormula)
+    );
+    assert_eq!(worked("SUM(\n1,2\n)", "C1", &book), Err(Why::UnreadFormula));
+}
+
+#[test]
 fn a_formula_that_reads_a_left_cell_reads_its_stored_value() {
     let xlsx = one_sheet(vec![
         own("A1", "nope()", Some("3")),
@@ -1923,6 +1934,44 @@ fn a_range_between_a_reference_without_a_sheet_and_one_naming_it_is_one_range() 
         values_of(&grid_with_name("SUM((A1):Other!B2)"), &["F1"]),
         vec![Ok(Value::Error(ErrorValue::Value))]
     );
+}
+
+/// Sheet1 holding 1 to 4 in A1:B2 and `text` in F1, and the sheets Jan and Feb each holding 5
+/// and 6 in A1.
+fn named_sheets(text: &str) -> Xlsx {
+    let mut cells: Vec<Cell> = ["A1", "B1", "A2", "B2"]
+        .iter()
+        .zip(1_u32..)
+        .map(|(place, held)| number(place, &held.to_string()))
+        .collect();
+    cells.push(own("F1", text, None));
+    Built::default()
+        .sheet("Sheet1", cells)
+        .sheet("Jan", vec![number("A1", "5")])
+        .sheet("Feb", vec![number("A1", "6")])
+        .sheet("Sheet2", vec![number("A1", "7")])
+        .xlsx()
+}
+
+#[test]
+fn a_range_from_a_reference_to_one_naming_a_sheet_is_worked_out_as_the_range_operator() {
+    for (text, expected) in [
+        ("SUM(A1:Sheet1!B2)", Ok(Value::Number(10.0))),
+        ("SUM(A1:Jan!B2)", Ok(Value::Error(ErrorValue::Value))),
+        ("SUM(Jan:Feb!A1)", Ok(Value::Number(11.0))),
+        (
+            "SUM('A1:Sheet1'!B2)",
+            Ok(Value::Error(ErrorValue::Reference)),
+        ),
+        ("Sheet2!A1", Ok(Value::Number(7.0))),
+        ("SUM(Sheet1:Sheet2!A1)", Ok(Value::Number(19.0))),
+    ] {
+        assert_eq!(
+            values_of(&named_sheets(text), &["F1"]),
+            vec![expected],
+            "{text}"
+        );
+    }
 }
 
 #[test]

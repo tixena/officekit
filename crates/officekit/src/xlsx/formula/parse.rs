@@ -7,7 +7,7 @@ mod tests;
 use core::{fmt, mem};
 
 use super::value::ErrorValue;
-use crate::xlsx::reference::{area, cell};
+use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW, area, cell};
 
 /// The deepest a formula's tree may be.
 ///
@@ -203,7 +203,12 @@ enum Kind {
     Percent,
     Reference(String),
     Semicolon,
-    /// One space or more.
+    /// One space or more. Section 18.17.2 states: "In a formula, an arbitrary number of space
+    /// characters (U+0020) can precede the first token or follow the final token. An arbitrary
+    /// number of space characters can separate two adjacent tokens, except that no space
+    /// characters shall separate a function-name from the left parenthesis (() that follows it."
+    /// Only U+0020 is white space, so a line feed or a carriage return between tokens is refused;
+    /// Excel also reads them there, as in a formula written over several lines.
     Space,
     /// A structured reference: its table's name when written, and its items.
     Structured(Option<String>, Vec<StructuredItem>),
@@ -952,16 +957,49 @@ const fn is_column_escape(character: char) -> bool {
     matches!(character, '\'' | '[' | ']' | '#' | '@')
 }
 
-/// Whether `run` is a `name`'s characters: `name-start-character, [ name-characters ]`, where
-/// `name-start-character = letter | underscore | backslash` and `name-character = letter |
-/// decimal-digit | underscore | full-stop`. A letter is any alphabetic character, as a sheet's
-/// name may hold.
+/// Whether `run` is a `name`'s characters. Section 18.17.2.5 gives the rules: `name= [
+/// workbook-name, "!" ], name-start-character, [ name-characters ]`; `name-start-character=
+/// letter | underscore | backslash`; `name-characters= name-character, {name-character}`; and
+/// `name-character= letter | decimal-digit | underscore | full-stop`. So a backslash after the
+/// first character and a question mark are not a name's. A letter is any alphabetic character, as
+/// a sheet's name may hold.
 fn is_name(run: &str) -> bool {
     let mut characters = run.chars();
     characters
         .next()
         .is_some_and(|first| first.is_alphabetic() || matches!(first, '_' | '\\'))
         && characters.all(|character| character.is_alphanumeric() || matches!(character, '_' | '.'))
+}
+
+/// Whether `run` is an A1 reference to a cell, or an R1C1 reference: `R` and `C`, each with an
+/// optional number, at least one of them there.
+fn is_reference(run: &str) -> bool {
+    if cell(run).is_some() {
+        return true;
+    }
+    let Some((row, after_row)) = r1c1_edge(run, 'R', LAST_ROW) else {
+        return false;
+    };
+    let Some((column, rest)) = r1c1_edge(after_row, 'C', LAST_COLUMN) else {
+        return false;
+    };
+    rest.is_empty() && (row || column)
+}
+
+/// Whether `text` starts with `letter` in either case, and the text after it and its number;
+/// `None` for a number off the sheet, from 1 to `last`.
+fn r1c1_edge(text: &str, letter: char, last: u32) -> Option<(bool, &str)> {
+    let Some(after) = text.strip_prefix([letter, letter.to_ascii_lowercase()]) else {
+        return Some((false, text));
+    };
+    let end = after
+        .find(|character: char| !character.is_ascii_digit())
+        .unwrap_or(after.len());
+    let (digits, rest) = after.split_at(end);
+    let in_sheet = digits
+        .parse::<u32>()
+        .is_ok_and(|number| (1..=last).contains(&number));
+    (digits.is_empty() || in_sheet).then_some((true, rest))
 }
 
 /// The `keyword` at `at` and the byte after it, when one is there.
@@ -1170,9 +1208,18 @@ fn sheet_name_end(text: &str, at: usize) -> usize {
 /// The byte after the `!` of the unquoted `work-sheet-prefix` at `at`, when one is there:
 /// `sheet-name, "!" | sheet-name, ":", sheet-name, "!" | "[", workbook-name, "]", sheet-name,
 /// ":", sheet-name, "!"`, a workbook's `[...]` taken before one sheet or none as well.
+///
+/// A span's first name that is an A1 or an R1C1 reference is not read as a prefix: `A1:Sheet1!B2`
+/// is the range operator between `A1` and `Sheet1!B2`. The grammar's `sheet-name, ":",
+/// sheet-name, "!"` also matches `A1:Sheet1!` and does not say which reading applies; [MS-XLSX]
+/// 2.2.2 has no sentence on an unquoted sheet name shaped like a reference either (its
+/// `sheet-name-character` excludes only an operator, `'`, `[`, `]`, `\` and `?`), so this is
+/// officekit's choice: such a name cannot be told from the reference, and a quoted prefix
+/// (`'A1:Sheet1'!B2`), read by [`quoted`], keeps it.
 fn sheet_prefix(text: &str, at: usize) -> Option<usize> {
     let mut index = at;
-    if text[index..].starts_with('[') {
+    let bracketed = text[at..].starts_with('[');
+    if bracketed {
         let close = index
             + 1
             + text[index + 1..].find(|character: char| {
@@ -1202,7 +1249,10 @@ fn sheet_prefix(text: &str, at: usize) -> Option<usize> {
         index = close + 1;
     }
     let mut end = sheet_name_end(text, index);
-    if end > index && text[end..].starts_with(':') {
+    if end > index
+        && text[end..].starts_with(':')
+        && (bracketed || !is_reference(&text[index..end]))
+    {
         let second = sheet_name_end(text, end + 1);
         if second > end + 1 && text[second..].starts_with('!') {
             end = second;
