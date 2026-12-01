@@ -72,6 +72,12 @@ pub struct Array {
     pub area: Area,
     /// `ca`: "this formula needs to be recalculated the next time calculation is performed".
     pub calculate: bool,
+    /// Whether the formula is a dynamic array formula: its first cell carries `cm`, the cell
+    /// metadata index Excel writes for one. Dynamic arrays are Excel's extension and not in
+    /// ECMA-376, and the cell metadata part is not read, so any array formula whose cell has a
+    /// `cm` attribute is one. Such a formula whose result has more rows or more columns than its
+    /// range is `#VALUE!`, the value Excel stores.
+    pub dynamic: bool,
     /// The formula.
     pub expression: Expression,
 }
@@ -155,8 +161,13 @@ impl Book<'_> {
 }
 
 impl Formulas {
-    fn array<R>(&mut self, rows: &Rows, at: CellReference, formula: &FormulaF, read: &mut R)
-    where
+    fn array<R>(
+        &mut self,
+        rows: &Rows,
+        at: CellReference,
+        (formula, dynamic): (&FormulaF, bool),
+        read: &mut R,
+    ) where
         R: FnMut(&str) -> Result<Expression, ParseError>,
     {
         let range = range_of(at, formula);
@@ -167,6 +178,7 @@ impl Formulas {
                     always_calculate: formula.aca.as_deref().and_then(boolean).unwrap_or(false),
                     area: range,
                     calculate,
+                    dynamic,
                     expression,
                 });
                 let formula_index = self.arrays.len().saturating_sub(1);
@@ -222,7 +234,13 @@ impl Formulas {
         }
         for (at, formula) in &formulas {
             match kind(formula) {
-                Kind::Array => table.array(rows, *at, formula, read),
+                Kind::Array => {
+                    let dynamic = rows
+                        .get(&at.row)
+                        .and_then(|cells| cells.get(&at.column))
+                        .is_some_and(|held| held.cm.is_some());
+                    table.array(rows, *at, (formula, dynamic), read);
+                }
                 Kind::DataTable => table.data_table(rows, *at, formula),
                 Kind::Own | Kind::Shared => {}
             }

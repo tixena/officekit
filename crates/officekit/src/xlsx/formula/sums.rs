@@ -368,8 +368,16 @@ pub(super) fn round(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Re
 /// sheet marks hidden is left out for the hundreds. "The SUBTOTAL function shall ignore any rows
 /// that are not included in the result of a filter, regardless of which function-number value is
 /// used.": a cell in a row a filter hides is left out for every number ([`Book::filtered`]). Only
-/// cells of references are left out, never a written value or an array's. Return type: "However,
-/// if function-number does not have one of the values specified above, #NUM! is returned."
+/// cells of references are left out, never a written value or an array's.
+///
+/// A row that is hidden and outside every filter's area is left out by the hundreds only, as the
+/// section reads; Excel leaves it out for the numbers below a hundred too, and the section's
+/// reading is the one followed. The section's return type says "However, if function-number does
+/// not have one of the values specified above, #NUM! is returned.", and that is the value given
+/// for a function number outside 1 to 11 and 101 to 111; Excel stores `#VALUE!` there, and the
+/// section's rule is the one followed. The section says nothing of an error value given as an
+/// argument: it is the result, the first in order, whatever the function number, as Excel stores
+/// it.
 pub(super) fn subtotal(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -403,6 +411,11 @@ pub(super) fn subtotal(
         10 => return Err(Why::UnknownFunction("VAR".to_owned())),
         _ => return Err(Why::UnknownFunction("VARP".to_owned())),
     };
+    for argument in rest {
+        if let Operand::Value(Value::Error(error)) = context.operand(argument)? {
+            return Ok(Operand::Value(Value::Error(error)));
+        }
+    }
     let skip = |book: &Book<'_>, sheet: usize, at: CellReference| {
         book.subtotal(sheet, at)
             || book.filtered(sheet, at.row)

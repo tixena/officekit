@@ -6,7 +6,7 @@ use crate::parts::worksheet;
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::fixture::{
-    Built, array, blank, error, formula, number, one_sheet, stored, text,
+    Built, array, blank, dynamic_array, error, formula, number, one_sheet, stored, text,
 };
 use crate::xlsx::formula::{Given, Left, Why};
 use crate::xlsx::reference::cell;
@@ -152,6 +152,55 @@ fn a_shared_formula_gives_each_of_its_cells_its_own_value() {
     assert_eq!(value_of(&xlsx, "B1").as_deref(), Some("10"));
     assert_eq!(value_of(&xlsx, "B2").as_deref(), Some("20"));
     assert_eq!(value_of(&xlsx, "B3").as_deref(), Some("30"));
+}
+
+#[test]
+fn a_dynamic_array_formula_larger_than_its_range_is_written_as_value_with_cm_and_vm_kept() {
+    let mut xlsx = one_sheet(vec![
+        number("A1", "10"),
+        number("A2", "20"),
+        number("A3", "30"),
+        number("A4", "40"),
+        number("A5", "50"),
+        dynamic_array("B1", "B1", "A1:A5"),
+        number("B2", "7"),
+    ]);
+    let done = xlsx.recalculate(&Given::new()).unwrap();
+    assert_eq!(done.left, []);
+    let held = cell_of(&xlsx, "B1");
+    assert_eq!(held.t, Some(CellType::Member(CellTypeMember::E)));
+    assert_eq!(value_of(&xlsx, "B1").as_deref(), Some("#VALUE!"));
+    assert_eq!(held.cm.as_deref(), Some("1"));
+    assert_eq!(held.vm.as_deref(), Some("1"));
+    assert_eq!(value_of(&xlsx, "B2").as_deref(), Some("7"));
+}
+
+#[test]
+fn a_formula_that_reads_a_cycle_keeps_its_stored_value_and_is_left_with_it() {
+    let mut xlsx = one_sheet(vec![
+        formula("A1", "A1", Some("0")),
+        formula("B1", "A1+1", Some("0")),
+        formula("C1", "B1*2", Some("0")),
+        formula("D1", "5+1", None),
+    ]);
+    let done = xlsx.recalculate(&Given::new()).unwrap();
+    assert_eq!(done.written, 1);
+    let left: Vec<_> = done
+        .left
+        .iter()
+        .map(|each: &Left| (each.cell, each.why.clone()))
+        .collect();
+    assert_eq!(
+        left,
+        [
+            (cell("A1").unwrap(), Why::Cycle),
+            (cell("B1").unwrap(), Why::Cycle),
+            (cell("C1").unwrap(), Why::Cycle),
+        ]
+    );
+    assert_eq!(value_of(&xlsx, "B1").as_deref(), Some("0"));
+    assert_eq!(value_of(&xlsx, "C1").as_deref(), Some("0"));
+    assert_eq!(value_of(&xlsx, "D1").as_deref(), Some("6"));
 }
 
 #[test]

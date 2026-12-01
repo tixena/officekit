@@ -1532,6 +1532,32 @@ fn an_approximate_search_gives_the_values_excel_stored_for_two_sheets_of_probes(
 }
 
 #[test]
+fn a_lookup_vector_form_with_a_result_vector_of_several_rows_and_columns_is_n_a() {
+    let keys = [("0", "a"), ("1", "e"), ("2", "i"), ("3", "o"), ("4", "u")];
+    let mut cells = Vec::new();
+    for (row, (key, vowel)) in (5_u32..).zip(keys) {
+        cells.push(number(&format!("B{row}"), key));
+        cells.push(text(&format!("C{row}"), vowel));
+    }
+    cells.extend([
+        error("E5", "#DIV/0!"),
+        error("E6", "#NAME?"),
+        error("E7", "#NULL!"),
+        error("E8", "#NUM!"),
+        error("E9", "#REF!"),
+    ]);
+    let xlsx = one_sheet(cells);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |formula_text: &str| worked(formula_text, "H1", &book);
+    let unavailable = Ok(failed(ErrorValue::NotAvailable));
+    assert_eq!(found("LOOKUP(2,$B$5:$C$9,$E$5:$F$9)"), unavailable);
+    assert_eq!(found("LOOKUP(2,$B$5:$B$9,$E$5:$F$9)"), unavailable);
+    assert_eq!(found("LOOKUP(2,$B$5:$B$9,$C$5:$C$9)"), Ok(written("i")));
+    assert_eq!(found("LOOKUP(2,$B$5:$C$9,$C$5:$C$9)"), Ok(written("i")));
+    assert_eq!(found("LOOKUP(2,$B$5:$C$9)"), Ok(written("i")));
+}
+
+#[test]
 fn a_lookup_over_whole_columns_reads_the_cells_the_sheet_holds() {
     let xlsx = one_sheet(vec![
         text("A1", "apple"),

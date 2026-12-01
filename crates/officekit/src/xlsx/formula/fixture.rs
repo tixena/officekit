@@ -145,6 +145,15 @@ pub(super) fn array(place: &str, range: &str, text: &str) -> Cell {
     held
 }
 
+/// The cell `place` holding the dynamic array formula `text` over `range`: an array formula whose
+/// cell has `cm` and `vm`.
+pub(super) fn dynamic_array(place: &str, range: &str, text: &str) -> Cell {
+    let mut held = array(place, range, text);
+    held.cm = Some("1".into());
+    held.vm = Some("1".into());
+    held
+}
+
 /// The cell `place` that holds nothing but a style.
 pub(super) fn blank(place: &str) -> Cell {
     stored(place, None, None)

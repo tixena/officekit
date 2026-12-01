@@ -458,6 +458,13 @@ fn own(place: &str, text: &str, value: Option<&str>) -> Cell {
     with(place, formula(None, None, None, text), value)
 }
 
+/// The cell at `place` holding the dynamic array formula `text` over `range`: one with `cm`.
+fn dynamic_array(place: &str, range: &str, text: &str) -> Cell {
+    let mut held = array(place, range, text);
+    held.cm = Some("1".into());
+    held
+}
+
 /// The cell at `place` holding the array formula `text` over `range`.
 fn array(place: &str, range: &str, text: &str) -> Cell {
     with(
@@ -570,18 +577,22 @@ fn two_cells_that_read_each_other_keep_their_stored_values_as_a_cycle() {
     let mut work = calculation(&book);
     assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
     assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
-    // Beside the cycle: C1 reads A1 and B1 and is not in it.
-    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(12.0)));
+    // C1 reads A1 and B1, cells of the cycle, and is left with it.
+    assert_eq!(work.value(0, at("C1")), Err(Why::Cycle));
     let mut found = left_cells(work.left());
     found.sort_by(|one, other| one.0.cmp(&other.0));
     assert_eq!(
         found,
-        [("A1".to_owned(), Why::Cycle), ("B1".to_owned(), Why::Cycle)]
+        [
+            ("A1".to_owned(), Why::Cycle),
+            ("B1".to_owned(), Why::Cycle),
+            ("C1".to_owned(), Why::Cycle)
+        ]
     );
 }
 
 #[test]
-fn a_cell_beside_a_cycle_asked_first_reads_the_cycle_s_stored_values() {
+fn a_cell_that_reads_a_cycle_asked_first_is_left_with_it() {
     let xlsx = one_sheet(vec![
         own("A1", "B1", Some("5")),
         own("B1", "A1", Some("7")),
@@ -589,9 +600,48 @@ fn a_cell_beside_a_cycle_asked_first_reads_the_cycle_s_stored_values() {
     ]);
     let book = Book::of(&xlsx).unwrap();
     let mut work = calculation(&book);
-    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(50.0)));
-    assert_eq!(work.left().len(), 2);
+    assert_eq!(work.value(0, at("C1")), Err(Why::Cycle));
+    assert_eq!(work.left().len(), 3);
     assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
+}
+
+#[test]
+fn a_formula_that_reads_a_cell_of_a_cycle_is_left_with_it_and_one_that_does_not_is_worked_out() {
+    let xlsx = one_sheet(vec![
+        own("A1", "A1", Some("0")),
+        own("B1", "A1+1", Some("0")),
+        own("C1", "B1*2", Some("0")),
+        own("D1", "5+1", None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("C1")), Err(Why::Cycle));
+    assert_eq!(work.value(0, at("D1")), Ok(Value::Number(6.0)));
+    let mut found = left_cells(work.left());
+    found.sort_by(|one, other| one.0.cmp(&other.0));
+    assert_eq!(
+        found,
+        [
+            ("A1".to_owned(), Why::Cycle),
+            ("B1".to_owned(), Why::Cycle),
+            ("C1".to_owned(), Why::Cycle)
+        ]
+    );
+}
+
+#[test]
+fn a_formula_that_reads_a_cycle_of_a_workbook_that_iterates_reads_its_stored_value() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![own("A1", "A1", Some("5")), own("B1", "A1+1", None)],
+        )
+        .calculating(None, Some("1"))
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(6.0)));
 }
 
 #[test]
@@ -599,7 +649,7 @@ fn a_cell_that_reads_itself_is_a_cycle() {
     let xlsx = one_sheet(vec![own("A1", "A1+1", Some("3")), own("B1", "A1", None)]);
     let book = Book::of(&xlsx).unwrap();
     let mut work = calculation(&book);
-    assert_eq!(work.value(0, at("B1")), Ok(Value::Number(3.0)));
+    assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
     assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
     assert_eq!(
         evaluate("C1+1", 0, at("C1"), &book, &Given::new()),
@@ -621,7 +671,7 @@ fn every_cell_that_reaches_itself_is_in_the_cycle() {
     assert_eq!(work.value(0, at("A1")), Err(Why::Cycle));
     assert_eq!(work.value(0, at("C1")), Err(Why::Cycle));
     assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
-    assert_eq!(work.value(0, at("D1")), Ok(Value::Number(3.0)));
+    assert_eq!(work.value(0, at("D1")), Err(Why::Cycle));
 }
 
 #[test]
@@ -640,7 +690,7 @@ fn a_cycle_through_a_branch_taken_once_a_cell_is_known_is_found() {
     assert_eq!(work.value(0, at("D1")), Err(Why::Cycle));
     assert_eq!(work.value(0, at("B1")), Err(Why::Cycle));
     assert_eq!(work.value(0, at("C1")), Ok(Value::Boolean(true)));
-    assert_eq!(work.value(0, at("E1")), Ok(Value::Number(4.0)));
+    assert_eq!(work.value(0, at("E1")), Err(Why::Cycle));
 }
 
 #[test]
@@ -932,6 +982,43 @@ fn another_sheet_s_cell_and_a_span_of_sheets_are_read() {
         worked("Nope!A1", "C1", &book),
         Ok(Value::Error(ErrorValue::Reference))
     );
+}
+
+#[test]
+fn a_dynamic_array_formula_larger_than_its_range_is_value_and_one_that_fits_fills_it() {
+    let sheet_with = |formula_cell: Cell| {
+        let mut cells = vec![
+            number("A1", "10"),
+            number("A2", "20"),
+            number("A3", "30"),
+            number("A4", "40"),
+            number("A5", "50"),
+            number("B2", "7"),
+            number("B3", "0"),
+            number("B4", "0"),
+            number("B5", "0"),
+        ];
+        cells.push(formula_cell);
+        one_sheet(cells)
+    };
+    let value_at = |xlsx: &Xlsx, row: u32| {
+        let book = Book::of(xlsx).unwrap();
+        calculation(&book).value(0, CellReference::new(2, row))
+    };
+    let too_big = sheet_with(dynamic_array("B1", "B1", "A1:A5"));
+    assert_eq!(value_at(&too_big, 1), Ok(Value::Error(ErrorValue::Value)));
+    let fits = sheet_with(dynamic_array("B1", "B1:B5", "A1:A5"));
+    for (row, expected) in [
+        (1, 10.0_f64),
+        (2, 20.0_f64),
+        (3, 30.0_f64),
+        (4, 40.0_f64),
+        (5, 50.0_f64),
+    ] {
+        assert_eq!(value_at(&fits, row), Ok(Value::Number(expected)), "{row}");
+    }
+    let ordinary = sheet_with(array("B1", "B1", "A1:A5"));
+    assert_eq!(value_at(&ordinary, 1), Ok(Value::Number(10.0)));
 }
 
 #[test]
@@ -1801,7 +1888,7 @@ fn a_rule_formula_that_reads_a_cell_in_a_cycle_gives_the_cycle() {
     let xlsx = one_sheet(vec![own("B1", "B2", None), own("B2", "B1", None)]);
     let book = Book::of(&xlsx).unwrap();
     let mut work = calculation(&book);
-    assert_eq!(work.holds("B1>0", 0, at("A1"), at("A1")), Ok(false));
+    assert_eq!(work.holds("B1>0", 0, at("A1"), at("A1")), Err(Why::Cycle));
     assert_eq!(left_cells(work.left()).len(), 2);
 }
 

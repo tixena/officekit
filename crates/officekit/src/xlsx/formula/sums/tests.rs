@@ -701,7 +701,7 @@ fn a_subtotal_by_a_number_it_does_not_work_out_leaves_the_formula_naming_the_fun
 fn a_subtotal_by_a_number_the_section_does_not_list_is_an_error() {
     let xlsx = one_sheet(subtotal_data());
     let book = Book::of(&xlsx).unwrap();
-    for function_number in ["0", "12", "100", "112", "-1"] {
+    for function_number in ["0", "12", "45", "100", "112", "-1"] {
         assert_eq!(
             at_far(&format!("SUBTOTAL({function_number},A1:A5)"), &book),
             e(ErrorValue::Number),
@@ -709,6 +709,44 @@ fn a_subtotal_by_a_number_the_section_does_not_list_is_an_error() {
         );
     }
     assert_eq!(at_far("SUBTOTAL(\"x\",A1:A5)", &book), e(ErrorValue::Value));
+}
+
+#[test]
+fn a_subtotal_gives_an_error_argument_as_its_result() {
+    let xlsx = one_sheet(subtotal_data());
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(at_far("SUBTOTAL(2,#REF!)", &book), e(ErrorValue::Reference));
+    assert_eq!(at_far("SUBTOTAL(3,#REF!)", &book), e(ErrorValue::Reference));
+    assert_eq!(
+        at_far("SUBTOTAL(9,A1:A3,#DIV/0!)", &book),
+        e(ErrorValue::DivideByZero)
+    );
+    assert_eq!(
+        at_far("SUBTOTAL(9,#N/A,#DIV/0!)", &book),
+        e(ErrorValue::NotAvailable)
+    );
+}
+
+#[test]
+fn a_hidden_row_outside_every_filter_keeps_the_section_s_reading() {
+    let xlsx = Built::default()
+        .sheet(
+            "Sheet1",
+            vec![
+                number("A1", "1"),
+                number("A2", "2"),
+                number("A3", "3"),
+                number("A5", "1"),
+                number("A6", "2"),
+                number("A7", "3"),
+            ],
+        )
+        .filter(0, "A1:C3")
+        .hide(0, 7)
+        .xlsx();
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(at_far("SUBTOTAL(9,A5:A7)", &book), n(6.0));
+    assert_eq!(at_far("SUBTOTAL(109,A5:A7)", &book), n(3.0));
 }
 
 #[test]

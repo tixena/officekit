@@ -252,6 +252,9 @@ struct Walk<'work> {
     names: Vec<((NameKey, bool), Option<Operand>)>,
     /// The range of an array formula; `None` for any other formula.
     range: Option<Area>,
+    /// The cycle the walk read a cell of, which leaves the formula with it unless the workbook
+    /// iterates.
+    read_cycle: Option<Why>,
     root: Option<&'work Root>,
     state: &'work mut State,
     /// Whether the walk stopped at a cell not worked out yet.
@@ -272,16 +275,21 @@ struct Walked {
 }
 
 /// Why a formula was not worked out. Its cell keeps its stored value, and a formula that reads
-/// the cell reads that value.
+/// the cell reads that value, except for [`Why::Cycle`].
 #[derive(Clone, Debug, Eq, Hash, PartialEq, thiserror::Error)]
 #[non_exhaustive]
 pub enum Why {
     /// The formula reaches itself through its references, or through a defined name that reaches
-    /// itself. Every cell of the cycle keeps its stored value; a cell that only reads a cell of a
-    /// cycle is not in it and reads that cell's stored value. A cycle is reported and not
-    /// iterated: the workbook's `iterate` setting (section 18.2.2, `calcPr`, which
-    /// [`Book::iterate`] reads) is not obeyed, for an iteration's values depend on how many
-    /// rounds are run.
+    /// itself, or it reads a cell that does. Every cell of the cycle keeps its stored value, and
+    /// so does a cell that reads a cell of a cycle, directly or through other formulas: it is left
+    /// with the cycle. Section 18.2.2 (`calcPr`, `iterate`) says: "A value of 0 or false indicates
+    /// that the application should not attempt to calculate formulas with circular references.
+    /// The calculation engine stops on the first iteration when it encounters a circular
+    /// references." Working out such a cell encounters the cycle, so the engine stops there, as
+    /// Excel does. A cycle is reported and not iterated: the workbook's `iterate` setting
+    /// ([`Book::iterate`] reads it) is not obeyed, for an iteration's values depend on how many
+    /// rounds are run; a workbook that iterates keeps the reading of a cycle's cell from outside
+    /// it as that cell's stored value.
     #[error("the formula reaches itself through its references")]
     Cycle,
     /// The cell belongs to a data table (`t="dataTable"`, section 18.3.1.40: "A data table is a
@@ -669,6 +677,7 @@ impl Working<'_> {
             here,
             names: Vec::new(),
             range,
+            read_cycle: None,
             root: root.as_ref(),
             state,
             stopped: false,
@@ -676,7 +685,13 @@ impl Working<'_> {
             wait: Vec::new(),
             whole: false,
         };
-        let result = walk.work(tree);
+        let result = match walk.work(tree) {
+            Ok(_done) if walk.read_cycle.is_some() => Err(Why::Cycle),
+            Ok(Done::Array(array)) if overflows(book, key, &array) => {
+                Ok(Done::Value(Value::Error(ErrorValue::Value)))
+            }
+            other => other,
+        };
         Walked {
             result,
             wait: walk.wait,
@@ -1176,7 +1191,12 @@ impl Walk<'_> {
         match self.state.slots.get(&place.key) {
             Some(Slot::Value(found)) => Look::Known(found.clone()),
             Some(Slot::Array(array)) => Look::Known(element(array, place.row, place.column)),
-            Some(Slot::Left(_)) => Look::Known(stored_at(self.book, sheet, at)),
+            Some(Slot::Left(why)) => {
+                if *why == Why::Cycle && !self.book.iterate() {
+                    self.read_cycle = Some(Why::Cycle);
+                }
+                Look::Known(stored_at(self.book, sheet, at))
+            }
             Some(Slot::Visiting(_)) | None => Look::Missing(place.key),
         }
     }
@@ -1700,6 +1720,21 @@ fn formula_of<'work>(
         }
         Key::Given => root.map(|given| (&given.tree, (given.sheet, given.at), None)),
     }
+}
+
+/// Whether `key` is a dynamic array formula whose result `array` has more rows or more columns
+/// than its range.
+fn overflows(book: &Book<'_>, key: Key, array: &Array) -> bool {
+    let Key::Array { formula, sheet } = key else {
+        return false;
+    };
+    book.arrays(sheet).get(formula).is_some_and(|held| {
+        let rows = held.area.last_row.saturating_sub(held.area.first_row);
+        let columns = held.area.last_column.saturating_sub(held.area.first_column);
+        held.dynamic
+            && (array.rows() > usize::try_from(rows).map_or(usize::MAX, |most| most + 1)
+                || array.columns() > usize::try_from(columns).map_or(usize::MAX, |most| most + 1))
+    })
 }
 
 /// Whether `area` holds `at`.

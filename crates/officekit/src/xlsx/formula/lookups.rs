@@ -280,6 +280,11 @@ pub(super) fn indirect(
 /// is read along its first row when it has more columns than rows, down its first column when it
 /// has more rows, and as the lookup vector for one cell, at the place found counted from its first
 /// cell, past its last cell too while on the sheet, and `#N/A` past the end of an array.
+///
+/// A result vector of more than one row and more than one column is `#N/A`: the section requires
+/// "A range that contains only one row or column", and `#N/A` is the value Excel stores. A lookup
+/// vector of several rows and several columns with a result vector of one row or one column keeps
+/// the reading above, for no evidence shows the value Excel stores for it.
 pub(super) fn lookup(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -642,6 +647,9 @@ fn looked_up(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Op
         None => at(&searched, Some(place), Some(searched.columns() - 1)),
         Some(result) => {
             let vector = grid(context.operand(result)?)?;
+            if vector.rows() > 1 && vector.columns() > 1 {
+                return Err(ErrorValue::NotAvailable.into());
+            }
             let along = if vector.rows() == 1 && vector.columns() == 1 {
                 across
             } else {
