@@ -9,6 +9,7 @@ use officekit_markup::drawing::{
     LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
     LineEndWidthMember,
 };
+use officekit_markup::vml::read::shape_definition;
 use officekit_markup::vml::{
     DocumentBackground, LineStrokeSettings, MultiplePathLine, MultiplePathLineContent, Oval,
     Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition, ShapeDefinitionContent,
@@ -18,13 +19,15 @@ use officekit_markup::vml::{
     StrokeArrowheadWidth, StrokeArrowheadWidthMember,
 };
 use officekit_xml::conformance::ConformanceClass;
+use officekit_xml::parse::parse;
 
 use super::{
-    Command, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle, TypedShape,
+    ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
+    ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle, TypedShape,
     VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc, arrow,
-    color, curve, dash_stops, filled, formulas, gradient, legacy_shape, legacy_shape_of, line,
-    matches, miter_limit, opacity, outline, oval, path_steps, polyline, round_rectangle, shapetype,
-    stroked, without_conditional_markers,
+    client_anchor, color, control_text, curve, dash_stops, filled, formulas, gradient,
+    legacy_shape, legacy_shape_of, line, matches, miter_limit, opacity, outline, oval, path_steps,
+    polyline, prints, round_rectangle, shapetype, stroked, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -2634,4 +2637,314 @@ fn the_conditional_comment_markers_go_and_a_cdata_section_stays() {
     );
     assert_eq!(without_conditional_markers(b"a<![if"), b"a");
     assert_eq!(without_conditional_markers(b"plain"), b"plain");
+}
+
+/// The `v:shape` that holds `inner`, read as a legacy drawing's shape is.
+fn shape_holding(inner: &str) -> ShapeDefinition {
+    let xml = format!(
+        "<v:shape xmlns:v=\"urn:schemas-microsoft-com:vml\" \
+         xmlns:o=\"urn:schemas-microsoft-com:office:office\" \
+         xmlns:x=\"urn:schemas-microsoft-com:office:excel\" \
+         xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" \
+         id=\"_x0000_s1025\" type=\"#_x0000_t201\">{inner}</v:shape>"
+    );
+    shape_definition(&parse(xml.as_bytes()).unwrap().root)
+}
+
+fn client_data(inner: &str) -> ShapeDefinition {
+    shape_holding(&format!(
+        "<x:ClientData ObjectType=\"Button\">{inner}</x:ClientData>"
+    ))
+}
+
+fn anchor_of(text: &str) -> Option<ClientAnchor> {
+    client_anchor(&client_data(&format!("<x:Anchor>{text}</x:Anchor>")))
+}
+
+fn text_box(html: &str) -> Option<ControlText> {
+    control_text(&shape_holding(&format!(
+        "<v:textbox style='mso-direction-alt:auto' o:singleclick=\"f\">{html}</v:textbox>"
+    )))
+}
+
+fn tahoma(text: &str) -> ControlRun {
+    ControlRun {
+        color: Some(ControlColor::Auto),
+        face: Some("Tahoma".to_owned()),
+        size: Some(160),
+        text: text.to_owned(),
+    }
+}
+
+fn paragraph(alignment: Option<ControlAlignment>, runs: Vec<ControlRun>) -> ControlParagraph {
+    ControlParagraph { alignment, runs }
+}
+
+fn runs_of(html: &str) -> Vec<ControlRun> {
+    let text = text_box(html).unwrap();
+    let [only] = <[ControlParagraph; 1]>::try_from(text.paragraphs).unwrap();
+    only.runs
+}
+
+#[test]
+fn an_anchor_of_eight_numbers_places_each_corner() {
+    assert_eq!(
+        anchor_of("1, 15, 0, 2, 3, 15, 3, 16"),
+        Some(ClientAnchor {
+            from_column: 1,
+            from_column_offset: 15,
+            from_row: 0,
+            from_row_offset: 2,
+            to_column: 3,
+            to_column_offset: 15,
+            to_row: 3,
+            to_row_offset: 16,
+        })
+    );
+}
+
+#[test]
+fn an_anchor_with_spaces_and_line_breaks_around_its_numbers_is_read() {
+    let tight = anchor_of("2,0,1,0,4,8,3,4294967295");
+    assert_eq!(tight.map(|anchor| anchor.to_row_offset), Some(u32::MAX));
+    for text in [
+        "\n    2, 0, 1, 0, 4, 8, 3, 4294967295",
+        "  2 ,0,\t1, 0 ,4,8 , 3,4294967295  ",
+    ] {
+        assert_eq!(anchor_of(text), tight, "{text:?}");
+    }
+}
+
+#[test]
+fn an_anchor_of_other_than_eight_whole_numbers_is_none() {
+    for text in [
+        "1, 15, 0, 2, 3, 15, 3",
+        "1, 15, 0, 2, 3, 15, 3, 16, 0",
+        "1, 15, 0, 2, 3, 15, 3,",
+        "1, 15, 0, 2, 3, 15, 3, x",
+        "1, 15, 0, 2, 3, 15, 3, -1",
+        "1, 15, 0, 2, 3, 15, 3, +1",
+        "1, 15, 0, 2, 3, 15, 3, 1.5",
+        "1, 15, 0, 2, 3, 15, 3, 1 6",
+        "1, 15, 0, 2, 3, 15, 3, 4294967296",
+        "",
+    ] {
+        assert_eq!(anchor_of(text), None, "{text:?}");
+    }
+}
+
+#[test]
+fn a_shape_with_no_client_data_or_no_anchor_has_no_anchor() {
+    assert_eq!(client_anchor(&shape_holding("")), None);
+    assert_eq!(
+        client_anchor(&client_data("<x:PrintObject>False</x:PrintObject>")),
+        None
+    );
+}
+
+#[test]
+fn an_object_prints_unless_its_print_object_states_false() {
+    assert!(prints(&shape_holding("")), "no client data");
+    assert!(
+        prints(&client_data("<x:Anchor>1, 0, 1, 0, 3, 0, 4, 0</x:Anchor>")),
+        "absent"
+    );
+    for (text, printed) in [
+        ("", true),
+        ("True", true),
+        ("true", true),
+        ("t", true),
+        ("False", false),
+        ("false", false),
+        ("f", false),
+        ("yes", true),
+        (" f", true),
+    ] {
+        let shape = client_data(&format!("<x:PrintObject>{text}</x:PrintObject>"));
+        assert_eq!(prints(&shape), printed, "{text:?}");
+    }
+    assert!(prints(&client_data("<x:PrintObject/>")), "blank");
+    let twice = client_data("<x:PrintObject>False</x:PrintObject><x:PrintObject/>");
+    assert!(!prints(&twice), "the first is read");
+}
+
+#[test]
+fn a_buttons_div_gives_one_run() {
+    let text = text_box(
+        "<div style='text-align:center'><font face=\"Tahoma\" size=\"160\" color=\"auto\">\
+         Form button1</font></div>",
+    );
+    assert_eq!(
+        text.map(|read| read.paragraphs),
+        Some(vec![paragraph(
+            Some(ControlAlignment::Center),
+            vec![tahoma("Form button1")]
+        )])
+    );
+}
+
+#[test]
+fn a_labels_two_fonts_give_two_runs() {
+    let runs = runs_of(
+        "<div style='text-align:left'><font face=\"Tahoma\" size=\"160\" color=\"auto\">Total \
+         </font><font face=\"Calibri\" size=\"220\" color=\"#FF0000\">due</font></div>",
+    );
+    let due = ControlRun {
+        color: Some(ControlColor::Rgb(Rgba::new(255, 0, 0, 100_000))),
+        face: Some("Calibri".to_owned()),
+        size: Some(220),
+        text: "due".to_owned(),
+    };
+    assert_eq!(runs, vec![tahoma("Total "), due]);
+}
+
+#[test]
+fn neighbouring_text_of_one_font_is_one_run() {
+    let runs = runs_of(
+        "<div><font face=\"Tahoma\" size=\"160\" color=\"auto\">Form</font>\
+         <font face=\"Tahoma\" size=\"160\" color=\"auto\"> button<b>1</b></font></div>",
+    );
+    assert_eq!(runs, vec![tahoma("Form button1")]);
+}
+
+#[test]
+fn a_font_colour_is_auto_a_colour_or_none() {
+    for (written, read) in [
+        ("auto", Some(ControlColor::Auto)),
+        ("Auto", Some(ControlColor::Auto)),
+        (
+            "#0000FF",
+            Some(ControlColor::Rgb(Rgba::new(0, 0, 255, 100_000))),
+        ),
+        (
+            "navy",
+            Some(ControlColor::Rgb(Rgba::new(0, 0, 128, 100_000))),
+        ),
+        ("buttonText [81]", None),
+        ("", None),
+    ] {
+        let runs = runs_of(&format!("<div><font color=\"{written}\">x</font></div>"));
+        assert_eq!(runs.first().and_then(|run| run.color), read, "{written:?}");
+    }
+}
+
+#[test]
+fn a_divs_text_align_is_its_alignment() {
+    for (style, alignment) in [
+        ("text-align:left", Some(ControlAlignment::Left)),
+        ("text-align:center", Some(ControlAlignment::Center)),
+        ("text-align:right", Some(ControlAlignment::Right)),
+        ("text-align:justify", Some(ControlAlignment::Justify)),
+        (
+            "color:red; TEXT-ALIGN : Right ",
+            Some(ControlAlignment::Right),
+        ),
+        (
+            "text-align:right;text-align:left",
+            Some(ControlAlignment::Left),
+        ),
+        (
+            "text-align:left;text-align:middle",
+            Some(ControlAlignment::Left),
+        ),
+        ("text-align:middle", None),
+        ("color:red", None),
+    ] {
+        let text = text_box(&format!("<div style='{style}'><font>x</font></div>")).unwrap();
+        assert_eq!(
+            text.paragraphs.first().and_then(|read| read.alignment),
+            alignment,
+            "{style:?}"
+        );
+    }
+    let bare = text_box("<div><font>x</font></div>").unwrap();
+    assert_eq!(
+        bare.paragraphs.first().and_then(|read| read.alignment),
+        None
+    );
+}
+
+#[test]
+fn a_font_inside_another_states_its_own_over_the_outer_ones() {
+    let runs = runs_of(
+        "<div><font face=\"Tahoma\" size=\"160\" color=\"auto\">Total <font size=\"200\" \
+         color=\"#0000FF\">due</font> now<font size=\"big\" face=\"Arial\">!</font></font></div>",
+    );
+    let due = ControlRun {
+        color: Some(ControlColor::Rgb(Rgba::new(0, 0, 255, 100_000))),
+        face: Some("Tahoma".to_owned()),
+        size: Some(200),
+        text: "due".to_owned(),
+    };
+    let arial = ControlRun {
+        color: Some(ControlColor::Auto),
+        face: Some("Arial".to_owned()),
+        size: Some(160),
+        text: "!".to_owned(),
+    };
+    assert_eq!(runs, vec![tahoma("Total "), due, tahoma(" now"), arial]);
+}
+
+#[test]
+fn text_outside_every_font_has_no_font() {
+    let runs = runs_of("<div>plain</div>");
+    let plain = ControlRun {
+        color: None,
+        face: None,
+        size: None,
+        text: "plain".to_owned(),
+    };
+    assert_eq!(runs, vec![plain]);
+}
+
+#[test]
+fn whitespace_is_read_as_html_lays_it_out() {
+    let wrapped = runs_of(
+        "\n   <div style='text-align:center'><font face=\"Tahoma\" size=\"160\" color=\"auto\">  \
+         Form\n   button1 \t</font> </div>\n  ",
+    );
+    assert_eq!(wrapped, vec![tahoma("Form button1")]);
+    let across = runs_of(
+        "<div><font face=\"Tahoma\" size=\"160\" color=\"auto\">Total </font>\n  \
+         <font face=\"Tahoma\" size=\"160\" color=\"auto\"> due</font></div>",
+    );
+    assert_eq!(across, vec![tahoma("Total due")]);
+}
+
+#[test]
+fn a_br_ends_a_line_with_a_line_feed() {
+    let runs = runs_of(
+        "<div><font face=\"Tahoma\" size=\"160\" color=\"auto\">Total <br/> due<br></br></font>\
+         </div>",
+    );
+    assert_eq!(runs, vec![tahoma("Total\ndue\n")]);
+}
+
+#[test]
+fn each_div_is_a_paragraph() {
+    let text = text_box(
+        "\n <div style='text-align:left'><font face=\"Tahoma\" size=\"160\" color=\"auto\">one\
+         </font></div>\n <div style='text-align:right'></div>\n <div><font face=\"Tahoma\" \
+         size=\"160\" color=\"auto\">three</font></div>\n",
+    );
+    assert_eq!(
+        text.map(|read| read.paragraphs),
+        Some(vec![
+            paragraph(Some(ControlAlignment::Left), vec![tahoma("one")]),
+            paragraph(Some(ControlAlignment::Right), Vec::new()),
+            paragraph(None, vec![tahoma("three")]),
+        ])
+    );
+}
+
+#[test]
+fn a_text_box_with_rich_text_or_no_div_has_no_control_text() {
+    assert_eq!(
+        text_box("<w:txbxContent><w:p><w:r><w:t>Comment</w:t></w:r></w:p></w:txbxContent>"),
+        None
+    );
+    assert_eq!(text_box(""), None);
+    assert_eq!(text_box("\n  "), None);
+    assert_eq!(text_box("<p>loose</p>"), None);
+    assert_eq!(control_text(&shape_holding("")), None);
 }

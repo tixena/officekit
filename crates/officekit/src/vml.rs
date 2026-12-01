@@ -10,13 +10,18 @@
 //!
 //! Also the VML shape of a slide's or a sheet's legacy drawing that an embedded object or a control
 //! names by its legacy shape id (Part 4, section 16.4.1; Part 1, section 18.3.1.59).
+//!
+//! Also, of a sheet's VML shape, the anchor and the print toggle its `x:ClientData` states (Part 4,
+//! sections 19.4.2.3 and 19.4.2.48), and the text of a form control, which Excel writes as HTML.
 
 #[cfg(test)]
 mod tests;
 
 use core::{iter, mem};
 
-use officekit_markup::common_simple_types::{BooleanValue, BooleanValueMember};
+use officekit_markup::common_simple_types::{
+    BooleanValue, BooleanValueMember, BooleanValueWithBlankFalseStateMember,
+};
 use officekit_markup::drawing::{
     LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
     LineEndWidthMember,
@@ -27,7 +32,11 @@ use officekit_markup::vml::{
     LineWith, MultiplePathLineContentWith, MultiplePathLineWith, OvalWith, RectangleWith,
     RoundedRectangleWith, SetOfFormulasWith, ShapeDefinition, ShapeDefinitionContentWith,
     ShapeDefinitionWith, ShapeElementContentWith, ShapeFillPropertiesWith, ShapeGroupContentWith,
-    ShapeGroupWith, ShapePathWith, ShapeTemplate, ShapeTemplateWith,
+    ShapeGroupWith, ShapePathWith, ShapeTemplate, ShapeTemplateWith, TextBoxContentWith,
+    TextBoxWith,
+};
+use officekit_markup::vml_spreadsheet_drawing::{
+    AttachedObjectDataContentWith, AttachedObjectDataWith,
 };
 use officekit_markup::{Spelling as _, UserData};
 use officekit_xml::conformance::ConformanceClass;
@@ -98,6 +107,14 @@ const LEGACY_ID_PREFIX: &str = "_x0000_s";
 
 /// The adjust values a formula can name, `#0` to `#7` (Part 4, section 19.1.2.4).
 const ADJUST_VALUES: usize = 8;
+
+/// Each CSS `text-align` keyword a form control's paragraph is read with.
+const ALIGNMENTS: [(&str, ControlAlignment); 4] = [
+    ("center", ControlAlignment::Center),
+    ("justify", ControlAlignment::Justify),
+    ("left", ControlAlignment::Left),
+    ("right", ControlAlignment::Right),
+];
 
 /// Each arrow type of `ST_StrokeArrowType` but `none` with the `ST_LineEndType` it is drawn as.
 const ARROW_KINDS: [(&str, LineEndTypeMember); 5] = [
@@ -277,6 +294,105 @@ pub struct HeaderFooterShapes {
     /// How many of the named parts gave no shape: a relationship with no part, a part that is
     /// missing and a part that is not XML.
     pub unreadable: usize,
+}
+
+/// The place of a sheet's VML shape that its `x:Anchor` states (Part 4, section 19.4.2.3): each
+/// corner a column, a row and offsets from the start of the cell.
+///
+/// Columns and rows count from 0, and offsets are in pixels, as the section states. The section's
+/// table measures the bottom offset from the bottom edge of the bottom row, its example from the
+/// top edge.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct ClientAnchor {
+    /// `LeftColumn`, the column of the left edge.
+    pub from_column: u32,
+    /// `LeftOffset`, the left edge's distance from the left edge of `from_column`.
+    pub from_column_offset: u32,
+    /// `TopRow`, the row of the top edge.
+    pub from_row: u32,
+    /// `TopOffset`, the top edge's distance from the top edge of `from_row`.
+    pub from_row_offset: u32,
+    /// `RightColumn`, the column of the right edge.
+    pub to_column: u32,
+    /// `RightOffset`, the right edge's distance from the left edge of `to_column`.
+    pub to_column_offset: u32,
+    /// `BottomRow`, the row of the bottom edge.
+    pub to_row: u32,
+    /// `BottomOffset`, the bottom edge's distance from an edge of `to_row` (see above).
+    pub to_row_offset: u32,
+}
+
+/// The CSS `text-align` of a paragraph of a form control's text.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ControlAlignment {
+    /// `center`.
+    Center,
+    /// `justify`.
+    Justify,
+    /// `left`.
+    Left,
+    /// `right`.
+    Right,
+}
+
+/// The `color` of a run of a form control's text.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ControlColor {
+    /// `auto`, which names no colour.
+    Auto,
+    /// A colour, read as [`color`] reads a VML one.
+    Rgb(Rgba),
+}
+
+/// A paragraph of a form control's text: one `div`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct ControlParagraph {
+    /// The `text-align` of the `div`'s `style`; `None` when it states none of the four.
+    pub alignment: Option<ControlAlignment>,
+    /// The runs in order, neighbours of one font joined; none for a `div` with no text.
+    pub runs: Vec<ControlRun>,
+}
+
+/// A run of a form control's text: text with the font the `font` elements around it state, an
+/// inner one's attribute over an outer one's.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct ControlRun {
+    /// `color`; `None` when no `font` states one that reads.
+    pub color: Option<ControlColor>,
+    /// `face`, the font's name as written; `None` when no `font` states one.
+    pub face: Option<String>,
+    /// `size` in twentieths of a point, as Excel writes it: `160` is 8 points. `None` when no
+    /// `font` states a whole number.
+    pub size: Option<u32>,
+    /// The text; a `br` ends a line and is a line feed.
+    pub text: String,
+}
+
+/// The text of a spreadsheet form control, as [`control_text`] reads it.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct ControlText {
+    /// One paragraph for each `div`, in order.
+    pub paragraphs: Vec<ControlParagraph>,
+}
+
+/// The font of a run of a form control's text, as [`ControlRun`] holds it.
+#[derive(Clone, Copy, Debug, Default)]
+struct Font<'text> {
+    color: Option<ControlColor>,
+    face: Option<&'text str>,
+    size: Option<u32>,
+}
+
+/// The runs of a paragraph of a form control's text as they are read.
+#[derive(Debug, Default)]
+struct Runs {
+    runs: Vec<ControlRun>,
 }
 
 /// A line's end in the terms of `DrawingML`: what `a:headEnd` and `a:tailEnd` state (Part 1,
@@ -619,6 +735,24 @@ impl Command {
     }
 }
 
+impl<'text> Font<'text> {
+    /// Whether `run` is in this font.
+    fn holds(&self, run: &ControlRun) -> bool {
+        run.color == self.color && run.face.as_deref() == self.face && run.size == self.size
+    }
+
+    /// The font of the text a `font` element holds: each attribute it states that reads, over
+    /// this one's.
+    fn within(self, element: &'text Element) -> Self {
+        let attribute = |name: &str| element.attribute(&Namespace::None, name);
+        Self {
+            color: attribute("color").and_then(control_color).or(self.color),
+            face: attribute("face").or(self.face),
+            size: attribute("size").and_then(whole_number).or(self.size),
+        }
+    }
+}
+
 impl Inputs<'_> {
     /// The value of the operand `token` of a formula that follows the formulas `earlier`: a number,
     /// `#n`, `@n` of an earlier formula, or a name.
@@ -876,6 +1010,62 @@ impl Pen {
         }
         self.start = self.place;
         true
+    }
+}
+
+impl Runs {
+    /// The last character read; `None` before the first.
+    fn last(&self) -> Option<char> {
+        let run = self.runs.last()?;
+        run.text.chars().next_back()
+    }
+
+    /// A `br`: the line ends without its last space, and a line feed follows.
+    fn line_break(&mut self, font: Font<'_>) {
+        self.trim_end();
+        self.push('\n', font);
+    }
+
+    /// `character` in `font`: in the last run when it is in that font, else in a new one.
+    fn push(&mut self, character: char, font: Font<'_>) {
+        if let Some(run) = self.runs.last_mut()
+            && font.holds(run)
+        {
+            run.text.push(character);
+            return;
+        }
+        self.runs.push(ControlRun {
+            color: font.color,
+            face: font.face.map(ToOwned::to_owned),
+            size: font.size,
+            text: String::from(character),
+        });
+    }
+
+    /// `text` in `font` as HTML lays it out: a sequence of whitespace is one space, and none starts
+    /// a line.
+    fn text(&mut self, text: &str, font: Font<'_>) {
+        for character in text.chars() {
+            if character.is_ascii_whitespace() {
+                if !matches!(self.last(), None | Some(' ' | '\n')) {
+                    self.push(' ', font);
+                }
+            } else {
+                self.push(character, font);
+            }
+        }
+    }
+
+    /// Drop the space that ends the text, and the run it leaves empty.
+    fn trim_end(&mut self) {
+        if let Some(run) = self.runs.last_mut()
+            && run.text.ends_with(' ')
+        {
+            run.text.pop();
+            if run.text.is_empty() {
+                self.runs.pop();
+            }
+        }
     }
 }
 
@@ -1528,6 +1718,209 @@ pub fn legacy_shape_of(
         .find(|related| related.id == relationship_id)
         .and_then(|related| drawing_part(&related));
     name.map_or(Ok(None), |part| find_shape(package, &part, id, options))
+}
+
+/// The place of a sheet's VML shape: the first `x:Anchor` of its first `x:ClientData` (Part 4,
+/// section 19.4.2.3), "a comma-separated list" of eight numbers.
+///
+/// `None` when there is none, and unless its text is eight whole numbers written in decimal digits
+/// that fit a `u32`, each with any whitespace around it.
+#[must_use = "this only returns the value"]
+pub fn client_anchor<X>(shape: &ShapeDefinitionWith<X>) -> Option<ClientAnchor>
+where
+    X: UserData,
+{
+    let text = client_data(shape)?.content.iter().find_map(|item| {
+        if let AttachedObjectDataContentWith::Anchor(anchor) = item {
+            Some(&anchor.value)
+        } else {
+            None
+        }
+    })?;
+    let numbers: Vec<u32> = text.split(',').map(whole_number).collect::<Option<_>>()?;
+    let [
+        from_column,
+        from_column_offset,
+        from_row,
+        from_row_offset,
+        to_column,
+        to_column_offset,
+        to_row,
+        to_row_offset,
+    ] = <[u32; 8]>::try_from(numbers).ok()?;
+    Some(ClientAnchor {
+        from_column,
+        from_column_offset,
+        from_row,
+        from_row_offset,
+        to_column,
+        to_column_offset,
+        to_row,
+        to_row_offset,
+    })
+}
+
+/// The first `x:ClientData` of a `v:shape`.
+fn client_data<X>(shape: &ShapeDefinitionWith<X>) -> Option<&AttachedObjectDataWith<X>>
+where
+    X: UserData,
+{
+    shape.content.iter().find_map(|item| {
+        if let ShapeDefinitionContentWith::AttachedObjectData(data) = item {
+            Some::<&AttachedObjectDataWith<X>>(data)
+        } else {
+            None
+        }
+    })
+}
+
+/// The `color` of a `font`: `auto`, else a VML colour; `None` for one [`color`] does not read.
+fn control_color(text: &str) -> Option<ControlColor> {
+    if text.trim().eq_ignore_ascii_case("auto") {
+        Some(ControlColor::Auto)
+    } else {
+        color(text).map(ControlColor::Rgb)
+    }
+}
+
+/// A paragraph of a form control's text from its `div`.
+fn control_paragraph(div: &Element) -> ControlParagraph {
+    let mut runs = Runs::default();
+    html_text(div, Font::default(), &mut runs);
+    runs.trim_end();
+    ControlParagraph {
+        alignment: div
+            .attribute(&Namespace::None, "style")
+            .and_then(text_align),
+        runs: runs.runs,
+    }
+}
+
+/// The text of a spreadsheet form control: the HTML Excel writes in the first `v:textbox` of its
+/// shape, one paragraph for each `div` the text box holds.
+///
+/// ```text
+/// <div style='text-align:center'><font face="Tahoma" size="160">Button 1</font></div>
+/// ```
+///
+/// A `font` states the `face`, `size` and `color` of the text it holds, and one inside another
+/// states its own over the outer one's; any other element is read for its text. Text is read as
+/// HTML lays it out: a sequence of whitespace is one space, and no space starts or ends a line.
+/// `None` when the shape has no `v:textbox`, when its text box holds `w:txbxContent`, and when it
+/// holds no `div`.
+#[must_use = "this only returns the value"]
+pub fn control_text<X>(shape: &ShapeDefinitionWith<X>) -> Option<ControlText>
+where
+    X: UserData,
+{
+    let text_box = shape.content.iter().find_map(|item| {
+        if let ShapeDefinitionContentWith::TextBox(text_box) = item {
+            Some::<&TextBoxWith<X>>(text_box)
+        } else {
+            None
+        }
+    })?;
+    let content = match text_box.content.as_deref() {
+        Some(TextBoxContentWith::RichTextBoxContentContainer(_)) => return None,
+        Some(TextBoxContentWith::Other(node)) => Some(&**node),
+        None => None,
+    };
+    // A read puts the first `div` in the text box's one child and every other node in `unknown`.
+    let extras = text_box
+        .unknown
+        .as_deref()
+        .map_or(&[][..], |unknown| unknown.children.as_slice());
+    let before = extras.iter().filter(|extra| extra.after == 0);
+    let after = extras.iter().filter(|extra| extra.after > 0);
+    let paragraphs: Vec<ControlParagraph> = before
+        .map(|extra| &extra.node)
+        .chain(content)
+        .chain(after.map(|extra| &extra.node))
+        .filter_map(|node| {
+            if let Node::Element(div) = node
+                && div.name.local.eq_ignore_ascii_case("div")
+            {
+                Some(control_paragraph(div))
+            } else {
+                None
+            }
+        })
+        .collect();
+    (!paragraphs.is_empty()).then_some(ControlText { paragraphs })
+}
+
+/// Read the text of the HTML `element` holds, in `font`, into `runs`.
+fn html_text<'text>(element: &'text Element, font: Font<'text>, runs: &mut Runs) {
+    for node in &element.children {
+        if let Node::CData(text) | Node::Text(text) = node {
+            runs.text(text, font);
+        }
+        if let Node::Element(child) = node {
+            let name = &*child.name.local;
+            if name.eq_ignore_ascii_case("br") {
+                runs.line_break(font);
+            } else if name.eq_ignore_ascii_case("font") {
+                html_text(child, font.within(child), runs);
+            } else {
+                html_text(child, font, runs);
+            }
+        }
+    }
+}
+
+/// Whether the object of a sheet's VML shape prints: the first `x:PrintObject` of its first
+/// `x:ClientData` (Part 4, section 19.4.2.48).
+///
+/// "If omitted, it is assumed the object prints when the document is printed." "If this element is
+/// specified without a value, it is assumed to be true": this follows the section there over the
+/// element's type, `ST_TrueFalseBlank`, whose blank is "Logical false" (section 20.1.2.6). A text
+/// that is no value of the type counts as omitted.
+#[must_use = "this only returns the value"]
+pub fn prints<X>(shape: &ShapeDefinitionWith<X>) -> bool
+where
+    X: UserData,
+{
+    let stated = client_data(shape)
+        .and_then(|data| {
+            data.content.iter().find_map(|item| {
+                if let AttachedObjectDataContentWith::PrintToggle(toggle) = item {
+                    Some(&toggle.value)
+                } else {
+                    None
+                }
+            })
+        })
+        .and_then(|value| value.value().ok());
+    !matches!(
+        stated,
+        Some(
+            BooleanValueWithBlankFalseStateMember::F
+                | BooleanValueWithBlankFalseStateMember::False4
+                | BooleanValueWithBlankFalseStateMember::False7
+        )
+    )
+}
+
+/// The `text-align` of a CSS `style`: the last declaration that names one of [`ALIGNMENTS`].
+fn text_align(style: &str) -> Option<ControlAlignment> {
+    style.split(';').rev().find_map(|declaration| {
+        let (name, value) = declaration.split_once(':')?;
+        if name.trim().eq_ignore_ascii_case("text-align") {
+            named(&ALIGNMENTS, value.trim())
+        } else {
+            None
+        }
+    })
+}
+
+/// A whole number written in decimal digits, with any whitespace around it; `None` past `u32`.
+fn whole_number(text: &str) -> Option<u32> {
+    let digits = text.trim();
+    if digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        digits.parse().ok()
+    } else {
+        None
+    }
 }
 
 /// Every shape of the VML drawing parts that the `legacyDrawingHF` elements of `holder` name (Part
