@@ -205,7 +205,7 @@
 //   756657399d8c6a4054516d537055c88393fb201e0084cca72be5404f5e67669f  inputs/open-xml-sdk/data/schemas/www_w3_org_2003_04_emma.json
 //   00ca4be2d9713aaecf4d4b6e464c8696cc7d19e3b2f2b78a65ea34d793a88ff6  inputs/open-xml-sdk/data/schemas/www_w3_org_2003_InkML.json
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
-//   faa0956ead6fa73f20a3ea60eec008389b059f72512d83029c27109a69a87e0f  crates/xtask/data/enum_names.toml
+//   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
 //   d44e2b7e8f03819508c725f1571b84ffa77a1b78d018ec8717906eba3fdaaac3  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
@@ -4661,8 +4661,11 @@ pub enum AnimationBuildTypeMember {
     AllAtOnce,
 }
 
-/// One element of a wildcard position: an xsd:any of any namespace, the global elements of every
-/// namespace, or `Other`.
+/// One element of a wildcard position: an xsd:any of any namespace, the global elements of the
+/// ECMA-376 namespaces as typed variants, or `Other`.
+///
+/// An element of any other namespace, the Open XML SDK's included, is `Other`: read it into its
+/// typed node with `officekit_markup::Read::read`.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum AnyElementContentWith<X: UserData> {

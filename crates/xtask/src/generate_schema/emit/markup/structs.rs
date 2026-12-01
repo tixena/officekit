@@ -1963,7 +1963,13 @@ fn matching_rows(
 /// schema types that hold it, and what `Other` is.
 fn enum_doc(types: &[String], source: &str, wildcard: bool) -> String {
     if wildcard {
-        return format!("One element of a wildcard position: {source}, or `Other`.");
+        let (first, rest) = source.split_once("\n\n").unwrap_or((source, ""));
+        let head = format!("One element of a wildcard position: {first}, or `Other`.");
+        return if rest.is_empty() {
+            head
+        } else {
+            format!("{head}\n\n{rest}")
+        };
     }
     let shown: Vec<String> = types.iter().map(|name| format!("`{name}`")).collect();
     format!(

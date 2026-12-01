@@ -1232,7 +1232,11 @@ types = ["CT_Ribbon"]
 [[enum]]
 module = "drawing"
 name = "AnyElementContent"
-source = "an xsd:any of any namespace, the global elements of every namespace"
+source = """an xsd:any of any namespace, the global elements of the ECMA-376 namespaces as typed \
+    variants
+
+An element of any other namespace, the Open XML SDK's included, is `Other`: read it into its \
+    typed node with `officekit_markup::Read::read`."""
 wildcard = "##any"
 
 [[enum]]
