@@ -295,6 +295,8 @@ pub type ExternalCodeServiceImageAsInput = ExternalCodeServiceImageAsInputWith<(
 
 impl Eq for ExternalCodeServiceImageAsInputWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExternalCodeServiceImageAsInputWith);
+
 /// The hooks of a visitor for the `xlecs2` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

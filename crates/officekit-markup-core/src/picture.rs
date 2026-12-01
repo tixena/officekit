@@ -342,6 +342,8 @@ pub type NonVisualDrawingProperties = NonVisualDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesWith);
+
 /// The `pic:cNvPicPr` element, Non-Visual Picture Drawing Properties (ECMA-376 Part 1, section
 /// 20.2.2.2). Its schema type is `CT_NonVisualPictureProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -366,6 +368,8 @@ pub type NonVisualPictureDrawingProperties = NonVisualPictureDrawingPropertiesWi
 
 impl Eq for NonVisualPictureDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPictureDrawingPropertiesWith);
+
 /// The `pic:nvPicPr` element, Non-Visual Picture Properties (ECMA-376 Part 1, section 20.2.2.4).
 /// Its schema type is `CT_PictureNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -387,6 +391,8 @@ pub struct NonVisualPicturePropertiesWith<X: UserData> {
 pub type NonVisualPictureProperties = NonVisualPicturePropertiesWith<()>;
 
 impl Eq for NonVisualPicturePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPicturePropertiesWith);
 
 /// The `pic:pic` element, Picture (ECMA-376 Part 1, section 20.2.2.5). Its schema type is
 /// `CT_Picture`.
@@ -415,6 +421,8 @@ pub type Picture = PictureWith<()>;
 
 impl Eq for PictureWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureWith);
+
 /// The `pic:blipFill` element, Picture Fill (ECMA-376 Part 1, section 20.2.2.1). Its schema type is
 /// `CT_BlipFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -442,6 +450,8 @@ pub struct PictureFillWith<X: UserData> {
 pub type PictureFill = PictureFillWith<()>;
 
 impl Eq for PictureFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureFillWith);
 
 /// The `pic:spPr` element, Shape Properties (ECMA-376 Part 1, section 20.2.2.6). Its schema type is
 /// `CT_ShapeProperties`.
@@ -478,6 +488,8 @@ pub struct ShapePropertiesWith<X: UserData> {
 pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
 
 impl<X: UserData> NonVisualDrawingPropertiesWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

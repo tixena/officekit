@@ -440,6 +440,8 @@ pub type CNvGrpSpPr = CNvGrpSpPrWith<()>;
 
 impl Eq for CNvGrpSpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvGrpSpPrWith);
+
 /// The `dsp:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -473,6 +475,8 @@ pub type CNvPr = CNvPrWith<()>;
 
 impl Eq for CNvPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvPrWith);
+
 /// The `dsp:cNvSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -496,6 +500,8 @@ pub struct CNvSpPrWith<X: UserData> {
 pub type CNvSpPr = CNvSpPrWith<()>;
 
 impl Eq for CNvSpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvSpPrWith);
 
 /// The hooks of a context for the `dsp` namespace.
 ///
@@ -845,6 +851,8 @@ pub type DataModelExt = DataModelExtWith<()>;
 
 impl Eq for DataModelExtWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataModelExtWith);
+
 /// The `dsp:drawing` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Drawing`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -864,6 +872,8 @@ pub struct DrawingWith<X: UserData> {
 pub type Drawing = DrawingWith<()>;
 
 impl Eq for DrawingWith<()> {}
+
+officekit_markup_base::unwind_safe!(DrawingWith);
 
 /// The `dsp:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OfficeArtExtensionList`.
@@ -885,6 +895,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// One child element of a choice: choice in `CT_GroupShape`.
 ///
 /// The schema types that hold it: `CT_GroupShape`.
@@ -905,6 +917,8 @@ pub enum GroupShapeContentWith<X: UserData> {
 pub type GroupShapeContent = GroupShapeContentWith<()>;
 
 impl Eq for GroupShapeContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeContentWith);
 
 /// The `dsp:grpSp` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShape`.
@@ -930,6 +944,8 @@ pub struct GrpSpWith<X: UserData> {
 pub type GrpSp = GrpSpWith<()>;
 
 impl Eq for GrpSpWith<()> {}
+
+officekit_markup_base::unwind_safe!(GrpSpWith);
 
 /// The `dsp:grpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShapeProperties`.
@@ -961,6 +977,8 @@ pub type GrpSpPr = GrpSpPrWith<()>;
 
 impl Eq for GrpSpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(GrpSpPrWith);
+
 /// The `dsp:nvGrpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -983,6 +1001,8 @@ pub type NvGrpSpPr = NvGrpSpPrWith<()>;
 
 impl Eq for NvGrpSpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(NvGrpSpPrWith);
+
 /// The `dsp:nvSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1004,6 +1024,8 @@ pub struct NvSpPrWith<X: UserData> {
 pub type NvSpPr = NvSpPrWith<()>;
 
 impl Eq for NvSpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(NvSpPrWith);
 
 /// The `dsp:sp` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Shape`.
@@ -1035,6 +1057,8 @@ pub struct SpWith<X: UserData> {
 pub type Sp = SpWith<()>;
 
 impl Eq for SpWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpWith);
 
 /// The `dsp:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
@@ -1071,6 +1095,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `dsp:spTree` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShape`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1097,6 +1123,8 @@ pub type SpTree = SpTreeWith<()>;
 
 impl Eq for SpTreeWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpTreeWith);
+
 /// The `dsp:style` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1122,6 +1150,8 @@ pub type Style = StyleWith<()>;
 
 impl Eq for StyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(StyleWith);
+
 /// The `dsp:txBody` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextBody`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1145,6 +1175,8 @@ pub struct TxBodyWith<X: UserData> {
 pub type TxBody = TxBodyWith<()>;
 
 impl Eq for TxBodyWith<()> {}
+
+officekit_markup_base::unwind_safe!(TxBodyWith);
 
 /// The `dsp:txXfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Transform2D`.
@@ -1173,6 +1205,8 @@ pub struct TxXfrmWith<X: UserData> {
 pub type TxXfrm = TxXfrmWith<()>;
 
 impl Eq for TxXfrmWith<()> {}
+
+officekit_markup_base::unwind_safe!(TxXfrmWith);
 
 /// The hooks of a visitor for the `dsp` namespace.
 ///

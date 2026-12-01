@@ -1068,7 +1068,7 @@ fn struct_text(names: &Names<'_>, cycles: &Cycles, index: usize, node: &Node) ->
             node.key.tag.local
         ),
     ));
-    out.push_str(&alias(&node.name, &with));
+    out.push_str(&alias(names.runtime(), &node.name, &with));
     out
 }
 
@@ -1321,15 +1321,16 @@ fn enum_into_user_data(found: &EnumDef, runtime: &str) -> String {
     out
 }
 
-/// The alias `name` of the generic type `with` for the tree a read gives, and its `Eq`.
-fn alias(name: &str, with: &str) -> String {
+/// The alias `name` of the generic type `with` for the tree a read gives, its `Eq`, and its
+/// unwind-safety, stated so that rustdoc does not prove it through the tree.
+fn alias(runtime: &str, name: &str, with: &str) -> String {
     let flat = format!("pub type {name} = {with}<()>;");
     let declared = if flat.len() <= MAX_WIDTH {
         flat
     } else {
         format!("pub type {name} =\n    {with}<()>;")
     };
-    format!("{declared}\n\nimpl Eq for {with}<()> {{}}\n")
+    format!("{declared}\n\nimpl Eq for {with}<()> {{}}\n\n{runtime}::unwind_safe!({with});\n")
 }
 
 /// A struct's `unknown` and `unknown_mut`, which read its boxed unknown content and put an empty
@@ -1592,7 +1593,7 @@ fn enum_text(names: &Names<'_>, found: &EnumDef, open: bool) -> String {
             "[`{with}`] of the tree a read gives, where no node holds anything in `user_data`."
         ),
     ));
-    out.push_str(&alias(&found.name, &with));
+    out.push_str(&alias(names.runtime(), &found.name, &with));
     out
 }
 

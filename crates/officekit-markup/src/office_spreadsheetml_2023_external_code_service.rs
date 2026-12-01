@@ -295,6 +295,8 @@ pub type ExternalCodeService = ExternalCodeServiceWith<()>;
 
 impl Eq for ExternalCodeServiceWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExternalCodeServiceWith);
+
 /// The hooks of a visitor for the `xlecs` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

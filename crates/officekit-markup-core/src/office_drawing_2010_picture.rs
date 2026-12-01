@@ -266,6 +266,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `pic14:style` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -291,6 +293,8 @@ pub struct StyleWith<X: UserData> {
 pub type Style = StyleWith<()>;
 
 impl Eq for StyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleWith);
 
 impl<X: UserData> ExtLstWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

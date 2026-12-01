@@ -335,6 +335,8 @@ pub type ChartTrackingRefBased = ChartTrackingRefBasedWith<()>;
 
 impl Eq for ChartTrackingRefBasedWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartTrackingRefBasedWith);
+
 /// The `p15:clr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -353,6 +355,8 @@ pub struct ClrWith<X: UserData> {
 pub type Clr = ClrWith<()>;
 
 impl Eq for ClrWith<()> {}
+
+officekit_markup_base::unwind_safe!(ClrWith);
 
 /// The `p15:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
@@ -373,6 +377,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `p15:guide` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtendedGuide`.
@@ -405,6 +411,8 @@ pub type Guide = GuideWith<()>;
 
 impl Eq for GuideWith<()> {}
 
+officekit_markup_base::unwind_safe!(GuideWith);
+
 /// The `p15:notesGuideLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ExtendedGuideList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -426,6 +434,8 @@ pub struct NotesGuideLstWith<X: UserData> {
 pub type NotesGuideLst = NotesGuideLstWith<()>;
 
 impl Eq for NotesGuideLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(NotesGuideLstWith);
 
 /// The `p15:parentCm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ParentCommentIdentifier`.
@@ -449,6 +459,8 @@ pub type ParentCm = ParentCmWith<()>;
 
 impl Eq for ParentCmWith<()> {}
 
+officekit_markup_base::unwind_safe!(ParentCmWith);
+
 /// The `p15:presenceInfo` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PresenceInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -470,6 +482,8 @@ pub struct PresenceInfoWith<X: UserData> {
 pub type PresenceInfo = PresenceInfoWith<()>;
 
 impl Eq for PresenceInfoWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresenceInfoWith);
 
 /// The `p15:prstTrans` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PresetTransition`.
@@ -495,6 +509,8 @@ pub type PrstTrans = PrstTransWith<()>;
 
 impl Eq for PrstTransWith<()> {}
 
+officekit_markup_base::unwind_safe!(PrstTransWith);
+
 /// The `p15:sldGuideLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ExtendedGuideList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -517,6 +533,8 @@ pub type SldGuideLst = SldGuideLstWith<()>;
 
 impl Eq for SldGuideLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(SldGuideLstWith);
+
 /// The `p15:threadingInfo` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CommentThreading`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -538,6 +556,8 @@ pub struct ThreadingInfoWith<X: UserData> {
 pub type ThreadingInfo = ThreadingInfoWith<()>;
 
 impl Eq for ThreadingInfoWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThreadingInfoWith);
 
 impl<X: UserData> ChartTrackingRefBasedWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

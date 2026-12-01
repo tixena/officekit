@@ -258,6 +258,8 @@ pub type InkAnnotationFlag = InkAnnotationFlagWith<()>;
 
 impl Eq for InkAnnotationFlagWith<()> {}
 
+crate::unwind_safe!(InkAnnotationFlagWith);
+
 /// The `pvml:textdata` element, VML Diagram Text (ECMA-376 Part 4, section 19.5.2.2). Its schema
 /// type is `CT_Rel`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -277,6 +279,8 @@ pub struct VMLDiagramTextWith<X: UserData> {
 pub type VMLDiagramText = VMLDiagramTextWith<()>;
 
 impl Eq for VMLDiagramTextWith<()> {}
+
+crate::unwind_safe!(VMLDiagramTextWith);
 
 impl<X: UserData> InkAnnotationFlagWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

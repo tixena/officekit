@@ -1120,6 +1120,8 @@ pub type AxisTitle = AxisTitleWith<()>;
 
 impl Eq for AxisTitleWith<()> {}
 
+officekit_markup_base::unwind_safe!(AxisTitleWith);
+
 /// The `cs:bodyPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextBodyProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1185,6 +1187,8 @@ pub type BodyPr = BodyPrWith<()>;
 
 impl Eq for BodyPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(BodyPrWith);
+
 /// The simple type `ST_Boolean`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -1229,6 +1233,8 @@ pub type CategoryAxisAxisProps = CategoryAxisAxisPropsWith<()>;
 
 impl Eq for CategoryAxisAxisPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryAxisAxisPropsWith);
+
 /// The `cs:categoryAxis` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1265,6 +1271,8 @@ pub type CategoryAxisStyleEntry = CategoryAxisStyleEntryWith<()>;
 
 impl Eq for CategoryAxisStyleEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryAxisStyleEntryWith);
+
 /// The `cs:chartArea` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1300,6 +1308,8 @@ pub struct ChartAreaWith<X: UserData> {
 pub type ChartArea = ChartAreaWith<()>;
 
 impl Eq for ChartAreaWith<()> {}
+
+officekit_markup_base::unwind_safe!(ChartAreaWith);
 
 /// The `cs:chartStyle` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ChartStyle`.
@@ -1385,6 +1395,8 @@ pub type ChartStyle = ChartStyleWith<()>;
 
 impl Eq for ChartStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartStyleWith);
+
 /// The `cs:colorStyle` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ColorStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1412,6 +1424,8 @@ pub struct ColorStyleWith<X: UserData> {
 pub type ColorStyle = ColorStyleWith<()>;
 
 impl Eq for ColorStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorStyleWith);
 
 /// The hooks of a context for the `cs` namespace.
 ///
@@ -2533,6 +2547,8 @@ pub type DataLabel = DataLabelWith<()>;
 
 impl Eq for DataLabelWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataLabelWith);
+
 /// The `cs:dataLabelCallout` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2569,6 +2585,8 @@ pub type DataLabelCallout = DataLabelCalloutWith<()>;
 
 impl Eq for DataLabelCalloutWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataLabelCalloutWith);
+
 /// The `cs:dataLabels` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataLabelsProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2598,6 +2616,8 @@ pub struct DataLabelsWith<X: UserData> {
 pub type DataLabels = DataLabelsWith<()>;
 
 impl Eq for DataLabelsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataLabelsWith);
 
 /// The simple type `ST_DataLabelsPosition`, kept as its member or as the text the file carried.
 ///
@@ -2665,6 +2685,8 @@ pub type DataPoint = DataPointWith<()>;
 
 impl Eq for DataPointWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataPointWith);
+
 /// The `cs:dataPoint3D` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2700,6 +2722,8 @@ pub struct DataPoint3DWith<X: UserData> {
 pub type DataPoint3D = DataPoint3DWith<()>;
 
 impl Eq for DataPoint3DWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataPoint3DWith);
 
 /// The `cs:dataPointLine` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_StyleEntry`.
@@ -2737,6 +2761,8 @@ pub type DataPointLine = DataPointLineWith<()>;
 
 impl Eq for DataPointLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataPointLineWith);
+
 /// The `cs:dataPointMarker` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2773,6 +2799,8 @@ pub type DataPointMarker = DataPointMarkerWith<()>;
 
 impl Eq for DataPointMarkerWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataPointMarkerWith);
+
 /// The `cs:dataPointMarkerLayout` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_MarkerLayout`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2794,6 +2822,8 @@ pub struct DataPointMarkerLayoutWith<X: UserData> {
 pub type DataPointMarkerLayout = DataPointMarkerLayoutWith<()>;
 
 impl Eq for DataPointMarkerLayoutWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataPointMarkerLayoutWith);
 
 /// The `cs:dataPointWireframe` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_StyleEntry`.
@@ -2831,6 +2861,8 @@ pub type DataPointWireframe = DataPointWireframeWith<()>;
 
 impl Eq for DataPointWireframeWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataPointWireframeWith);
+
 /// The `cs:dataSeries` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataSeriesProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2865,6 +2897,8 @@ pub type DataSeries = DataSeriesWith<()>;
 
 impl Eq for DataSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataSeriesWith);
+
 /// The `cs:dataTable` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataTableProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2890,6 +2924,8 @@ pub struct DataTableDataTablePropsWith<X: UserData> {
 pub type DataTableDataTableProps = DataTableDataTablePropsWith<()>;
 
 impl Eq for DataTableDataTablePropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataTableDataTablePropsWith);
 
 /// The `cs:dataTable` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -2926,6 +2962,8 @@ pub struct DataTableStyleEntryWith<X: UserData> {
 pub type DataTableStyleEntry = DataTableStyleEntryWith<()>;
 
 impl Eq for DataTableStyleEntryWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataTableStyleEntryWith);
 
 /// The `cs:defRPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextCharacterProperties`.
@@ -3010,6 +3048,8 @@ pub type DefRPr = DefRPrWith<()>;
 
 impl Eq for DefRPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(DefRPrWith);
+
 /// The `cs:downBar` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3045,6 +3085,8 @@ pub struct DownBarWith<X: UserData> {
 pub type DownBar = DownBarWith<()>;
 
 impl Eq for DownBarWith<()> {}
+
+officekit_markup_base::unwind_safe!(DownBarWith);
 
 /// The `cs:dropLine` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -3082,6 +3124,8 @@ pub type DropLine = DropLineWith<()>;
 
 impl Eq for DropLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(DropLineWith);
+
 /// The `cs:effectRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3103,6 +3147,8 @@ pub struct EffectRefWith<X: UserData> {
 pub type EffectRef = EffectRefWith<()>;
 
 impl Eq for EffectRefWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectRefWith);
 
 /// The `cs:errorBar` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -3140,6 +3186,8 @@ pub type ErrorBar = ErrorBarWith<()>;
 
 impl Eq for ErrorBarWith<()> {}
 
+officekit_markup_base::unwind_safe!(ErrorBarWith);
+
 /// The `cs:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3158,6 +3206,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `cs:fillRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleReference`.
@@ -3180,6 +3230,8 @@ pub struct FillRefWith<X: UserData> {
 pub type FillRef = FillRefWith<()>;
 
 impl Eq for FillRefWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillRefWith);
 
 /// The `cs:floor` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -3216,6 +3268,8 @@ pub type Floor = FloorWith<()>;
 
 impl Eq for FloorWith<()> {}
 
+officekit_markup_base::unwind_safe!(FloorWith);
+
 /// The `cs:fontRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_FontReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3241,6 +3295,8 @@ pub struct FontRefWith<X: UserData> {
 pub type FontRef = FontRefWith<()>;
 
 impl Eq for FontRefWith<()> {}
+
+officekit_markup_base::unwind_safe!(FontRefWith);
 
 /// The `cs:gridlineMajor` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_StyleEntry`.
@@ -3278,6 +3334,8 @@ pub type GridlineMajor = GridlineMajorWith<()>;
 
 impl Eq for GridlineMajorWith<()> {}
 
+officekit_markup_base::unwind_safe!(GridlineMajorWith);
+
 /// The `cs:gridlineMinor` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3313,6 +3371,8 @@ pub struct GridlineMinorWith<X: UserData> {
 pub type GridlineMinor = GridlineMinorWith<()>;
 
 impl Eq for GridlineMinorWith<()> {}
+
+officekit_markup_base::unwind_safe!(GridlineMinorWith);
 
 /// The `cs:hiLoLine` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -3350,6 +3410,8 @@ pub type HiLoLine = HiLoLineWith<()>;
 
 impl Eq for HiLoLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(HiLoLineWith);
+
 /// The `cs:leaderLine` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3386,6 +3448,8 @@ pub type LeaderLine = LeaderLineWith<()>;
 
 impl Eq for LeaderLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(LeaderLineWith);
+
 /// The `cs:legend` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LegendProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3409,6 +3473,8 @@ pub struct LegendLegendPropsWith<X: UserData> {
 pub type LegendLegendProps = LegendLegendPropsWith<()>;
 
 impl Eq for LegendLegendPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(LegendLegendPropsWith);
 
 /// The simple type `ST_LegendPosition`, kept as its member or as the text the file carried.
 ///
@@ -3476,6 +3542,8 @@ pub type LegendStyleEntry = LegendStyleEntryWith<()>;
 
 impl Eq for LegendStyleEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(LegendStyleEntryWith);
+
 /// The `cs:lineWidthScale` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3495,6 +3563,8 @@ pub struct LineWidthScaleWith<X: UserData> {
 pub type LineWidthScale = LineWidthScaleWith<()>;
 
 impl Eq for LineWidthScaleWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineWidthScaleWith);
 
 /// The `cs:lnRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleReference`.
@@ -3516,6 +3586,8 @@ pub struct LnRefWith<X: UserData> {
 pub type LnRef = LnRefWith<()>;
 
 impl Eq for LnRefWith<()> {}
+
+officekit_markup_base::unwind_safe!(LnRefWith);
 
 /// The simple type `ST_MarkerStyle`, kept as its member or as the text the file carried.
 ///
@@ -3591,6 +3663,8 @@ pub type PlotArea = PlotAreaWith<()>;
 
 impl Eq for PlotAreaWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlotAreaWith);
+
 /// The `cs:plotArea3D` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3627,6 +3701,8 @@ pub type PlotArea3D = PlotArea3DWith<()>;
 
 impl Eq for PlotArea3DWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlotArea3DWith);
+
 /// The `cs:seriesAxis` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_AxisProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3644,6 +3720,8 @@ pub struct SeriesAxisAxisPropsWith<X: UserData> {
 pub type SeriesAxisAxisProps = SeriesAxisAxisPropsWith<()>;
 
 impl Eq for SeriesAxisAxisPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SeriesAxisAxisPropsWith);
 
 /// The `cs:seriesAxis` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -3681,6 +3759,8 @@ pub type SeriesAxisStyleEntry = SeriesAxisStyleEntryWith<()>;
 
 impl Eq for SeriesAxisStyleEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeriesAxisStyleEntryWith);
+
 /// The `cs:seriesLine` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3717,6 +3797,8 @@ pub type SeriesLine = SeriesLineWith<()>;
 
 impl Eq for SeriesLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeriesLineWith);
+
 /// The `cs:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3752,6 +3834,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `cs:styleClr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleColor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3773,6 +3857,8 @@ pub struct StyleClrWith<X: UserData> {
 pub type StyleClr = StyleClrWith<()>;
 
 impl Eq for StyleClrWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleClrWith);
 
 /// The simple type `ST_TitlePosition`, kept as its member or as the text the file carried.
 ///
@@ -3838,6 +3924,8 @@ pub type TitleStyleEntry = TitleStyleEntryWith<()>;
 
 impl Eq for TitleStyleEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(TitleStyleEntryWith);
+
 /// The `cs:title` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TitleProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3857,6 +3945,8 @@ pub struct TitleTitlePropsWith<X: UserData> {
 pub type TitleTitleProps = TitleTitlePropsWith<()>;
 
 impl Eq for TitleTitlePropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TitleTitlePropsWith);
 
 /// The `cs:trendlineLabel` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_StyleEntry`.
@@ -3894,6 +3984,8 @@ pub type TrendlineLabel = TrendlineLabelWith<()>;
 
 impl Eq for TrendlineLabelWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrendlineLabelWith);
+
 /// The `cs:trendline` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3930,6 +4022,8 @@ pub type TrendlineStyleEntry = TrendlineStyleEntryWith<()>;
 
 impl Eq for TrendlineStyleEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrendlineStyleEntryWith);
+
 /// The `cs:trendline` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TrendlineProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3953,6 +4047,8 @@ pub struct TrendlineTrendlinePropsWith<X: UserData> {
 pub type TrendlineTrendlineProps = TrendlineTrendlinePropsWith<()>;
 
 impl Eq for TrendlineTrendlinePropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TrendlineTrendlinePropsWith);
 
 /// The `cs:upBar` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -3989,6 +4085,8 @@ pub type UpBar = UpBarWith<()>;
 
 impl Eq for UpBarWith<()> {}
 
+officekit_markup_base::unwind_safe!(UpBarWith);
+
 /// The `cs:valueAxis` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_AxisProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4006,6 +4104,8 @@ pub struct ValueAxisAxisPropsWith<X: UserData> {
 pub type ValueAxisAxisProps = ValueAxisAxisPropsWith<()>;
 
 impl Eq for ValueAxisAxisPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ValueAxisAxisPropsWith);
 
 /// The `cs:valueAxis` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleEntry`.
@@ -4043,6 +4143,8 @@ pub type ValueAxisStyleEntry = ValueAxisStyleEntryWith<()>;
 
 impl Eq for ValueAxisStyleEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(ValueAxisStyleEntryWith);
+
 /// The `cs:variation` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ColorStyleVariation`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4062,6 +4164,8 @@ pub struct VariationWith<X: UserData> {
 pub type Variation = VariationWith<()>;
 
 impl Eq for VariationWith<()> {}
+
+officekit_markup_base::unwind_safe!(VariationWith);
 
 /// The `cs:view3D` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_View3DProps`.
@@ -4091,6 +4195,8 @@ pub struct View3DWith<X: UserData> {
 pub type View3D = View3DWith<()>;
 
 impl Eq for View3DWith<()> {}
+
+officekit_markup_base::unwind_safe!(View3DWith);
 
 /// The hooks of a visitor for the `cs` namespace.
 ///
@@ -4476,6 +4582,8 @@ pub struct WallWith<X: UserData> {
 pub type Wall = WallWith<()>;
 
 impl Eq for WallWith<()> {}
+
+officekit_markup_base::unwind_safe!(WallWith);
 
 impl<X: UserData> AxisTitleWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

@@ -349,6 +349,8 @@ pub type DropZoneCategories = DropZoneCategoriesWith<()>;
 
 impl Eq for DropZoneCategoriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(DropZoneCategoriesWith);
+
 /// The `c14:dropZoneData` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BooleanFalse`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -366,6 +368,8 @@ pub struct DropZoneDataWith<X: UserData> {
 pub type DropZoneData = DropZoneDataWith<()>;
 
 impl Eq for DropZoneDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(DropZoneDataWith);
 
 /// The `c14:dropZoneFilter` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_BooleanFalse`.
@@ -385,6 +389,8 @@ pub type DropZoneFilter = DropZoneFilterWith<()>;
 
 impl Eq for DropZoneFilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(DropZoneFilterWith);
+
 /// The `c14:dropZoneSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_BooleanFalse`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -402,6 +408,8 @@ pub struct DropZoneSeriesWith<X: UserData> {
 pub type DropZoneSeries = DropZoneSeriesWith<()>;
 
 impl Eq for DropZoneSeriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(DropZoneSeriesWith);
 
 /// The `c14:dropZonesVisible` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_BooleanFalse`.
@@ -421,6 +429,8 @@ pub type DropZonesVisible = DropZonesVisibleWith<()>;
 
 impl Eq for DropZonesVisibleWith<()> {}
 
+officekit_markup_base::unwind_safe!(DropZonesVisibleWith);
+
 /// The `c14:inSketchMode` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BooleanFalse`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -438,6 +448,8 @@ pub struct InSketchModeWith<X: UserData> {
 pub type InSketchMode = InSketchModeWith<()>;
 
 impl Eq for InSketchModeWith<()> {}
+
+officekit_markup_base::unwind_safe!(InSketchModeWith);
 
 /// The `c14:invertSolidFillFmt` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_InvertSolidFillFmt`.
@@ -458,6 +470,8 @@ pub struct InvertSolidFillFmtWith<X: UserData> {
 pub type InvertSolidFillFmt = InvertSolidFillFmtWith<()>;
 
 impl Eq for InvertSolidFillFmtWith<()> {}
+
+officekit_markup_base::unwind_safe!(InvertSolidFillFmtWith);
 
 /// The `c14:pivotOptions` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotOptions`.
@@ -487,6 +501,8 @@ pub type PivotOptions = PivotOptionsWith<()>;
 
 impl Eq for PivotOptionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotOptionsWith);
+
 /// The `c14:showSketchBtn` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BooleanTrue`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -506,6 +522,8 @@ pub struct ShowSketchBtnWith<X: UserData> {
 pub type ShowSketchBtn = ShowSketchBtnWith<()>;
 
 impl Eq for ShowSketchBtnWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowSketchBtnWith);
 
 /// The `c14:sketchOptions` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SketchOptions`.
@@ -528,6 +546,8 @@ pub struct SketchOptionsWith<X: UserData> {
 pub type SketchOptions = SketchOptionsWith<()>;
 
 impl Eq for SketchOptionsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SketchOptionsWith);
 
 /// The `c14:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
@@ -564,6 +584,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `c14:style` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Style`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -582,6 +604,8 @@ pub struct StyleWith<X: UserData> {
 pub type Style = StyleWith<()>;
 
 impl Eq for StyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleWith);
 
 impl<X: UserData> DropZoneCategoriesWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

@@ -891,6 +891,8 @@ pub type AbsolutePositionOffset = AbsolutePositionOffsetWith<()>;
 
 impl Eq for AbsolutePositionOffsetWith<()> {}
 
+officekit_markup_base::unwind_safe!(AbsolutePositionOffsetWith);
+
 /// Absolute Position Offset Value, the simple type `ST_PositionOffset` (ECMA-376 Part 1, section
 /// 20.4.3.3), kept as the text the file carried.
 ///
@@ -931,6 +933,8 @@ pub enum AnchorContentWith<X: UserData> {
 pub type AnchorContent = AnchorContentWith<()>;
 
 impl Eq for AnchorContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnchorContentWith);
 
 /// The `wp:anchor` element, Anchor for Floating `DrawingML` Object (ECMA-376 Part 1, section
 /// 20.4.2.3). Its schema type is `CT_Anchor`.
@@ -1001,6 +1005,8 @@ pub type AnchorForFloatingDrawingMLObject = AnchorForFloatingDrawingMLObjectWith
 
 impl Eq for AnchorForFloatingDrawingMLObjectWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnchorForFloatingDrawingMLObjectWith);
+
 /// The `wp:bg` element, Background Formatting (ECMA-376 Part 1, section 20.4.2.21). Its schema type
 /// is `CT_BackgroundFormatting`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1022,6 +1028,8 @@ pub struct BackgroundFormattingWith<X: UserData> {
 pub type BackgroundFormatting = BackgroundFormattingWith<()>;
 
 impl Eq for BackgroundFormattingWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackgroundFormattingWith);
 
 /// The `wp:bodyPr` element, Body Properties (ECMA-376 Part 1, section 20.4.2.22). Its schema type
 /// is `CT_TextBodyProperties`.
@@ -1089,6 +1097,8 @@ pub type BodyProperties = BodyPropertiesWith<()>;
 
 impl Eq for BodyPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BodyPropertiesWith);
+
 /// The `wp:cNvGraphicFramePr` element, Common `DrawingML` Non-Visual Properties (ECMA-376 Part 1,
 /// section 20.4.2.4). Its schema type is `CT_NonVisualGraphicFrameProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1110,6 +1120,8 @@ pub struct CommonDrawingMLNonVisualPropertiesWith<X: UserData> {
 pub type CommonDrawingMLNonVisualProperties = CommonDrawingMLNonVisualPropertiesWith<()>;
 
 impl Eq for CommonDrawingMLNonVisualPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommonDrawingMLNonVisualPropertiesWith);
 
 /// The `wp:contentPart` element, Content Part (ECMA-376 Part 1, section 20.4.2.29). Its schema type
 /// is `CT_WordprocessingContentPart`.
@@ -1138,6 +1150,8 @@ pub struct ContentPartWith<X: UserData> {
 pub type ContentPart = ContentPartWith<()>;
 
 impl Eq for ContentPartWith<()> {}
+
+officekit_markup_base::unwind_safe!(ContentPartWith);
 
 /// Distance from Text, the simple type `ST_WrapDistance` (ECMA-376 Part 1, section 20.4.3.6), kept
 /// as the text the file carried.
@@ -1181,6 +1195,8 @@ pub type DrawingCanvasContent = DrawingCanvasContentWith<()>;
 
 impl Eq for DrawingCanvasContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(DrawingCanvasContentWith);
+
 /// The `wp:docPr` element, Drawing Object Non-Visual Properties (ECMA-376 Part 1, section
 /// 20.4.2.5). Its schema type is `CT_NonVisualDrawingProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1215,6 +1231,8 @@ pub type DrawingObjectNonVisualProperties = DrawingObjectNonVisualPropertiesWith
 
 impl Eq for DrawingObjectNonVisualPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(DrawingObjectNonVisualPropertiesWith);
+
 /// The `wp:extent` element, Drawing Object Size (ECMA-376 Part 1, section 20.4.2.7). Its schema
 /// type is `CT_PositiveSize2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1237,6 +1255,8 @@ pub type DrawingObjectSize = DrawingObjectSizeWith<()>;
 
 impl Eq for DrawingObjectSizeWith<()> {}
 
+officekit_markup_base::unwind_safe!(DrawingObjectSizeWith);
+
 /// The `wp:extLst` element, Extension List (ECMA-376 Part 1, section 20.4.2.30). Its schema type is
 /// `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1256,6 +1276,8 @@ pub struct ExtensionListWith<X: UserData> {
 pub type ExtensionList = ExtensionListWith<()>;
 
 impl Eq for ExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtensionListWith);
 
 /// The `wp:graphicFrame` element, Graphical object container (ECMA-376 Part 1, section 20.4.2.31).
 /// Its schema type is `CT_GraphicFrame`.
@@ -1286,6 +1308,8 @@ pub type GraphicalObjectContainer = GraphicalObjectContainerWith<()>;
 
 impl Eq for GraphicalObjectContainerWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicalObjectContainerWith);
+
 /// The `wp:grpSp` element, Group Shape (ECMA-376 Part 1, section 20.4.2.32). Its schema type is
 /// `CT_WordprocessingGroup`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1314,6 +1338,8 @@ pub type GroupShape = GroupShapeWith<()>;
 
 impl Eq for GroupShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupShapeWith);
+
 /// One child element of a choice: local choice in `CT_WordprocessingGroup`.
 ///
 /// The schema types that hold it: `CT_WordprocessingGroup`.
@@ -1340,6 +1366,8 @@ pub enum GroupShapeContentWith<X: UserData> {
 pub type GroupShapeContent = GroupShapeContentWith<()>;
 
 impl Eq for GroupShapeContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeContentWith);
 
 /// The `wp:grpSpPr` element, Group Shape Properties (ECMA-376 Part 1, section 20.4.2.33). Its
 /// schema type is `CT_GroupShapeProperties`.
@@ -1371,6 +1399,8 @@ pub type GroupShapeProperties = GroupShapePropertiesWith<()>;
 
 impl Eq for GroupShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupShapePropertiesWith);
+
 /// The `wp:positionH` element, Horizontal Positioning (ECMA-376 Part 1, section 20.4.2.10). Its
 /// schema type is `CT_PosH`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1392,6 +1422,8 @@ pub struct HorizontalPositioningWith<X: UserData> {
 pub type HorizontalPositioning = HorizontalPositioningWith<()>;
 
 impl Eq for HorizontalPositioningWith<()> {}
+
+officekit_markup_base::unwind_safe!(HorizontalPositioningWith);
 
 /// One child element of a choice: local choice in `CT_PosH`.
 ///
@@ -1416,6 +1448,8 @@ pub enum HorizontalPositioningContentWith<X: UserData> {
 pub type HorizontalPositioningContent = HorizontalPositioningContentWith<()>;
 
 impl Eq for HorizontalPositioningContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(HorizontalPositioningContentWith);
 
 /// Horizontal Relative Positioning, the simple type `ST_RelFromH` (ECMA-376 Part 1, section
 /// 20.4.3.4), kept as its member or as the text the file carried.
@@ -1495,6 +1529,8 @@ pub type InlineDrawingMLObject = InlineDrawingMLObjectWith<()>;
 
 impl Eq for InlineDrawingMLObjectWith<()> {}
 
+officekit_markup_base::unwind_safe!(InlineDrawingMLObjectWith);
+
 /// The `wp:wrapNone` element, No Text Wrapping (ECMA-376 Part 1, section 20.4.2.15). Its schema
 /// type is `CT_WrapNone`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1512,6 +1548,8 @@ pub struct NoTextWrappingWith<X: UserData> {
 pub type NoTextWrapping = NoTextWrappingWith<()>;
 
 impl Eq for NoTextWrappingWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoTextWrappingWith);
 
 /// The `wp:cNvCnPr` element, Non-Visual Connector Shape Drawing Properties (ECMA-376 Part 1,
 /// section 20.4.2.23). Its schema type is `CT_NonVisualConnectorProperties`.
@@ -1540,6 +1578,8 @@ pub type NonVisualConnectorShapeDrawingProperties =
 
 impl Eq for NonVisualConnectorShapeDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualConnectorShapeDrawingPropertiesWith);
+
 /// The `wp:cNvContentPartPr` element, Non-Visual Content Part Drawing Properties (ECMA-376 Part 1,
 /// section 20.4.2.24). Its schema type is `CT_NonVisualContentPartProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1563,6 +1603,8 @@ pub struct NonVisualContentPartDrawingPropertiesWith<X: UserData> {
 pub type NonVisualContentPartDrawingProperties = NonVisualContentPartDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualContentPartDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualContentPartDrawingPropertiesWith);
 
 /// The `wp:cNvPr` element, Non-Visual Drawing Properties (ECMA-376 Part 1, section 20.4.2.27). Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -1598,6 +1640,8 @@ pub type NonVisualDrawingProperties = NonVisualDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesWith);
+
 /// The `wp:cNvSpPr` element, Non-Visual Drawing Properties for a Shape (ECMA-376 Part 1, section
 /// 20.4.2.28). Its schema type is `CT_NonVisualDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1622,6 +1666,8 @@ pub type NonVisualDrawingPropertiesForAShape = NonVisualDrawingPropertiesForASha
 
 impl Eq for NonVisualDrawingPropertiesForAShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesForAShapeWith);
+
 /// The `wp:cNvFrPr` element, Non-Visual Graphic Frame Drawing Properties (ECMA-376 Part 1, section
 /// 20.4.2.25). Its schema type is `CT_NonVisualGraphicFrameProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1643,6 +1689,8 @@ pub struct NonVisualGraphicFrameDrawingPropertiesWith<X: UserData> {
 pub type NonVisualGraphicFrameDrawingProperties = NonVisualGraphicFrameDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualGraphicFrameDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualGraphicFrameDrawingPropertiesWith);
 
 /// The `wp:cNvGrpSpPr` element, Non-Visual Group Shape Drawing Properties (ECMA-376 Part 1, section
 /// 20.4.2.26). Its schema type is `CT_NonVisualGroupDrawingShapeProps`.
@@ -1666,6 +1714,8 @@ pub type NonVisualGroupShapeDrawingProperties = NonVisualGroupShapeDrawingProper
 
 impl Eq for NonVisualGroupShapeDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualGroupShapeDrawingPropertiesWith);
+
 /// The `wp:nvContentPartPr` element. Its schema type is `CT_WordprocessingContentPartNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1687,6 +1737,8 @@ pub struct NvContentPartPrWith<X: UserData> {
 pub type NvContentPartPr = NvContentPartPrWith<()>;
 
 impl Eq for NvContentPartPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(NvContentPartPrWith);
 
 /// The `wp:effectExtent` element, Object Extents Including Effects (ECMA-376 Part 1, section
 /// 20.4.2.6). Its schema type is `CT_EffectExtent`.
@@ -1714,6 +1766,8 @@ pub type ObjectExtentsIncludingEffects = ObjectExtentsIncludingEffectsWith<()>;
 
 impl Eq for ObjectExtentsIncludingEffectsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ObjectExtentsIncludingEffectsWith);
+
 /// The `wp:align` element, Relative Horizontal Alignment (ECMA-376 Part 1, section 20.4.2.1). Its
 /// schema type is `ST_AlignH`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1733,6 +1787,8 @@ pub struct RelativeHorizontalAlignmentWith<X: UserData> {
 pub type RelativeHorizontalAlignment = RelativeHorizontalAlignmentWith<()>;
 
 impl Eq for RelativeHorizontalAlignmentWith<()> {}
+
+officekit_markup_base::unwind_safe!(RelativeHorizontalAlignmentWith);
 
 /// Relative Horizontal Alignment Positions, the simple type `ST_AlignH` (ECMA-376 Part 1, section
 /// 20.4.3.1), kept as its member or as the text the file carried.
@@ -1785,6 +1841,8 @@ pub type RelativeVerticalAlignment = RelativeVerticalAlignmentWith<()>;
 
 impl Eq for RelativeVerticalAlignmentWith<()> {}
 
+officekit_markup_base::unwind_safe!(RelativeVerticalAlignmentWith);
+
 /// The `wp:txbxContent` element, Rich Text Box Content Container (ECMA-376 Part 1, section
 /// 20.4.2.38). Its schema type is `CT_TxbxContent`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1804,6 +1862,8 @@ pub struct RichTextBoxContentContainerWith<X: UserData> {
 pub type RichTextBoxContentContainer = RichTextBoxContentContainerWith<()>;
 
 impl Eq for RichTextBoxContentContainerWith<()> {}
+
+officekit_markup_base::unwind_safe!(RichTextBoxContentContainerWith);
 
 /// One child element of a choice: local choice in `CT_WordprocessingShape`.
 ///
@@ -1826,6 +1886,8 @@ pub enum ShapeNonVisualPropertiesContentWith<X: UserData> {
 pub type ShapeNonVisualPropertiesContent = ShapeNonVisualPropertiesContentWith<()>;
 
 impl Eq for ShapeNonVisualPropertiesContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeNonVisualPropertiesContentWith);
 
 /// The `wp:spPr` element, Shape Properties (ECMA-376 Part 1, section 20.4.2.35). Its schema type is
 /// `CT_ShapeProperties`.
@@ -1863,6 +1925,8 @@ pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
+
 /// The `wp:style` element, Shape Style (ECMA-376 Part 1, section 20.4.2.36). Its schema type is
 /// `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1889,6 +1953,8 @@ pub type ShapeStyle = ShapeStyleWith<()>;
 
 impl Eq for ShapeStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeStyleWith);
+
 /// One child element of a choice: local choice in `CT_WordprocessingShape`.
 ///
 /// The schema types that hold it: `CT_WordprocessingShape`.
@@ -1909,6 +1975,8 @@ pub enum ShapeTextContentWith<X: UserData> {
 pub type ShapeTextContent = ShapeTextContentWith<()>;
 
 impl Eq for ShapeTextContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeTextContentWith);
 
 /// The `wp:simplePos` element, Simple Positioning Coordinates (ECMA-376 Part 1, section 20.4.2.13).
 /// Its schema type is `CT_Point2D`.
@@ -1931,6 +1999,8 @@ pub struct SimplePositioningCoordinatesWith<X: UserData> {
 pub type SimplePositioningCoordinates = SimplePositioningCoordinatesWith<()>;
 
 impl Eq for SimplePositioningCoordinatesWith<()> {}
+
+officekit_markup_base::unwind_safe!(SimplePositioningCoordinatesWith);
 
 /// The `wp:wrapSquare` element, Square Wrapping (ECMA-376 Part 1, section 20.4.2.17). Its schema
 /// type is `CT_WrapSquare`.
@@ -1961,6 +2031,8 @@ pub struct SquareWrappingWith<X: UserData> {
 pub type SquareWrapping = SquareWrappingWith<()>;
 
 impl Eq for SquareWrappingWith<()> {}
+
+officekit_markup_base::unwind_safe!(SquareWrappingWith);
 
 /// Text Wrapping Location, the simple type `ST_WrapText` (ECMA-376 Part 1, section 20.4.3.7), kept
 /// as its member or as the text the file carried.
@@ -2015,6 +2087,8 @@ pub type TextualContentsOfShapeLinkedTxbx = TextualContentsOfShapeLinkedTxbxWith
 
 impl Eq for TextualContentsOfShapeLinkedTxbxWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextualContentsOfShapeLinkedTxbxWith);
+
 /// The `wp:txbx` element, Textual contents of shape (ECMA-376 Part 1, section 20.4.2.37). Its
 /// schema type is `CT_TextboxInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2038,6 +2112,8 @@ pub struct TextualContentsOfShapeTxbxWith<X: UserData> {
 pub type TextualContentsOfShapeTxbx = TextualContentsOfShapeTxbxWith<()>;
 
 impl Eq for TextualContentsOfShapeTxbxWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextualContentsOfShapeTxbxWith);
 
 /// The `wp:wrapThrough` element, Through Wrapping (ECMA-376 Part 1, section 20.4.2.18). Its schema
 /// type is `CT_WrapThrough`.
@@ -2065,6 +2141,8 @@ pub type ThroughWrapping = ThroughWrappingWith<()>;
 
 impl Eq for ThroughWrappingWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThroughWrappingWith);
+
 /// The `wp:wrapTight` element, Tight Wrapping (ECMA-376 Part 1, section 20.4.2.19). Its schema type
 /// is `CT_WrapTight`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2091,6 +2169,8 @@ pub type TightWrapping = TightWrappingWith<()>;
 
 impl Eq for TightWrappingWith<()> {}
 
+officekit_markup_base::unwind_safe!(TightWrappingWith);
+
 /// The `wp:wrapTopAndBottom` element, Top and Bottom Wrapping (ECMA-376 Part 1, section 20.4.2.20).
 /// Its schema type is `CT_WrapTopBottom`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2114,6 +2194,8 @@ pub struct TopAndBottomWrappingWith<X: UserData> {
 pub type TopAndBottomWrapping = TopAndBottomWrappingWith<()>;
 
 impl Eq for TopAndBottomWrappingWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopAndBottomWrappingWith);
 
 /// Vertical Alignment Definition, the simple type `ST_AlignV` (ECMA-376 Part 1, section 20.4.3.2),
 /// kept as its member or as the text the file carried.
@@ -2168,6 +2250,8 @@ pub type VerticalPositioning = VerticalPositioningWith<()>;
 
 impl Eq for VerticalPositioningWith<()> {}
 
+officekit_markup_base::unwind_safe!(VerticalPositioningWith);
+
 /// One child element of a choice: local choice in `CT_PosV`.
 ///
 /// The schema types that hold it: `CT_PosV`.
@@ -2191,6 +2275,8 @@ pub enum VerticalPositioningContentWith<X: UserData> {
 pub type VerticalPositioningContent = VerticalPositioningContentWith<()>;
 
 impl Eq for VerticalPositioningContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(VerticalPositioningContentWith);
 
 /// Vertical Relative Positioning, the simple type `ST_RelFromV` (ECMA-376 Part 1, section
 /// 20.4.3.5), kept as its member or as the text the file carried.
@@ -2251,6 +2337,8 @@ pub type WholeE2OFormatting = WholeE2OFormattingWith<()>;
 
 impl Eq for WholeE2OFormattingWith<()> {}
 
+officekit_markup_base::unwind_safe!(WholeE2OFormattingWith);
+
 /// The `wp:wpc` element, `WordprocessingML` Drawing Canvas (ECMA-376 Part 1, section 20.4.2.41).
 /// Its schema type is `CT_WordprocessingCanvas`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2276,6 +2364,8 @@ pub struct WordprocessingMLDrawingCanvasWith<X: UserData> {
 pub type WordprocessingMLDrawingCanvas = WordprocessingMLDrawingCanvasWith<()>;
 
 impl Eq for WordprocessingMLDrawingCanvasWith<()> {}
+
+officekit_markup_base::unwind_safe!(WordprocessingMLDrawingCanvasWith);
 
 /// The `wp:wsp` element, `WordprocessingML` Shape (ECMA-376 Part 1, section 20.4.2.42). Its schema
 /// type is `CT_WordprocessingShape`.
@@ -2311,6 +2401,8 @@ pub type WordprocessingMLShape = WordprocessingMLShapeWith<()>;
 
 impl Eq for WordprocessingMLShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(WordprocessingMLShapeWith);
+
 /// The `wp:wgp` element, `WordprocessingML` Shape Group (ECMA-376 Part 1, section 20.4.2.39). Its
 /// schema type is `CT_WordprocessingGroup`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2339,6 +2431,8 @@ pub type WordprocessingMLShapeGroup = WordprocessingMLShapeGroupWith<()>;
 
 impl Eq for WordprocessingMLShapeGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(WordprocessingMLShapeGroupWith);
+
 /// The `wp:wrapPolygon` element, Wrapping Polygon (ECMA-376 Part 1, section 20.4.2.16). Its schema
 /// type is `CT_WrapPath`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2363,6 +2457,8 @@ pub type WrappingPolygon = WrappingPolygonWith<()>;
 
 impl Eq for WrappingPolygonWith<()> {}
 
+officekit_markup_base::unwind_safe!(WrappingPolygonWith);
+
 /// The `wp:lineTo` element, Wrapping Polygon Line End Position (ECMA-376 Part 1, section 20.4.2.9).
 /// Its schema type is `CT_Point2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2385,6 +2481,8 @@ pub type WrappingPolygonLineEndPosition = WrappingPolygonLineEndPositionWith<()>
 
 impl Eq for WrappingPolygonLineEndPositionWith<()> {}
 
+officekit_markup_base::unwind_safe!(WrappingPolygonLineEndPositionWith);
+
 /// The `wp:start` element, Wrapping Polygon Start (ECMA-376 Part 1, section 20.4.2.14). Its schema
 /// type is `CT_Point2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2406,6 +2504,8 @@ pub struct WrappingPolygonStartWith<X: UserData> {
 pub type WrappingPolygonStart = WrappingPolygonStartWith<()>;
 
 impl Eq for WrappingPolygonStartWith<()> {}
+
+officekit_markup_base::unwind_safe!(WrappingPolygonStartWith);
 
 /// The `wp:xfrm` element. Its schema type is `CT_Transform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2432,6 +2532,8 @@ pub struct XfrmWith<X: UserData> {
 pub type Xfrm = XfrmWith<()>;
 
 impl Eq for XfrmWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmWith);
 
 impl<X: UserData> AbsolutePositionOffsetWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

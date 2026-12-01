@@ -288,6 +288,8 @@ pub type ExternalLinksPr = ExternalLinksPrWith<()>;
 
 impl Eq for ExternalLinksPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExternalLinksPrWith);
+
 /// The hooks of a visitor for the `xxlnp` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

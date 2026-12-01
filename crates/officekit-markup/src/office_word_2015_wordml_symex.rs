@@ -286,6 +286,8 @@ pub type SymEx = SymExWith<()>;
 
 impl Eq for SymExWith<()> {}
 
+officekit_markup_base::unwind_safe!(SymExWith);
+
 /// The hooks of a visitor for the `w16se` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

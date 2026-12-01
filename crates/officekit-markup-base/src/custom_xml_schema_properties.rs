@@ -271,6 +271,8 @@ pub type CustomXMLSchemaReference = CustomXMLSchemaReferenceWith<()>;
 
 impl Eq for CustomXMLSchemaReferenceWith<()> {}
 
+crate::unwind_safe!(CustomXMLSchemaReferenceWith);
+
 /// The `sl:schemaLibrary` element, Embedded Custom XML Schema Supplementary Data (ECMA-376 Part 1,
 /// section 23.2.2). Its schema type is `CT_SchemaLibrary`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -291,6 +293,8 @@ pub type EmbeddedCustomXMLSchemaSupplementaryData =
     EmbeddedCustomXMLSchemaSupplementaryDataWith<()>;
 
 impl Eq for EmbeddedCustomXMLSchemaSupplementaryDataWith<()> {}
+
+crate::unwind_safe!(EmbeddedCustomXMLSchemaSupplementaryDataWith);
 
 impl<X: UserData> CustomXMLSchemaReferenceWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

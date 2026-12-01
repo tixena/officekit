@@ -332,6 +332,8 @@ pub type Key = KeyWith<()>;
 
 impl Eq for KeyWith<()> {}
 
+officekit_markup_base::unwind_safe!(KeyWith);
+
 /// The `pRoam:props` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RoamingProperty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -354,6 +356,8 @@ pub type Props = PropsWith<()>;
 
 impl Eq for PropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PropsWith);
+
 /// The `pRoam:value` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -373,6 +377,8 @@ pub struct ValueWith<X: UserData> {
 pub type Value = ValueWith<()>;
 
 impl Eq for ValueWith<()> {}
+
+officekit_markup_base::unwind_safe!(ValueWith);
 
 /// The hooks of a visitor for the `pRoam` namespace.
 ///

@@ -1360,6 +1360,8 @@ pub type BlipFillBlipFillProperties = BlipFillBlipFillPropertiesWith<()>;
 
 impl Eq for BlipFillBlipFillPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BlipFillBlipFillPropertiesWith);
+
 /// The `oac:blipFill` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ResetBlipFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1385,6 +1387,8 @@ pub struct BlipFillResetBlipFillPropertiesWith<X: UserData> {
 pub type BlipFillResetBlipFillProperties = BlipFillResetBlipFillPropertiesWith<()>;
 
 impl Eq for BlipFillResetBlipFillPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlipFillResetBlipFillPropertiesWith);
 
 /// The `oac:bodyPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextBodyProperties`.
@@ -1452,6 +1456,8 @@ pub type BodyPr = BodyPrWith<()>;
 
 impl Eq for BodyPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(BodyPrWith);
+
 /// The `oac:bounds` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BoundRect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1478,6 +1484,8 @@ pub type Bounds = BoundsWith<()>;
 
 impl Eq for BoundsWith<()> {}
 
+officekit_markup_base::unwind_safe!(BoundsWith);
+
 /// The `oac:bwMode` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1495,6 +1503,8 @@ pub struct BwModeWith<X: UserData> {
 pub type BwMode = BwModeWith<()>;
 
 impl Eq for BwModeWith<()> {}
+
+officekit_markup_base::unwind_safe!(BwModeWith);
 
 /// The `oac:cNvCxnSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ModifyNonVisualConnectorProps`.
@@ -1538,6 +1548,8 @@ pub type CNvCxnSpPrModifyNonVisualConnectorProps = CNvCxnSpPrModifyNonVisualConn
 
 impl Eq for CNvCxnSpPrModifyNonVisualConnectorPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvCxnSpPrModifyNonVisualConnectorPropsWith);
+
 /// The `oac:cNvCxnSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ResetNonVisualConnectorProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1580,6 +1592,8 @@ pub type CNvCxnSpPrResetNonVisualConnectorProps = CNvCxnSpPrResetNonVisualConnec
 
 impl Eq for CNvCxnSpPrResetNonVisualConnectorPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvCxnSpPrResetNonVisualConnectorPropsWith);
+
 /// The `oac:cNvGraphicFramePr` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ModifyNonVisualGraphicFrameProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1609,6 +1623,8 @@ pub struct CNvGraphicFramePrWith<X: UserData> {
 pub type CNvGraphicFramePr = CNvGraphicFramePrWith<()>;
 
 impl Eq for CNvGraphicFramePrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvGraphicFramePrWith);
 
 /// The `oac:cNvGrpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ModifyNonVisualGroupDrawingShapeProps`.
@@ -1643,6 +1659,8 @@ pub type CNvGrpSpPrModifyNonVisualGroupDrawingShapeProps =
 
 impl Eq for CNvGrpSpPrModifyNonVisualGroupDrawingShapePropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvGrpSpPrModifyNonVisualGroupDrawingShapePropsWith);
+
 /// The `oac:cNvGrpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_NonVisualGroupDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1665,6 +1683,8 @@ pub type CNvGrpSpPrNonVisualGroupDrawingShapeProps =
     CNvGrpSpPrNonVisualGroupDrawingShapePropsWith<()>;
 
 impl Eq for CNvGrpSpPrNonVisualGroupDrawingShapePropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvGrpSpPrNonVisualGroupDrawingShapePropsWith);
 
 /// The `oac:cNvInkPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyNonVisualInkProps`.
@@ -1705,6 +1725,8 @@ pub struct CNvInkPrWith<X: UserData> {
 pub type CNvInkPr = CNvInkPrWith<()>;
 
 impl Eq for CNvInkPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvInkPrWith);
 
 /// The `oac:cNvPicPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyNonVisualPictureProps`.
@@ -1748,6 +1770,8 @@ pub type CNvPicPrModifyNonVisualPictureProps = CNvPicPrModifyNonVisualPicturePro
 
 impl Eq for CNvPicPrModifyNonVisualPicturePropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvPicPrModifyNonVisualPicturePropsWith);
+
 /// The `oac:cNvPicPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ResetNonVisualPictureProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1767,6 +1791,8 @@ pub struct CNvPicPrResetNonVisualPicturePropsWith<X: UserData> {
 pub type CNvPicPrResetNonVisualPictureProps = CNvPicPrResetNonVisualPicturePropsWith<()>;
 
 impl Eq for CNvPicPrResetNonVisualPicturePropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvPicPrResetNonVisualPicturePropsWith);
 
 /// The `oac:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyNonVisualDrawingProps`.
@@ -1797,6 +1823,8 @@ pub struct CNvPrModifyNonVisualDrawingPropsWith<X: UserData> {
 pub type CNvPrModifyNonVisualDrawingProps = CNvPrModifyNonVisualDrawingPropsWith<()>;
 
 impl Eq for CNvPrModifyNonVisualDrawingPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvPrModifyNonVisualDrawingPropsWith);
 
 /// The `oac:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -1831,6 +1859,8 @@ pub struct CNvPrNonVisualDrawingPropsWith<X: UserData> {
 pub type CNvPrNonVisualDrawingProps = CNvPrNonVisualDrawingPropsWith<()>;
 
 impl Eq for CNvPrNonVisualDrawingPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvPrNonVisualDrawingPropsWith);
 
 /// The `oac:cNvSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyNonVisualDrawingShapeProps`.
@@ -1873,6 +1903,8 @@ pub struct CNvSpPrWith<X: UserData> {
 pub type CNvSpPr = CNvSpPrWith<()>;
 
 impl Eq for CNvSpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvSpPrWith);
 
 /// The simple type `CT_ResourceLinkage`, kept as its member or as the text the file carried.
 ///
@@ -1923,6 +1955,8 @@ pub struct CompressPicPrWith<X: UserData> {
 pub type CompressPicPr = CompressPicPrWith<()>;
 
 impl Eq for CompressPicPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CompressPicPrWith);
 
 /// The hooks of a context for the `oac` namespace.
 ///
@@ -4144,6 +4178,8 @@ pub type ContextTextCharRangeContext = ContextTextCharRangeContextWith<()>;
 
 impl Eq for ContextTextCharRangeContextWith<()> {}
 
+officekit_markup_base::unwind_safe!(ContextTextCharRangeContextWith);
+
 /// The `oac:cxnSpMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ConnectorMoniker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4166,6 +4202,8 @@ pub type CxnSpMk = CxnSpMkWith<()>;
 
 impl Eq for CxnSpMkWith<()> {}
 
+officekit_markup_base::unwind_safe!(CxnSpMkWith);
+
 /// The `oac:cxnSpMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ConnectorMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4185,6 +4223,8 @@ pub struct CxnSpMkLstWith<X: UserData> {
 pub type CxnSpMkLst = CxnSpMkLstWith<()>;
 
 impl Eq for CxnSpMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(CxnSpMkLstWith);
 
 /// The `oac:dcMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DocumentContextMonikerList`.
@@ -4206,6 +4246,8 @@ pub type DcMkLst = DcMkLstWith<()>;
 
 impl Eq for DcMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DcMkLstWith);
+
 /// The `oac:deMasterMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DrawingElementMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4225,6 +4267,8 @@ pub struct DeMasterMkLstWith<X: UserData> {
 pub type DeMasterMkLst = DeMasterMkLstWith<()>;
 
 impl Eq for DeMasterMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(DeMasterMkLstWith);
 
 /// The `oac:deMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DrawingElementMonikerList`.
@@ -4246,6 +4290,8 @@ pub type DeMkLst = DeMkLstWith<()>;
 
 impl Eq for DeMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DeMkLstWith);
+
 /// The `oac:dePkg` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DrawingElementPackage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4262,6 +4308,8 @@ pub struct DePkgWith<X: UserData> {
 pub type DePkg = DePkgWith<()>;
 
 impl Eq for DePkgWith<()> {}
+
+officekit_markup_base::unwind_safe!(DePkgWith);
 
 /// The `oac:deSrcMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DrawingElementMonikerList`.
@@ -4283,6 +4331,8 @@ pub type DeSrcMkLst = DeSrcMkLstWith<()>;
 
 impl Eq for DeSrcMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DeSrcMkLstWith);
+
 /// The `oac:deTgtMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DrawingElementMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4302,6 +4352,8 @@ pub struct DeTgtMkLstWith<X: UserData> {
 pub type DeTgtMkLst = DeTgtMkLstWith<()>;
 
 impl Eq for DeTgtMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(DeTgtMkLstWith);
 
 /// The `oac:dgMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DrawingMonikerList`.
@@ -4323,6 +4375,8 @@ pub type DgMkLst = DgMkLstWith<()>;
 
 impl Eq for DgMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DgMkLstWith);
+
 /// The `oac:dpi` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4339,6 +4393,8 @@ pub struct DpiWith<X: UserData> {
 pub type Dpi = DpiWith<()>;
 
 impl Eq for DpiWith<()> {}
+
+officekit_markup_base::unwind_safe!(DpiWith);
 
 /// The `oac:drSelLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DrawingSelectionStgList`.
@@ -4360,6 +4416,8 @@ pub type DrSelLst = DrSelLstWith<()>;
 
 impl Eq for DrSelLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DrSelLstWith);
+
 /// The `oac:editorSelLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_EditorSelectionStgList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4380,6 +4438,8 @@ pub type EditorSelLst = EditorSelLstWith<()>;
 
 impl Eq for EditorSelLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(EditorSelLstWith);
+
 /// The `oac:effect` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4397,6 +4457,8 @@ pub struct EffectWith<X: UserData> {
 pub type Effect = EffectWith<()>;
 
 impl Eq for EffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectWith);
 
 /// The `oac:effectRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleMatrixReference`.
@@ -4420,6 +4482,8 @@ pub type EffectRef = EffectRefWith<()>;
 
 impl Eq for EffectRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(EffectRefWith);
+
 /// The `oac:endCxn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Connection`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4442,6 +4506,8 @@ pub type EndCxnConnection = EndCxnConnectionWith<()>;
 
 impl Eq for EndCxnConnectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(EndCxnConnectionWith);
+
 /// The `oac:endCxn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4459,6 +4525,8 @@ pub struct EndCxnEmptyWith<X: UserData> {
 pub type EndCxnEmpty = EndCxnEmptyWith<()>;
 
 impl Eq for EndCxnEmptyWith<()> {}
+
+officekit_markup_base::unwind_safe!(EndCxnEmptyWith);
 
 /// The `oac:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
@@ -4478,6 +4546,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `oac:fill` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4494,6 +4564,8 @@ pub struct FillWith<X: UserData> {
 pub type Fill = FillWith<()>;
 
 impl Eq for FillWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillWith);
 
 /// The `oac:fillMode` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
@@ -4513,6 +4585,8 @@ pub type FillMode = FillModeWith<()>;
 
 impl Eq for FillModeWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillModeWith);
+
 /// The `oac:fillRect` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RelativeRectProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4530,6 +4604,8 @@ pub struct FillRectWith<X: UserData> {
 pub type FillRect = FillRectWith<()>;
 
 impl Eq for FillRectWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillRectWith);
 
 /// The `oac:fillRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleMatrixReference`.
@@ -4553,6 +4629,8 @@ pub type FillRef = FillRefWith<()>;
 
 impl Eq for FillRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillRefWith);
+
 /// The `oac:fontRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_FontReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4575,6 +4653,8 @@ pub type FontRef = FontRefWith<()>;
 
 impl Eq for FontRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(FontRefWith);
+
 /// The `oac:geom` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4591,6 +4671,8 @@ pub struct GeomWith<X: UserData> {
 pub type Geom = GeomWith<()>;
 
 impl Eq for GeomWith<()> {}
+
+officekit_markup_base::unwind_safe!(GeomWith);
 
 /// The `oac:graphicFrameMk` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_GraphicFrameMoniker`.
@@ -4614,6 +4696,8 @@ pub type GraphicFrameMk = GraphicFrameMkWith<()>;
 
 impl Eq for GraphicFrameMkWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicFrameMkWith);
+
 /// The `oac:graphicFrameMkLst` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_GraphicFrameMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4633,6 +4717,8 @@ pub struct GraphicFrameMkLstWith<X: UserData> {
 pub type GraphicFrameMkLst = GraphicFrameMkLstWith<()>;
 
 impl Eq for GraphicFrameMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(GraphicFrameMkLstWith);
 
 /// The `oac:graphicParentMkLst` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_GraphicParentMonikerList`.
@@ -4654,6 +4740,8 @@ pub type GraphicParentMkLst = GraphicParentMkLstWith<()>;
 
 impl Eq for GraphicParentMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicParentMkLstWith);
+
 /// The `oac:gridColMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TableColumnMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4673,6 +4761,8 @@ pub struct GridColMkLstWith<X: UserData> {
 pub type GridColMkLst = GridColMkLstWith<()>;
 
 impl Eq for GridColMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(GridColMkLstWith);
 
 /// One child element of a choice: choice in `CT_GroupCommand`.
 ///
@@ -4703,6 +4793,8 @@ pub enum GroupCommandContentWith<X: UserData> {
 pub type GroupCommandContent = GroupCommandContentWith<()>;
 
 impl Eq for GroupCommandContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupCommandContentWith);
 
 /// The `oac:grpCmd` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupCommand`.
@@ -4739,6 +4831,8 @@ pub type GrpCmd = GrpCmdWith<()>;
 
 impl Eq for GrpCmdWith<()> {}
 
+officekit_markup_base::unwind_safe!(GrpCmdWith);
+
 /// The `oac:grpSpMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShapeMoniker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4761,6 +4855,8 @@ pub type GrpSpMk = GrpSpMkWith<()>;
 
 impl Eq for GrpSpMkWith<()> {}
 
+officekit_markup_base::unwind_safe!(GrpSpMkWith);
+
 /// The `oac:grpSpMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GroupShapeMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4780,6 +4876,8 @@ pub struct GrpSpMkLstWith<X: UserData> {
 pub type GrpSpMkLst = GrpSpMkLstWith<()>;
 
 impl Eq for GrpSpMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(GrpSpMkLstWith);
 
 /// The `oac:grpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShapeProperties`.
@@ -4811,6 +4909,8 @@ pub type GrpSpPrGroupShapeProperties = GrpSpPrGroupShapePropertiesWith<()>;
 
 impl Eq for GrpSpPrGroupShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(GrpSpPrGroupShapePropertiesWith);
+
 /// The `oac:grpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ResetGroupShapeProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4841,6 +4941,8 @@ pub type GrpSpPrResetGroupShapeProperties = GrpSpPrResetGroupShapePropertiesWith
 
 impl Eq for GrpSpPrResetGroupShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(GrpSpPrResetGroupShapePropertiesWith);
+
 /// The `oac:hlinkClick` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4858,6 +4960,8 @@ pub struct HlinkClickEmptyWith<X: UserData> {
 pub type HlinkClickEmpty = HlinkClickEmptyWith<()>;
 
 impl Eq for HlinkClickEmptyWith<()> {}
+
+officekit_markup_base::unwind_safe!(HlinkClickEmptyWith);
 
 /// The `oac:hlinkClick` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_HyperlinkProps`.
@@ -4879,6 +4983,8 @@ pub type HlinkClickHyperlinkProps = HlinkClickHyperlinkPropsWith<()>;
 
 impl Eq for HlinkClickHyperlinkPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(HlinkClickHyperlinkPropsWith);
+
 /// The `oac:hlinkHover` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4896,6 +5002,8 @@ pub struct HlinkHoverEmptyWith<X: UserData> {
 pub type HlinkHoverEmpty = HlinkHoverEmptyWith<()>;
 
 impl Eq for HlinkHoverEmptyWith<()> {}
+
+officekit_markup_base::unwind_safe!(HlinkHoverEmptyWith);
 
 /// The `oac:hlinkHover` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_HyperlinkProps`.
@@ -4917,6 +5025,8 @@ pub type HlinkHoverHyperlinkProps = HlinkHoverHyperlinkPropsWith<()>;
 
 impl Eq for HlinkHoverHyperlinkPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(HlinkHoverHyperlinkPropsWith);
+
 /// The `oac:hlinkMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_HyperlinkMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4936,6 +5046,8 @@ pub struct HlinkMkLstWith<X: UserData> {
 pub type HlinkMkLst = HlinkMkLstWith<()>;
 
 impl Eq for HlinkMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(HlinkMkLstWith);
 
 /// The `oac:hlink` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyHyperlinkProps`.
@@ -4959,6 +5071,8 @@ pub type HlinkModifyHyperlinkProps = HlinkModifyHyperlinkPropsWith<()>;
 
 impl Eq for HlinkModifyHyperlinkPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(HlinkModifyHyperlinkPropsWith);
+
 /// The `oac:hlink` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ResetHyperlinkProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4981,6 +5095,8 @@ pub type HlinkResetHyperlinkProps = HlinkResetHyperlinkPropsWith<()>;
 
 impl Eq for HlinkResetHyperlinkPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(HlinkResetHyperlinkPropsWith);
+
 /// The `oac:imgData` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ImgData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5001,6 +5117,8 @@ pub type ImgData = ImgDataWith<()>;
 
 impl Eq for ImgDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(ImgDataWith);
+
 /// The `oac:imgLink` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ImgLink`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5020,6 +5138,8 @@ pub struct ImgLinkWith<X: UserData> {
 pub type ImgLink = ImgLinkWith<()>;
 
 impl Eq for ImgLinkWith<()> {}
+
+officekit_markup_base::unwind_safe!(ImgLinkWith);
 
 /// The `oac:imgUrl` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ResourceUrl`.
@@ -5043,6 +5163,8 @@ pub type ImgUrl = ImgUrlWith<()>;
 
 impl Eq for ImgUrlWith<()> {}
 
+officekit_markup_base::unwind_safe!(ImgUrlWith);
+
 /// The `oac:inkMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_InkMoniker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5064,6 +5186,8 @@ pub type InkMk = InkMkWith<()>;
 
 impl Eq for InkMkWith<()> {}
 
+officekit_markup_base::unwind_safe!(InkMkWith);
+
 /// The `oac:inkMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_InkMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5084,6 +5208,8 @@ pub type InkMkLst = InkMkLstWith<()>;
 
 impl Eq for InkMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(InkMkLstWith);
+
 /// The `oac:lfPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5100,6 +5226,8 @@ pub struct LfPrWith<X: UserData> {
 pub type LfPr = LfPrWith<()>;
 
 impl Eq for LfPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(LfPrWith);
 
 /// The `oac:lineProps` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LineProperties`.
@@ -5139,6 +5267,8 @@ pub type LineProps = LinePropsWith<()>;
 
 impl Eq for LinePropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(LinePropsWith);
+
 /// The `oac:ln` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5155,6 +5285,8 @@ pub struct LnWith<X: UserData> {
 pub type Ln = LnWith<()>;
 
 impl Eq for LnWith<()> {}
+
+officekit_markup_base::unwind_safe!(LnWith);
 
 /// The `oac:lnRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StyleMatrixReference`.
@@ -5177,6 +5309,8 @@ pub type LnRef = LnRefWith<()>;
 
 impl Eq for LnRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(LnRefWith);
+
 /// The `oac:model3DMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Model3DMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5197,6 +5331,8 @@ pub type Model3DMkLst = Model3DMkLstWith<()>;
 
 impl Eq for Model3DMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(Model3DMkLstWith);
+
 /// The `oac:noAdjustHandles` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5214,6 +5350,8 @@ pub struct NoAdjustHandlesWith<X: UserData> {
 pub type NoAdjustHandles = NoAdjustHandlesWith<()>;
 
 impl Eq for NoAdjustHandlesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoAdjustHandlesWith);
 
 /// The `oac:noChangeArrowheads` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
@@ -5233,6 +5371,8 @@ pub type NoChangeArrowheads = NoChangeArrowheadsWith<()>;
 
 impl Eq for NoChangeArrowheadsWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoChangeArrowheadsWith);
+
 /// The `oac:noChangeAspect` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5250,6 +5390,8 @@ pub struct NoChangeAspectWith<X: UserData> {
 pub type NoChangeAspect = NoChangeAspectWith<()>;
 
 impl Eq for NoChangeAspectWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoChangeAspectWith);
 
 /// The `oac:noChangeShapeType` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
@@ -5269,6 +5411,8 @@ pub type NoChangeShapeType = NoChangeShapeTypeWith<()>;
 
 impl Eq for NoChangeShapeTypeWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoChangeShapeTypeWith);
+
 /// The `oac:noEditPoints` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5287,6 +5431,8 @@ pub type NoEditPoints = NoEditPointsWith<()>;
 
 impl Eq for NoEditPointsWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoEditPointsWith);
+
 /// The `oac:noGrp` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5303,6 +5449,8 @@ pub struct NoGrpWith<X: UserData> {
 pub type NoGrp = NoGrpWith<()>;
 
 impl Eq for NoGrpWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoGrpWith);
 
 /// The `oac:noMove` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
@@ -5322,6 +5470,8 @@ pub type NoMove = NoMoveWith<()>;
 
 impl Eq for NoMoveWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoMoveWith);
+
 /// The `oac:noResize` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5340,6 +5490,8 @@ pub type NoResize = NoResizeWith<()>;
 
 impl Eq for NoResizeWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoResizeWith);
+
 /// The `oac:noRot` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5356,6 +5508,8 @@ pub struct NoRotWith<X: UserData> {
 pub type NoRot = NoRotWith<()>;
 
 impl Eq for NoRotWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoRotWith);
 
 /// The `oac:noSelect` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
@@ -5374,6 +5528,8 @@ pub struct NoSelectWith<X: UserData> {
 pub type NoSelect = NoSelectWith<()>;
 
 impl Eq for NoSelectWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoSelectWith);
 
 /// The `oac:off` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Point2D`.
@@ -5396,6 +5552,8 @@ pub type Off = OffWith<()>;
 
 impl Eq for OffWith<()> {}
 
+officekit_markup_base::unwind_safe!(OffWith);
+
 /// The `oac:origImgData` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ImgData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5415,6 +5573,8 @@ pub struct OrigImgDataWith<X: UserData> {
 pub type OrigImgData = OrigImgDataWith<()>;
 
 impl Eq for OrigImgDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(OrigImgDataWith);
 
 /// The `oac:pPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -5475,6 +5635,8 @@ pub type PPr = PPrWith<()>;
 
 impl Eq for PPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(PPrWith);
+
 /// The `oac:picMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PictureMoniker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5496,6 +5658,8 @@ pub type PicMk = PicMkWith<()>;
 
 impl Eq for PicMkWith<()> {}
 
+officekit_markup_base::unwind_safe!(PicMkWith);
+
 /// The `oac:picMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PictureMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5516,6 +5680,8 @@ pub type PicMkLst = PicMkLstWith<()>;
 
 impl Eq for PicMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(PicMkLstWith);
+
 /// The `oac:reset` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5535,6 +5701,8 @@ pub type Reset = ResetWith<()>;
 
 impl Eq for ResetWith<()> {}
 
+officekit_markup_base::unwind_safe!(ResetWith);
+
 /// The `oac:rotWithShape` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5553,6 +5721,8 @@ pub type RotWithShape = RotWithShapeWith<()>;
 
 impl Eq for RotWithShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(RotWithShapeWith);
+
 /// The `oac:scene3d` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5570,6 +5740,8 @@ pub struct Scene3dWith<X: UserData> {
 pub type Scene3d = Scene3dWith<()>;
 
 impl Eq for Scene3dWith<()> {}
+
+officekit_markup_base::unwind_safe!(Scene3dWith);
 
 /// The `oac:sndData` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ImgData`.
@@ -5591,6 +5763,8 @@ pub type SndData = SndDataWith<()>;
 
 impl Eq for SndDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(SndDataWith);
+
 /// The `oac:sp3d` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5607,6 +5781,8 @@ pub struct Sp3dWith<X: UserData> {
 pub type Sp3d = Sp3dWith<()>;
 
 impl Eq for Sp3dWith<()> {}
+
+officekit_markup_base::unwind_safe!(Sp3dWith);
 
 /// The `oac:spMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeMoniker`.
@@ -5629,6 +5805,8 @@ pub type SpMk = SpMkWith<()>;
 
 impl Eq for SpMkWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpMkWith);
+
 /// The `oac:spMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5649,6 +5827,8 @@ pub type SpMkLstShapeMonikerList = SpMkLstShapeMonikerListWith<()>;
 
 impl Eq for SpMkLstShapeMonikerListWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpMkLstShapeMonikerListWith);
+
 /// The `oac:spMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapePropsMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5668,6 +5848,8 @@ pub struct SpMkLstShapePropsMonikerListWith<X: UserData> {
 pub type SpMkLstShapePropsMonikerList = SpMkLstShapePropsMonikerListWith<()>;
 
 impl Eq for SpMkLstShapePropsMonikerListWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpMkLstShapePropsMonikerListWith);
 
 /// The `oac:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ResetShapeProperties`.
@@ -5705,6 +5887,8 @@ pub type SpPrResetShapeProperties = SpPrResetShapePropertiesWith<()>;
 
 impl Eq for SpPrResetShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrResetShapePropertiesWith);
+
 /// The `oac:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5741,6 +5925,8 @@ pub type SpPrShapeProperties = SpPrShapePropertiesWith<()>;
 
 impl Eq for SpPrShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrShapePropertiesWith);
+
 /// The `oac:srcRect` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5759,6 +5945,8 @@ pub type SrcRectEmpty = SrcRectEmptyWith<()>;
 
 impl Eq for SrcRectEmptyWith<()> {}
 
+officekit_markup_base::unwind_safe!(SrcRectEmptyWith);
+
 /// The `oac:srcRect` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RelativeRectProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5776,6 +5964,8 @@ pub struct SrcRectRelativeRectPropsWith<X: UserData> {
 pub type SrcRectRelativeRectProps = SrcRectRelativeRectPropsWith<()>;
 
 impl Eq for SrcRectRelativeRectPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SrcRectRelativeRectPropsWith);
 
 /// The `oac:stCxn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Connection`.
@@ -5799,6 +5989,8 @@ pub type StCxnConnection = StCxnConnectionWith<()>;
 
 impl Eq for StCxnConnectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(StCxnConnectionWith);
+
 /// The `oac:stCxn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5816,6 +6008,8 @@ pub struct StCxnEmptyWith<X: UserData> {
 pub type StCxnEmpty = StCxnEmptyWith<()>;
 
 impl Eq for StCxnEmptyWith<()> {}
+
+officekit_markup_base::unwind_safe!(StCxnEmptyWith);
 
 /// The `oac:style` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyShapeStyleProps`.
@@ -5842,6 +6036,8 @@ pub type Style = StyleWith<()>;
 
 impl Eq for StyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(StyleWith);
+
 /// The `oac:svgBlipMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SVGBlipMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5861,6 +6057,8 @@ pub struct SvgBlipMkLstWith<X: UserData> {
 pub type SvgBlipMkLst = SvgBlipMkLstWith<()>;
 
 impl Eq for SvgBlipMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(SvgBlipMkLstWith);
 
 /// The `oac:tblMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TableMonikerList`.
@@ -5882,6 +6080,8 @@ pub type TblMkLst = TblMkLstWith<()>;
 
 impl Eq for TblMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TblMkLstWith);
+
 /// The `oac:tcMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TableCellMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5901,6 +6101,8 @@ pub struct TcMkLstWith<X: UserData> {
 pub type TcMkLst = TcMkLstWith<()>;
 
 impl Eq for TcMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(TcMkLstWith);
 
 /// The `oac:trMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TableRowMonikerList`.
@@ -5922,6 +6124,8 @@ pub type TrMkLst = TrMkLstWith<()>;
 
 impl Eq for TrMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrMkLstWith);
+
 /// The `oac:txBodyMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TextBodyMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5942,6 +6146,8 @@ pub type TxBodyMkLst = TxBodyMkLstWith<()>;
 
 impl Eq for TxBodyMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TxBodyMkLstWith);
+
 /// The `oac:txBodyPkg` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextBodyPackage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5959,6 +6165,8 @@ pub struct TxBodyPkgWith<X: UserData> {
 pub type TxBodyPkg = TxBodyPkgWith<()>;
 
 impl Eq for TxBodyPkgWith<()> {}
+
+officekit_markup_base::unwind_safe!(TxBodyPkgWith);
 
 /// The `oac:txMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextCharRangeMonikerList`.
@@ -5980,6 +6188,8 @@ pub type TxMkLst = TxMkLstWith<()>;
 
 impl Eq for TxMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TxMkLstWith);
+
 /// The `oac:useBounds` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6000,6 +6210,8 @@ pub type UseBounds = UseBoundsWith<()>;
 
 impl Eq for UseBoundsWith<()> {}
 
+officekit_markup_base::unwind_safe!(UseBoundsWith);
+
 /// The `oac:viewSelLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ViewSelectionStgList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6019,6 +6231,8 @@ pub struct ViewSelLstWith<X: UserData> {
 pub type ViewSelLst = ViewSelLstWith<()>;
 
 impl Eq for ViewSelLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ViewSelLstWith);
 
 /// The hooks of a visitor for the `oac` namespace.
 ///
@@ -6740,6 +6954,8 @@ pub type XfrmEmpty = XfrmEmptyWith<()>;
 
 impl Eq for XfrmEmptyWith<()> {}
 
+officekit_markup_base::unwind_safe!(XfrmEmptyWith);
+
 /// The `oac:xfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ModifyTransformProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6772,6 +6988,8 @@ pub type XfrmModifyTransformProps = XfrmModifyTransformPropsWith<()>;
 
 impl Eq for XfrmModifyTransformPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(XfrmModifyTransformPropsWith);
+
 /// The `oac:xfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Transform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6799,6 +7017,8 @@ pub struct XfrmTransform2DWith<X: UserData> {
 pub type XfrmTransform2D = XfrmTransform2DWith<()>;
 
 impl Eq for XfrmTransform2DWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmTransform2DWith);
 
 impl<X: UserData> BlipFillBlipFillPropertiesWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

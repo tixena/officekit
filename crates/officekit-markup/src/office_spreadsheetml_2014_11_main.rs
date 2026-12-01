@@ -300,6 +300,8 @@ pub type CalculatedTimeColumn = CalculatedTimeColumnWith<()>;
 
 impl Eq for CalculatedTimeColumnWith<()> {}
 
+officekit_markup_base::unwind_safe!(CalculatedTimeColumnWith);
+
 /// The hooks of a context for the `x16` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -399,6 +401,8 @@ pub type ModelTimeGrouping = ModelTimeGroupingWith<()>;
 
 impl Eq for ModelTimeGroupingWith<()> {}
 
+officekit_markup_base::unwind_safe!(ModelTimeGroupingWith);
+
 /// The simple type `ST_ModelTimeGroupingContentType`, kept as its member or as the text the file
 /// carried.
 ///
@@ -457,6 +461,8 @@ pub struct ModelTimeGroupingsWith<X: UserData> {
 pub type ModelTimeGroupings = ModelTimeGroupingsWith<()>;
 
 impl Eq for ModelTimeGroupingsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ModelTimeGroupingsWith);
 
 /// The hooks of a visitor for the `x16` namespace.
 ///

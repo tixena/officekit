@@ -957,6 +957,8 @@ pub type ActiveTabTopLevelEntity = ActiveTabTopLevelEntityWith<()>;
 
 impl Eq for ActiveTabTopLevelEntityWith<()> {}
 
+officekit_markup_base::unwind_safe!(ActiveTabTopLevelEntityWith);
+
 /// The `x15:autoFilter` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_AutoFilter`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -984,6 +986,8 @@ pub type AutoFilter = AutoFilterWith<()>;
 
 impl Eq for AutoFilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(AutoFilterWith);
+
 /// The `x15:bounds` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TimelineRange`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1001,6 +1005,8 @@ pub struct BoundsWith<X: UserData> {
 pub type Bounds = BoundsWith<()>;
 
 impl Eq for BoundsWith<()> {}
+
+officekit_markup_base::unwind_safe!(BoundsWith);
 
 /// The `x15:c` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_PivotValueCell`.
@@ -1027,6 +1033,8 @@ pub type C = CWith<()>;
 
 impl Eq for CWith<()> {}
 
+officekit_markup_base::unwind_safe!(CWith);
+
 /// The `x15:cacheHierarchy` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CacheHierarchy`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1046,6 +1054,8 @@ pub struct CacheHierarchyWith<X: UserData> {
 pub type CacheHierarchy = CacheHierarchyWith<()>;
 
 impl Eq for CacheHierarchyWith<()> {}
+
+officekit_markup_base::unwind_safe!(CacheHierarchyWith);
 
 /// The `x15:cachedUniqueName` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CachedUniqueName`.
@@ -1069,6 +1079,8 @@ pub type CachedUniqueName = CachedUniqueNameWith<()>;
 
 impl Eq for CachedUniqueNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(CachedUniqueNameWith);
+
 /// The `x15:cachedUniqueNames` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CachedUniqueNames`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1088,6 +1100,8 @@ pub struct CachedUniqueNamesWith<X: UserData> {
 pub type CachedUniqueNames = CachedUniqueNamesWith<()>;
 
 impl Eq for CachedUniqueNamesWith<()> {}
+
+officekit_markup_base::unwind_safe!(CachedUniqueNamesWith);
 
 /// The simple type `ST_CalcMemNumberFormat`, kept as its member or as the text the file carried.
 ///
@@ -1139,6 +1153,8 @@ pub type CalculatedMember = CalculatedMemberWith<()>;
 
 impl Eq for CalculatedMemberWith<()> {}
 
+officekit_markup_base::unwind_safe!(CalculatedMemberWith);
+
 /// The `x15:connection` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Connection`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1176,6 +1192,8 @@ pub struct ConnectionWith<X: UserData> {
 pub type Connection = ConnectionWith<()>;
 
 impl Eq for ConnectionWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConnectionWith);
 
 /// The hooks of a context for the `x15` namespace.
 ///
@@ -2698,6 +2716,8 @@ pub type DataFeedPr = DataFeedPrWith<()>;
 
 impl Eq for DataFeedPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataFeedPrWith);
+
 /// The `x15:dataField` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataField`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2717,6 +2737,8 @@ pub struct DataFieldWith<X: UserData> {
 pub type DataField = DataFieldWith<()>;
 
 impl Eq for DataFieldWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataFieldWith);
 
 /// The `x15:dataModel` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataModel`.
@@ -2744,6 +2766,8 @@ pub type DataModel = DataModelWith<()>;
 
 impl Eq for DataModelWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataModelWith);
+
 /// One child element of a choice: choice in `CT_OledbPr`.
 ///
 /// The schema types that hold it: `CT_OledbPr`.
@@ -2766,6 +2790,8 @@ pub type DatabaseSourceContent = DatabaseSourceContentWith<()>;
 
 impl Eq for DatabaseSourceContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(DatabaseSourceContentWith);
+
 /// The `x15:dbCommand` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DbCommand`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2785,6 +2811,8 @@ pub struct DbCommandWith<X: UserData> {
 pub type DbCommand = DbCommandWith<()>;
 
 impl Eq for DbCommandWith<()> {}
+
+officekit_markup_base::unwind_safe!(DbCommandWith);
 
 /// The `x15:dbTable` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DbTable`.
@@ -2806,6 +2834,8 @@ pub type DbTable = DbTableWith<()>;
 
 impl Eq for DbTableWith<()> {}
 
+officekit_markup_base::unwind_safe!(DbTableWith);
+
 /// The `x15:dbTables` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DbTables`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2826,6 +2856,8 @@ pub type DbTables = DbTablesWith<()>;
 
 impl Eq for DbTablesWith<()> {}
 
+officekit_markup_base::unwind_safe!(DbTablesWith);
+
 /// The `x15:descriptionPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SurveyElementPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2845,6 +2877,8 @@ pub struct DescriptionPrWith<X: UserData> {
 pub type DescriptionPr = DescriptionPrWith<()>;
 
 impl Eq for DescriptionPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(DescriptionPrWith);
 
 /// The `x15:dxfs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Dxfs`.
@@ -2867,6 +2901,8 @@ pub type Dxfs = DxfsWith<()>;
 
 impl Eq for DxfsWith<()> {}
 
+officekit_markup_base::unwind_safe!(DxfsWith);
+
 /// The `x15:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2886,6 +2922,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `x15:modelRelationship` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ModelRelationship`.
@@ -2913,6 +2951,8 @@ pub type ModelRelationship = ModelRelationshipWith<()>;
 
 impl Eq for ModelRelationshipWith<()> {}
 
+officekit_markup_base::unwind_safe!(ModelRelationshipWith);
+
 /// The `x15:modelRelationships` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ModelRelationships`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2932,6 +2972,8 @@ pub struct ModelRelationshipsWith<X: UserData> {
 pub type ModelRelationships = ModelRelationshipsWith<()>;
 
 impl Eq for ModelRelationshipsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ModelRelationshipsWith);
 
 /// The `x15:modelTable` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ModelTable`.
@@ -2957,6 +2999,8 @@ pub type ModelTable = ModelTableWith<()>;
 
 impl Eq for ModelTableWith<()> {}
 
+officekit_markup_base::unwind_safe!(ModelTableWith);
+
 /// The `x15:modelTables` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ModelTables`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2977,6 +3021,8 @@ pub type ModelTables = ModelTablesWith<()>;
 
 impl Eq for ModelTablesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ModelTablesWith);
+
 /// The `x15:modelTextPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ModelTextPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2996,6 +3042,8 @@ pub struct ModelTextPrWith<X: UserData> {
 pub type ModelTextPr = ModelTextPrWith<()>;
 
 impl Eq for ModelTextPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(ModelTextPrWith);
 
 /// The `x15:movingPeriodState` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_MovingPeriodState`.
@@ -3024,6 +3072,8 @@ pub struct MovingPeriodStateWith<X: UserData> {
 pub type MovingPeriodState = MovingPeriodStateWith<()>;
 
 impl Eq for MovingPeriodStateWith<()> {}
+
+officekit_markup_base::unwind_safe!(MovingPeriodStateWith);
 
 /// The simple type `ST_MovingPeriodStep`, kept as its member or as the text the file carried.
 ///
@@ -3077,6 +3127,8 @@ pub type OledbPr = OledbPrWith<()>;
 
 impl Eq for OledbPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(OledbPrWith);
+
 /// The `x15:pivotCacheDecoupled` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotCacheDecoupled`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3096,6 +3148,8 @@ pub struct PivotCacheDecoupledWith<X: UserData> {
 pub type PivotCacheDecoupled = PivotCacheDecoupledWith<()>;
 
 impl Eq for PivotCacheDecoupledWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotCacheDecoupledWith);
 
 /// The `x15:pivotCacheIdVersion` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotCacheIdVersion`.
@@ -3119,6 +3173,8 @@ pub type PivotCacheIdVersion = PivotCacheIdVersionWith<()>;
 
 impl Eq for PivotCacheIdVersionWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotCacheIdVersionWith);
+
 /// The `x15:pivotCaches` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotCaches`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3139,6 +3195,8 @@ pub type PivotCaches = PivotCachesWith<()>;
 
 impl Eq for PivotCachesWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotCachesWith);
+
 /// The `x15:pivotFilter` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotFilter`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3158,6 +3216,8 @@ pub struct PivotFilterWith<X: UserData> {
 pub type PivotFilter = PivotFilterWith<()>;
 
 impl Eq for PivotFilterWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotFilterWith);
 
 /// The `x15:pivotRow` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PivotRow`.
@@ -3183,6 +3243,8 @@ pub type PivotRow = PivotRowWith<()>;
 
 impl Eq for PivotRowWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotRowWith);
+
 /// The `x15:pivotTable` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TimelineCachePivotTable`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3204,6 +3266,8 @@ pub struct PivotTableWith<X: UserData> {
 pub type PivotTable = PivotTableWith<()>;
 
 impl Eq for PivotTableWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotTableWith);
 
 /// The `x15:pivotTableData` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotTableData`.
@@ -3231,6 +3295,8 @@ pub type PivotTableData = PivotTableDataWith<()>;
 
 impl Eq for PivotTableDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableDataWith);
+
 /// The `x15:pivotTableReference` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotTableReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3251,6 +3317,8 @@ pub type PivotTableReference = PivotTableReferenceWith<()>;
 
 impl Eq for PivotTableReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableReferenceWith);
+
 /// The `x15:pivotTableReferences` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotTableReferences`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3270,6 +3338,8 @@ pub struct PivotTableReferencesWith<X: UserData> {
 pub type PivotTableReferences = PivotTableReferencesWith<()>;
 
 impl Eq for PivotTableReferencesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotTableReferencesWith);
 
 /// The `x15:pivotTableServerFormats` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PivotTableServerFormats`.
@@ -3292,6 +3362,8 @@ pub struct PivotTableServerFormatsWith<X: UserData> {
 pub type PivotTableServerFormats = PivotTableServerFormatsWith<()>;
 
 impl Eq for PivotTableServerFormatsWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotTableServerFormatsWith);
 
 /// The `x15:pivotTableUISettings` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotTableUISettings`.
@@ -3319,6 +3391,8 @@ pub type PivotTableUISettings = PivotTableUISettingsWith<()>;
 
 impl Eq for PivotTableUISettingsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableUISettingsWith);
+
 /// The `x15:pivotTables` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TimelineCachePivotTables`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3338,6 +3412,8 @@ pub struct PivotTablesWith<X: UserData> {
 pub type PivotTables = PivotTablesWith<()>;
 
 impl Eq for PivotTablesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotTablesWith);
 
 /// The `x15:queryTable` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_QueryTable`.
@@ -3362,6 +3438,8 @@ pub struct QueryTableWith<X: UserData> {
 pub type QueryTable = QueryTableWith<()>;
 
 impl Eq for QueryTableWith<()> {}
+
+officekit_markup_base::unwind_safe!(QueryTableWith);
 
 /// The `x15:question` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SurveyQuestion`.
@@ -3402,6 +3480,8 @@ pub struct QuestionWith<X: UserData> {
 pub type Question = QuestionWith<()>;
 
 impl Eq for QuestionWith<()> {}
+
+officekit_markup_base::unwind_safe!(QuestionWith);
 
 /// The simple type `ST_QuestionFormat`, kept as its member or as the text the file carried.
 ///
@@ -3463,6 +3543,8 @@ pub type QuestionPr = QuestionPrWith<()>;
 
 impl Eq for QuestionPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(QuestionPrWith);
+
 /// The simple type `ST_QuestionType`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -3519,6 +3601,8 @@ pub type Questions = QuestionsWith<()>;
 
 impl Eq for QuestionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(QuestionsWith);
+
 /// The `x15:questionsPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SurveyElementPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3539,6 +3623,8 @@ pub type QuestionsPr = QuestionsPrWith<()>;
 
 impl Eq for QuestionsPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(QuestionsPrWith);
+
 /// The `x15:rangePr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RangePr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3558,6 +3644,8 @@ pub struct RangePrWith<X: UserData> {
 pub type RangePr = RangePrWith<()>;
 
 impl Eq for RangePrWith<()> {}
+
+officekit_markup_base::unwind_safe!(RangePrWith);
 
 /// The simple type `ST_SXVCellType`, kept as its member or as the text the file carried.
 ///
@@ -3609,6 +3697,8 @@ pub type Selection = SelectionWith<()>;
 
 impl Eq for SelectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SelectionWith);
+
 /// The `x15:serverFormat` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ServerFormat`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3630,6 +3720,8 @@ pub struct ServerFormatWith<X: UserData> {
 pub type ServerFormat = ServerFormatWith<()>;
 
 impl Eq for ServerFormatWith<()> {}
+
+officekit_markup_base::unwind_safe!(ServerFormatWith);
 
 /// The `x15:slicerCacheHideItemsWithNoData` element, declared by the schema data of the Open XML
 /// SDK, version 3.5.1. Its schema type is `CT_SlicerCacheHideNoData`.
@@ -3653,6 +3745,8 @@ pub type SlicerCacheHideItemsWithNoData = SlicerCacheHideItemsWithNoDataWith<()>
 
 impl Eq for SlicerCacheHideItemsWithNoDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerCacheHideItemsWithNoDataWith);
+
 /// The `x15:slicerCacheOlapLevelName` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_SlicerCacheOlapLevelName`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3675,6 +3769,8 @@ pub type SlicerCacheOlapLevelName = SlicerCacheOlapLevelNameWith<()>;
 
 impl Eq for SlicerCacheOlapLevelNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerCacheOlapLevelNameWith);
+
 /// The `x15:slicerCachePivotTables` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_SlicerCachePivotTables`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3695,6 +3791,8 @@ pub type SlicerCachePivotTables = SlicerCachePivotTablesWith<()>;
 
 impl Eq for SlicerCachePivotTablesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerCachePivotTablesWith);
+
 /// The `x15:slicerCaches` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlicerCaches`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3714,6 +3812,8 @@ pub struct SlicerCachesWith<X: UserData> {
 pub type SlicerCaches = SlicerCachesWith<()>;
 
 impl Eq for SlicerCachesWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicerCachesWith);
 
 /// The `x15:state` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TimelineState`.
@@ -3756,6 +3856,8 @@ pub type State = StateWith<()>;
 
 impl Eq for StateWith<()> {}
 
+officekit_markup_base::unwind_safe!(StateWith);
+
 /// The `x15:survey` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Survey`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3792,6 +3894,8 @@ pub type Survey = SurveyWith<()>;
 
 impl Eq for SurveyWith<()> {}
 
+officekit_markup_base::unwind_safe!(SurveyWith);
+
 /// The `x15:surveyPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SurveyElementPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3811,6 +3915,8 @@ pub struct SurveyPrWith<X: UserData> {
 pub type SurveyPr = SurveyPrWith<()>;
 
 impl Eq for SurveyPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(SurveyPrWith);
 
 /// The `x15:tableSlicerCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableSlicerCache`.
@@ -3841,6 +3947,8 @@ pub struct TableSlicerCacheWith<X: UserData> {
 pub type TableSlicerCache = TableSlicerCacheWith<()>;
 
 impl Eq for TableSlicerCacheWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableSlicerCacheWith);
 
 /// The `x15:textPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextPr`.
@@ -3894,6 +4002,8 @@ pub type TextPr = TextPrWith<()>;
 
 impl Eq for TextPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextPrWith);
+
 /// The `x15:timeline` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Timeline`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3936,6 +4046,8 @@ pub type Timeline = TimelineWith<()>;
 
 impl Eq for TimelineWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineWith);
+
 /// The `x15:timelineCacheDefinition` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_TimelineCacheDefinition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3964,6 +4076,8 @@ pub type TimelineCacheDefinition = TimelineCacheDefinitionWith<()>;
 
 impl Eq for TimelineCacheDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineCacheDefinitionWith);
+
 /// The `x15:timelineCachePivotCaches` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PivotCaches`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3983,6 +4097,8 @@ pub struct TimelineCachePivotCachesWith<X: UserData> {
 pub type TimelineCachePivotCaches = TimelineCachePivotCachesWith<()>;
 
 impl Eq for TimelineCachePivotCachesWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimelineCachePivotCachesWith);
 
 /// The `x15:timelineCacheRef` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TimelineCacheRef`.
@@ -4004,6 +4120,8 @@ pub type TimelineCacheRef = TimelineCacheRefWith<()>;
 
 impl Eq for TimelineCacheRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineCacheRefWith);
+
 /// The `x15:timelineCacheRefs` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TimelineCacheRefs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4023,6 +4141,8 @@ pub struct TimelineCacheRefsWith<X: UserData> {
 pub type TimelineCacheRefs = TimelineCacheRefsWith<()>;
 
 impl Eq for TimelineCacheRefsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimelineCacheRefsWith);
 
 /// The `x15:timelinePivotCacheDefinition` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_TimelinePivotCacheDefinition`.
@@ -4044,6 +4164,8 @@ pub type TimelinePivotCacheDefinition = TimelinePivotCacheDefinitionWith<()>;
 
 impl Eq for TimelinePivotCacheDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelinePivotCacheDefinitionWith);
+
 /// The `x15:timelineRef` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TimelineRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4064,6 +4186,8 @@ pub type TimelineRef = TimelineRefWith<()>;
 
 impl Eq for TimelineRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineRefWith);
+
 /// The `x15:timelineRefs` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TimelineRefs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4083,6 +4207,8 @@ pub struct TimelineRefsWith<X: UserData> {
 pub type TimelineRefs = TimelineRefsWith<()>;
 
 impl Eq for TimelineRefsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimelineRefsWith);
 
 /// The `x15:timelineStyle` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TimelineStyle`.
@@ -4106,6 +4232,8 @@ pub type TimelineStyle = TimelineStyleWith<()>;
 
 impl Eq for TimelineStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineStyleWith);
+
 /// The `x15:timelineStyleElement` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TimelineStyleElement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4128,6 +4256,8 @@ pub type TimelineStyleElement = TimelineStyleElementWith<()>;
 
 impl Eq for TimelineStyleElementWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineStyleElementWith);
+
 /// The `x15:timelineStyleElements` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_TimelineStyleElements`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4147,6 +4277,8 @@ pub struct TimelineStyleElementsWith<X: UserData> {
 pub type TimelineStyleElements = TimelineStyleElementsWith<()>;
 
 impl Eq for TimelineStyleElementsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimelineStyleElementsWith);
 
 /// The simple type `ST_TimelineStyleType`, kept as its member or as the text the file carried.
 ///
@@ -4204,6 +4336,8 @@ pub type TimelineStyles = TimelineStylesWith<()>;
 
 impl Eq for TimelineStylesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimelineStylesWith);
+
 /// The `x15:timelines` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Timelines`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4223,6 +4357,8 @@ pub struct TimelinesWith<X: UserData> {
 pub type Timelines = TimelinesWith<()>;
 
 impl Eq for TimelinesWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimelinesWith);
 
 /// The `x15:titlePr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SurveyElementPr`.
@@ -4244,6 +4380,8 @@ pub type TitlePr = TitlePrWith<()>;
 
 impl Eq for TitlePrWith<()> {}
 
+officekit_markup_base::unwind_safe!(TitlePrWith);
+
 /// The `x15:v` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4262,6 +4400,8 @@ pub struct VWith<X: UserData> {
 pub type V = VWith<()>;
 
 impl Eq for VWith<()> {}
+
+officekit_markup_base::unwind_safe!(VWith);
 
 /// The hooks of a visitor for the `x15` namespace.
 ///
@@ -4766,6 +4906,8 @@ pub type WebExtension = WebExtensionWith<()>;
 
 impl Eq for WebExtensionWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebExtensionWith);
+
 /// The `x15:webExtensions` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_WebExtensions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4786,6 +4928,8 @@ pub type WebExtensions = WebExtensionsWith<()>;
 
 impl Eq for WebExtensionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebExtensionsWith);
+
 /// The `x15:workbookPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_WorkbookPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4805,6 +4949,8 @@ pub struct WorkbookPrWith<X: UserData> {
 pub type WorkbookPr = WorkbookPrWith<()>;
 
 impl Eq for WorkbookPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(WorkbookPrWith);
 
 /// The `x15:x` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_PivotValueCellExtra`.
@@ -4836,6 +4982,8 @@ pub struct XWith<X: UserData> {
 pub type X = XWith<()>;
 
 impl Eq for XWith<()> {}
+
+officekit_markup_base::unwind_safe!(XWith);
 
 impl<X: UserData> ActiveTabTopLevelEntityWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

@@ -381,6 +381,8 @@ pub type Track = TrackWith<()>;
 
 impl Eq for TrackWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrackWith);
+
 /// The `p173:trackLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TrackList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -400,6 +402,8 @@ pub struct TrackLstWith<X: UserData> {
 pub type TrackLst = TrackLstWith<()>;
 
 impl Eq for TrackLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(TrackLstWith);
 
 /// The `p173:tracksInfo` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TracksInfo`.
@@ -422,6 +426,8 @@ pub struct TracksInfoWith<X: UserData> {
 pub type TracksInfo = TracksInfoWith<()>;
 
 impl Eq for TracksInfoWith<()> {}
+
+officekit_markup_base::unwind_safe!(TracksInfoWith);
 
 /// The hooks of a visitor for the `p173` namespace.
 ///

@@ -374,6 +374,8 @@ pub type Ext = ExtWith<()>;
 
 impl Eq for ExtWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtWith);
+
 /// The `clbl:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ClassificationExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -393,6 +395,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `clbl:label` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ClassificationLabel`.
@@ -429,6 +433,8 @@ pub type Label = LabelWith<()>;
 
 impl Eq for LabelWith<()> {}
 
+officekit_markup_base::unwind_safe!(LabelWith);
+
 /// The `clbl:labelList` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ClassificationLabelList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -450,6 +456,8 @@ pub struct LabelListWith<X: UserData> {
 pub type LabelList = LabelListWith<()>;
 
 impl Eq for LabelListWith<()> {}
+
+officekit_markup_base::unwind_safe!(LabelListWith);
 
 /// The hooks of a visitor for the `clbl` namespace.
 ///

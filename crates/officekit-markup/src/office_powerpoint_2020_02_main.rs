@@ -374,6 +374,8 @@ pub type DesignPr = DesignPrWith<()>;
 
 impl Eq for DesignPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(DesignPrWith);
+
 /// The `p202:designTag` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DesignerTag`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -396,6 +398,8 @@ pub type DesignTag = DesignTagWith<()>;
 
 impl Eq for DesignTagWith<()> {}
 
+officekit_markup_base::unwind_safe!(DesignTagWith);
+
 /// The `p202:designTagLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DesignerTagList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -416,6 +420,8 @@ pub type DesignTagLst = DesignTagLstWith<()>;
 
 impl Eq for DesignTagLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DesignTagLstWith);
+
 /// The `p202:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -435,6 +441,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The hooks of a visitor for the `p202` namespace.
 ///

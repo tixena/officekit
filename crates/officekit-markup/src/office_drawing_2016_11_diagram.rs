@@ -288,6 +288,8 @@ pub type AutoBuNodeInfo = AutoBuNodeInfoWith<()>;
 
 impl Eq for AutoBuNodeInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(AutoBuNodeInfoWith);
+
 /// The `dgm1611:autoBuNodeInfoLst` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_NumberDiagramInfoList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -307,6 +309,8 @@ pub struct AutoBuNodeInfoLstWith<X: UserData> {
 pub type AutoBuNodeInfoLst = AutoBuNodeInfoLstWith<()>;
 
 impl Eq for AutoBuNodeInfoLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(AutoBuNodeInfoLstWith);
 
 /// The `dgm1611:buPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DiagramAutoBullet`.
@@ -331,6 +335,8 @@ pub struct BuPrWith<X: UserData> {
 pub type BuPr = BuPrWith<()>;
 
 impl Eq for BuPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuPrWith);
 
 /// The hooks of a context for the `dgm1611` namespace.
 ///

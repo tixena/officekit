@@ -296,6 +296,8 @@ pub type AnchorLocationIsLocked = AnchorLocationIsLockedWith<()>;
 
 impl Eq for AnchorLocationIsLockedWith<()> {}
 
+crate::unwind_safe!(AnchorLocationIsLockedWith);
+
 /// Border Shadow Type, the simple type `ST_BorderShadow` (ECMA-376 Part 4, section 19.3.3.1), kept
 /// as its member or as the text the file carried.
 ///
@@ -424,6 +426,8 @@ pub type BottomBorder = BottomBorderWith<()>;
 
 impl Eq for BottomBorderWith<()> {}
 
+crate::unwind_safe!(BottomBorderWith);
+
 /// Horizontal Anchor Type, the simple type `ST_HorizontalAnchor` (ECMA-376 Part 4, section
 /// 19.3.3.3), kept as its member or as the text the file carried.
 ///
@@ -477,6 +481,8 @@ pub type LeftBorder = LeftBorderWith<()>;
 
 impl Eq for LeftBorderWith<()> {}
 
+crate::unwind_safe!(LeftBorderWith);
+
 /// The `w10:borderright` element, Right Border (ECMA-376 Part 4, section 19.3.2.4). Its schema type
 /// is `CT_Border`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -500,6 +506,8 @@ pub struct RightBorderWith<X: UserData> {
 pub type RightBorder = RightBorderWith<()>;
 
 impl Eq for RightBorderWith<()> {}
+
+crate::unwind_safe!(RightBorderWith);
 
 /// The `w10:wrap` element, Text Wrapping (ECMA-376 Part 4, section 19.3.2.6). Its schema type is
 /// `CT_Wrap`.
@@ -526,6 +534,8 @@ pub struct TextWrappingWith<X: UserData> {
 pub type TextWrapping = TextWrappingWith<()>;
 
 impl Eq for TextWrappingWith<()> {}
+
+crate::unwind_safe!(TextWrappingWith);
 
 /// Text Wrapping Side, the simple type `ST_WrapSide` (ECMA-376 Part 4, section 19.3.3.5), kept as
 /// its member or as the text the file carried.
@@ -610,6 +620,8 @@ pub struct TopBorderWith<X: UserData> {
 pub type TopBorder = TopBorderWith<()>;
 
 impl Eq for TopBorderWith<()> {}
+
+crate::unwind_safe!(TopBorderWith);
 
 /// Vertical Anchor Type, the simple type `ST_VerticalAnchor` (ECMA-376 Part 4, section 19.3.3.4),
 /// kept as its member or as the text the file carried.

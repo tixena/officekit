@@ -297,6 +297,8 @@ pub type PivotCacheDataSource = PivotCacheDataSourceWith<()>;
 
 impl Eq for PivotCacheDataSourceWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotCacheDataSourceWith);
+
 /// The hooks of a visitor for the `xlpds` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

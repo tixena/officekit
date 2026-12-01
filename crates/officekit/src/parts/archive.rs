@@ -382,7 +382,7 @@ use rkyv::with::{ArchiveWith as _, DeserializeWith as _, SerializeWith as _};
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::PartModel)]
-#[rkyv(attr(non_exhaustive))]
+#[rkyv(attr(doc(hidden), non_exhaustive))]
 pub enum PartModel {
     AdditionalCharacteristics(additional_characteristics::SetOfAdditionalCharacteristics),
     Bibliography(bibliography::Sources),

@@ -258,6 +258,8 @@ pub type AutoRefresh = AutoRefreshWith<()>;
 
 impl Eq for AutoRefreshWith<()> {}
 
+officekit_markup_base::unwind_safe!(AutoRefreshWith);
+
 /// The hooks of a context for the `xlpar` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a

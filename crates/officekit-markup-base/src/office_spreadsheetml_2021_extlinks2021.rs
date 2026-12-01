@@ -268,6 +268,8 @@ pub type AbsoluteUrl = AbsoluteUrlWith<()>;
 
 impl Eq for AbsoluteUrlWith<()> {}
 
+crate::unwind_safe!(AbsoluteUrlWith);
+
 /// The `xxl21:alternateUrls` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ExternalBookAlternateUrls`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -294,6 +296,8 @@ pub type AlternateUrls = AlternateUrlsWith<()>;
 
 impl Eq for AlternateUrlsWith<()> {}
 
+crate::unwind_safe!(AlternateUrlsWith);
+
 /// The `xxl21:relativeUrl` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_AlternateUrl`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -311,6 +315,8 @@ pub struct RelativeUrlWith<X: UserData> {
 pub type RelativeUrl = RelativeUrlWith<()>;
 
 impl Eq for RelativeUrlWith<()> {}
+
+crate::unwind_safe!(RelativeUrlWith);
 
 impl<X: UserData> AbsoluteUrlWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

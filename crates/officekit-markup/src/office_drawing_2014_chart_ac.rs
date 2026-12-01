@@ -298,6 +298,8 @@ pub type MultiLvlStrLit = MultiLvlStrLitWith<()>;
 
 impl Eq for MultiLvlStrLitWith<()> {}
 
+officekit_markup_base::unwind_safe!(MultiLvlStrLitWith);
+
 /// The hooks of a visitor for the `c16ac` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

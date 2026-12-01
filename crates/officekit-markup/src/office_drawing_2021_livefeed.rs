@@ -322,6 +322,8 @@ pub type BackgroundProps = BackgroundPropsWith<()>;
 
 impl Eq for BackgroundPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackgroundPropsWith);
+
 /// The `alf:Blur` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackgroundBlurProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -340,6 +342,8 @@ pub struct BlurWith<X: UserData> {
 pub type Blur = BlurWith<()>;
 
 impl Eq for BlurWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlurWith);
 
 /// The hooks of a context for the `alf` namespace.
 ///
@@ -514,6 +518,8 @@ pub type Custom = CustomWith<()>;
 
 impl Eq for CustomWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomWith);
+
 /// The `alf:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -533,6 +539,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// One child element of a choice: choice in `CT_LiveFeedBackgroundProperties`.
 ///
@@ -560,6 +568,8 @@ pub type LiveFeedBackgroundPropertiesContent = LiveFeedBackgroundPropertiesConte
 
 impl Eq for LiveFeedBackgroundPropertiesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LiveFeedBackgroundPropertiesContentWith);
+
 /// The `alf:liveFeedProps` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_LiveFeedProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -582,6 +592,8 @@ pub type LiveFeedProps = LiveFeedPropsWith<()>;
 
 impl Eq for LiveFeedPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(LiveFeedPropsWith);
+
 /// The `alf:Normal` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackgroundNormalProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -602,6 +614,8 @@ pub type Normal = NormalWith<()>;
 
 impl Eq for NormalWith<()> {}
 
+officekit_markup_base::unwind_safe!(NormalWith);
+
 /// The `alf:Removed` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackgroundRemovedProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -621,6 +635,8 @@ pub struct RemovedWith<X: UserData> {
 pub type Removed = RemovedWith<()>;
 
 impl Eq for RemovedWith<()> {}
+
+officekit_markup_base::unwind_safe!(RemovedWith);
 
 /// The hooks of a visitor for the `alf` namespace.
 ///

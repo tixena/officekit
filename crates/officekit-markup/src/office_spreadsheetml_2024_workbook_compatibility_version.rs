@@ -287,6 +287,8 @@ pub type Version = VersionWith<()>;
 
 impl Eq for VersionWith<()> {}
 
+officekit_markup_base::unwind_safe!(VersionWith);
+
 /// The hooks of a visitor for the `xlwcv` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

@@ -285,6 +285,8 @@ pub type Cameo = CameoWith<()>;
 
 impl Eq for CameoWith<()> {}
 
+officekit_markup_base::unwind_safe!(CameoWith);
+
 /// The hooks of a context for the `p232` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -406,6 +408,8 @@ pub type PhTypeExt = PhTypeExtWith<()>;
 
 impl Eq for PhTypeExtWith<()> {}
 
+officekit_markup_base::unwind_safe!(PhTypeExtWith);
+
 /// One child element of a choice: choice in `CT_PlaceholderTypeACB`.
 ///
 /// The schema types that hold it: `CT_PlaceholderTypeACB`.
@@ -428,6 +432,8 @@ pub type PlaceholderTypeContent = PlaceholderTypeContentWith<()>;
 
 impl Eq for PlaceholderTypeContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlaceholderTypeContentWith);
+
 /// The `p232:type` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PlaceholderTypeACB`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -447,6 +453,8 @@ pub type Type = TypeWith<()>;
 
 impl Eq for TypeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TypeWith);
+
 /// The `p232:unknown` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -464,6 +472,8 @@ pub struct UnknownWith<X: UserData> {
 pub type Unknown = UnknownWith<()>;
 
 impl Eq for UnknownWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnknownWith);
 
 /// The hooks of a visitor for the `p232` namespace.
 ///

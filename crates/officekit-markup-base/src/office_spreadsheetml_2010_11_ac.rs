@@ -253,6 +253,8 @@ pub type AbsPath = AbsPathWith<()>;
 
 impl Eq for AbsPathWith<()> {}
 
+crate::unwind_safe!(AbsPathWith);
+
 impl<X: UserData> AbsPathWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.

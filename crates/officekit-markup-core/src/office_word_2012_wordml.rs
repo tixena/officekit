@@ -403,6 +403,8 @@ pub type Appearance = AppearanceWith<()>;
 
 impl Eq for AppearanceWith<()> {}
 
+officekit_markup_base::unwind_safe!(AppearanceWith);
+
 /// The `w15:chartTrackingRefBased` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_OnOff`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -423,6 +425,8 @@ pub type ChartTrackingRefBased = ChartTrackingRefBasedWith<()>;
 
 impl Eq for ChartTrackingRefBasedWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartTrackingRefBasedWith);
+
 /// The `w15:collapsed` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OnOff`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -442,6 +446,8 @@ pub struct CollapsedWith<X: UserData> {
 pub type Collapsed = CollapsedWith<()>;
 
 impl Eq for CollapsedWith<()> {}
+
+officekit_markup_base::unwind_safe!(CollapsedWith);
 
 /// The `w15:color` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
@@ -468,6 +474,8 @@ pub type Color = ColorWith<()>;
 
 impl Eq for ColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorWith);
+
 /// The `w15:commentEx` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentEx`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -492,6 +500,8 @@ pub type CommentEx = CommentExWith<()>;
 
 impl Eq for CommentExWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentExWith);
+
 /// The `w15:commentsEx` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CommentsEx`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -511,6 +521,8 @@ pub struct CommentsExWith<X: UserData> {
 pub type CommentsEx = CommentsExWith<()>;
 
 impl Eq for CommentsExWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentsExWith);
 
 /// The `w15:dataBinding` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DataBinding`.
@@ -536,6 +548,8 @@ pub type DataBinding = DataBindingWith<()>;
 
 impl Eq for DataBindingWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataBindingWith);
+
 /// The `w15:doNotAllowInsertDeleteSection` element, declared by the schema data of the Open XML
 /// SDK, version 3.5.1. Its schema type is `CT_OnOff`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -556,6 +570,8 @@ pub type DoNotAllowInsertDeleteSection = DoNotAllowInsertDeleteSectionWith<()>;
 
 impl Eq for DoNotAllowInsertDeleteSectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(DoNotAllowInsertDeleteSectionWith);
+
 /// The `w15:docId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Guid`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -574,6 +590,8 @@ pub struct DocIdWith<X: UserData> {
 pub type DocId = DocIdWith<()>;
 
 impl Eq for DocIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(DocIdWith);
 
 /// The `w15:footnoteColumns` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DecimalNumber`.
@@ -595,6 +613,8 @@ pub type FootnoteColumns = FootnoteColumnsWith<()>;
 
 impl Eq for FootnoteColumnsWith<()> {}
 
+officekit_markup_base::unwind_safe!(FootnoteColumnsWith);
+
 /// The `w15:people` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_People`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -614,6 +634,8 @@ pub struct PeopleWith<X: UserData> {
 pub type People = PeopleWith<()>;
 
 impl Eq for PeopleWith<()> {}
+
+officekit_markup_base::unwind_safe!(PeopleWith);
 
 /// The `w15:person` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Person`.
@@ -637,6 +659,8 @@ pub type Person = PersonWith<()>;
 
 impl Eq for PersonWith<()> {}
 
+officekit_markup_base::unwind_safe!(PersonWith);
+
 /// The `w15:presenceInfo` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PresenceInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -658,6 +682,8 @@ pub struct PresenceInfoWith<X: UserData> {
 pub type PresenceInfo = PresenceInfoWith<()>;
 
 impl Eq for PresenceInfoWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresenceInfoWith);
 
 /// The `w15:repeatingSection` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SdtRepeatedSection`.
@@ -681,6 +707,8 @@ pub type RepeatingSection = RepeatingSectionWith<()>;
 
 impl Eq for RepeatingSectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(RepeatingSectionWith);
+
 /// The `w15:repeatingSectionItem` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -698,6 +726,8 @@ pub struct RepeatingSectionItemWith<X: UserData> {
 pub type RepeatingSectionItem = RepeatingSectionItemWith<()>;
 
 impl Eq for RepeatingSectionItemWith<()> {}
+
+officekit_markup_base::unwind_safe!(RepeatingSectionItemWith);
 
 /// The simple type `ST_SdtAppearance`, kept as its member or as the text the file carried.
 ///
@@ -745,6 +775,8 @@ pub type SectionTitle = SectionTitleWith<()>;
 
 impl Eq for SectionTitleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SectionTitleWith);
+
 /// The `w15:webExtensionCreated` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_OnOff`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -765,6 +797,8 @@ pub type WebExtensionCreated = WebExtensionCreatedWith<()>;
 
 impl Eq for WebExtensionCreatedWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebExtensionCreatedWith);
+
 /// The `w15:webExtensionLinked` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_OnOff`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -784,6 +818,8 @@ pub struct WebExtensionLinkedWith<X: UserData> {
 pub type WebExtensionLinked = WebExtensionLinkedWith<()>;
 
 impl Eq for WebExtensionLinkedWith<()> {}
+
+officekit_markup_base::unwind_safe!(WebExtensionLinkedWith);
 
 impl<X: UserData> AppearanceWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

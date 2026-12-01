@@ -289,6 +289,8 @@ pub type AnimPr = AnimPrWith<()>;
 
 impl Eq for AnimPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimPrWith);
+
 /// The hooks of a context for the `aanim` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -350,6 +352,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The hooks of a visitor for the `aanim` namespace.
 ///

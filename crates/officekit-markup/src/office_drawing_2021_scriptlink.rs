@@ -313,6 +313,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `asl:scriptLink` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ScriptLink`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -334,6 +336,8 @@ pub struct ScriptLinkWith<X: UserData> {
 pub type ScriptLink = ScriptLinkWith<()>;
 
 impl Eq for ScriptLinkWith<()> {}
+
+officekit_markup_base::unwind_safe!(ScriptLinkWith);
 
 /// The hooks of a visitor for the `asl` namespace.
 ///

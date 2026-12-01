@@ -1456,6 +1456,8 @@ pub type ArcSegment = ArcSegmentWith<()>;
 
 impl Eq for ArcSegmentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArcSegmentWith);
+
 /// The `v:curve` element, Bezier Curve (ECMA-376 Part 4, section 19.1.2.3). Its schema type is
 /// `CT_Curve`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1590,6 +1592,8 @@ pub type BezierCurve = BezierCurveWith<()>;
 
 impl Eq for BezierCurveWith<()> {}
 
+officekit_markup_base::unwind_safe!(BezierCurveWith);
+
 /// The `v:background` element, Document Background (ECMA-376 Part 4, section 19.1.2.2). Its schema
 /// type is `CT_Background`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1623,6 +1627,8 @@ pub struct DocumentBackgroundWith<X: UserData> {
 pub type DocumentBackground = DocumentBackgroundWith<()>;
 
 impl Eq for DocumentBackgroundWith<()> {}
+
+officekit_markup_base::unwind_safe!(DocumentBackgroundWith);
 
 /// Gradient Fill Computation Type, the simple type `ST_FillMethod` (ECMA-376 Part 4, section
 /// 19.1.3.3), kept as its member or as the text the file carried.
@@ -1720,6 +1726,8 @@ pub struct ImageDataWith<X: UserData> {
 pub type ImageData = ImageDataWith<()>;
 
 impl Eq for ImageDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(ImageDataWith);
 
 /// The `v:image` element, Image File (ECMA-376 Part 4, section 19.1.2.10). Its schema type is
 /// `CT_Image`.
@@ -1866,6 +1874,8 @@ pub struct ImageFileWith<X: UserData> {
 pub type ImageFile = ImageFileWith<()>;
 
 impl Eq for ImageFileWith<()> {}
+
+officekit_markup_base::unwind_safe!(ImageFileWith);
 
 /// Image Scaling Behavior, the simple type `ST_ImageAspect` (ECMA-376 Part 4, section 19.1.3.5),
 /// kept as its member or as the text the file carried.
@@ -2022,6 +2032,8 @@ pub type Line = LineWith<()>;
 
 impl Eq for LineWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineWith);
+
 /// Line Join Type, the simple type `ST_StrokeJoinStyle` (ECMA-376 Part 4, section 19.1.3.11), kept
 /// as its member or as the text the file carried.
 ///
@@ -2135,6 +2147,8 @@ pub struct LineStrokeSettingsWith<X: UserData> {
 pub type LineStrokeSettings = LineStrokeSettingsWith<()>;
 
 impl Eq for LineStrokeSettingsWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineStrokeSettingsWith);
 
 /// The `v:polyline` element, Multiple Path Line (ECMA-376 Part 4, section 19.1.2.15). Its schema
 /// type is `CT_PolyLine`.
@@ -2264,6 +2278,8 @@ pub type MultiplePathLine = MultiplePathLineWith<()>;
 
 impl Eq for MultiplePathLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(MultiplePathLineWith);
+
 /// One child element of a choice: local choice in `CT_PolyLine`.
 ///
 /// The schema types that hold it: `CT_PolyLine`.
@@ -2328,6 +2344,8 @@ pub enum MultiplePathLineContentWith<X: UserData> {
 pub type MultiplePathLineContent = MultiplePathLineContentWith<()>;
 
 impl Eq for MultiplePathLineContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(MultiplePathLineContentWith);
 
 /// The `v:oval` element, Oval (ECMA-376 Part 4, section 19.1.2.13). Its schema type is `CT_Oval`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2453,6 +2471,8 @@ pub type Oval = OvalWith<()>;
 
 impl Eq for OvalWith<()> {}
 
+officekit_markup_base::unwind_safe!(OvalWith);
+
 /// The `v:rect` element, Rectangle (ECMA-376 Part 4, section 19.1.2.16). Its schema type is
 /// `CT_Rect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2577,6 +2597,8 @@ pub struct RectangleWith<X: UserData> {
 pub type Rectangle = RectangleWith<()>;
 
 impl Eq for RectangleWith<()> {}
+
+officekit_markup_base::unwind_safe!(RectangleWith);
 
 /// The `v:roundrect` element, Rounded Rectangle (ECMA-376 Part 4, section 19.1.2.17). Its schema
 /// type is `CT_RoundRect`.
@@ -2706,6 +2728,8 @@ pub type RoundedRectangle = RoundedRectangleWith<()>;
 
 impl Eq for RoundedRectangleWith<()> {}
 
+officekit_markup_base::unwind_safe!(RoundedRectangleWith);
+
 /// The `v:formulas` element, Set of Formulas (ECMA-376 Part 4, section 19.1.2.6). Its schema type
 /// is `CT_Formulas`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2726,6 +2750,8 @@ pub type SetOfFormulas = SetOfFormulasWith<()>;
 
 impl Eq for SetOfFormulasWith<()> {}
 
+officekit_markup_base::unwind_safe!(SetOfFormulasWith);
+
 /// The `v:handles` element, Set of Handles (ECMA-376 Part 4, section 19.1.2.9). Its schema type is
 /// `CT_Handles`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2745,6 +2771,8 @@ pub struct SetOfHandlesWith<X: UserData> {
 pub type SetOfHandles = SetOfHandlesWith<()>;
 
 impl Eq for SetOfHandlesWith<()> {}
+
+officekit_markup_base::unwind_safe!(SetOfHandlesWith);
 
 /// The `v:shadow` element, Shadow Effect (ECMA-376 Part 4, section 19.1.2.18). Its schema type is
 /// `CT_Shadow`.
@@ -2785,6 +2813,8 @@ pub struct ShadowEffectWith<X: UserData> {
 pub type ShadowEffect = ShadowEffectWith<()>;
 
 impl Eq for ShadowEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShadowEffectWith);
 
 /// Shadow Type, the simple type `ST_ShadowType` (ECMA-376 Part 4, section 19.1.3.6), kept as its
 /// member or as the text the file carried.
@@ -2951,6 +2981,8 @@ pub type ShapeDefinition = ShapeDefinitionWith<()>;
 
 impl Eq for ShapeDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeDefinitionWith);
+
 /// One child element of a choice: local choice in `CT_Shape`.
 ///
 /// The schema types that hold it: `CT_Shape`.
@@ -3022,6 +3054,8 @@ pub type ShapeDefinitionContent = ShapeDefinitionContentWith<()>;
 
 impl Eq for ShapeDefinitionContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeDefinitionContentWith);
+
 /// One child element of a choice: `EG_ShapeElements`, local choice in `CT_Oval`, local choice in
 /// `CT_Rect`, local choice in `CT_RoundRect`.
 ///
@@ -3086,6 +3120,8 @@ pub enum ShapeElementContentWith<X: UserData> {
 pub type ShapeElementContent = ShapeElementContentWith<()>;
 
 impl Eq for ShapeElementContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeElementContentWith);
 
 /// The `v:fill` element, Shape Fill Properties (ECMA-376 Part 4, section 19.1.2.5). Its schema type
 /// is `CT_Fill`.
@@ -3162,6 +3198,8 @@ pub struct ShapeFillPropertiesWith<X: UserData> {
 pub type ShapeFillProperties = ShapeFillPropertiesWith<()>;
 
 impl Eq for ShapeFillPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeFillPropertiesWith);
 
 /// Shape Fill Type, the simple type `ST_FillType` (ECMA-376 Part 4, section 19.1.3.4), kept as its
 /// member or as the text the file carried.
@@ -3294,6 +3332,8 @@ pub type ShapeGroup = ShapeGroupWith<()>;
 
 impl Eq for ShapeGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeGroupWith);
+
 /// One child element of a choice: local choice in `CT_Group`.
 ///
 /// The schema types that hold it: `CT_Group`.
@@ -3380,6 +3420,8 @@ pub type ShapeGroupContent = ShapeGroupContentWith<()>;
 
 impl Eq for ShapeGroupContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeGroupContentWith);
+
 /// Shape Grouping Types, the simple type `ST_EditAs` (ECMA-376 Part 4, section 19.1.3.1), kept as
 /// its member or as the text the file carried.
 ///
@@ -3449,6 +3491,8 @@ pub type ShapeHandle = ShapeHandleWith<()>;
 
 impl Eq for ShapeHandleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeHandleWith);
+
 /// The `v:path` element, Shape Path (ECMA-376 Part 4, section 19.1.2.14). Its schema type is
 /// `CT_Path`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3495,6 +3539,8 @@ pub struct ShapePathWith<X: UserData> {
 pub type ShapePath = ShapePathWith<()>;
 
 impl Eq for ShapePathWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapePathWith);
 
 /// The `v:shapetype` element, Shape Template (ECMA-376 Part 4, section 19.1.2.20). Its schema type
 /// is `CT_Shapetype`.
@@ -3630,6 +3676,8 @@ pub type ShapeTemplate = ShapeTemplateWith<()>;
 
 impl Eq for ShapeTemplateWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeTemplateWith);
+
 /// The `v:f` element, Single Formula (ECMA-376 Part 4, section 19.1.2.4). Its schema type is
 /// `CT_F`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3649,6 +3697,8 @@ pub struct SingleFormulaWith<X: UserData> {
 pub type SingleFormula = SingleFormulaWith<()>;
 
 impl Eq for SingleFormulaWith<()> {}
+
+officekit_markup_base::unwind_safe!(SingleFormulaWith);
 
 /// Stroke Arrowhead Length, the simple type `ST_StrokeArrowLength` (ECMA-376 Part 4, section
 /// 19.1.3.7), kept as its member or as the text the file carried.
@@ -3825,6 +3875,8 @@ pub type TextBox = TextBoxWith<()>;
 
 impl Eq for TextBoxWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBoxWith);
+
 /// One child element of a choice: local choice in `CT_Textbox`.
 ///
 /// The schema types that hold it: `CT_Textbox`.
@@ -3842,6 +3894,8 @@ pub enum TextBoxContentWith<X: UserData> {
 pub type TextBoxContent = TextBoxContentWith<()>;
 
 impl Eq for TextBoxContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextBoxContentWith);
 
 /// The `v:textpath` element, Text Layout Path (ECMA-376 Part 4, section 19.1.2.23). Its schema type
 /// is `CT_TextPath`.
@@ -3876,6 +3930,8 @@ pub struct TextLayoutPathWith<X: UserData> {
 pub type TextLayoutPath = TextLayoutPathWith<()>;
 
 impl Eq for TextLayoutPathWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextLayoutPathWith);
 
 /// VML Extension Handling Behaviors, the simple type `ST_Ext` (ECMA-376 Part 4, section 19.1.3.2),
 /// kept as its member or as the text the file carried.

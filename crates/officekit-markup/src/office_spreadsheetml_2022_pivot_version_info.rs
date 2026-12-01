@@ -295,6 +295,8 @@ pub type CacheVersionInfo = CacheVersionInfoWith<()>;
 
 impl Eq for CacheVersionInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(CacheVersionInfoWith);
+
 /// The hooks of a context for the `xxpvi` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -426,6 +428,8 @@ pub type LastRefreshFeature = LastRefreshFeatureWith<()>;
 
 impl Eq for LastRefreshFeatureWith<()> {}
 
+officekit_markup_base::unwind_safe!(LastRefreshFeatureWith);
+
 /// The `xxpvi:lastUpdateFeature` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -445,6 +449,8 @@ pub struct LastUpdateFeatureWith<X: UserData> {
 pub type LastUpdateFeature = LastUpdateFeatureWith<()>;
 
 impl Eq for LastUpdateFeatureWith<()> {}
+
+officekit_markup_base::unwind_safe!(LastUpdateFeatureWith);
 
 /// The `xxpvi:pivotVersionInfo` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotVersionInfo`.
@@ -468,6 +474,8 @@ pub type PivotVersionInfo = PivotVersionInfoWith<()>;
 
 impl Eq for PivotVersionInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotVersionInfoWith);
+
 /// The `xxpvi:requiredFeature` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -487,6 +495,8 @@ pub struct RequiredFeatureWith<X: UserData> {
 pub type RequiredFeature = RequiredFeatureWith<()>;
 
 impl Eq for RequiredFeatureWith<()> {}
+
+officekit_markup_base::unwind_safe!(RequiredFeatureWith);
 
 /// The hooks of a visitor for the `xxpvi` namespace.
 ///

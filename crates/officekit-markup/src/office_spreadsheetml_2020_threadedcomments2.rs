@@ -274,6 +274,8 @@ pub type Checksum = ChecksumWith<()>;
 
 impl Eq for ChecksumWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChecksumWith);
+
 /// The hooks of a context for the `xltc2` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -361,6 +363,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `xltc2:hyperlink` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CommentHyperlink`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -386,6 +390,8 @@ pub struct HyperlinkWith<X: UserData> {
 pub type Hyperlink = HyperlinkWith<()>;
 
 impl Eq for HyperlinkWith<()> {}
+
+officekit_markup_base::unwind_safe!(HyperlinkWith);
 
 /// The hooks of a visitor for the `xltc2` namespace.
 ///

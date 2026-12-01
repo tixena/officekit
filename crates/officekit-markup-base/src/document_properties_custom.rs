@@ -308,6 +308,8 @@ pub type CustomFileProperties = CustomFilePropertiesWith<()>;
 
 impl Eq for CustomFilePropertiesWith<()> {}
 
+crate::unwind_safe!(CustomFilePropertiesWith);
+
 /// The `op:property` element, Custom File Property (ECMA-376 Part 1, section 22.3.2.2). Its schema
 /// type is `CT_Property`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -335,6 +337,8 @@ pub struct CustomFilePropertyWith<X: UserData> {
 pub type CustomFileProperty = CustomFilePropertyWith<()>;
 
 impl Eq for CustomFilePropertyWith<()> {}
+
+crate::unwind_safe!(CustomFilePropertyWith);
 
 /// One child element of a choice: local choice in `CT_Property`.
 ///
@@ -420,6 +424,8 @@ pub enum CustomFilePropertyContentWith<X: UserData> {
 pub type CustomFilePropertyContent = CustomFilePropertyContentWith<()>;
 
 impl Eq for CustomFilePropertyContentWith<()> {}
+
+crate::unwind_safe!(CustomFilePropertyContentWith);
 
 impl<X: UserData> CustomFilePropertiesWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

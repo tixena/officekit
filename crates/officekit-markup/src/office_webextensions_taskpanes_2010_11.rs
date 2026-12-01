@@ -377,6 +377,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `wetp:taskpane` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfTaskpane`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -409,6 +411,8 @@ pub type Taskpane = TaskpaneWith<()>;
 
 impl Eq for TaskpaneWith<()> {}
 
+officekit_markup_base::unwind_safe!(TaskpaneWith);
+
 /// The `wetp:taskpanes` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_OsfTaskpanes`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -428,6 +432,8 @@ pub struct TaskpanesWith<X: UserData> {
 pub type Taskpanes = TaskpanesWith<()>;
 
 impl Eq for TaskpanesWith<()> {}
+
+officekit_markup_base::unwind_safe!(TaskpanesWith);
 
 /// The hooks of a visitor for the `wetp` namespace.
 ///
@@ -477,6 +483,8 @@ pub struct WebextensionrefWith<X: UserData> {
 pub type Webextensionref = WebextensionrefWith<()>;
 
 impl Eq for WebextensionrefWith<()> {}
+
+officekit_markup_base::unwind_safe!(WebextensionrefWith);
 
 impl<X: UserData> ExtLstWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

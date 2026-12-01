@@ -310,6 +310,8 @@ pub type BackgroundPr = BackgroundPrWith<()>;
 
 impl Eq for BackgroundPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackgroundPrWith);
+
 /// The hooks of a context for the `a15` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -423,6 +425,8 @@ pub type NonVisualGroupProps = NonVisualGroupPropsWith<()>;
 
 impl Eq for NonVisualGroupPropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualGroupPropsWith);
+
 /// The `a15:objectPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ObjectPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -446,6 +450,8 @@ pub struct ObjectPrWith<X: UserData> {
 pub type ObjectPr = ObjectPrWith<()>;
 
 impl Eq for ObjectPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(ObjectPrWith);
 
 /// The `a15:signatureLine` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SignatureLine`.
@@ -488,6 +494,8 @@ pub struct SignatureLineWith<X: UserData> {
 pub type SignatureLine = SignatureLineWith<()>;
 
 impl Eq for SignatureLineWith<()> {}
+
+officekit_markup_base::unwind_safe!(SignatureLineWith);
 
 /// The simple type `ST_TargetScreenSz`, kept as its member or as the text the file carried.
 ///

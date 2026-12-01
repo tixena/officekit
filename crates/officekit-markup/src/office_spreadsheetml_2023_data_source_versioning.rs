@@ -375,6 +375,8 @@ pub type LastEditFeature = LastEditFeatureWith<()>;
 
 impl Eq for LastEditFeatureWith<()> {}
 
+officekit_markup_base::unwind_safe!(LastEditFeatureWith);
+
 /// The `xxdsv:lastRefreshFeature` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -395,6 +397,8 @@ pub type LastRefreshFeature = LastRefreshFeatureWith<()>;
 
 impl Eq for LastRefreshFeatureWith<()> {}
 
+officekit_markup_base::unwind_safe!(LastRefreshFeatureWith);
+
 /// The `xxdsv:requiredFeature` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -414,6 +418,8 @@ pub struct RequiredFeatureWith<X: UserData> {
 pub type RequiredFeature = RequiredFeatureWith<()>;
 
 impl Eq for RequiredFeatureWith<()> {}
+
+officekit_markup_base::unwind_safe!(RequiredFeatureWith);
 
 /// The `xxdsv:versionInfo` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_VersionInfo`.
@@ -438,6 +444,8 @@ pub struct VersionInfoWith<X: UserData> {
 pub type VersionInfo = VersionInfoWith<()>;
 
 impl Eq for VersionInfoWith<()> {}
+
+officekit_markup_base::unwind_safe!(VersionInfoWith);
 
 /// The hooks of a visitor for the `xxdsv` namespace.
 ///

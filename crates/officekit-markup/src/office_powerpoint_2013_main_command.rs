@@ -468,6 +468,8 @@ pub type AnimEffectMkLst = AnimEffectMkLstWith<()>;
 
 impl Eq for AnimEffectMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimEffectMkLstWith);
+
 /// The `pc:animEffectParentMkLst` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_AnimationEffectMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -487,6 +489,8 @@ pub struct AnimEffectParentMkLstWith<X: UserData> {
 pub type AnimEffectParentMkLst = AnimEffectParentMkLstWith<()>;
 
 impl Eq for AnimEffectParentMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnimEffectParentMkLstWith);
 
 /// The `pc:cXmlMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CustomXmlPartMonikerList`.
@@ -508,6 +512,8 @@ pub type CXmlMkLst = CXmlMkLstWith<()>;
 
 impl Eq for CXmlMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(CXmlMkLstWith);
+
 /// The `pc:cmAuthorMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CommentAuthorMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -528,6 +534,8 @@ pub type CmAuthorMkLst = CmAuthorMkLstWith<()>;
 
 impl Eq for CmAuthorMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(CmAuthorMkLstWith);
+
 /// The `pc:cmMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -547,6 +555,8 @@ pub struct CmMkLstWith<X: UserData> {
 pub type CmMkLst = CmMkLstWith<()>;
 
 impl Eq for CmMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(CmMkLstWith);
 
 /// The hooks of a context for the `pc` namespace.
 ///
@@ -1053,6 +1063,8 @@ pub type CustShowMkLst = CustShowMkLstWith<()>;
 
 impl Eq for CustShowMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustShowMkLstWith);
+
 /// The `pc:designTagMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DesignerTagMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1073,6 +1085,8 @@ pub type DesignTagMkLst = DesignTagMkLstWith<()>;
 
 impl Eq for DesignTagMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DesignTagMkLstWith);
+
 /// The `pc:docMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DocumentMoniker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1089,6 +1103,8 @@ pub struct DocMkWith<X: UserData> {
 pub type DocMk = DocMkWith<()>;
 
 impl Eq for DocMkWith<()> {}
+
+officekit_markup_base::unwind_safe!(DocMkWith);
 
 /// The `pc:docMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DocumentMonikerList`.
@@ -1110,6 +1126,8 @@ pub type DocMkLst = DocMkLstWith<()>;
 
 impl Eq for DocMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(DocMkLstWith);
+
 /// The `pc:handoutMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_HandoutMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1129,6 +1147,8 @@ pub struct HandoutMkLstWith<X: UserData> {
 pub type HandoutMkLst = HandoutMkLstWith<()>;
 
 impl Eq for HandoutMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(HandoutMkLstWith);
 
 /// The `pc:notesMasterMkLst` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_NotesMasterMonikerList`.
@@ -1150,6 +1170,8 @@ pub type NotesMasterMkLst = NotesMasterMkLstWith<()>;
 
 impl Eq for NotesMasterMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(NotesMasterMkLstWith);
+
 /// The `pc:notesMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NotesMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1169,6 +1191,8 @@ pub struct NotesMkLstWith<X: UserData> {
 pub type NotesMkLst = NotesMkLstWith<()>;
 
 impl Eq for NotesMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(NotesMkLstWith);
 
 /// The `pc:notesTxtMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_NotesTextMonikerList`.
@@ -1190,6 +1214,8 @@ pub type NotesTxtMkLst = NotesTxtMkLstWith<()>;
 
 impl Eq for NotesTxtMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(NotesTxtMkLstWith);
+
 /// The `pc:sectionLnkObjMkLst` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SectionLinkObjMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1209,6 +1235,8 @@ pub struct SectionLnkObjMkLstWith<X: UserData> {
 pub type SectionLnkObjMkLst = SectionLnkObjMkLstWith<()>;
 
 impl Eq for SectionLnkObjMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(SectionLnkObjMkLstWith);
 
 /// The `pc:sectionMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SectionMonikerList`.
@@ -1230,6 +1258,8 @@ pub type SectionMkLst = SectionMkLstWith<()>;
 
 impl Eq for SectionMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(SectionMkLstWith);
+
 /// The `pc:sldBaseMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlideBaseMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1249,6 +1279,8 @@ pub struct SldBaseMkLstWith<X: UserData> {
 pub type SldBaseMkLst = SldBaseMkLstWith<()>;
 
 impl Eq for SldBaseMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(SldBaseMkLstWith);
 
 /// The `pc:sldLayoutMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlideLayoutMonikerList`.
@@ -1270,6 +1302,8 @@ pub type SldLayoutMkLst = SldLayoutMkLstWith<()>;
 
 impl Eq for SldLayoutMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(SldLayoutMkLstWith);
+
 /// The `pc:sldMasterMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_MainMasterMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1289,6 +1323,8 @@ pub struct SldMasterMkLstWith<X: UserData> {
 pub type SldMasterMkLst = SldMasterMkLstWith<()>;
 
 impl Eq for SldMasterMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(SldMasterMkLstWith);
 
 /// The `pc:sldMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SlideMoniker`.
@@ -1310,6 +1346,8 @@ pub struct SldMkWith<X: UserData> {
 pub type SldMk = SldMkWith<()>;
 
 impl Eq for SldMkWith<()> {}
+
+officekit_markup_base::unwind_safe!(SldMkWith);
 
 /// The `pc:sldMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SlideMonikerList`.
@@ -1335,6 +1373,8 @@ pub type SldMkLst = SldMkLstWith<()>;
 
 impl Eq for SldMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(SldMkLstWith);
+
 /// The `pc:sldPosMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlidePosMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1354,6 +1394,8 @@ pub struct SldPosMkLstWith<X: UserData> {
 pub type SldPosMkLst = SldPosMkLstWith<()>;
 
 impl Eq for SldPosMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(SldPosMkLstWith);
 
 /// The `pc:tagMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StringTagMonikerList`.
@@ -1375,6 +1417,8 @@ pub type TagMkLst = TagMkLstWith<()>;
 
 impl Eq for TagMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TagMkLstWith);
+
 /// The `pc:tkAppMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfTaskPaneAppMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1395,6 +1439,8 @@ pub type TkAppMkLst = TkAppMkLstWith<()>;
 
 impl Eq for TkAppMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TkAppMkLstWith);
+
 /// The `pc:tocMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SummaryZoomMonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1414,6 +1460,8 @@ pub struct TocMkLstWith<X: UserData> {
 pub type TocMkLst = TocMkLstWith<()>;
 
 impl Eq for TocMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(TocMkLstWith);
 
 /// The hooks of a visitor for the `pc` namespace.
 ///

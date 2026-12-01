@@ -1206,7 +1206,13 @@ fn archive_text(header: &str, typed: &[(&PartType, &RootText)]) -> String {
         "use rkyv::de::Pooling;\nuse rkyv::rancor::{Fallible, Source as ErrorSource};\nuse rkyv::ser::{Allocator, Sharing, Writer as ArchiveWriter};\nuse rkyv::with::{ArchiveWith as _, DeserializeWith as _, SerializeWith as _};\n\n",
     );
     let arms = model_arms(typed, str::to_owned);
-    out.push_str(&archive::mirror("PartModel", &arms, false));
+    // The archived root's auto traits are proved through every part's tree, which rustdoc does
+    // not do within the compiler's recursion limit.
+    out.push_str(&archive::mirror("PartModel", &arms, false).replacen(
+        "#[rkyv(attr(non_exhaustive))]",
+        "#[rkyv(attr(doc(hidden), non_exhaustive))]",
+        1,
+    ));
     out.push_str(&archive::from("officekit_markup", "PartModel", &arms));
     out.push_str(&archive::handoffs("PartModel", "PartModel"));
     out

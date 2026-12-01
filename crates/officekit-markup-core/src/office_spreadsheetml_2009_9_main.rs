@@ -1533,6 +1533,8 @@ pub type ArgumentDescription = ArgumentDescriptionWith<()>;
 
 impl Eq for ArgumentDescriptionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArgumentDescriptionWith);
+
 /// The `x14:argumentDescriptions` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DefinedNameArgumentDescriptions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1554,6 +1556,8 @@ pub struct ArgumentDescriptionsWith<X: UserData> {
 pub type ArgumentDescriptions = ArgumentDescriptionsWith<()>;
 
 impl Eq for ArgumentDescriptionsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArgumentDescriptionsWith);
 
 /// The `x14:axisColor` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
@@ -1583,6 +1587,8 @@ pub type AxisColor = AxisColorWith<()>;
 
 impl Eq for AxisColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(AxisColorWith);
+
 /// The `x14:borderColor` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1611,6 +1617,8 @@ pub type BorderColor = BorderColorWith<()>;
 
 impl Eq for BorderColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(BorderColorWith);
+
 /// The `x14:cacheField` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CacheField`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1630,6 +1638,8 @@ pub struct CacheFieldWith<X: UserData> {
 pub type CacheField = CacheFieldWith<()>;
 
 impl Eq for CacheFieldWith<()> {}
+
+officekit_markup_base::unwind_safe!(CacheFieldWith);
 
 /// The `x14:cacheHierarchy` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CacheHierarchy`.
@@ -1658,6 +1668,8 @@ pub struct CacheHierarchyWith<X: UserData> {
 pub type CacheHierarchy = CacheHierarchyWith<()>;
 
 impl Eq for CacheHierarchyWith<()> {}
+
+officekit_markup_base::unwind_safe!(CacheHierarchyWith);
 
 /// The `x14:calculatedMember` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CalculatedMember`.
@@ -1689,6 +1701,8 @@ pub type CalculatedMember = CalculatedMemberWith<()>;
 
 impl Eq for CalculatedMemberWith<()> {}
 
+officekit_markup_base::unwind_safe!(CalculatedMemberWith);
+
 /// The `x14:calculatedMembers` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CalculatedMembers`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1711,6 +1725,8 @@ pub type CalculatedMembers = CalculatedMembersWith<()>;
 
 impl Eq for CalculatedMembersWith<()> {}
 
+officekit_markup_base::unwind_safe!(CalculatedMembersWith);
+
 /// The `x14:cfIcon` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CfIcon`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1732,6 +1748,8 @@ pub struct CfIconWith<X: UserData> {
 pub type CfIcon = CfIconWith<()>;
 
 impl Eq for CfIconWith<()> {}
+
+officekit_markup_base::unwind_safe!(CfIconWith);
 
 /// The `x14:cfRule` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CfRule`.
@@ -1791,6 +1809,8 @@ pub type CfRule = CfRuleWith<()>;
 
 impl Eq for CfRuleWith<()> {}
 
+officekit_markup_base::unwind_safe!(CfRuleWith);
+
 /// The `x14:cfvo` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Cfvo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1815,6 +1835,8 @@ pub struct CfvoWith<X: UserData> {
 pub type Cfvo = CfvoWith<()>;
 
 impl Eq for CfvoWith<()> {}
+
+officekit_markup_base::unwind_safe!(CfvoWith);
 
 /// The simple type `ST_CfvoType`, kept as its member or as the text the file carried.
 ///
@@ -1905,6 +1927,8 @@ pub type Color = ColorWith<()>;
 
 impl Eq for ColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorWith);
+
 /// The `x14:colorAxis` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1932,6 +1956,8 @@ pub struct ColorAxisWith<X: UserData> {
 pub type ColorAxis = ColorAxisWith<()>;
 
 impl Eq for ColorAxisWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorAxisWith);
 
 /// The `x14:colorFirst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Color`.
@@ -1961,6 +1987,8 @@ pub type ColorFirst = ColorFirstWith<()>;
 
 impl Eq for ColorFirstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorFirstWith);
+
 /// The `x14:colorHigh` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1988,6 +2016,8 @@ pub struct ColorHighWith<X: UserData> {
 pub type ColorHigh = ColorHighWith<()>;
 
 impl Eq for ColorHighWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorHighWith);
 
 /// The `x14:colorLast` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
@@ -2017,6 +2047,8 @@ pub type ColorLast = ColorLastWith<()>;
 
 impl Eq for ColorLastWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorLastWith);
+
 /// The `x14:colorLow` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2044,6 +2076,8 @@ pub struct ColorLowWith<X: UserData> {
 pub type ColorLow = ColorLowWith<()>;
 
 impl Eq for ColorLowWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorLowWith);
 
 /// The `x14:colorMarkers` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Color`.
@@ -2073,6 +2107,8 @@ pub type ColorMarkers = ColorMarkersWith<()>;
 
 impl Eq for ColorMarkersWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorMarkersWith);
+
 /// The `x14:colorNegative` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2101,6 +2137,8 @@ pub type ColorNegative = ColorNegativeWith<()>;
 
 impl Eq for ColorNegativeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorNegativeWith);
+
 /// The `x14:colorScale` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ColorScale`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2122,6 +2160,8 @@ pub struct ColorScaleWith<X: UserData> {
 pub type ColorScale = ColorScaleWith<()>;
 
 impl Eq for ColorScaleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorScaleWith);
 
 /// The `x14:colorSeries` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Color`.
@@ -2150,6 +2190,8 @@ pub struct ColorSeriesWith<X: UserData> {
 pub type ColorSeries = ColorSeriesWith<()>;
 
 impl Eq for ColorSeriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorSeriesWith);
 
 /// The `x14:conditionalFormat` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ConditionalFormat`.
@@ -2181,6 +2223,8 @@ pub type ConditionalFormat = ConditionalFormatWith<()>;
 
 impl Eq for ConditionalFormatWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConditionalFormatWith);
+
 /// The `x14:conditionalFormats` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ConditionalFormats`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2202,6 +2246,8 @@ pub struct ConditionalFormatsWith<X: UserData> {
 pub type ConditionalFormats = ConditionalFormatsWith<()>;
 
 impl Eq for ConditionalFormatsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConditionalFormatsWith);
 
 /// The `x14:conditionalFormatting` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_ConditionalFormatting`.
@@ -2229,6 +2275,8 @@ pub type ConditionalFormatting = ConditionalFormattingWith<()>;
 
 impl Eq for ConditionalFormattingWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConditionalFormattingWith);
+
 /// The `x14:conditionalFormattings` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_ConditionalFormattings`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2248,6 +2296,8 @@ pub struct ConditionalFormattingsWith<X: UserData> {
 pub type ConditionalFormattings = ConditionalFormattingsWith<()>;
 
 impl Eq for ConditionalFormattingsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConditionalFormattingsWith);
 
 /// The `x14:connection` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Connection`.
@@ -2273,6 +2323,8 @@ pub type Connection = ConnectionWith<()>;
 
 impl Eq for ConnectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectionWith);
+
 /// The `x14:customFilter` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CustomFilter`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2294,6 +2346,8 @@ pub struct CustomFilterWith<X: UserData> {
 pub type CustomFilter = CustomFilterWith<()>;
 
 impl Eq for CustomFilterWith<()> {}
+
+officekit_markup_base::unwind_safe!(CustomFilterWith);
 
 /// The `x14:customFilters` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CustomFilters`.
@@ -2317,6 +2371,8 @@ pub type CustomFilters = CustomFiltersWith<()>;
 
 impl Eq for CustomFiltersWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomFiltersWith);
+
 /// The `x14:data` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SlicerCacheData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2335,6 +2391,8 @@ pub struct DataWith<X: UserData> {
 pub type Data = DataWith<()>;
 
 impl Eq for DataWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataWith);
 
 /// The `x14:dataBar` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataBar`.
@@ -2383,6 +2441,8 @@ pub struct DataBarWith<X: UserData> {
 pub type DataBar = DataBarWith<()>;
 
 impl Eq for DataBarWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataBarWith);
 
 /// The simple type `ST_DataBarAxisPosition`, kept as its member or as the text the file carried.
 ///
@@ -2460,6 +2520,8 @@ pub type DataField = DataFieldWith<()>;
 
 impl Eq for DataFieldWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataFieldWith);
+
 /// The `x14:dataValidation` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DataValidation`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2508,6 +2570,8 @@ pub type DataValidation = DataValidationWith<()>;
 
 impl Eq for DataValidationWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataValidationWith);
+
 /// The `x14:dataValidations` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DataValidations`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2536,6 +2600,8 @@ pub type DataValidations = DataValidationsWith<()>;
 
 impl Eq for DataValidationsWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataValidationsWith);
+
 /// The `x14:datastoreItem` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DatastoreItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2557,6 +2623,8 @@ pub struct DatastoreItemWith<X: UserData> {
 pub type DatastoreItem = DatastoreItemWith<()>;
 
 impl Eq for DatastoreItemWith<()> {}
+
+officekit_markup_base::unwind_safe!(DatastoreItemWith);
 
 /// The `x14:definedName` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DefinedName`.
@@ -2580,6 +2648,8 @@ pub type DefinedName = DefinedNameWith<()>;
 
 impl Eq for DefinedNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(DefinedNameWith);
+
 /// The `x14:definedNames` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DefinedNames`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2599,6 +2669,8 @@ pub struct DefinedNamesWith<X: UserData> {
 pub type DefinedNames = DefinedNamesWith<()>;
 
 impl Eq for DefinedNamesWith<()> {}
+
+officekit_markup_base::unwind_safe!(DefinedNamesWith);
 
 /// The simple type `ST_DispBlanksAs`, kept as its member or as the text the file carried.
 ///
@@ -2684,6 +2756,8 @@ pub type Dxf = DxfWith<()>;
 
 impl Eq for DxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(DxfWith);
+
 /// The `x14:dxfs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Dxfs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2704,6 +2778,8 @@ pub struct DxfsWith<X: UserData> {
 pub type Dxfs = DxfsWith<()>;
 
 impl Eq for DxfsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DxfsWith);
 
 /// The simple type `ST_EditValidation`, kept as its member or as the text the file carried.
 ///
@@ -2757,6 +2833,8 @@ pub type EditValue = EditValueWith<()>;
 
 impl Eq for EditValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(EditValueWith);
+
 /// The `x14:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2776,6 +2854,8 @@ pub struct ExtLstExtensionListWith<X: UserData> {
 pub type ExtLstExtensionList = ExtLstExtensionListWith<()>;
 
 impl Eq for ExtLstExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstExtensionListWith);
 
 /// The `x14:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SlicerCacheDefinitionExtensionList`.
@@ -2797,6 +2877,8 @@ pub type ExtLstSlicerCacheDefinitionExtensionList =
     ExtLstSlicerCacheDefinitionExtensionListWith<()>;
 
 impl Eq for ExtLstSlicerCacheDefinitionExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstSlicerCacheDefinitionExtensionListWith);
 
 /// The `x14:fillColor` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
@@ -2826,6 +2908,8 @@ pub type FillColor = FillColorWith<()>;
 
 impl Eq for FillColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillColorWith);
+
 /// The `x14:filter` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Filter`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2845,6 +2929,8 @@ pub struct FilterWith<X: UserData> {
 pub type Filter = FilterWith<()>;
 
 impl Eq for FilterWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilterWith);
 
 /// The `x14:formControlPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_FormControlPr`.
@@ -2930,6 +3016,8 @@ pub type FormControlPr = FormControlPrWith<()>;
 
 impl Eq for FormControlPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(FormControlPrWith);
+
 /// The `x14:formula1` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataValidationFormula`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2950,6 +3038,8 @@ pub type Formula1 = Formula1With<()>;
 
 impl Eq for Formula1With<()> {}
 
+officekit_markup_base::unwind_safe!(Formula1With);
+
 /// The `x14:formula2` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DataValidationFormula`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2969,6 +3059,8 @@ pub struct Formula2With<X: UserData> {
 pub type Formula2 = Formula2With<()>;
 
 impl Eq for Formula2With<()> {}
+
+officekit_markup_base::unwind_safe!(Formula2With);
 
 /// The `x14:header` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TupleSetHeader`.
@@ -2992,6 +3084,8 @@ pub type Header = HeaderWith<()>;
 
 impl Eq for HeaderWith<()> {}
 
+officekit_markup_base::unwind_safe!(HeaderWith);
+
 /// The `x14:headers` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TupleSetHeaders`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3011,6 +3105,8 @@ pub struct HeadersWith<X: UserData> {
 pub type Headers = HeadersWith<()>;
 
 impl Eq for HeadersWith<()> {}
+
+officekit_markup_base::unwind_safe!(HeadersWith);
 
 /// The `x14:i` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_OlapSlicerCacheItem`.
@@ -3038,6 +3134,8 @@ pub type IOlapSlicerCacheItem = IOlapSlicerCacheItemWith<()>;
 
 impl Eq for IOlapSlicerCacheItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(IOlapSlicerCacheItemWith);
+
 /// The `x14:i` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_TabularSlicerCacheItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3062,6 +3160,8 @@ pub type ITabularSlicerCacheItem = ITabularSlicerCacheItemWith<()>;
 
 impl Eq for ITabularSlicerCacheItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(ITabularSlicerCacheItemWith);
+
 /// The `x14:iconFilter` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_IconFilter`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3083,6 +3183,8 @@ pub struct IconFilterWith<X: UserData> {
 pub type IconFilter = IconFilterWith<()>;
 
 impl Eq for IconFilterWith<()> {}
+
+officekit_markup_base::unwind_safe!(IconFilterWith);
 
 /// The `x14:iconSet` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_IconSet`.
@@ -3115,6 +3217,8 @@ pub struct IconSetWith<X: UserData> {
 pub type IconSet = IconSetWith<()>;
 
 impl Eq for IconSetWith<()> {}
+
+officekit_markup_base::unwind_safe!(IconSetWith);
 
 /// The simple type `ST_IconSetType`, kept as its member or as the text the file carried.
 ///
@@ -3197,6 +3301,8 @@ pub type Id = IdWith<()>;
 
 impl Eq for IdWith<()> {}
 
+officekit_markup_base::unwind_safe!(IdWith);
+
 /// The `x14:ignoredError` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_IgnoredError`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3235,6 +3341,8 @@ pub type IgnoredError = IgnoredErrorWith<()>;
 
 impl Eq for IgnoredErrorWith<()> {}
 
+officekit_markup_base::unwind_safe!(IgnoredErrorWith);
+
 /// The `x14:ignoredErrors` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_IgnoredErrors`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3257,6 +3365,8 @@ pub type IgnoredErrors = IgnoredErrorsWith<()>;
 
 impl Eq for IgnoredErrorsWith<()> {}
 
+officekit_markup_base::unwind_safe!(IgnoredErrorsWith);
+
 /// The `x14:item` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ListItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3275,6 +3385,8 @@ pub struct ItemWith<X: UserData> {
 pub type Item = ItemWith<()>;
 
 impl Eq for ItemWith<()> {}
+
+officekit_markup_base::unwind_safe!(ItemWith);
 
 /// The `x14:itemLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ListItems`.
@@ -3298,6 +3410,8 @@ pub type ItemLst = ItemLstWith<()>;
 
 impl Eq for ItemLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ItemLstWith);
+
 /// The `x14:items` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TabularSlicerCacheItems`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3318,6 +3432,8 @@ pub struct ItemsWith<X: UserData> {
 pub type Items = ItemsWith<()>;
 
 impl Eq for ItemsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ItemsWith);
 
 /// The `x14:level` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OlapSlicerCacheLevelData`.
@@ -3348,6 +3464,8 @@ pub type Level = LevelWith<()>;
 
 impl Eq for LevelWith<()> {}
 
+officekit_markup_base::unwind_safe!(LevelWith);
+
 /// The `x14:levels` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OlapSlicerCacheLevelsData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3369,6 +3487,8 @@ pub struct LevelsWith<X: UserData> {
 pub type Levels = LevelsWith<()>;
 
 impl Eq for LevelsWith<()> {}
+
+officekit_markup_base::unwind_safe!(LevelsWith);
 
 /// The `x14:negativeBorderColor` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Color`.
@@ -3398,6 +3518,8 @@ pub type NegativeBorderColor = NegativeBorderColorWith<()>;
 
 impl Eq for NegativeBorderColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(NegativeBorderColorWith);
+
 /// The `x14:negativeFillColor` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3425,6 +3547,8 @@ pub struct NegativeFillColorWith<X: UserData> {
 pub type NegativeFillColor = NegativeFillColorWith<()>;
 
 impl Eq for NegativeFillColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(NegativeFillColorWith);
 
 /// The simple type `ST_ObjectType`, kept as its member or as the text the file carried.
 ///
@@ -3493,6 +3617,8 @@ pub type Olap = OlapWith<()>;
 
 impl Eq for OlapWith<()> {}
 
+officekit_markup_base::unwind_safe!(OlapWith);
+
 /// The simple type `ST_OlapSlicerCacheSortOrder`, kept as its member or as the text the file
 /// carried.
 ///
@@ -3548,6 +3674,8 @@ pub type OleItem = OleItemWith<()>;
 
 impl Eq for OleItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(OleItemWith);
+
 /// The `x14:p` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_OlapSlicerCacheItemParent`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3566,6 +3694,8 @@ pub struct PWith<X: UserData> {
 pub type P = PWith<()>;
 
 impl Eq for PWith<()> {}
+
+officekit_markup_base::unwind_safe!(PWith);
 
 /// The `x14:pivotArea` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PivotArea`.
@@ -3614,6 +3744,8 @@ pub type PivotArea = PivotAreaWith<()>;
 
 impl Eq for PivotAreaWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotAreaWith);
+
 /// The `x14:pivotAreas` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotAreas`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3635,6 +3767,8 @@ pub struct PivotAreasWith<X: UserData> {
 pub type PivotAreas = PivotAreasWith<()>;
 
 impl Eq for PivotAreasWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotAreasWith);
 
 /// The `x14:pivotCacheDefinition` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotCacheDefinition`.
@@ -3664,6 +3798,8 @@ pub type PivotCacheDefinition = PivotCacheDefinitionWith<()>;
 
 impl Eq for PivotCacheDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotCacheDefinitionWith);
+
 /// The `x14:pivotCaches` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotCaches`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3683,6 +3819,8 @@ pub struct PivotCachesWith<X: UserData> {
 pub type PivotCaches = PivotCachesWith<()>;
 
 impl Eq for PivotCachesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotCachesWith);
 
 /// The `x14:pivotChange` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotChange`.
@@ -3712,6 +3850,8 @@ pub type PivotChange = PivotChangeWith<()>;
 
 impl Eq for PivotChangeWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotChangeWith);
+
 /// The `x14:pivotChanges` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotChanges`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3731,6 +3871,8 @@ pub struct PivotChangesWith<X: UserData> {
 pub type PivotChanges = PivotChangesWith<()>;
 
 impl Eq for PivotChangesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotChangesWith);
 
 /// The `x14:pivotEdit` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PivotEdit`.
@@ -3757,6 +3899,8 @@ pub struct PivotEditWith<X: UserData> {
 pub type PivotEdit = PivotEditWith<()>;
 
 impl Eq for PivotEditWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotEditWith);
 
 /// The simple type `ST_PivotEditValueType`, kept as its member or as the text the file carried.
 ///
@@ -3808,6 +3952,8 @@ pub type PivotEdits = PivotEditsWith<()>;
 
 impl Eq for PivotEditsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotEditsWith);
+
 /// The `x14:pivotField` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotField`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3830,6 +3976,8 @@ pub type PivotField = PivotFieldWith<()>;
 
 impl Eq for PivotFieldWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotFieldWith);
+
 /// The `x14:pivotHierarchy` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotHierarchy`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3849,6 +3997,8 @@ pub struct PivotHierarchyWith<X: UserData> {
 pub type PivotHierarchy = PivotHierarchyWith<()>;
 
 impl Eq for PivotHierarchyWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotHierarchyWith);
 
 /// The simple type `ST_PivotShowAs`, kept as its member or as the text the file carried.
 ///
@@ -3904,6 +4054,8 @@ pub type PivotTable = PivotTableWith<()>;
 
 impl Eq for PivotTableWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableWith);
+
 /// The `x14:pivotTableDefinition` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotTableDefinition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3948,6 +4100,8 @@ pub type PivotTableDefinition = PivotTableDefinitionWith<()>;
 
 impl Eq for PivotTableDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableDefinitionWith);
+
 /// The `x14:pivotTables` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlicerCachePivotTables`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3967,6 +4121,8 @@ pub struct PivotTablesWith<X: UserData> {
 pub type PivotTables = PivotTablesWith<()>;
 
 impl Eq for PivotTablesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotTablesWith);
 
 /// One child element of a choice: choice in `CT_PivotUserEdit`.
 ///
@@ -3989,6 +4145,8 @@ pub enum PivotUserEditContentWith<X: UserData> {
 pub type PivotUserEditContent = PivotUserEditContentWith<()>;
 
 impl Eq for PivotUserEditContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotUserEditContentWith);
 
 /// The `x14:protectedRange` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ProtectedRange`.
@@ -4024,6 +4182,8 @@ pub type ProtectedRange = ProtectedRangeWith<()>;
 
 impl Eq for ProtectedRangeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ProtectedRangeWith);
+
 /// The `x14:protectedRanges` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ProtectedRanges`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4043,6 +4203,8 @@ pub struct ProtectedRangesWith<X: UserData> {
 pub type ProtectedRanges = ProtectedRangesWith<()>;
 
 impl Eq for ProtectedRangesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ProtectedRangesWith);
 
 /// The `x14:range` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OlapSlicerCacheRange`.
@@ -4065,6 +4227,8 @@ pub type Range = RangeWith<()>;
 
 impl Eq for RangeWith<()> {}
 
+officekit_markup_base::unwind_safe!(RangeWith);
+
 /// The `x14:ranges` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OlapSlicerCacheRanges`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4085,6 +4249,8 @@ pub type Ranges = RangesWith<()>;
 
 impl Eq for RangesWith<()> {}
 
+officekit_markup_base::unwind_safe!(RangesWith);
+
 /// The `x14:row` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TupleSetRow`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4103,6 +4269,8 @@ pub struct RowWith<X: UserData> {
 pub type Row = RowWith<()>;
 
 impl Eq for RowWith<()> {}
+
+officekit_markup_base::unwind_safe!(RowWith);
 
 /// The `x14:rowItem` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TupleSetRowItem`.
@@ -4126,6 +4294,8 @@ pub type RowItem = RowItemWith<()>;
 
 impl Eq for RowItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(RowItemWith);
+
 /// The `x14:rows` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TupleSetRows`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4144,6 +4314,8 @@ pub struct RowsWith<X: UserData> {
 pub type Rows = RowsWith<()>;
 
 impl Eq for RowsWith<()> {}
+
+officekit_markup_base::unwind_safe!(RowsWith);
 
 /// The simple type `ST_SelType`, kept as its member or as the text the file carried.
 ///
@@ -4193,6 +4365,8 @@ pub type Selection = SelectionWith<()>;
 
 impl Eq for SelectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SelectionWith);
+
 /// The `x14:selections` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_OlapSlicerCacheSelections`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4215,6 +4389,8 @@ pub type Selections = SelectionsWith<()>;
 
 impl Eq for SelectionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(SelectionsWith);
+
 /// The `x14:setLevel` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SetLevel`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4234,6 +4410,8 @@ pub struct SetLevelWith<X: UserData> {
 pub type SetLevel = SetLevelWith<()>;
 
 impl Eq for SetLevelWith<()> {}
+
+officekit_markup_base::unwind_safe!(SetLevelWith);
 
 /// The `x14:setLevels` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SetLevels`.
@@ -4257,6 +4435,8 @@ pub type SetLevels = SetLevelsWith<()>;
 
 impl Eq for SetLevelsWith<()> {}
 
+officekit_markup_base::unwind_safe!(SetLevelsWith);
+
 /// The `x14:slicerCache` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlicerCache`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4276,6 +4456,8 @@ pub struct SlicerCacheWith<X: UserData> {
 pub type SlicerCache = SlicerCacheWith<()>;
 
 impl Eq for SlicerCacheWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicerCacheWith);
 
 /// The simple type `ST_SlicerCacheCrossFilter`, kept as its member or as the text the file carried.
 ///
@@ -4325,6 +4507,8 @@ pub type SlicerCacheDataContent = SlicerCacheDataContentWith<()>;
 
 impl Eq for SlicerCacheDataContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerCacheDataContentWith);
+
 /// The `x14:slicerCacheDefinition` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_SlicerCacheDefinition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4354,6 +4538,8 @@ pub type SlicerCacheDefinition = SlicerCacheDefinitionWith<()>;
 
 impl Eq for SlicerCacheDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerCacheDefinitionWith);
+
 /// The `x14:slicerCaches` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlicerCaches`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4374,6 +4560,8 @@ pub type SlicerCaches = SlicerCachesWith<()>;
 
 impl Eq for SlicerCachesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerCachesWith);
+
 /// The `x14:slicerList` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlicerRefs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4393,6 +4581,8 @@ pub struct SlicerListWith<X: UserData> {
 pub type SlicerList = SlicerListWith<()>;
 
 impl Eq for SlicerListWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicerListWith);
 
 /// The `x14:slicer` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Slicer`.
@@ -4434,6 +4624,8 @@ pub type SlicerSlicer = SlicerSlicerWith<()>;
 
 impl Eq for SlicerSlicerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerSlicerWith);
+
 /// The `x14:slicer` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SlicerRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4453,6 +4645,8 @@ pub struct SlicerSlicerRefWith<X: UserData> {
 pub type SlicerSlicerRef = SlicerSlicerRefWith<()>;
 
 impl Eq for SlicerSlicerRefWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicerSlicerRefWith);
 
 /// The `x14:slicerStyle` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SlicerStyle`.
@@ -4476,6 +4670,8 @@ pub type SlicerStyle = SlicerStyleWith<()>;
 
 impl Eq for SlicerStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerStyleWith);
+
 /// The `x14:slicerStyleElement` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SlicerStyleElement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4498,6 +4694,8 @@ pub type SlicerStyleElement = SlicerStyleElementWith<()>;
 
 impl Eq for SlicerStyleElementWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerStyleElementWith);
+
 /// The `x14:slicerStyleElements` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SlicerStyleElements`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4517,6 +4715,8 @@ pub struct SlicerStyleElementsWith<X: UserData> {
 pub type SlicerStyleElements = SlicerStyleElementsWith<()>;
 
 impl Eq for SlicerStyleElementsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicerStyleElementsWith);
 
 /// The simple type `ST_SlicerStyleType`, kept as its member or as the text the file carried.
 ///
@@ -4576,6 +4776,8 @@ pub type SlicerStyles = SlicerStylesWith<()>;
 
 impl Eq for SlicerStylesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlicerStylesWith);
+
 /// The `x14:slicers` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Slicers`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4595,6 +4797,8 @@ pub struct SlicersWith<X: UserData> {
 pub type Slicers = SlicersWith<()>;
 
 impl Eq for SlicersWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicersWith);
 
 /// The `x14:sortCondition` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SortCondition`.
@@ -4628,6 +4832,8 @@ pub type SortCondition = SortConditionWith<()>;
 
 impl Eq for SortConditionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SortConditionWith);
+
 /// The `x14:sourceConnection` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SourceConnection`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4647,6 +4853,8 @@ pub struct SourceConnectionWith<X: UserData> {
 pub type SourceConnection = SourceConnectionWith<()>;
 
 impl Eq for SourceConnectionWith<()> {}
+
+officekit_markup_base::unwind_safe!(SourceConnectionWith);
 
 /// The `x14:sparkline` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Sparkline`.
@@ -4669,6 +4877,8 @@ pub struct SparklineWith<X: UserData> {
 pub type Sparkline = SparklineWith<()>;
 
 impl Eq for SparklineWith<()> {}
+
+officekit_markup_base::unwind_safe!(SparklineWith);
 
 /// The simple type `ST_SparklineAxisMinMax`, kept as its member or as the text the file carried.
 ///
@@ -4768,6 +4978,8 @@ pub type SparklineGroup = SparklineGroupWith<()>;
 
 impl Eq for SparklineGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(SparklineGroupWith);
+
 /// The `x14:sparklineGroups` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SparklineGroups`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4787,6 +4999,8 @@ pub struct SparklineGroupsWith<X: UserData> {
 pub type SparklineGroups = SparklineGroupsWith<()>;
 
 impl Eq for SparklineGroupsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SparklineGroupsWith);
 
 /// The simple type `ST_SparklineType`, kept as its member or as the text the file carried.
 ///
@@ -4834,6 +5048,8 @@ pub type Sparklines = SparklinesWith<()>;
 
 impl Eq for SparklinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SparklinesWith);
+
 /// The `x14:table` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Table`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4854,6 +5070,8 @@ pub struct TableWith<X: UserData> {
 pub type Table = TableWith<()>;
 
 impl Eq for TableWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableWith);
 
 /// The `x14:tabular` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TabularSlicerCache`.
@@ -4886,6 +5104,8 @@ pub struct TabularWith<X: UserData> {
 pub type Tabular = TabularWith<()>;
 
 impl Eq for TabularWith<()> {}
+
+officekit_markup_base::unwind_safe!(TabularWith);
 
 /// The simple type `ST_TabularSlicerCacheSortOrder`, kept as its member or as the text the file
 /// carried.
@@ -4992,6 +5212,8 @@ pub type TupleItem = TupleItemWith<()>;
 
 impl Eq for TupleItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(TupleItemWith);
+
 /// The `x14:tupleItems` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TupleItems`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5011,6 +5233,8 @@ pub struct TupleItemsWith<X: UserData> {
 pub type TupleItems = TupleItemsWith<()>;
 
 impl Eq for TupleItemsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TupleItemsWith);
 
 /// The `x14:tupleSet` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TupleSet`.
@@ -5038,6 +5262,8 @@ pub type TupleSet = TupleSetWith<()>;
 
 impl Eq for TupleSetWith<()> {}
 
+officekit_markup_base::unwind_safe!(TupleSetWith);
+
 /// The `x14:userEdit` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PivotUserEdit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5057,6 +5283,8 @@ pub struct UserEditWith<X: UserData> {
 pub type UserEdit = UserEditWith<()>;
 
 impl Eq for UserEditWith<()> {}
+
+officekit_markup_base::unwind_safe!(UserEditWith);
 
 /// The `x14:values` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_DdeValues`.
@@ -5082,6 +5310,8 @@ pub type Values = ValuesWith<()>;
 
 impl Eq for ValuesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ValuesWith);
+
 /// The `x14:workbookPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_WorkbookPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5105,6 +5335,8 @@ pub struct WorkbookPrWith<X: UserData> {
 pub type WorkbookPr = WorkbookPrWith<()>;
 
 impl Eq for WorkbookPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(WorkbookPrWith);
 
 #[cfg(feature = "binary-format")]
 officekit_markup_base::archive_as_spelling!(AllocationMethod);

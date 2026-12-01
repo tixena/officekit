@@ -327,6 +327,8 @@ pub type RefreshInterval = RefreshIntervalWith<()>;
 
 impl Eq for RefreshIntervalWith<()> {}
 
+officekit_markup_base::unwind_safe!(RefreshIntervalWith);
+
 /// The `xlrvr:refreshIntervals` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichValueRefreshIntervals`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -346,6 +348,8 @@ pub struct RefreshIntervalsWith<X: UserData> {
 pub type RefreshIntervals = RefreshIntervalsWith<()>;
 
 impl Eq for RefreshIntervalsWith<()> {}
+
+officekit_markup_base::unwind_safe!(RefreshIntervalsWith);
 
 /// The hooks of a visitor for the `xlrvr` namespace.
 ///

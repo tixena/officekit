@@ -301,6 +301,8 @@ pub type PivotTableDefinition16 = PivotTableDefinition16With<()>;
 
 impl Eq for PivotTableDefinition16With<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableDefinition16With);
+
 /// The hooks of a visitor for the `xpdl` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

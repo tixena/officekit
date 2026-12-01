@@ -298,6 +298,8 @@ pub type RichInfo = RichInfoWith<()>;
 
 impl Eq for RichInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(RichInfoWith);
+
 /// The hooks of a visitor for the `xprd` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

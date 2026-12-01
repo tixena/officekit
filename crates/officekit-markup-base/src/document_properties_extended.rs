@@ -479,6 +479,8 @@ pub type ApplicationName = ApplicationNameWith<()>;
 
 impl Eq for ApplicationNameWith<()> {}
 
+crate::unwind_safe!(ApplicationNameWith);
+
 /// The `ap:Properties` element, Application Specific File Properties (ECMA-376 Part 1, section
 /// 22.2.2.21). Its schema type is `CT_Properties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -498,6 +500,8 @@ pub struct ApplicationSpecificFilePropertiesWith<X: UserData> {
 pub type ApplicationSpecificFileProperties = ApplicationSpecificFilePropertiesWith<()>;
 
 impl Eq for ApplicationSpecificFilePropertiesWith<()> {}
+
+crate::unwind_safe!(ApplicationSpecificFilePropertiesWith);
 
 /// One child element of a choice: xsd:all in `CT_Properties`.
 ///
@@ -572,6 +576,8 @@ pub type ApplicationSpecificFilePropertiesContent =
 
 impl Eq for ApplicationSpecificFilePropertiesContentWith<()> {}
 
+crate::unwind_safe!(ApplicationSpecificFilePropertiesContentWith);
+
 /// The `ap:AppVersion` element, Application Version (ECMA-376 Part 1, section 22.2.2.2). Its schema
 /// type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -592,6 +598,8 @@ pub type ApplicationVersion = ApplicationVersionWith<()>;
 
 impl Eq for ApplicationVersionWith<()> {}
 
+crate::unwind_safe!(ApplicationVersionWith);
+
 /// The `ap:CharactersWithSpaces` element. Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -610,6 +618,8 @@ pub struct CharactersWithSpacesWith<X: UserData> {
 pub type CharactersWithSpaces = CharactersWithSpacesWith<()>;
 
 impl Eq for CharactersWithSpacesWith<()> {}
+
+crate::unwind_safe!(CharactersWithSpacesWith);
 
 /// The `ap:DigSig` element, Digital Signature (ECMA-376 Part 1, section 22.2.2.6). Its schema type
 /// is `CT_DigSigBlob`.
@@ -632,6 +642,8 @@ pub type DigitalSignature = DigitalSignatureWith<()>;
 
 impl Eq for DigitalSignatureWith<()> {}
 
+crate::unwind_safe!(DigitalSignatureWith);
+
 /// The `ap:DocSecurity` element, Document Security (ECMA-376 Part 1, section 22.2.2.7). Its schema
 /// type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -651,6 +663,8 @@ pub struct DocumentSecurityWith<X: UserData> {
 pub type DocumentSecurity = DocumentSecurityWith<()>;
 
 impl Eq for DocumentSecurityWith<()> {}
+
+crate::unwind_safe!(DocumentSecurityWith);
 
 /// The `ap:HeadingPairs` element, Heading Pairs (ECMA-376 Part 1, section 22.2.2.8). Its schema
 /// type is `CT_VectorVariant`.
@@ -673,6 +687,8 @@ pub type HeadingPairs = HeadingPairsWith<()>;
 
 impl Eq for HeadingPairsWith<()> {}
 
+crate::unwind_safe!(HeadingPairsWith);
+
 /// The `ap:HLinks` element, Hyperlink List (ECMA-376 Part 1, section 22.2.2.10). Its schema type is
 /// `CT_VectorVariant`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -694,6 +710,8 @@ pub type HyperlinkList = HyperlinkListWith<()>;
 
 impl Eq for HyperlinkListWith<()> {}
 
+crate::unwind_safe!(HyperlinkListWith);
+
 /// The `ap:HyperlinksChanged` element, Hyperlinks Changed (ECMA-376 Part 1, section 22.2.2.12). Its
 /// schema type is `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -713,6 +731,8 @@ pub struct HyperlinksChangedWith<X: UserData> {
 pub type HyperlinksChanged = HyperlinksChangedWith<()>;
 
 impl Eq for HyperlinksChangedWith<()> {}
+
+crate::unwind_safe!(HyperlinksChangedWith);
 
 /// The `ap:PresentationFormat` element, Intended Format of Presentation (ECMA-376 Part 1, section
 /// 22.2.2.20). Its schema type is `string`.
@@ -734,6 +754,8 @@ pub type IntendedFormatOfPresentation = IntendedFormatOfPresentationWith<()>;
 
 impl Eq for IntendedFormatOfPresentationWith<()> {}
 
+crate::unwind_safe!(IntendedFormatOfPresentationWith);
+
 /// The `ap:LinksUpToDate` element, Links Up-to-Date (ECMA-376 Part 1, section 22.2.2.14). Its
 /// schema type is `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -753,6 +775,8 @@ pub struct LinksUpToDateWith<X: UserData> {
 pub type LinksUpToDate = LinksUpToDateWith<()>;
 
 impl Eq for LinksUpToDateWith<()> {}
+
+crate::unwind_safe!(LinksUpToDateWith);
 
 /// The `ap:Company` element, Name of Company (ECMA-376 Part 1, section 22.2.2.5). Its schema type
 /// is `string`.
@@ -774,6 +798,8 @@ pub type NameOfCompany = NameOfCompanyWith<()>;
 
 impl Eq for NameOfCompanyWith<()> {}
 
+crate::unwind_safe!(NameOfCompanyWith);
+
 /// The `ap:Template` element, Name of Document Template (ECMA-376 Part 1, section 22.2.2.25). Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -793,6 +819,8 @@ pub struct NameOfDocumentTemplateWith<X: UserData> {
 pub type NameOfDocumentTemplate = NameOfDocumentTemplateWith<()>;
 
 impl Eq for NameOfDocumentTemplateWith<()> {}
+
+crate::unwind_safe!(NameOfDocumentTemplateWith);
 
 /// The `ap:Manager` element, Name of Manager (ECMA-376 Part 1, section 22.2.2.15). Its schema type
 /// is `string`.
@@ -814,6 +842,8 @@ pub type NameOfManager = NameOfManagerWith<()>;
 
 impl Eq for NameOfManagerWith<()> {}
 
+crate::unwind_safe!(NameOfManagerWith);
+
 /// The `ap:HiddenSlides` element, Number of Hidden Slides (ECMA-376 Part 1, section 22.2.2.9). Its
 /// schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -833,6 +863,8 @@ pub struct NumberOfHiddenSlidesWith<X: UserData> {
 pub type NumberOfHiddenSlides = NumberOfHiddenSlidesWith<()>;
 
 impl Eq for NumberOfHiddenSlidesWith<()> {}
+
+crate::unwind_safe!(NumberOfHiddenSlidesWith);
 
 /// The `ap:Lines` element, Number of Lines (ECMA-376 Part 1, section 22.2.2.13). Its schema type is
 /// `int`.
@@ -854,6 +886,8 @@ pub type NumberOfLines = NumberOfLinesWith<()>;
 
 impl Eq for NumberOfLinesWith<()> {}
 
+crate::unwind_safe!(NumberOfLinesWith);
+
 /// The `ap:Notes` element, Number of Slides Containing Notes (ECMA-376 Part 1, section 22.2.2.17).
 /// Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -873,6 +907,8 @@ pub struct NumberOfSlidesContainingNotesWith<X: UserData> {
 pub type NumberOfSlidesContainingNotes = NumberOfSlidesContainingNotesWith<()>;
 
 impl Eq for NumberOfSlidesContainingNotesWith<()> {}
+
+crate::unwind_safe!(NumberOfSlidesContainingNotesWith);
 
 /// The `ap:TitlesOfParts` element, Part Titles (ECMA-376 Part 1, section 22.2.2.26). Its schema
 /// type is `CT_VectorLpstr`.
@@ -895,6 +931,8 @@ pub type PartTitles = PartTitlesWith<()>;
 
 impl Eq for PartTitlesWith<()> {}
 
+crate::unwind_safe!(PartTitlesWith);
+
 /// The `ap:HyperlinkBase` element, Relative Hyperlink Base (ECMA-376 Part 1, section 22.2.2.11).
 /// Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -914,6 +952,8 @@ pub struct RelativeHyperlinkBaseWith<X: UserData> {
 pub type RelativeHyperlinkBase = RelativeHyperlinkBaseWith<()>;
 
 impl Eq for RelativeHyperlinkBaseWith<()> {}
+
+crate::unwind_safe!(RelativeHyperlinkBaseWith);
 
 /// The `ap:SharedDoc` element, Shared Document (ECMA-376 Part 1, section 22.2.2.23). Its schema
 /// type is `boolean`.
@@ -935,6 +975,8 @@ pub type SharedDocument = SharedDocumentWith<()>;
 
 impl Eq for SharedDocumentWith<()> {}
 
+crate::unwind_safe!(SharedDocumentWith);
+
 /// The `ap:Slides` element, Slides Metadata Element (ECMA-376 Part 1, section 22.2.2.24). Its
 /// schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -954,6 +996,8 @@ pub struct SlidesMetadataElementWith<X: UserData> {
 pub type SlidesMetadataElement = SlidesMetadataElementWith<()>;
 
 impl Eq for SlidesMetadataElementWith<()> {}
+
+crate::unwind_safe!(SlidesMetadataElementWith);
 
 /// The `ap:ScaleCrop` element, Thumbnail Display Mode (ECMA-376 Part 1, section 22.2.2.22). Its
 /// schema type is `boolean`.
@@ -975,6 +1019,8 @@ pub type ThumbnailDisplayMode = ThumbnailDisplayModeWith<()>;
 
 impl Eq for ThumbnailDisplayModeWith<()> {}
 
+crate::unwind_safe!(ThumbnailDisplayModeWith);
+
 /// The `ap:TotalTime` element, Total Edit Time Metadata Element (ECMA-376 Part 1, section
 /// 22.2.2.27). Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -994,6 +1040,8 @@ pub struct TotalEditTimeMetadataElementWith<X: UserData> {
 pub type TotalEditTimeMetadataElement = TotalEditTimeMetadataElementWith<()>;
 
 impl Eq for TotalEditTimeMetadataElementWith<()> {}
+
+crate::unwind_safe!(TotalEditTimeMetadataElementWith);
 
 /// The `ap:Characters` element, Total Number of Characters (ECMA-376 Part 1, section 22.2.2.3). Its
 /// schema type is `int`.
@@ -1015,6 +1063,8 @@ pub type TotalNumberOfCharacters = TotalNumberOfCharactersWith<()>;
 
 impl Eq for TotalNumberOfCharactersWith<()> {}
 
+crate::unwind_safe!(TotalNumberOfCharactersWith);
+
 /// The `ap:MMClips` element, Total Number of Multimedia Clips (ECMA-376 Part 1, section 22.2.2.16).
 /// Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1034,6 +1084,8 @@ pub struct TotalNumberOfMultimediaClipsWith<X: UserData> {
 pub type TotalNumberOfMultimediaClips = TotalNumberOfMultimediaClipsWith<()>;
 
 impl Eq for TotalNumberOfMultimediaClipsWith<()> {}
+
+crate::unwind_safe!(TotalNumberOfMultimediaClipsWith);
 
 /// The `ap:Pages` element, Total Number of Pages (ECMA-376 Part 1, section 22.2.2.18). Its schema
 /// type is `int`.
@@ -1055,6 +1107,8 @@ pub type TotalNumberOfPages = TotalNumberOfPagesWith<()>;
 
 impl Eq for TotalNumberOfPagesWith<()> {}
 
+crate::unwind_safe!(TotalNumberOfPagesWith);
+
 /// The `ap:Paragraphs` element, Total Number of Paragraphs (ECMA-376 Part 1, section 22.2.2.19).
 /// Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1075,6 +1129,8 @@ pub type TotalNumberOfParagraphs = TotalNumberOfParagraphsWith<()>;
 
 impl Eq for TotalNumberOfParagraphsWith<()> {}
 
+crate::unwind_safe!(TotalNumberOfParagraphsWith);
+
 /// The `ap:Words` element, Word Count (ECMA-376 Part 1, section 22.2.2.28). Its schema type is
 /// `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1094,6 +1150,8 @@ pub struct WordCountWith<X: UserData> {
 pub type WordCount = WordCountWith<()>;
 
 impl Eq for WordCountWith<()> {}
+
+crate::unwind_safe!(WordCountWith);
 
 impl<X: UserData> ApplicationNameWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

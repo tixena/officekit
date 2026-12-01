@@ -289,6 +289,8 @@ pub type ReadonlyRecommended = ReadonlyRecommendedWith<()>;
 
 impl Eq for ReadonlyRecommendedWith<()> {}
 
+officekit_markup_base::unwind_safe!(ReadonlyRecommendedWith);
+
 /// The hooks of a visitor for the `p1710` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

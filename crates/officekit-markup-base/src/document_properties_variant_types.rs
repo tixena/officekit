@@ -598,6 +598,8 @@ pub type Array = ArrayWith<()>;
 
 impl Eq for ArrayWith<()> {}
 
+crate::unwind_safe!(ArrayWith);
+
 /// Array Base Type Simple Type, the simple type `ST_ArrayBaseType` (ECMA-376 Part 1, section
 /// 22.4.3.1), kept as its member or as the text the file carried.
 ///
@@ -703,6 +705,8 @@ pub type ArrayContent = ArrayContentWith<()>;
 
 impl Eq for ArrayContentWith<()> {}
 
+crate::unwind_safe!(ArrayContentWith);
+
 /// The `vt:bstr` element, Basic String (ECMA-376 Part 1, section 22.4.2.4). Its schema type is
 /// `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -722,6 +726,8 @@ pub struct BasicStringWith<X: UserData> {
 pub type BasicString = BasicStringWith<()>;
 
 impl Eq for BasicStringWith<()> {}
+
+crate::unwind_safe!(BasicStringWith);
 
 /// The `vt:blob` element, Binary Blob (ECMA-376 Part 1, section 22.4.2.2). Its schema type is
 /// `base64Binary`.
@@ -743,6 +749,8 @@ pub type BinaryBlob = BinaryBlobWith<()>;
 
 impl Eq for BinaryBlobWith<()> {}
 
+crate::unwind_safe!(BinaryBlobWith);
+
 /// The `vt:oblob` element, Binary Blob Object (ECMA-376 Part 1, section 22.4.2.20). Its schema type
 /// is `base64Binary`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -762,6 +770,8 @@ pub struct BinaryBlobObjectWith<X: UserData> {
 pub type BinaryBlobObject = BinaryBlobObjectWith<()>;
 
 impl Eq for BinaryBlobObjectWith<()> {}
+
+crate::unwind_safe!(BinaryBlobObjectWith);
 
 /// The `vt:storage` element, Binary Storage (ECMA-376 Part 1, section 22.4.2.25). Its schema type
 /// is `base64Binary`.
@@ -783,6 +793,8 @@ pub type BinaryStorage = BinaryStorageWith<()>;
 
 impl Eq for BinaryStorageWith<()> {}
 
+crate::unwind_safe!(BinaryStorageWith);
+
 /// The `vt:ostorage` element, Binary Storage Object (ECMA-376 Part 1, section 22.4.2.21). Its
 /// schema type is `base64Binary`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -802,6 +814,8 @@ pub struct BinaryStorageObjectWith<X: UserData> {
 pub type BinaryStorageObject = BinaryStorageObjectWith<()>;
 
 impl Eq for BinaryStorageObjectWith<()> {}
+
+crate::unwind_safe!(BinaryStorageObjectWith);
 
 /// The `vt:stream` element, Binary Stream (ECMA-376 Part 1, section 22.4.2.26). Its schema type is
 /// `base64Binary`.
@@ -823,6 +837,8 @@ pub type BinaryStream = BinaryStreamWith<()>;
 
 impl Eq for BinaryStreamWith<()> {}
 
+crate::unwind_safe!(BinaryStreamWith);
+
 /// The `vt:ostream` element, Binary Stream Object (ECMA-376 Part 1, section 22.4.2.22). Its schema
 /// type is `base64Binary`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -842,6 +858,8 @@ pub struct BinaryStreamObjectWith<X: UserData> {
 pub type BinaryStreamObject = BinaryStreamObjectWith<()>;
 
 impl Eq for BinaryStreamObjectWith<()> {}
+
+crate::unwind_safe!(BinaryStreamObjectWith);
 
 /// The `vt:vstream` element, Binary Versioned Stream (ECMA-376 Part 1, section 22.4.2.34). Its
 /// schema type is `CT_Vstream`.
@@ -865,6 +883,8 @@ pub type BinaryVersionedStream = BinaryVersionedStreamWith<()>;
 
 impl Eq for BinaryVersionedStreamWith<()> {}
 
+crate::unwind_safe!(BinaryVersionedStreamWith);
+
 /// The `vt:bool` element, Boolean (ECMA-376 Part 1, section 22.4.2.3). Its schema type is
 /// `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -883,6 +903,8 @@ pub struct BooleanWith<X: UserData> {
 pub type Boolean = BooleanWith<()>;
 
 impl Eq for BooleanWith<()> {}
+
+crate::unwind_safe!(BooleanWith);
 
 /// The `vt:clsid` element, Class ID (ECMA-376 Part 1, section 22.4.2.5). Its schema type is
 /// `ST_Guid`.
@@ -903,6 +925,8 @@ pub type ClassID = ClassIDWith<()>;
 
 impl Eq for ClassIDWith<()> {}
 
+crate::unwind_safe!(ClassIDWith);
+
 /// The `vt:cy` element, Currency (ECMA-376 Part 1, section 22.4.2.6). Its schema type is `ST_Cy`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -920,6 +944,8 @@ pub struct CurrencyWith<X: UserData> {
 pub type Currency = CurrencyWith<()>;
 
 impl Eq for CurrencyWith<()> {}
+
+crate::unwind_safe!(CurrencyWith);
 
 /// Currency Simple Type, the simple type `ST_Cy` (ECMA-376 Part 1, section 22.4.3.2), kept as the
 /// text the file carried.
@@ -955,6 +981,8 @@ pub type DateAndTime = DateAndTimeWith<()>;
 
 impl Eq for DateAndTimeWith<()> {}
 
+crate::unwind_safe!(DateAndTimeWith);
+
 /// The `vt:decimal` element, Decimal (ECMA-376 Part 1, section 22.4.2.8). Its schema type is
 /// `decimal`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -975,6 +1003,8 @@ pub type Decimal = DecimalWith<()>;
 
 impl Eq for DecimalWith<()> {}
 
+crate::unwind_safe!(DecimalWith);
+
 /// The `vt:empty` element, Empty (ECMA-376 Part 1, section 22.4.2.9). Its schema type is
 /// `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -991,6 +1021,8 @@ pub struct EmptyWith<X: UserData> {
 pub type Empty = EmptyWith<()>;
 
 impl Eq for EmptyWith<()> {}
+
+crate::unwind_safe!(EmptyWith);
 
 /// The `vt:error` element, Error Status Code (ECMA-376 Part 1, section 22.4.2.10). Its schema type
 /// is `ST_Error`.
@@ -1011,6 +1043,8 @@ pub struct ErrorStatusCodeWith<X: UserData> {
 pub type ErrorStatusCode = ErrorStatusCodeWith<()>;
 
 impl Eq for ErrorStatusCodeWith<()> {}
+
+crate::unwind_safe!(ErrorStatusCodeWith);
 
 /// Error Status Code Simple Type, the simple type `ST_Error` (ECMA-376 Part 1, section 22.4.3.3),
 /// kept as the text the file carried.
@@ -1046,6 +1080,8 @@ pub type FileTime = FileTimeWith<()>;
 
 impl Eq for FileTimeWith<()> {}
 
+crate::unwind_safe!(FileTimeWith);
+
 /// The `vt:i1` element. Its schema type is `byte`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1063,6 +1099,8 @@ pub struct I1With<X: UserData> {
 pub type I1 = I1With<()>;
 
 impl Eq for I1With<()> {}
+
+crate::unwind_safe!(I1With);
 
 /// The `vt:i2` element. Its schema type is `short`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1082,6 +1120,8 @@ pub type I2 = I2With<()>;
 
 impl Eq for I2With<()> {}
 
+crate::unwind_safe!(I2With);
+
 /// The `vt:i4` element. Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1099,6 +1139,8 @@ pub struct I4With<X: UserData> {
 pub type I4 = I4With<()>;
 
 impl Eq for I4With<()> {}
+
+crate::unwind_safe!(I4With);
 
 /// The `vt:i8` element. Its schema type is `long`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1118,6 +1160,8 @@ pub type I8 = I8With<()>;
 
 impl Eq for I8With<()> {}
 
+crate::unwind_safe!(I8With);
+
 /// The `vt:int` element, Integer (ECMA-376 Part 1, section 22.4.2.16). Its schema type is `int`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1136,6 +1180,8 @@ pub type Integer = IntegerWith<()>;
 
 impl Eq for IntegerWith<()> {}
 
+crate::unwind_safe!(IntegerWith);
+
 /// The `vt:lpstr` element, LPSTR (ECMA-376 Part 1, section 22.4.2.17). Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1153,6 +1199,8 @@ pub struct LpstrWith<X: UserData> {
 pub type Lpstr = LpstrWith<()>;
 
 impl Eq for LpstrWith<()> {}
+
+crate::unwind_safe!(LpstrWith);
 
 /// The `vt:lpwstr` element, LPWSTR (ECMA-376 Part 1, section 22.4.2.18). Its schema type is
 /// `string`.
@@ -1173,6 +1221,8 @@ pub type Lpwstr = LpwstrWith<()>;
 
 impl Eq for LpwstrWith<()> {}
 
+crate::unwind_safe!(LpwstrWith);
+
 /// The `vt:null` element, Null (ECMA-376 Part 1, section 22.4.2.19). Its schema type is `CT_Null`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1188,6 +1238,8 @@ pub struct NullWith<X: UserData> {
 pub type Null = NullWith<()>;
 
 impl Eq for NullWith<()> {}
+
+crate::unwind_safe!(NullWith);
 
 /// The `vt:r4` element. Its schema type is `float`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1207,6 +1259,8 @@ pub type R4 = R4With<()>;
 
 impl Eq for R4With<()> {}
 
+crate::unwind_safe!(R4With);
+
 /// The `vt:r8` element. Its schema type is `double`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1224,6 +1278,8 @@ pub struct R8With<X: UserData> {
 pub type R8 = R8With<()>;
 
 impl Eq for R8With<()> {}
+
+crate::unwind_safe!(R8With);
 
 /// The `vt:ui1` element. Its schema type is `unsignedByte`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1243,6 +1299,8 @@ pub type Ui1 = Ui1With<()>;
 
 impl Eq for Ui1With<()> {}
 
+crate::unwind_safe!(Ui1With);
+
 /// The `vt:ui2` element. Its schema type is `unsignedShort`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1260,6 +1318,8 @@ pub struct Ui2With<X: UserData> {
 pub type Ui2 = Ui2With<()>;
 
 impl Eq for Ui2With<()> {}
+
+crate::unwind_safe!(Ui2With);
 
 /// The `vt:ui4` element. Its schema type is `unsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1279,6 +1339,8 @@ pub type Ui4 = Ui4With<()>;
 
 impl Eq for Ui4With<()> {}
 
+crate::unwind_safe!(Ui4With);
+
 /// The `vt:ui8` element. Its schema type is `unsignedLong`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1296,6 +1358,8 @@ pub struct Ui8With<X: UserData> {
 pub type Ui8 = Ui8With<()>;
 
 impl Eq for Ui8With<()> {}
+
+crate::unwind_safe!(Ui8With);
 
 /// The `vt:uint` element, Unsigned Integer (ECMA-376 Part 1, section 22.4.2.31). Its schema type is
 /// `unsignedInt`.
@@ -1317,6 +1381,8 @@ pub type UnsignedInteger = UnsignedIntegerWith<()>;
 
 impl Eq for UnsignedIntegerWith<()> {}
 
+crate::unwind_safe!(UnsignedIntegerWith);
+
 /// The `vt:variant` element, Variant (ECMA-376 Part 1, section 22.4.2.32). Its schema type is
 /// `CT_Variant`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1336,6 +1402,8 @@ pub struct VariantWith<X: UserData> {
 pub type Variant = VariantWith<()>;
 
 impl Eq for VariantWith<()> {}
+
+crate::unwind_safe!(VariantWith);
 
 /// One child element of a choice: local choice in `CT_Variant`.
 ///
@@ -1421,6 +1489,8 @@ pub type VariantContent = VariantContentWith<()>;
 
 impl Eq for VariantContentWith<()> {}
 
+crate::unwind_safe!(VariantContentWith);
+
 /// The `vt:vector` element, Vector (ECMA-376 Part 1, section 22.4.2.33). Its schema type is
 /// `CT_Vector`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1443,6 +1513,8 @@ pub struct VectorWith<X: UserData> {
 pub type Vector = VectorWith<()>;
 
 impl Eq for VectorWith<()> {}
+
+crate::unwind_safe!(VectorWith);
 
 /// Vector Base Type Simple Type, the simple type `ST_VectorBaseType` (ECMA-376 Part 1, section
 /// 22.4.3.4), kept as its member or as the text the file carried.
@@ -1560,6 +1632,8 @@ pub enum VectorContentWith<X: UserData> {
 pub type VectorContent = VectorContentWith<()>;
 
 impl Eq for VectorContentWith<()> {}
+
+crate::unwind_safe!(VectorContentWith);
 
 impl<X: UserData> ArrayWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

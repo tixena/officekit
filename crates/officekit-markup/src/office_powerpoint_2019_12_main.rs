@@ -399,6 +399,8 @@ pub type Add = AddWith<()>;
 
 impl Eq for AddWith<()> {}
 
+officekit_markup_base::unwind_safe!(AddWith);
+
 /// The `p1912:anchr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskAnchor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -421,6 +423,8 @@ pub type Anchr = AnchrWith<()>;
 
 impl Eq for AnchrWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnchrWith);
+
 /// The `p1912:asgn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskAssignUnassignUser`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -437,6 +441,8 @@ pub struct AsgnWith<X: UserData> {
 pub type Asgn = AsgnWith<()>;
 
 impl Eq for AsgnWith<()> {}
+
+officekit_markup_base::unwind_safe!(AsgnWith);
 
 /// The `p1912:atrbtn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskAssignUnassignUser`.
@@ -455,6 +461,8 @@ pub struct AtrbtnWith<X: UserData> {
 pub type Atrbtn = AtrbtnWith<()>;
 
 impl Eq for AtrbtnWith<()> {}
+
+officekit_markup_base::unwind_safe!(AtrbtnWith);
 
 /// The `p1912:comment` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentAnchor`.
@@ -475,6 +483,8 @@ pub struct CommentWith<X: UserData> {
 pub type Comment = CommentWith<()>;
 
 impl Eq for CommentWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentWith);
 
 /// The hooks of a context for the `p1912` namespace.
 ///
@@ -814,6 +824,8 @@ pub type Date = DateWith<()>;
 
 impl Eq for DateWith<()> {}
 
+officekit_markup_base::unwind_safe!(DateWith);
+
 /// The `p1912:event` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskHistoryEvent`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -844,6 +856,8 @@ pub type Event = EventWith<()>;
 
 impl Eq for EventWith<()> {}
 
+officekit_markup_base::unwind_safe!(EventWith);
+
 /// The `p1912:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -863,6 +877,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `p1912:history` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskHistory`.
@@ -884,6 +900,8 @@ pub type History = HistoryWith<()>;
 
 impl Eq for HistoryWith<()> {}
 
+officekit_markup_base::unwind_safe!(HistoryWith);
+
 /// The `p1912:pcntCmplt` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TaskProgressEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -904,6 +922,8 @@ pub type PcntCmplt = PcntCmpltWith<()>;
 
 impl Eq for PcntCmpltWith<()> {}
 
+officekit_markup_base::unwind_safe!(PcntCmpltWith);
+
 /// The `p1912:pri` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskPriorityRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -922,6 +942,8 @@ pub struct PriWith<X: UserData> {
 pub type Pri = PriWith<()>;
 
 impl Eq for PriWith<()> {}
+
+officekit_markup_base::unwind_safe!(PriWith);
 
 /// The `p1912:taskHistoryDetails` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TaskHistoryDetails`.
@@ -946,6 +968,8 @@ pub struct TaskHistoryDetailsWith<X: UserData> {
 pub type TaskHistoryDetails = TaskHistoryDetailsWith<()>;
 
 impl Eq for TaskHistoryDetailsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TaskHistoryDetailsWith);
 
 /// One child element of a choice: choice in `CT_TaskHistoryEvent`.
 ///
@@ -985,6 +1009,8 @@ pub type TaskHistoryEventContent = TaskHistoryEventContentWith<()>;
 
 impl Eq for TaskHistoryEventContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TaskHistoryEventContentWith);
+
 /// The `p1912:title` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskTitleEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1005,6 +1031,8 @@ pub type Title = TitleWith<()>;
 
 impl Eq for TitleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TitleWith);
+
 /// The `p1912:unAsgn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskAssignUnassignUser`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1023,6 +1051,8 @@ pub type UnAsgn = UnAsgnWith<()>;
 
 impl Eq for UnAsgnWith<()> {}
 
+officekit_markup_base::unwind_safe!(UnAsgnWith);
+
 /// The `p1912:unasgnAll` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1040,6 +1070,8 @@ pub struct UnasgnAllWith<X: UserData> {
 pub type UnasgnAll = UnasgnAllWith<()>;
 
 impl Eq for UnasgnAllWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnasgnAllWith);
 
 /// The `p1912:undo` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUndo`.
@@ -1060,6 +1092,8 @@ pub type Undo = UndoWith<()>;
 
 impl Eq for UndoWith<()> {}
 
+officekit_markup_base::unwind_safe!(UndoWith);
+
 /// The `p1912:unknown` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUnknownRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1077,6 +1111,8 @@ pub struct UnknownWith<X: UserData> {
 pub type Unknown = UnknownWith<()>;
 
 impl Eq for UnknownWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnknownWith);
 
 /// The hooks of a visitor for the `p1912` namespace.
 ///

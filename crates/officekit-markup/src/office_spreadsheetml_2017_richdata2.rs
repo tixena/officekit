@@ -618,6 +618,8 @@ pub type AArray = AArrayWith<()>;
 
 impl Eq for AArrayWith<()> {}
 
+officekit_markup_base::unwind_safe!(AArrayWith);
+
 /// The `xlrd2:a` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBagArray`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -639,6 +641,8 @@ pub struct ASupportingPropertyBagArrayWith<X: UserData> {
 pub type ASupportingPropertyBagArray = ASupportingPropertyBagArrayWith<()>;
 
 impl Eq for ASupportingPropertyBagArrayWith<()> {}
+
+officekit_markup_base::unwind_safe!(ASupportingPropertyBagArrayWith);
 
 /// The `xlrd2:arrayData` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ArrayData`.
@@ -663,6 +667,8 @@ pub struct ArrayDataWith<X: UserData> {
 pub type ArrayData = ArrayDataWith<()>;
 
 impl Eq for ArrayDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArrayDataWith);
 
 /// The simple type `ST_ArrayValueType`, kept as its member or as the text the file carried.
 ///
@@ -1485,6 +1491,8 @@ pub type CustomFilter = CustomFilterWith<()>;
 
 impl Eq for CustomFilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomFilterWith);
+
 /// The `xlrd2:customFilters` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CustomRichFilters`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1507,6 +1515,8 @@ pub type CustomFilters = CustomFiltersWith<()>;
 
 impl Eq for CustomFiltersWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomFiltersWith);
+
 /// One child element of a choice: choice in `CT_CustomRichFilters`.
 ///
 /// The schema types that hold it: `CT_CustomRichFilters`.
@@ -1528,6 +1538,8 @@ pub enum CustomRichFiltersContentWith<X: UserData> {
 pub type CustomRichFiltersContent = CustomRichFiltersContentWith<()>;
 
 impl Eq for CustomRichFiltersContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(CustomRichFiltersContentWith);
 
 /// The `xlrd2:dateGroupItem` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichDateGroupItem`.
@@ -1563,6 +1575,8 @@ pub type DateGroupItem = DateGroupItemWith<()>;
 
 impl Eq for DateGroupItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(DateGroupItemWith);
+
 /// The `xlrd2:dxfs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Dxfs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1583,6 +1597,8 @@ pub struct DxfsWith<X: UserData> {
 pub type Dxfs = DxfsWith<()>;
 
 impl Eq for DxfsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DxfsWith);
 
 /// The `xlrd2:dynamicFilter` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DynamicRichFilter`.
@@ -1614,6 +1630,8 @@ pub type DynamicFilter = DynamicFilterWith<()>;
 
 impl Eq for DynamicFilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(DynamicFilterWith);
+
 /// The `xlrd2:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1633,6 +1651,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `xlrd2:filter` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichFilter`.
@@ -1660,6 +1680,8 @@ pub type Filter = FilterWith<()>;
 
 impl Eq for FilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilterWith);
+
 /// The `xlrd2:filterColumn` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichFilterColumn`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1679,6 +1701,8 @@ pub struct FilterColumnWith<X: UserData> {
 pub type FilterColumn = FilterColumnWith<()>;
 
 impl Eq for FilterColumnWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilterColumnWith);
 
 /// The `xlrd2:filters` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichFilters`.
@@ -1704,6 +1728,8 @@ pub type Filters = FiltersWith<()>;
 
 impl Eq for FiltersWith<()> {}
 
+officekit_markup_base::unwind_safe!(FiltersWith);
+
 /// The `xlrd2:flag` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueTypeReservedKeyFlag`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1724,6 +1750,8 @@ pub struct FlagWith<X: UserData> {
 pub type Flag = FlagWith<()>;
 
 impl Eq for FlagWith<()> {}
+
+officekit_markup_base::unwind_safe!(FlagWith);
 
 /// The `xlrd2:global` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueGlobalType`.
@@ -1747,6 +1775,8 @@ pub type Global = GlobalWith<()>;
 
 impl Eq for GlobalWith<()> {}
 
+officekit_markup_base::unwind_safe!(GlobalWith);
+
 /// The `xlrd2:k` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBagKey`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1767,6 +1797,8 @@ pub struct KWith<X: UserData> {
 pub type K = KWith<()>;
 
 impl Eq for KWith<()> {}
+
+officekit_markup_base::unwind_safe!(KWith);
 
 /// The `xlrd2:key` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueTypeReservedKey`.
@@ -1789,6 +1821,8 @@ pub type Key = KeyWith<()>;
 
 impl Eq for KeyWith<()> {}
 
+officekit_markup_base::unwind_safe!(KeyWith);
+
 /// The `xlrd2:keyFlags` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RichValueTypeKeyFlags`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1808,6 +1842,8 @@ pub struct KeyFlagsWith<X: UserData> {
 pub type KeyFlags = KeyFlagsWith<()>;
 
 impl Eq for KeyFlagsWith<()> {}
+
+officekit_markup_base::unwind_safe!(KeyFlagsWith);
 
 /// The `xlrd2:rPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichFormatProperty`.
@@ -1830,6 +1866,8 @@ pub type RPr = RPrWith<()>;
 
 impl Eq for RPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(RPrWith);
+
 /// The `xlrd2:rSty` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1850,6 +1888,8 @@ pub struct RStyWith<X: UserData> {
 pub type RSty = RStyWith<()>;
 
 impl Eq for RStyWith<()> {}
+
+officekit_markup_base::unwind_safe!(RStyWith);
 
 /// One child element of a choice: choice in `CT_RichFilterColumn`.
 ///
@@ -1878,6 +1918,8 @@ pub enum RichFilterColumnContentWith<X: UserData> {
 pub type RichFilterColumnContent = RichFilterColumnContentWith<()>;
 
 impl Eq for RichFilterColumnContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(RichFilterColumnContentWith);
 
 /// The simple type `ST_RichFormatPropertyType`, kept as its member or as the text the file carried.
 ///
@@ -1927,6 +1969,8 @@ pub type RichProperties = RichPropertiesWith<()>;
 
 impl Eq for RichPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(RichPropertiesWith);
+
 /// The `xlrd2:richSortCondition` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichSortCondition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1961,6 +2005,8 @@ pub type RichSortCondition = RichSortConditionWith<()>;
 
 impl Eq for RichSortConditionWith<()> {}
 
+officekit_markup_base::unwind_safe!(RichSortConditionWith);
+
 /// The `xlrd2:richStyleSheet` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichStylesheet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1987,6 +2033,8 @@ pub type RichStyleSheet = RichStyleSheetWith<()>;
 
 impl Eq for RichStyleSheetWith<()> {}
 
+officekit_markup_base::unwind_safe!(RichStyleSheetWith);
+
 /// The `xlrd2:richStyles` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RichStyles`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2006,6 +2054,8 @@ pub struct RichStylesWith<X: UserData> {
 pub type RichStyles = RichStylesWith<()>;
 
 impl Eq for RichStylesWith<()> {}
+
+officekit_markup_base::unwind_safe!(RichStylesWith);
 
 /// The `xlrd2:rpv` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichStylePropertyValue`.
@@ -2027,6 +2077,8 @@ pub struct RpvWith<X: UserData> {
 pub type Rpv = RpvWith<()>;
 
 impl Eq for RpvWith<()> {}
+
+officekit_markup_base::unwind_safe!(RpvWith);
 
 /// The `xlrd2:rvTypesInfo` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RichValueTypesInfo`.
@@ -2052,6 +2104,8 @@ pub type RvTypesInfo = RvTypesInfoWith<()>;
 
 impl Eq for RvTypesInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(RvTypesInfoWith);
+
 /// The `xlrd2:s` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBagStructure`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2070,6 +2124,8 @@ pub struct SWith<X: UserData> {
 pub type S = SWith<()>;
 
 impl Eq for SWith<()> {}
+
+officekit_markup_base::unwind_safe!(SWith);
 
 /// The `xlrd2:spb` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBag`.
@@ -2091,6 +2147,8 @@ pub struct SpbWith<X: UserData> {
 pub type Spb = SpbWith<()>;
 
 impl Eq for SpbWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpbWith);
 
 /// The `xlrd2:spbArrays` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SupportingPropertyBagArrayData`.
@@ -2116,6 +2174,8 @@ pub type SpbArrays = SpbArraysWith<()>;
 
 impl Eq for SpbArraysWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpbArraysWith);
+
 /// The `xlrd2:spbData` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBagData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2140,6 +2200,8 @@ pub type SpbData = SpbDataWith<()>;
 
 impl Eq for SpbDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpbDataWith);
+
 /// The `xlrd2:spbStructures` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SupportingPropertyBagStructures`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2163,6 +2225,8 @@ pub struct SpbStructuresWith<X: UserData> {
 pub type SpbStructures = SpbStructuresWith<()>;
 
 impl Eq for SpbStructuresWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpbStructuresWith);
 
 /// The simple type `ST_SupportingPropertyBagArrayValueType`, kept as its member or as the text the
 /// file carried.
@@ -2250,6 +2314,8 @@ pub type SupportingPropertyBags = SupportingPropertyBagsWith<()>;
 
 impl Eq for SupportingPropertyBagsWith<()> {}
 
+officekit_markup_base::unwind_safe!(SupportingPropertyBagsWith);
+
 /// The `xlrd2:top10` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichTop10`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2278,6 +2344,8 @@ pub type Top10 = Top10With<()>;
 
 impl Eq for Top10With<()> {}
 
+officekit_markup_base::unwind_safe!(Top10With);
+
 /// The `xlrd2:type` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2301,6 +2369,8 @@ pub type Type = TypeWith<()>;
 
 impl Eq for TypeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TypeWith);
+
 /// The `xlrd2:types` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueTypes`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2320,6 +2390,8 @@ pub struct TypesWith<X: UserData> {
 pub type Types = TypesWith<()>;
 
 impl Eq for TypesWith<()> {}
+
+officekit_markup_base::unwind_safe!(TypesWith);
 
 /// The `xlrd2:v` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ArrayValue`.
@@ -2343,6 +2415,8 @@ pub type VArrayValue = VArrayValueWith<()>;
 
 impl Eq for VArrayValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(VArrayValueWith);
+
 /// The `xlrd2:v` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBagArrayValue`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2365,6 +2439,8 @@ pub type VSupportingPropertyBagArrayValue = VSupportingPropertyBagArrayValueWith
 
 impl Eq for VSupportingPropertyBagArrayValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(VSupportingPropertyBagArrayValueWith);
+
 /// The `xlrd2:v` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SupportingPropertyBagValue`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2384,6 +2460,8 @@ pub struct VSupportingPropertyBagValueWith<X: UserData> {
 pub type VSupportingPropertyBagValue = VSupportingPropertyBagValueWith<()>;
 
 impl Eq for VSupportingPropertyBagValueWith<()> {}
+
+officekit_markup_base::unwind_safe!(VSupportingPropertyBagValueWith);
 
 /// The hooks of a visitor for the `xlrd2` namespace.
 ///

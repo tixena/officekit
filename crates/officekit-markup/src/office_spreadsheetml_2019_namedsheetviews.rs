@@ -396,6 +396,8 @@ pub type ColumnFilter = ColumnFilterWith<()>;
 
 impl Eq for ColumnFilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColumnFilterWith);
+
 /// The hooks of a context for the `xnsv` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -667,6 +669,8 @@ pub type Dxf = DxfWith<()>;
 
 impl Eq for DxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(DxfWith);
+
 /// The `xnsv:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -686,6 +690,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `xnsv:filter` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_FilterColumn`.
@@ -713,6 +719,8 @@ pub type Filter = FilterWith<()>;
 
 impl Eq for FilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilterWith);
+
 /// The `xnsv:namedSheetView` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_NamedSheetView`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -739,6 +747,8 @@ pub type NamedSheetView = NamedSheetViewWith<()>;
 
 impl Eq for NamedSheetViewWith<()> {}
 
+officekit_markup_base::unwind_safe!(NamedSheetViewWith);
+
 /// The `xnsv:namedSheetViews` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_NamedSheetViews`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -760,6 +770,8 @@ pub struct NamedSheetViewsWith<X: UserData> {
 pub type NamedSheetViews = NamedSheetViewsWith<()>;
 
 impl Eq for NamedSheetViewsWith<()> {}
+
+officekit_markup_base::unwind_safe!(NamedSheetViewsWith);
 
 /// The `xnsv:nsvFilter` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_NsvFilter`.
@@ -790,6 +802,8 @@ pub struct NsvFilterWith<X: UserData> {
 pub type NsvFilter = NsvFilterWith<()>;
 
 impl Eq for NsvFilterWith<()> {}
+
+officekit_markup_base::unwind_safe!(NsvFilterWith);
 
 /// The `xnsv:richSortCondition` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichSortCondition`.
@@ -825,6 +839,8 @@ pub type RichSortCondition = RichSortConditionWith<()>;
 
 impl Eq for RichSortConditionWith<()> {}
 
+officekit_markup_base::unwind_safe!(RichSortConditionWith);
+
 /// The `xnsv:sortCondition` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SortCondition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -857,6 +873,8 @@ pub type SortCondition = SortConditionWith<()>;
 
 impl Eq for SortConditionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SortConditionWith);
+
 /// The `xnsv:sortRule` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SortRule`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -883,6 +901,8 @@ pub type SortRule = SortRuleWith<()>;
 
 impl Eq for SortRuleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SortRuleWith);
+
 /// One child element of a choice: choice in `CT_SortRule`.
 ///
 /// The schema types that hold it: `CT_SortRule`.
@@ -903,6 +923,8 @@ pub enum SortRuleContentWith<X: UserData> {
 pub type SortRuleContent = SortRuleContentWith<()>;
 
 impl Eq for SortRuleContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(SortRuleContentWith);
 
 /// The `xnsv:sortRules` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SortRules`.
@@ -929,6 +951,8 @@ pub struct SortRulesWith<X: UserData> {
 pub type SortRules = SortRulesWith<()>;
 
 impl Eq for SortRulesWith<()> {}
+
+officekit_markup_base::unwind_safe!(SortRulesWith);
 
 /// The hooks of a visitor for the `xnsv` namespace.
 ///

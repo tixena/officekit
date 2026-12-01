@@ -288,6 +288,8 @@ pub type ImageFormula = ImageFormulaWith<()>;
 
 impl Eq for ImageFormulaWith<()> {}
 
+officekit_markup_base::unwind_safe!(ImageFormulaWith);
+
 /// The hooks of a visitor for the `aif` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

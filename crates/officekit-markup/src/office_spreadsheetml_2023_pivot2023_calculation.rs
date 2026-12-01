@@ -323,6 +323,8 @@ pub type AggregationInfo = AggregationInfoWith<()>;
 
 impl Eq for AggregationInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(AggregationInfoWith);
+
 /// The simple type `ST_AggregationType`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -559,6 +561,8 @@ pub type FeatureSupportInfo = FeatureSupportInfoWith<()>;
 
 impl Eq for FeatureSupportInfoWith<()> {}
 
+officekit_markup_base::unwind_safe!(FeatureSupportInfoWith);
+
 /// The `xlpcalc:pivotAreaReferenceSubtotals` element, declared by the schema data of the Open XML
 /// SDK, version 3.5.1. Its schema type is `CT_PivotAreaReferenceSubtotals`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -578,6 +582,8 @@ pub struct PivotAreaReferenceSubtotalsWith<X: UserData> {
 pub type PivotAreaReferenceSubtotals = PivotAreaReferenceSubtotalsWith<()>;
 
 impl Eq for PivotAreaReferenceSubtotalsWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotAreaReferenceSubtotalsWith);
 
 /// The `xlpcalc:pivotFieldSubtotalLineItems` element, declared by the schema data of the Open XML
 /// SDK, version 3.5.1. Its schema type is `CT_PivotTableSubtotalLineItems`.
@@ -599,6 +605,8 @@ pub type PivotFieldSubtotalLineItems = PivotFieldSubtotalLineItemsWith<()>;
 
 impl Eq for PivotFieldSubtotalLineItemsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotFieldSubtotalLineItemsWith);
+
 /// The `xlpcalc:pivotFieldSubtotals` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PivotFieldSubtotals`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -619,6 +627,8 @@ pub type PivotFieldSubtotals = PivotFieldSubtotalsWith<()>;
 
 impl Eq for PivotFieldSubtotalsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotFieldSubtotalsWith);
+
 /// The `xlpcalc:subtotalLineItem` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotItemSubtotal`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -637,6 +647,8 @@ pub type SubtotalLineItem = SubtotalLineItemWith<()>;
 
 impl Eq for SubtotalLineItemWith<()> {}
 
+officekit_markup_base::unwind_safe!(SubtotalLineItemWith);
+
 /// The `xlpcalc:subtotal` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotItemSubtotal`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -654,6 +666,8 @@ pub struct SubtotalPivotItemSubtotalWith<X: UserData> {
 pub type SubtotalPivotItemSubtotal = SubtotalPivotItemSubtotalWith<()>;
 
 impl Eq for SubtotalPivotItemSubtotalWith<()> {}
+
+officekit_markup_base::unwind_safe!(SubtotalPivotItemSubtotalWith);
 
 /// The `xlpcalc:subtotal` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotSubtotalType`.
@@ -674,6 +688,8 @@ pub struct SubtotalPivotSubtotalTypeWith<X: UserData> {
 pub type SubtotalPivotSubtotalType = SubtotalPivotSubtotalTypeWith<()>;
 
 impl Eq for SubtotalPivotSubtotalTypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(SubtotalPivotSubtotalTypeWith);
 
 /// The hooks of a visitor for the `xlpcalc` namespace.
 ///

@@ -2439,6 +2439,8 @@ pub type Backstage = BackstageWith<()>;
 
 impl Eq for BackstageWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackstageWith);
+
 /// One child element of a choice: choice in `CT_Backstage`.
 ///
 /// The schema types that hold it: `CT_Backstage`.
@@ -2459,6 +2461,8 @@ pub enum BackstageContentWith<X: UserData> {
 pub type BackstageContent = BackstageContentWith<()>;
 
 impl Eq for BackstageContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackstageContentWith);
 
 /// One child element of a choice: choice in `CT_BackstageGroups`.
 ///
@@ -2483,6 +2487,8 @@ pub enum BackstageGroupsContentWith<X: UserData> {
 pub type BackstageGroupsContent = BackstageGroupsContentWith<()>;
 
 impl Eq for BackstageGroupsContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackstageGroupsContentWith);
 
 /// One child element of a choice: choice in `CT_BackstageMenuGroup`.
 ///
@@ -2510,6 +2516,8 @@ pub type BackstageMenuGroupContent = BackstageMenuGroupContentWith<()>;
 
 impl Eq for BackstageMenuGroupContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackstageMenuGroupContentWith);
+
 /// The `mso14:bottomItems` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GroupControls`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2529,6 +2537,8 @@ pub struct BottomItemsWith<X: UserData> {
 pub type BottomItems = BottomItemsWith<()>;
 
 impl Eq for BottomItemsWith<()> {}
+
+officekit_markup_base::unwind_safe!(BottomItemsWith);
 
 /// The `mso14:box` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Box`.
@@ -2568,6 +2578,8 @@ pub struct BoxBoxWith<X: UserData> {
 pub type BoxBox = BoxBoxWith<()>;
 
 impl Eq for BoxBoxWith<()> {}
+
+officekit_markup_base::unwind_safe!(BoxBoxWith);
 
 /// One child element of a choice: choice in `CT_Box`.
 ///
@@ -2613,6 +2625,8 @@ pub enum BoxContentWith<X: UserData> {
 pub type BoxContent = BoxContentWith<()>;
 
 impl Eq for BoxContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(BoxContentWith);
 
 /// The simple type `ST_BoxStyle`, kept as its member or as the text the file carried.
 ///
@@ -2698,6 +2712,8 @@ pub type ButtonBackstageFastCommandButton = ButtonBackstageFastCommandButtonWith
 
 impl Eq for ButtonBackstageFastCommandButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(ButtonBackstageFastCommandButtonWith);
+
 /// The `mso14:button` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstageGroupButton`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2760,6 +2776,8 @@ pub type ButtonBackstageGroupButton = ButtonBackstageGroupButtonWith<()>;
 
 impl Eq for ButtonBackstageGroupButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(ButtonBackstageGroupButtonWith);
+
 /// The `mso14:button` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstageMenuButton`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2813,6 +2831,8 @@ pub struct ButtonBackstageMenuButtonWith<X: UserData> {
 pub type ButtonBackstageMenuButton = ButtonBackstageMenuButtonWith<()>;
 
 impl Eq for ButtonBackstageMenuButtonWith<()> {}
+
+officekit_markup_base::unwind_safe!(ButtonBackstageMenuButtonWith);
 
 /// The `mso14:button` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstageRegularButton`.
@@ -2871,6 +2891,8 @@ pub struct ButtonBackstageRegularButtonWith<X: UserData> {
 pub type ButtonBackstageRegularButton = ButtonBackstageRegularButtonWith<()>;
 
 impl Eq for ButtonBackstageRegularButtonWith<()> {}
+
+officekit_markup_base::unwind_safe!(ButtonBackstageRegularButtonWith);
 
 /// The `mso14:button` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Button`.
@@ -2954,6 +2976,8 @@ pub type ButtonButton = ButtonButtonWith<()>;
 
 impl Eq for ButtonButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(ButtonButtonWith);
+
 /// The `mso14:button` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ButtonRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3032,6 +3056,8 @@ pub type ButtonButtonRegular = ButtonButtonRegularWith<()>;
 
 impl Eq for ButtonButtonRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(ButtonButtonRegularWith);
+
 /// The `mso14:buttonGroup` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ButtonGroup`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3070,6 +3096,8 @@ pub type ButtonGroup = ButtonGroupWith<()>;
 
 impl Eq for ButtonGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(ButtonGroupWith);
+
 /// One child element of a choice: choice in `CT_ButtonGroup`.
 ///
 /// The schema types that hold it: `CT_ButtonGroup`.
@@ -3103,6 +3131,8 @@ pub enum ButtonGroupContentWith<X: UserData> {
 pub type ButtonGroupContent = ButtonGroupContentWith<()>;
 
 impl Eq for ButtonGroupContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ButtonGroupContentWith);
 
 /// The `mso14:button` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_VisibleButton`.
@@ -3178,6 +3208,8 @@ pub type ButtonVisibleButton = ButtonVisibleButtonWith<()>;
 
 impl Eq for ButtonVisibleButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(ButtonVisibleButtonWith);
+
 /// The `mso14:category` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TaskFormGroupCategory`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3222,6 +3254,8 @@ pub type CategoryTaskFormGroupCategory = CategoryTaskFormGroupCategoryWith<()>;
 
 impl Eq for CategoryTaskFormGroupCategoryWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryTaskFormGroupCategoryWith);
+
 /// The `mso14:category` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TaskGroupCategory`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3265,6 +3299,8 @@ pub struct CategoryTaskGroupCategoryWith<X: UserData> {
 pub type CategoryTaskGroupCategory = CategoryTaskGroupCategoryWith<()>;
 
 impl Eq for CategoryTaskGroupCategoryWith<()> {}
+
+officekit_markup_base::unwind_safe!(CategoryTaskGroupCategoryWith);
 
 /// The `mso14:checkBox` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BackstageCheckBox`.
@@ -3324,6 +3360,8 @@ pub type CheckBoxBackstageCheckBox = CheckBoxBackstageCheckBoxWith<()>;
 
 impl Eq for CheckBoxBackstageCheckBoxWith<()> {}
 
+officekit_markup_base::unwind_safe!(CheckBoxBackstageCheckBoxWith);
+
 /// The `mso14:checkBox` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BackstageMenuCheckBox`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3371,6 +3409,8 @@ pub struct CheckBoxBackstageMenuCheckBoxWith<X: UserData> {
 pub type CheckBoxBackstageMenuCheckBox = CheckBoxBackstageMenuCheckBoxWith<()>;
 
 impl Eq for CheckBoxBackstageMenuCheckBoxWith<()> {}
+
+officekit_markup_base::unwind_safe!(CheckBoxBackstageMenuCheckBoxWith);
 
 /// The `mso14:checkBox` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CheckBox`.
@@ -3438,6 +3478,8 @@ pub type CheckBoxCheckBox = CheckBoxCheckBoxWith<()>;
 
 impl Eq for CheckBoxCheckBoxWith<()> {}
 
+officekit_markup_base::unwind_safe!(CheckBoxCheckBoxWith);
+
 /// The `mso14:comboBox` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BackstageComboBox`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3495,6 +3537,8 @@ pub struct ComboBoxBackstageComboBoxWith<X: UserData> {
 pub type ComboBoxBackstageComboBox = ComboBoxBackstageComboBoxWith<()>;
 
 impl Eq for ComboBoxBackstageComboBoxWith<()> {}
+
+officekit_markup_base::unwind_safe!(ComboBoxBackstageComboBoxWith);
 
 /// The `mso14:comboBox` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ComboBox`.
@@ -3594,6 +3638,8 @@ pub type ComboBoxComboBox = ComboBoxComboBoxWith<()>;
 
 impl Eq for ComboBoxComboBoxWith<()> {}
 
+officekit_markup_base::unwind_safe!(ComboBoxComboBoxWith);
+
 /// The `mso14:command` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Command`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3620,6 +3666,8 @@ pub type Command = CommandWith<()>;
 
 impl Eq for CommandWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommandWith);
+
 /// The `mso14:commands` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Commands`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3639,6 +3687,8 @@ pub struct CommandsWith<X: UserData> {
 pub type Commands = CommandsWith<()>;
 
 impl Eq for CommandsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommandsWith);
 
 /// The hooks of a context for the `mso14` namespace.
 ///
@@ -5961,6 +6011,8 @@ pub type ContextMenu = ContextMenuWith<()>;
 
 impl Eq for ContextMenuWith<()> {}
 
+officekit_markup_base::unwind_safe!(ContextMenuWith);
+
 /// One child element of a choice: choice in `CT_ContextMenu`.
 ///
 /// The schema types that hold it: `CT_ContextMenu`.
@@ -5997,6 +6049,8 @@ pub type ContextMenuContent = ContextMenuContentWith<()>;
 
 impl Eq for ContextMenuContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ContextMenuContentWith);
+
 /// The `mso14:contextMenus` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ContextMenus`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6017,6 +6071,8 @@ pub type ContextMenus = ContextMenusWith<()>;
 
 impl Eq for ContextMenusWith<()> {}
 
+officekit_markup_base::unwind_safe!(ContextMenusWith);
+
 /// The `mso14:contextualTabs` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ContextualTabs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6036,6 +6092,8 @@ pub struct ContextualTabsWith<X: UserData> {
 pub type ContextualTabs = ContextualTabsWith<()>;
 
 impl Eq for ContextualTabsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ContextualTabsWith);
 
 /// The `mso14:control` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ControlClone`.
@@ -6115,6 +6173,8 @@ pub type ControlControlClone = ControlControlCloneWith<()>;
 
 impl Eq for ControlControlCloneWith<()> {}
 
+officekit_markup_base::unwind_safe!(ControlControlCloneWith);
+
 /// The `mso14:control` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ControlCloneQat`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6193,6 +6253,8 @@ pub type ControlControlCloneQat = ControlControlCloneQatWith<()>;
 
 impl Eq for ControlControlCloneQatWith<()> {}
 
+officekit_markup_base::unwind_safe!(ControlControlCloneQatWith);
+
 /// The `mso14:control` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ControlCloneRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6263,6 +6325,8 @@ pub type ControlControlCloneRegular = ControlControlCloneRegularWith<()>;
 
 impl Eq for ControlControlCloneRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(ControlControlCloneRegularWith);
+
 /// The `mso14:customUI` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CustomUI`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6293,6 +6357,8 @@ pub type CustomUI = CustomUIWith<()>;
 
 impl Eq for CustomUIWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomUIWith);
+
 /// The `mso14:dialogBoxLauncher` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DialogLauncher`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6313,6 +6379,8 @@ pub type DialogBoxLauncher = DialogBoxLauncherWith<()>;
 
 impl Eq for DialogBoxLauncherWith<()> {}
 
+officekit_markup_base::unwind_safe!(DialogBoxLauncherWith);
+
 /// The `mso14:documentControls` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_QatItems`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6332,6 +6400,8 @@ pub struct DocumentControlsWith<X: UserData> {
 pub type DocumentControls = DocumentControlsWith<()>;
 
 impl Eq for DocumentControlsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DocumentControlsWith);
 
 /// The `mso14:dropDown` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BackstageDropDown`.
@@ -6398,6 +6468,8 @@ pub struct DropDownBackstageDropDownWith<X: UserData> {
 pub type DropDownBackstageDropDown = DropDownBackstageDropDownWith<()>;
 
 impl Eq for DropDownBackstageDropDownWith<()> {}
+
+officekit_markup_base::unwind_safe!(DropDownBackstageDropDownWith);
 
 /// The `mso14:dropDown` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DropDownRegular`.
@@ -6499,6 +6571,8 @@ pub type DropDownDropDownRegular = DropDownDropDownRegularWith<()>;
 
 impl Eq for DropDownDropDownRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(DropDownDropDownRegularWith);
+
 /// The `mso14:dynamicMenu` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DynamicMenu`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6583,6 +6657,8 @@ pub type DynamicMenuDynamicMenu = DynamicMenuDynamicMenuWith<()>;
 
 impl Eq for DynamicMenuDynamicMenuWith<()> {}
 
+officekit_markup_base::unwind_safe!(DynamicMenuDynamicMenuWith);
+
 /// The `mso14:dynamicMenu` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DynamicMenuRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6663,6 +6739,8 @@ pub type DynamicMenuDynamicMenuRegular = DynamicMenuDynamicMenuRegularWith<()>;
 
 impl Eq for DynamicMenuDynamicMenuRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(DynamicMenuDynamicMenuRegularWith);
+
 /// The `mso14:editBox` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstageEditBox`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6714,6 +6792,8 @@ pub struct EditBoxBackstageEditBoxWith<X: UserData> {
 pub type EditBoxBackstageEditBox = EditBoxBackstageEditBoxWith<()>;
 
 impl Eq for EditBoxBackstageEditBoxWith<()> {}
+
+officekit_markup_base::unwind_safe!(EditBoxBackstageEditBoxWith);
 
 /// The `mso14:editBox` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_EditBox`.
@@ -6795,6 +6875,8 @@ pub type EditBoxEditBox = EditBoxEditBoxWith<()>;
 
 impl Eq for EditBoxEditBoxWith<()> {}
 
+officekit_markup_base::unwind_safe!(EditBoxEditBoxWith);
+
 /// The simple type `ST_Expand`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -6852,6 +6934,8 @@ pub struct FirstColumnWith<X: UserData> {
 pub type FirstColumn = FirstColumnWith<()>;
 
 impl Eq for FirstColumnWith<()> {}
+
+officekit_markup_base::unwind_safe!(FirstColumnWith);
 
 /// The `mso14:gallery` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Gallery`.
@@ -6977,6 +7061,8 @@ pub type GalleryGallery = GalleryGalleryWith<()>;
 
 impl Eq for GalleryGalleryWith<()> {}
 
+officekit_markup_base::unwind_safe!(GalleryGalleryWith);
+
 /// The `mso14:gallery` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GalleryRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7097,6 +7183,8 @@ pub type GalleryGalleryRegular = GalleryGalleryRegularWith<()>;
 
 impl Eq for GalleryGalleryRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(GalleryGalleryRegularWith);
+
 /// The simple type `ST_GalleryShowInRibbon`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -7181,6 +7269,8 @@ pub type GroupBackstageGroup = GroupBackstageGroupWith<()>;
 
 impl Eq for GroupBackstageGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupBackstageGroupWith);
+
 /// The `mso14:groupBox` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GroupBox`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7212,6 +7302,8 @@ pub struct GroupBoxWith<X: UserData> {
 pub type GroupBox = GroupBoxWith<()>;
 
 impl Eq for GroupBoxWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupBoxWith);
 
 /// One child element of a choice: choice in `CT_Group`.
 ///
@@ -7260,6 +7352,8 @@ pub type GroupContent = GroupContentWith<()>;
 
 impl Eq for GroupContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupContentWith);
+
 /// One child element of a choice: choice in `CT_GroupBox`, choice in `CT_LayoutContainer`, choice
 /// in `CT_GroupControls`.
 ///
@@ -7300,6 +7394,8 @@ pub enum GroupControlsContentWith<X: UserData> {
 pub type GroupControlsContent = GroupControlsContentWith<()>;
 
 impl Eq for GroupControlsContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupControlsContentWith);
 
 /// The `mso14:group` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Group`.
@@ -7369,6 +7465,8 @@ pub type GroupGroup = GroupGroupWith<()>;
 
 impl Eq for GroupGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupGroupWith);
+
 /// The `mso14:hyperlink` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Hyperlink`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7433,6 +7531,8 @@ pub type Hyperlink = HyperlinkWith<()>;
 
 impl Eq for HyperlinkWith<()> {}
 
+officekit_markup_base::unwind_safe!(HyperlinkWith);
+
 /// The `mso14:imageControl` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ImageControl`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7475,6 +7575,8 @@ pub type ImageControl = ImageControlWith<()>;
 
 impl Eq for ImageControlWith<()> {}
 
+officekit_markup_base::unwind_safe!(ImageControlWith);
+
 /// The `mso14:item` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstageItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7492,6 +7594,8 @@ pub struct ItemBackstageItemWith<X: UserData> {
 pub type ItemBackstageItem = ItemBackstageItemWith<()>;
 
 impl Eq for ItemBackstageItemWith<()> {}
+
+officekit_markup_base::unwind_safe!(ItemBackstageItemWith);
 
 /// The `mso14:item` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Item`.
@@ -7522,6 +7626,8 @@ pub struct ItemItemWith<X: UserData> {
 pub type ItemItem = ItemItemWith<()>;
 
 impl Eq for ItemItemWith<()> {}
+
+officekit_markup_base::unwind_safe!(ItemItemWith);
 
 /// The simple type `ST_ItemSize`, kept as its member or as the text the file carried.
 ///
@@ -7589,6 +7695,8 @@ pub type LabelControlBackstageLabelControl = LabelControlBackstageLabelControlWi
 
 impl Eq for LabelControlBackstageLabelControlWith<()> {}
 
+officekit_markup_base::unwind_safe!(LabelControlBackstageLabelControlWith);
+
 /// The `mso14:labelControl` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_LabelControl`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7647,6 +7755,8 @@ pub type LabelControlLabelControl = LabelControlLabelControlWith<()>;
 
 impl Eq for LabelControlLabelControlWith<()> {}
 
+officekit_markup_base::unwind_safe!(LabelControlLabelControlWith);
+
 /// The simple type `ST_LayoutChildren`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -7702,6 +7812,8 @@ pub struct LayoutContainerWith<X: UserData> {
 pub type LayoutContainer = LayoutContainerWith<()>;
 
 impl Eq for LayoutContainerWith<()> {}
+
+officekit_markup_base::unwind_safe!(LayoutContainerWith);
 
 /// The `mso14:menu` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstagePrimaryMenu`.
@@ -7759,6 +7871,8 @@ pub type MenuBackstagePrimaryMenu = MenuBackstagePrimaryMenuWith<()>;
 
 impl Eq for MenuBackstagePrimaryMenuWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuBackstagePrimaryMenuWith);
+
 /// The `mso14:menu` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BackstageSubMenu`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7811,6 +7925,8 @@ pub type MenuBackstageSubMenu = MenuBackstageSubMenuWith<()>;
 
 impl Eq for MenuBackstageSubMenuWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuBackstageSubMenuWith);
+
 /// One child element of a choice: choice in `CT_MenuRegular`, choice in `CT_Menu`, choice in
 /// `CT_MenuRoot`.
 ///
@@ -7847,6 +7963,8 @@ pub type MenuContent = MenuContentWith<()>;
 
 impl Eq for MenuContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuContentWith);
+
 /// The `mso14:menuGroup` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BackstageMenuGroup`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7878,6 +7996,8 @@ pub struct MenuGroupWith<X: UserData> {
 pub type MenuGroup = MenuGroupWith<()>;
 
 impl Eq for MenuGroupWith<()> {}
+
+officekit_markup_base::unwind_safe!(MenuGroupWith);
 
 /// The `mso14:menu` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Menu`.
@@ -7963,6 +8083,8 @@ pub type MenuMenu = MenuMenuWith<()>;
 
 impl Eq for MenuMenuWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuMenuWith);
+
 /// The `mso14:menu` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MenuRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8043,6 +8165,8 @@ pub type MenuMenuRegular = MenuMenuRegularWith<()>;
 
 impl Eq for MenuMenuRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuMenuRegularWith);
+
 /// The `mso14:menu` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MenuRoot`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8068,6 +8192,8 @@ pub struct MenuMenuRootWith<X: UserData> {
 pub type MenuMenuRoot = MenuMenuRootWith<()>;
 
 impl Eq for MenuMenuRootWith<()> {}
+
+officekit_markup_base::unwind_safe!(MenuMenuRootWith);
 
 /// The `mso14:menu` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MenuWithTitle`.
@@ -8149,6 +8275,8 @@ pub type MenuMenuWithTitle = MenuMenuWithTitleWith<()>;
 
 impl Eq for MenuMenuWithTitleWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuMenuWithTitleWith);
+
 /// The `mso14:menuSeparator` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_MenuSeparator`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8185,6 +8313,8 @@ pub type MenuSeparatorMenuSeparator = MenuSeparatorMenuSeparatorWith<()>;
 
 impl Eq for MenuSeparatorMenuSeparatorWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuSeparatorMenuSeparatorWith);
+
 /// The `mso14:menuSeparator` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_MenuSeparatorNoTitle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8216,6 +8346,8 @@ pub struct MenuSeparatorMenuSeparatorNoTitleWith<X: UserData> {
 pub type MenuSeparatorMenuSeparatorNoTitle = MenuSeparatorMenuSeparatorNoTitleWith<()>;
 
 impl Eq for MenuSeparatorMenuSeparatorNoTitleWith<()> {}
+
+officekit_markup_base::unwind_safe!(MenuSeparatorMenuSeparatorNoTitleWith);
 
 /// One child element of a choice: choice in `CT_MenuWithTitle`.
 ///
@@ -8253,6 +8385,8 @@ pub type MenuWithTitleContent = MenuWithTitleContentWith<()>;
 
 impl Eq for MenuWithTitleContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(MenuWithTitleContentWith);
+
 /// The `mso14:primaryItem` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PrimaryItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8272,6 +8406,8 @@ pub struct PrimaryItemWith<X: UserData> {
 pub type PrimaryItem = PrimaryItemWith<()>;
 
 impl Eq for PrimaryItemWith<()> {}
+
+officekit_markup_base::unwind_safe!(PrimaryItemWith);
 
 /// One child element of a choice: choice in `CT_PrimaryItem`.
 ///
@@ -8295,6 +8431,8 @@ pub type PrimaryItemContent = PrimaryItemContentWith<()>;
 
 impl Eq for PrimaryItemContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(PrimaryItemContentWith);
+
 /// The `mso14:qat` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Qat`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8315,6 +8453,8 @@ pub struct QatWith<X: UserData> {
 pub type Qat = QatWith<()>;
 
 impl Eq for QatWith<()> {}
+
+officekit_markup_base::unwind_safe!(QatWith);
 
 /// One child element of a choice: choice in `CT_QatItems`.
 ///
@@ -8340,6 +8480,8 @@ pub type QuickAccessToolbarItemsContent = QuickAccessToolbarItemsContentWith<()>
 
 impl Eq for QuickAccessToolbarItemsContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(QuickAccessToolbarItemsContentWith);
+
 /// The `mso14:radioButton` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BackstageItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8357,6 +8499,8 @@ pub struct RadioButtonWith<X: UserData> {
 pub type RadioButton = RadioButtonWith<()>;
 
 impl Eq for RadioButtonWith<()> {}
+
+officekit_markup_base::unwind_safe!(RadioButtonWith);
 
 /// The `mso14:radioGroup` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RadioGroup`.
@@ -8414,6 +8558,8 @@ pub type RadioGroup = RadioGroupWith<()>;
 
 impl Eq for RadioGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(RadioGroupWith);
+
 /// The `mso14:ribbon` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Ribbon`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8435,6 +8581,8 @@ pub struct RibbonWith<X: UserData> {
 pub type Ribbon = RibbonWith<()>;
 
 impl Eq for RibbonWith<()> {}
+
+officekit_markup_base::unwind_safe!(RibbonWith);
 
 /// One child element of a choice: xsd:all in `CT_Ribbon`.
 ///
@@ -8459,6 +8607,8 @@ pub type RibbonContent = RibbonContentWith<()>;
 
 impl Eq for RibbonContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(RibbonContentWith);
+
 /// The `mso14:secondColumn` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SimpleGroups`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8478,6 +8628,8 @@ pub struct SecondColumnWith<X: UserData> {
 pub type SecondColumn = SecondColumnWith<()>;
 
 impl Eq for SecondColumnWith<()> {}
+
+officekit_markup_base::unwind_safe!(SecondColumnWith);
 
 /// The `mso14:separator` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Separator`.
@@ -8515,6 +8667,8 @@ pub type Separator = SeparatorWith<()>;
 
 impl Eq for SeparatorWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeparatorWith);
+
 /// The `mso14:sharedControls` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_QatItems`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8534,6 +8688,8 @@ pub struct SharedControlsWith<X: UserData> {
 pub type SharedControls = SharedControlsWith<()>;
 
 impl Eq for SharedControlsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SharedControlsWith);
 
 /// One child element of a choice: choice in `CT_SimpleGroups`.
 ///
@@ -8556,6 +8712,8 @@ pub enum SimpleGroupsContentWith<X: UserData> {
 pub type SimpleGroupsContent = SimpleGroupsContentWith<()>;
 
 impl Eq for SimpleGroupsContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(SimpleGroupsContentWith);
 
 /// The simple type `ST_Size`, kept as its member or as the text the file carried.
 ///
@@ -8604,6 +8762,8 @@ pub enum SplitButtonContentWith<X: UserData> {
 pub type SplitButtonContent = SplitButtonContentWith<()>;
 
 impl Eq for SplitButtonContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(SplitButtonContentWith);
 
 /// The `mso14:splitButton` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SplitButton`.
@@ -8663,6 +8823,8 @@ pub type SplitButtonSplitButton = SplitButtonSplitButtonWith<()>;
 
 impl Eq for SplitButtonSplitButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(SplitButtonSplitButtonWith);
+
 /// The `mso14:splitButton` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SplitButtonRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8717,6 +8879,8 @@ pub type SplitButtonSplitButtonRegular = SplitButtonSplitButtonRegularWith<()>;
 
 impl Eq for SplitButtonSplitButtonRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(SplitButtonSplitButtonRegularWith);
+
 /// The `mso14:splitButton` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SplitButtonWithTitle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8770,6 +8934,8 @@ pub struct SplitButtonSplitButtonWithTitleWith<X: UserData> {
 pub type SplitButtonSplitButtonWithTitle = SplitButtonSplitButtonWithTitleWith<()>;
 
 impl Eq for SplitButtonSplitButtonWithTitleWith<()> {}
+
+officekit_markup_base::unwind_safe!(SplitButtonSplitButtonWithTitleWith);
 
 /// The simple type `ST_Style`, kept as its member or as the text the file carried.
 ///
@@ -8891,6 +9057,8 @@ pub type TabBackstageTab = TabBackstageTabWith<()>;
 
 impl Eq for TabBackstageTabWith<()> {}
 
+officekit_markup_base::unwind_safe!(TabBackstageTabWith);
+
 /// The `mso14:tabSet` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TabSet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8916,6 +9084,8 @@ pub struct TabSetWith<X: UserData> {
 pub type TabSet = TabSetWith<()>;
 
 impl Eq for TabSetWith<()> {}
+
+officekit_markup_base::unwind_safe!(TabSetWith);
 
 /// The `mso14:tab` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Tab`.
@@ -8964,6 +9134,8 @@ pub type TabTab = TabTabWith<()>;
 
 impl Eq for TabTabWith<()> {}
 
+officekit_markup_base::unwind_safe!(TabTabWith);
+
 /// The `mso14:tabs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Tabs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8982,6 +9154,8 @@ pub struct TabsWith<X: UserData> {
 pub type Tabs = TabsWith<()>;
 
 impl Eq for TabsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TabsWith);
 
 /// The `mso14:taskFormGroup` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TaskFormGroup`.
@@ -9028,6 +9202,8 @@ pub struct TaskFormGroupWith<X: UserData> {
 pub type TaskFormGroup = TaskFormGroupWith<()>;
 
 impl Eq for TaskFormGroupWith<()> {}
+
+officekit_markup_base::unwind_safe!(TaskFormGroupWith);
 
 /// The `mso14:taskGroup` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TaskGroup`.
@@ -9082,6 +9258,8 @@ pub struct TaskGroupWith<X: UserData> {
 pub type TaskGroup = TaskGroupWith<()>;
 
 impl Eq for TaskGroupWith<()> {}
+
+officekit_markup_base::unwind_safe!(TaskGroupWith);
 
 /// The simple type `ST_TaskSizes`, kept as its member or as the text the file carried.
 ///
@@ -9177,6 +9355,8 @@ pub type TaskTaskFormGroupTask = TaskTaskFormGroupTaskWith<()>;
 
 impl Eq for TaskTaskFormGroupTaskWith<()> {}
 
+officekit_markup_base::unwind_safe!(TaskTaskFormGroupTaskWith);
+
 /// The `mso14:task` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskGroupTask`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9241,6 +9421,8 @@ pub type TaskTaskGroupTask = TaskTaskGroupTaskWith<()>;
 
 impl Eq for TaskTaskGroupTaskWith<()> {}
 
+officekit_markup_base::unwind_safe!(TaskTaskGroupTaskWith);
+
 /// The `mso14:toggleButton` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_BackstageMenuToggleButton`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9294,6 +9476,8 @@ pub struct ToggleButtonBackstageMenuToggleButtonWith<X: UserData> {
 pub type ToggleButtonBackstageMenuToggleButton = ToggleButtonBackstageMenuToggleButtonWith<()>;
 
 impl Eq for ToggleButtonBackstageMenuToggleButtonWith<()> {}
+
+officekit_markup_base::unwind_safe!(ToggleButtonBackstageMenuToggleButtonWith);
 
 /// The `mso14:toggleButton` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ToggleButton`.
@@ -9379,6 +9563,8 @@ pub type ToggleButtonToggleButton = ToggleButtonToggleButtonWith<()>;
 
 impl Eq for ToggleButtonToggleButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(ToggleButtonToggleButtonWith);
+
 /// The `mso14:toggleButton` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ToggleButtonRegular`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9459,6 +9645,8 @@ pub type ToggleButtonToggleButtonRegular = ToggleButtonToggleButtonRegularWith<(
 
 impl Eq for ToggleButtonToggleButtonRegularWith<()> {}
 
+officekit_markup_base::unwind_safe!(ToggleButtonToggleButtonRegularWith);
+
 /// The `mso14:toggleButton` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_VisibleToggleButton`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9535,6 +9723,8 @@ pub type ToggleButtonVisibleToggleButton = ToggleButtonVisibleToggleButtonWith<(
 
 impl Eq for ToggleButtonVisibleToggleButtonWith<()> {}
 
+officekit_markup_base::unwind_safe!(ToggleButtonVisibleToggleButtonWith);
+
 /// The `mso14:topItems` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GroupControls`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9554,6 +9744,8 @@ pub struct TopItemsWith<X: UserData> {
 pub type TopItems = TopItemsWith<()>;
 
 impl Eq for TopItemsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopItemsWith);
 
 /// The hooks of a visitor for the `mso14` namespace.
 ///

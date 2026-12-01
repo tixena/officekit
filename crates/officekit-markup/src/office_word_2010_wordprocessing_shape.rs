@@ -452,6 +452,8 @@ pub type BodyPr = BodyPrWith<()>;
 
 impl Eq for BodyPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(BodyPrWith);
+
 /// The `wps:cNvCnPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualConnectorProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -477,6 +479,8 @@ pub struct CNvCnPrWith<X: UserData> {
 pub type CNvCnPr = CNvCnPrWith<()>;
 
 impl Eq for CNvCnPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvCnPrWith);
 
 /// The `wps:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -511,6 +515,8 @@ pub type CNvPr = CNvPrWith<()>;
 
 impl Eq for CNvPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvPrWith);
+
 /// The `wps:cNvSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -534,6 +540,8 @@ pub struct CNvSpPrWith<X: UserData> {
 pub type CNvSpPr = CNvSpPrWith<()>;
 
 impl Eq for CNvSpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvSpPrWith);
 
 /// The hooks of a context for the `wps` namespace.
 ///
@@ -780,6 +788,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `wps:linkedTxbx` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_LinkedTextboxInformation`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -804,6 +814,8 @@ pub type LinkedTxbx = LinkedTxbxWith<()>;
 
 impl Eq for LinkedTxbxWith<()> {}
 
+officekit_markup_base::unwind_safe!(LinkedTxbxWith);
+
 /// One child element of a choice: choice in `CT_WordprocessingShape`.
 ///
 /// The schema types that hold it: `CT_WordprocessingShape`.
@@ -826,6 +838,8 @@ pub type ShapeNonVisualPropertiesContent = ShapeNonVisualPropertiesContentWith<(
 
 impl Eq for ShapeNonVisualPropertiesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeNonVisualPropertiesContentWith);
+
 /// One child element of a choice: choice in `CT_WordprocessingShape`.
 ///
 /// The schema types that hold it: `CT_WordprocessingShape`.
@@ -846,6 +860,8 @@ pub enum ShapeTextContentWith<X: UserData> {
 pub type ShapeTextContent = ShapeTextContentWith<()>;
 
 impl Eq for ShapeTextContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeTextContentWith);
 
 /// The `wps:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
@@ -882,6 +898,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `wps:style` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -907,6 +925,8 @@ pub type Style = StyleWith<()>;
 
 impl Eq for StyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(StyleWith);
+
 /// The `wps:txbx` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextboxInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -930,6 +950,8 @@ pub struct TxbxWith<X: UserData> {
 pub type Txbx = TxbxWith<()>;
 
 impl Eq for TxbxWith<()> {}
+
+officekit_markup_base::unwind_safe!(TxbxWith);
 
 /// The hooks of a visitor for the `wps` namespace.
 ///
@@ -1036,6 +1058,8 @@ pub struct WspWith<X: UserData> {
 pub type Wsp = WspWith<()>;
 
 impl Eq for WspWith<()> {}
+
+officekit_markup_base::unwind_safe!(WspWith);
 
 impl<X: UserData> BodyPrWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

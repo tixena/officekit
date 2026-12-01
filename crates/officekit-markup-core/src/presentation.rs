@@ -2763,6 +2763,8 @@ pub type AGuide = AGuideWith<()>;
 
 impl Eq for AGuideWith<()> {}
 
+officekit_markup_base::unwind_safe!(AGuideWith);
+
 /// The `p:sldAll` element, All Slides (ECMA-376 Part 1, section 19.2.1.32). Its schema type is
 /// `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2780,6 +2782,8 @@ pub struct AllSlidesWith<X: UserData> {
 pub type AllSlides = AllSlidesWith<()>;
 
 impl Eq for AllSlidesWith<()> {}
+
+officekit_markup_base::unwind_safe!(AllSlidesWith);
 
 /// The `p:anim` element, Animate (ECMA-376 Part 1, section 19.5.1). Its schema type is
 /// `CT_TLAnimateBehavior`.
@@ -2814,6 +2818,8 @@ pub type Animate = AnimateWith<()>;
 
 impl Eq for AnimateWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimateWith);
+
 /// The `p:animClr` element, Animate Color Behavior (ECMA-376 Part 1, section 19.5.2). Its schema
 /// type is `CT_TLAnimateColorBehavior`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2844,6 +2850,8 @@ pub type AnimateColorBehavior = AnimateColorBehaviorWith<()>;
 
 impl Eq for AnimateColorBehaviorWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimateColorBehaviorWith);
+
 /// One child element of a choice: local choice in `CT_TLByAnimateColorTransform`.
 ///
 /// The schema types that hold it: `CT_TLByAnimateColorTransform`.
@@ -2865,6 +2873,8 @@ pub enum AnimateColorByContentWith<X: UserData> {
 pub type AnimateColorByContent = AnimateColorByContentWith<()>;
 
 impl Eq for AnimateColorByContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnimateColorByContentWith);
 
 /// The `p:animEffect` element, Animate Effect (ECMA-376 Part 1, section 19.5.3). Its schema type is
 /// `CT_TLAnimateEffectBehavior`.
@@ -2893,6 +2903,8 @@ pub struct AnimateEffectWith<X: UserData> {
 pub type AnimateEffect = AnimateEffectWith<()>;
 
 impl Eq for AnimateEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnimateEffectWith);
 
 /// The `p:animMotion` element, Animate Motion (ECMA-376 Part 1, section 19.5.4). Its schema type is
 /// `CT_TLAnimateMotionBehavior`.
@@ -2934,6 +2946,8 @@ pub type AnimateMotion = AnimateMotionWith<()>;
 
 impl Eq for AnimateMotionWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimateMotionWith);
+
 /// The `p:animRot` element, Animate Rotation (ECMA-376 Part 1, section 19.5.5). Its schema type is
 /// `CT_TLAnimateRotationBehavior`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2961,6 +2975,8 @@ pub struct AnimateRotationWith<X: UserData> {
 pub type AnimateRotation = AnimateRotationWith<()>;
 
 impl Eq for AnimateRotationWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnimateRotationWith);
 
 /// The `p:animScale` element, Animate Scale (ECMA-376 Part 1, section 19.5.6). Its schema type is
 /// `CT_TLAnimateScaleBehavior`.
@@ -2991,6 +3007,8 @@ pub struct AnimateScaleWith<X: UserData> {
 pub type AnimateScale = AnimateScaleWith<()>;
 
 impl Eq for AnimateScaleWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnimateScaleWith);
 
 /// Animation Time, the simple type `ST_TLTimeAnimateValueTime` (ECMA-376 Part 1, section 19.7.39),
 /// kept as its member or as the text the file carried.
@@ -3047,6 +3065,8 @@ pub type AnimationVariantContent = AnimationVariantContentWith<()>;
 
 impl Eq for AnimationVariantContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimationVariantContentWith);
+
 /// The `p:attrName` element, Attribute Name (ECMA-376 Part 1, section 19.5.7). Its schema type is
 /// `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3067,6 +3087,8 @@ pub type AttributeName = AttributeNameWith<()>;
 
 impl Eq for AttributeNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(AttributeNameWith);
+
 /// The `p:attrNameLst` element, Attribute Name List (ECMA-376 Part 1, section 19.5.8). Its schema
 /// type is `CT_TLBehaviorAttributeNameList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3086,6 +3108,8 @@ pub struct AttributeNameListWith<X: UserData> {
 pub type AttributeNameList = AttributeNameListWith<()>;
 
 impl Eq for AttributeNameListWith<()> {}
+
+officekit_markup_base::unwind_safe!(AttributeNameListWith);
 
 /// The `p:audio` element, Audio (ECMA-376 Part 1, section 19.5.9). Its schema type is
 /// `CT_TLMediaNodeAudio`.
@@ -3108,6 +3132,8 @@ pub type Audio = AudioWith<()>;
 
 impl Eq for AudioWith<()> {}
 
+officekit_markup_base::unwind_safe!(AudioWith);
+
 /// The `p:bg` element, Background (ECMA-376 Part 1, section 19.5.10). Its schema type is
 /// `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3124,6 +3150,8 @@ pub struct BackgroundWith<X: UserData> {
 pub type Background = BackgroundWith<()>;
 
 impl Eq for BackgroundWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackgroundWith);
 
 /// The `p:bgPr` element, Background Properties (ECMA-376 Part 1, section 19.3.1.2). Its schema type
 /// is `CT_BackgroundProperties`.
@@ -3152,6 +3180,8 @@ pub type BackgroundProperties = BackgroundPropertiesWith<()>;
 
 impl Eq for BackgroundPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackgroundPropertiesWith);
+
 /// The `p:bgRef` element, Background Style Reference (ECMA-376 Part 1, section 19.3.1.3). Its
 /// schema type is `CT_StyleMatrixReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3173,6 +3203,8 @@ pub struct BackgroundStyleReferenceWith<X: UserData> {
 pub type BackgroundStyleReference = BackgroundStyleReferenceWith<()>;
 
 impl Eq for BackgroundStyleReferenceWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackgroundStyleReferenceWith);
 
 /// Behavior Accumulate Type, the simple type `ST_TLBehaviorAccumulateType` (ECMA-376 Part 1,
 /// section 19.7.27), kept as its member or as the text the file carried.
@@ -3300,6 +3332,8 @@ pub type BlindsSlideTransition = BlindsSlideTransitionWith<()>;
 
 impl Eq for BlindsSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(BlindsSlideTransitionWith);
+
 /// The `p:bold` element, Bold Embedded Font (ECMA-376 Part 1, section 19.2.1.1). Its schema type is
 /// `CT_EmbeddedFontDataId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3320,6 +3354,8 @@ pub type BoldEmbeddedFont = BoldEmbeddedFontWith<()>;
 
 impl Eq for BoldEmbeddedFontWith<()> {}
 
+officekit_markup_base::unwind_safe!(BoldEmbeddedFontWith);
+
 /// The `p:boldItalic` element, Bold Italic Embedded Font (ECMA-376 Part 1, section 19.2.1.2). Its
 /// schema type is `CT_EmbeddedFontDataId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3339,6 +3375,8 @@ pub struct BoldItalicEmbeddedFontWith<X: UserData> {
 pub type BoldItalicEmbeddedFont = BoldItalicEmbeddedFontWith<()>;
 
 impl Eq for BoldItalicEmbeddedFontWith<()> {}
+
+officekit_markup_base::unwind_safe!(BoldItalicEmbeddedFontWith);
 
 /// Bookmark ID Seed, the simple type `ST_BookmarkIdSeed` (ECMA-376 Part 1, section 19.7.1), kept as
 /// the text the file carried.
@@ -3374,6 +3412,8 @@ pub type BooleanVariant = BooleanVariantWith<()>;
 
 impl Eq for BooleanVariantWith<()> {}
 
+officekit_markup_base::unwind_safe!(BooleanVariantWith);
+
 /// The `p:browse` element, Browse Slide Show Mode (ECMA-376 Part 1, section 19.2.1.3). Its schema
 /// type is `CT_ShowInfoBrowse`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3394,6 +3434,8 @@ pub type BrowseSlideShowMode = BrowseSlideShowModeWith<()>;
 
 impl Eq for BrowseSlideShowModeWith<()> {}
 
+officekit_markup_base::unwind_safe!(BrowseSlideShowModeWith);
+
 /// The `p:bldAsOne` element, Build As One (ECMA-376 Part 1, section 19.5.11). Its schema type is
 /// `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3411,6 +3453,8 @@ pub struct BuildAsOneWith<X: UserData> {
 pub type BuildAsOne = BuildAsOneWith<()>;
 
 impl Eq for BuildAsOneWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuildAsOneWith);
 
 /// The `p:bldDgm` element, Build Diagram (ECMA-376 Part 1, section 19.5.12). Its schema type is
 /// `CT_TLBuildDiagram`.
@@ -3437,6 +3481,8 @@ pub struct BuildDiagramWith<X: UserData> {
 pub type BuildDiagram = BuildDiagramWith<()>;
 
 impl Eq for BuildDiagramWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuildDiagramWith);
 
 /// The `p:bldOleChart` element, Build Embedded Chart (ECMA-376 Part 1, section 19.5.15). Its schema
 /// type is `CT_TLOleBuildChart`.
@@ -3466,6 +3512,8 @@ pub type BuildEmbeddedChart = BuildEmbeddedChartWith<()>;
 
 impl Eq for BuildEmbeddedChartWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildEmbeddedChartWith);
+
 /// The `p:bldGraphic` element, Build Graphics (ECMA-376 Part 1, section 19.5.13). Its schema type
 /// is `CT_TLGraphicalObjectBuild`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3492,6 +3540,8 @@ pub type BuildGraphics = BuildGraphicsWith<()>;
 
 impl Eq for BuildGraphicsWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildGraphicsWith);
+
 /// One child element of a choice: local choice in `CT_TLGraphicalObjectBuild`.
 ///
 /// The schema types that hold it: `CT_TLGraphicalObjectBuild`.
@@ -3514,6 +3564,8 @@ pub type BuildGraphicsContent = BuildGraphicsContentWith<()>;
 
 impl Eq for BuildGraphicsContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildGraphicsContentWith);
+
 /// The `p:bldLst` element, Build List (ECMA-376 Part 1, section 19.5.14). Its schema type is
 /// `CT_BuildList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3533,6 +3585,8 @@ pub struct BuildListWith<X: UserData> {
 pub type BuildList = BuildListWith<()>;
 
 impl Eq for BuildListWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuildListWith);
 
 /// One child element of a choice: local choice in `CT_BuildList`.
 ///
@@ -3558,6 +3612,8 @@ pub enum BuildListContentWith<X: UserData> {
 pub type BuildListContent = BuildListContentWith<()>;
 
 impl Eq for BuildListContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuildListContentWith);
 
 /// The `p:bldP` element, Build Paragraph (ECMA-376 Part 1, section 19.5.16). Its schema type is
 /// `CT_TLBuildParagraph`.
@@ -3597,6 +3653,8 @@ pub type BuildParagraph = BuildParagraphWith<()>;
 
 impl Eq for BuildParagraphWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildParagraphWith);
+
 /// The `p:bldSub` element, Build Sub Elements (ECMA-376 Part 1, section 19.5.17). Its schema type
 /// is `CT_AnimationGraphicalObjectBuildProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3618,6 +3676,8 @@ pub type BuildSubElements = BuildSubElementsWith<()>;
 
 impl Eq for BuildSubElementsWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildSubElementsWith);
+
 /// The `p:by` element, By (ECMA-376 Part 1, section 19.5.20). Its schema type is
 /// `CT_TLByAnimateColorTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3636,6 +3696,8 @@ pub struct ByWith<X: UserData> {
 pub type By = ByWith<()>;
 
 impl Eq for ByWith<()> {}
+
+officekit_markup_base::unwind_safe!(ByWith);
 
 /// The `p:by` element, By (ECMA-376 Part 1, section 19.5.21). Its schema type is `CT_TLPoint`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3656,6 +3718,8 @@ pub struct ByTLPointWith<X: UserData> {
 pub type ByTLPoint = ByTLPointWith<()>;
 
 impl Eq for ByTLPointWith<()> {}
+
+officekit_markup_base::unwind_safe!(ByTLPointWith);
 
 /// The `p:charRg` element, Character Range (ECMA-376 Part 1, section 19.5.23). Its schema type is
 /// `CT_IndexRange`.
@@ -3678,6 +3742,8 @@ pub struct CharacterRangeWith<X: UserData> {
 pub type CharacterRange = CharacterRangeWith<()>;
 
 impl Eq for CharacterRangeWith<()> {}
+
+officekit_markup_base::unwind_safe!(CharacterRangeWith);
 
 /// Chart Subelement Type, the simple type `ST_TLChartSubelementType` (ECMA-376 Part 1, section
 /// 19.7.31), kept as its member or as the text the file carried.
@@ -3730,6 +3796,8 @@ pub type CheckerSlideTransition = CheckerSlideTransitionWith<()>;
 
 impl Eq for CheckerSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(CheckerSlideTransitionWith);
+
 /// The `p:childTnLst` element, Children Time Node List (ECMA-376 Part 1, section 19.5.25). Its
 /// schema type is `CT_TimeNodeList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3750,6 +3818,8 @@ pub type ChildrenTimeNodeList = ChildrenTimeNodeListWith<()>;
 
 impl Eq for ChildrenTimeNodeListWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChildrenTimeNodeListWith);
+
 /// The `p:circle` element, Circle Slide Transition (ECMA-376 Part 1, section 19.5.26). Its schema
 /// type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3767,6 +3837,8 @@ pub struct CircleSlideTransitionWith<X: UserData> {
 pub type CircleSlideTransition = CircleSlideTransitionWith<()>;
 
 impl Eq for CircleSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(CircleSlideTransitionWith);
 
 /// The `p:clrMru` element, Color MRU (ECMA-376 Part 1, section 19.2.1.4). Its schema type is
 /// `CT_ColorMRU`.
@@ -3787,6 +3859,8 @@ pub struct ColorMRUWith<X: UserData> {
 pub type ColorMRU = ColorMRUWith<()>;
 
 impl Eq for ColorMRUWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorMRUWith);
 
 /// The `p:clrMap` element, Color Scheme Map (ECMA-376 Part 1, section 19.3.1.6). Its schema type is
 /// `CT_ColorMapping`.
@@ -3832,6 +3906,8 @@ pub type ColorSchemeMap = ColorSchemeMapWith<()>;
 
 impl Eq for ColorSchemeMapWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorSchemeMapWith);
+
 /// The `p:clrMapOvr` element, Color Scheme Map Override (ECMA-376 Part 1, section 19.3.1.7). Its
 /// schema type is `CT_ColorMappingOverride`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3853,6 +3929,8 @@ pub type ColorSchemeMapOverride = ColorSchemeMapOverrideWith<()>;
 
 impl Eq for ColorSchemeMapOverrideWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorSchemeMapOverrideWith);
+
 /// The `p:clrVal` element, Color Value (ECMA-376 Part 1, section 19.5.27). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3873,6 +3951,8 @@ pub type ColorValue = ColorValueWith<()>;
 
 impl Eq for ColorValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorValueWith);
+
 /// The `p:comb` element, Comb Slide Transition (ECMA-376 Part 1, section 19.5.30). Its schema type
 /// is `CT_OrientationTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3892,6 +3972,8 @@ pub struct CombSlideTransitionWith<X: UserData> {
 pub type CombSlideTransition = CombSlideTransitionWith<()>;
 
 impl Eq for CombSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(CombSlideTransitionWith);
 
 /// The `p:cmd` element, Command (ECMA-376 Part 1, section 19.5.28). Its schema type is
 /// `CT_TLCommandBehavior`.
@@ -3915,6 +3997,8 @@ pub struct CommandWith<X: UserData> {
 pub type Command = CommandWith<()>;
 
 impl Eq for CommandWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommandWith);
 
 /// Command Type, the simple type `ST_TLCommandType` (ECMA-376 Part 1, section 19.7.32), kept as its
 /// member or as the text the file carried.
@@ -3972,6 +4056,8 @@ pub type Comment = CommentWith<()>;
 
 impl Eq for CommentWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentWith);
+
 /// The `p:cmAuthor` element, Comment Author (ECMA-376 Part 1, section 19.4.2). Its schema type is
 /// `CT_CommentAuthor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4002,6 +4088,8 @@ pub type CommentAuthor = CommentAuthorWith<()>;
 
 impl Eq for CommentAuthorWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentAuthorWith);
+
 /// The `p:cmLst` element, Comment List (ECMA-376 Part 1, section 19.4.4). Its schema type is
 /// `CT_CommentList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4021,6 +4109,8 @@ pub struct CommentListWith<X: UserData> {
 pub type CommentList = CommentListWith<()>;
 
 impl Eq for CommentListWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentListWith);
 
 /// The `p:pos` element, Comment Position (ECMA-376 Part 1, section 19.4.5). Its schema type is
 /// `CT_Point2D`.
@@ -4044,6 +4134,8 @@ pub type CommentPosition = CommentPositionWith<()>;
 
 impl Eq for CommentPositionWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentPositionWith);
+
 /// The `p:text` element, Comment's Text Content (ECMA-376 Part 1, section 19.4.6). Its schema type
 /// is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4063,6 +4155,8 @@ pub struct CommentsTextContentWith<X: UserData> {
 pub type CommentsTextContent = CommentsTextContentWith<()>;
 
 impl Eq for CommentsTextContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentsTextContentWith);
 
 /// The `p:cBhvr` element, Common Behavior (ECMA-376 Part 1, section 19.5.22). Its schema type is
 /// `CT_TLCommonBehaviorData`.
@@ -4104,6 +4198,8 @@ pub type CommonBehavior = CommonBehaviorWith<()>;
 
 impl Eq for CommonBehaviorWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommonBehaviorWith);
+
 /// The `p:cMediaNode` element, Common Media Node Properties (ECMA-376 Part 1, section 19.5.29). Its
 /// schema type is `CT_TLCommonMediaNodeData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4133,6 +4229,8 @@ pub struct CommonMediaNodePropertiesWith<X: UserData> {
 pub type CommonMediaNodeProperties = CommonMediaNodePropertiesWith<()>;
 
 impl Eq for CommonMediaNodePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommonMediaNodePropertiesWith);
 
 /// The `p:cSld` element, Common Slide Data (ECMA-376 Part 1, section 19.3.1.16). Its schema type is
 /// `CT_CommonSlideData`.
@@ -4164,6 +4262,8 @@ pub type CommonSlideData = CommonSlideDataWith<()>;
 
 impl Eq for CommonSlideDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommonSlideDataWith);
+
 /// The `p:cSldViewPr` element, Common Slide View Properties (ECMA-376 Part 1, section 19.2.2.1).
 /// Its schema type is `CT_CommonSlideViewProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4191,6 +4291,8 @@ pub struct CommonSlideViewPropertiesWith<X: UserData> {
 pub type CommonSlideViewProperties = CommonSlideViewPropertiesWith<()>;
 
 impl Eq for CommonSlideViewPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommonSlideViewPropertiesWith);
 
 /// The `p:cTn` element, Common Time Node Properties (ECMA-376 Part 1, section 19.5.33). Its schema
 /// type is `CT_TLCommonTimeNodeData`.
@@ -4270,6 +4372,8 @@ pub type CommonTimeNodeProperties = CommonTimeNodePropertiesWith<()>;
 
 impl Eq for CommonTimeNodePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommonTimeNodePropertiesWith);
+
 /// The `p:cViewPr` element, Common View Properties (ECMA-376 Part 1, section 19.2.2.2). Its schema
 /// type is `CT_CommonViewProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4294,6 +4398,8 @@ pub type CommonViewProperties = CommonViewPropertiesWith<()>;
 
 impl Eq for CommonViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommonViewPropertiesWith);
+
 /// The `p:cond` element, Condition (ECMA-376 Part 1, section 19.5.31). Its schema type is
 /// `CT_TLTimeCondition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4316,6 +4422,8 @@ pub struct ConditionWith<X: UserData> {
 pub type Condition = ConditionWith<()>;
 
 impl Eq for ConditionWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConditionWith);
 
 /// The `p:cxnSp` element, Connection Shape (ECMA-376 Part 1, section 19.3.1.19). Its schema type is
 /// `CT_Connector`.
@@ -4344,6 +4452,8 @@ pub type ConnectionShape = ConnectionShapeWith<()>;
 
 impl Eq for ConnectionShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectionShapeWith);
+
 /// The `p:contentPart` element, Content Part (ECMA-376 Part 1, section 19.3.1.14). Its schema type
 /// is `CT_Rel`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4363,6 +4473,8 @@ pub struct ContentPartWith<X: UserData> {
 pub type ContentPart = ContentPartWith<()>;
 
 impl Eq for ContentPartWith<()> {}
+
+officekit_markup_base::unwind_safe!(ContentPartWith);
 
 /// The `p:cover` element, Cover Slide Transition (ECMA-376 Part 1, section 19.5.32). Its schema
 /// type is `CT_EightDirectionTransition`.
@@ -4384,6 +4496,8 @@ pub type CoverSlideTransition = CoverSlideTransitionWith<()>;
 
 impl Eq for CoverSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(CoverSlideTransitionWith);
+
 /// The `p:custShow` element, Custom Show (ECMA-376 Part 1, section 19.2.1.5). Its schema type is
 /// `CT_CustomShowId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4403,6 +4517,8 @@ pub struct CustomShowWith<X: UserData> {
 pub type CustomShow = CustomShowWith<()>;
 
 impl Eq for CustomShowWith<()> {}
+
+officekit_markup_base::unwind_safe!(CustomShowWith);
 
 /// The `p:custShow` element, Custom Show (ECMA-376 Part 1, section 19.2.1.6). Its schema type is
 /// `CT_CustomShow`.
@@ -4430,6 +4546,8 @@ pub type CustomShowCustomShow = CustomShowCustomShowWith<()>;
 
 impl Eq for CustomShowCustomShowWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomShowCustomShowWith);
+
 /// The `p:custData` element, Customer Data (ECMA-376 Part 1, section 19.3.1.17). Its schema type is
 /// `CT_CustomerData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4449,6 +4567,8 @@ pub struct CustomerDataWith<X: UserData> {
 pub type CustomerData = CustomerDataWith<()>;
 
 impl Eq for CustomerDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(CustomerDataWith);
 
 /// The `p:custDataLst` element, Customer Data List (ECMA-376 Part 1, section 19.3.1.18). Its schema
 /// type is `CT_CustomerDataList`.
@@ -4472,6 +4592,8 @@ pub type CustomerDataList = CustomerDataListWith<()>;
 
 impl Eq for CustomerDataListWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomerDataListWith);
+
 /// The `p:tags` element, Customer Data Tags (ECMA-376 Part 1, section 19.3.1.47). Its schema type
 /// is `CT_TagsData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4492,6 +4614,8 @@ pub type CustomerDataTags = CustomerDataTagsWith<()>;
 
 impl Eq for CustomerDataTagsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomerDataTagsWith);
+
 /// The `p:cut` element, Cut Slide Transition (ECMA-376 Part 1, section 19.5.34). Its schema type is
 /// `CT_OptionalBlackTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4511,6 +4635,8 @@ pub struct CutSlideTransitionWith<X: UserData> {
 pub type CutSlideTransition = CutSlideTransitionWith<()>;
 
 impl Eq for CutSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(CutSlideTransitionWith);
 
 /// Default print output, the simple type `ST_PrintWhat` (ECMA-376 Part 1, section 19.7.12), kept as
 /// its member or as the text the file carried.
@@ -4624,6 +4750,8 @@ pub type DiamondSlideTransition = DiamondSlideTransitionWith<()>;
 
 impl Eq for DiamondSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(DiamondSlideTransitionWith);
+
 /// Direction, the simple type `ST_Direction` (ECMA-376 Part 1, section 19.7.2), kept as its member
 /// or as the text the file carried.
 ///
@@ -4666,6 +4794,8 @@ pub struct DissolveSlideTransitionWith<X: UserData> {
 pub type DissolveSlideTransition = DissolveSlideTransitionWith<()>;
 
 impl Eq for DissolveSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(DissolveSlideTransitionWith);
 
 /// Embedded Chart Build Type, the simple type `ST_TLOleChartBuildType` (ECMA-376 Part 1, section
 /// 19.7.35), kept as its member or as the text the file carried.
@@ -4720,6 +4850,8 @@ pub type EmbeddedChartElement = EmbeddedChartElementWith<()>;
 
 impl Eq for EmbeddedChartElementWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedChartElementWith);
+
 /// The `p:control` element, Embedded Control (ECMA-376 Part 1, section 19.3.2.1). Its schema type
 /// is `CT_Control`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4754,6 +4886,8 @@ pub type EmbeddedControl = EmbeddedControlWith<()>;
 
 impl Eq for EmbeddedControlWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedControlWith);
+
 /// The `p:embeddedFont` element, Embedded Font (ECMA-376 Part 1, section 19.2.1.9). Its schema type
 /// is `CT_EmbeddedFontListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4782,6 +4916,8 @@ pub type EmbeddedFont = EmbeddedFontWith<()>;
 
 impl Eq for EmbeddedFontWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedFontWith);
+
 /// The `p:embeddedFontLst` element, Embedded Font List (ECMA-376 Part 1, section 19.2.1.10). Its
 /// schema type is `CT_EmbeddedFontList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4801,6 +4937,8 @@ pub struct EmbeddedFontListWith<X: UserData> {
 pub type EmbeddedFontList = EmbeddedFontListWith<()>;
 
 impl Eq for EmbeddedFontListWith<()> {}
+
+officekit_markup_base::unwind_safe!(EmbeddedFontListWith);
 
 /// The `p:font` element, Embedded Font Name (ECMA-376 Part 1, section 19.2.1.13). Its schema type
 /// is `CT_TextFont`.
@@ -4828,6 +4966,8 @@ pub type EmbeddedFontName = EmbeddedFontNameWith<()>;
 
 impl Eq for EmbeddedFontNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedFontNameWith);
+
 /// One child element of a choice: local choice in `CT_OleObject`.
 ///
 /// The schema types that hold it: `CT_OleObject`.
@@ -4850,6 +4990,8 @@ pub type EmbeddedObjectContent = EmbeddedObjectContentWith<()>;
 
 impl Eq for EmbeddedObjectContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedObjectContentWith);
+
 /// The `p:embed` element, Embedded Object or Control (ECMA-376 Part 1, section 19.3.2.2). Its
 /// schema type is `CT_OleObjectEmbed`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4871,6 +5013,8 @@ pub struct EmbeddedObjectOrControlWith<X: UserData> {
 pub type EmbeddedObjectOrControl = EmbeddedObjectOrControlWith<()>;
 
 impl Eq for EmbeddedObjectOrControlWith<()> {}
+
+officekit_markup_base::unwind_safe!(EmbeddedObjectOrControlWith);
 
 /// The `p:oleObj` element, Global Element for Embedded objects and Controls (ECMA-376 Part 1,
 /// section 19.3.2.4). Its schema type is `CT_OleObject`.
@@ -4908,6 +5052,8 @@ pub type EmbeddedObjectsAndControls = EmbeddedObjectsAndControlsWith<()>;
 
 impl Eq for EmbeddedObjectsAndControlsWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedObjectsAndControlsWith);
+
 /// The `p:endCondLst` element, End Conditions List (ECMA-376 Part 1, section 19.5.37). Its schema
 /// type is `CT_TLTimeConditionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4927,6 +5073,8 @@ pub struct EndConditionsListWith<X: UserData> {
 pub type EndConditionsList = EndConditionsListWith<()>;
 
 impl Eq for EndConditionsListWith<()> {}
+
+officekit_markup_base::unwind_safe!(EndConditionsListWith);
 
 /// The `p:endSync` element, `EndSync` (ECMA-376 Part 1, section 19.5.39). Its schema type is
 /// `CT_TLTimeCondition`.
@@ -4952,6 +5100,8 @@ pub type EndSync = EndSyncWith<()>;
 
 impl Eq for EndSyncWith<()> {}
 
+officekit_markup_base::unwind_safe!(EndSyncWith);
+
 /// The `p:excl` element, Exclusive (ECMA-376 Part 1, section 19.5.40). Its schema type is
 /// `CT_TLTimeNodeExclusive`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4970,6 +5120,8 @@ pub struct ExclusiveWith<X: UserData> {
 pub type Exclusive = ExclusiveWith<()>;
 
 impl Eq for ExclusiveWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExclusiveWith);
 
 /// The `p:ext` element, Extension (ECMA-376 Part 1, section 19.2.1.11). Its schema type is
 /// `CT_Extension`.
@@ -4992,6 +5144,8 @@ pub type Extension = ExtensionWith<()>;
 
 impl Eq for ExtensionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtensionWith);
+
 /// The `p:extLst` element, Extension List (ECMA-376 Part 1, section 19.2.1.12). Its schema type is
 /// `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5011,6 +5165,8 @@ pub struct ExtensionListWith<X: UserData> {
 pub type ExtensionList = ExtensionListWith<()>;
 
 impl Eq for ExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtensionListWith);
 
 /// The `p:extLst` element, Extension List with Modification Flag (ECMA-376 Part 1, section
 /// 19.3.1.20). Its schema type is `CT_ExtensionListModify`.
@@ -5034,6 +5190,8 @@ pub type ExtensionListWithModificationFlag = ExtensionListWithModificationFlagWi
 
 impl Eq for ExtensionListWithModificationFlagWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtensionListWithModificationFlagWith);
+
 /// The `p:fade` element, Fade Slide Transition (ECMA-376 Part 1, section 19.5.41). Its schema type
 /// is `CT_OptionalBlackTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5053,6 +5211,8 @@ pub struct FadeSlideTransitionWith<X: UserData> {
 pub type FadeSlideTransition = FadeSlideTransitionWith<()>;
 
 impl Eq for FadeSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(FadeSlideTransitionWith);
 
 /// The `p:fltVal` element, Float Value (ECMA-376 Part 1, section 19.5.42). Its schema type is
 /// `CT_TLAnimVariantFloatVal`.
@@ -5074,6 +5234,8 @@ pub type FloatValue = FloatValueWith<()>;
 
 impl Eq for FloatValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(FloatValueWith);
+
 /// The `p:from` element, From (ECMA-376 Part 1, section 19.5.43). Its schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -5091,6 +5253,8 @@ pub struct FromColorWith<X: UserData> {
 pub type FromColor = FromColorWith<()>;
 
 impl Eq for FromColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(FromColorWith);
 
 /// The `p:from` element, From (ECMA-376 Part 1, section 19.5.44). Its schema type is `CT_TLPoint`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5113,6 +5277,8 @@ pub type FromTLPoint = FromTLPointWith<()>;
 
 impl Eq for FromTLPointWith<()> {}
 
+officekit_markup_base::unwind_safe!(FromTLPointWith);
+
 /// The `p:graphicEl` element, Graphic Element (ECMA-376 Part 1, section 19.5.45). Its schema type
 /// is `CT_AnimationElementChoice`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5133,6 +5299,8 @@ pub struct GraphicElementWith<X: UserData> {
 pub type GraphicElement = GraphicElementWith<()>;
 
 impl Eq for GraphicElementWith<()> {}
+
+officekit_markup_base::unwind_safe!(GraphicElementWith);
 
 /// The `p:graphicFrame` element, Graphic Frame (ECMA-376 Part 1, section 19.3.1.21). Its schema
 /// type is `CT_GraphicalObjectFrame`.
@@ -5163,6 +5331,8 @@ pub type GraphicFrame = GraphicFrameWith<()>;
 
 impl Eq for GraphicFrameWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicFrameWith);
+
 /// The `p:gridSpacing` element, Grid Spacing (ECMA-376 Part 1, section 19.2.2.3). Its schema type
 /// is `CT_PositiveSize2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5184,6 +5354,8 @@ pub struct GridSpacingWith<X: UserData> {
 pub type GridSpacing = GridSpacingWith<()>;
 
 impl Eq for GridSpacingWith<()> {}
+
+officekit_markup_base::unwind_safe!(GridSpacingWith);
 
 /// The `p:grpSp` element, Group Shape (ECMA-376 Part 1, section 19.3.1.22). Its schema type is
 /// `CT_GroupShape`.
@@ -5211,6 +5383,8 @@ pub struct GroupShapeWith<X: UserData> {
 pub type GroupShape = GroupShapeWith<()>;
 
 impl Eq for GroupShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeWith);
 
 /// One child element of a choice: local choice in `CT_GroupShape`.
 ///
@@ -5240,6 +5414,8 @@ pub enum GroupShapeContentWith<X: UserData> {
 pub type GroupShapeContent = GroupShapeContentWith<()>;
 
 impl Eq for GroupShapeContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeContentWith);
 
 /// The `p:grpSpPr` element, Group Shape Properties (ECMA-376 Part 1, section 19.3.1.23). Its schema
 /// type is `CT_GroupShapeProperties`.
@@ -5271,6 +5447,8 @@ pub type GroupShapeProperties = GroupShapePropertiesWith<()>;
 
 impl Eq for GroupShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupShapePropertiesWith);
+
 /// The `p:htmlPubPr` element, HTML Publishing Properties (ECMA-376 Part 4, section 16.3.1.1). Its
 /// schema type is `CT_HtmlPublishProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5300,6 +5478,8 @@ pub struct HTMLPublishingPropertiesWith<X: UserData> {
 pub type HTMLPublishingProperties = HTMLPublishingPropertiesWith<()>;
 
 impl Eq for HTMLPublishingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(HTMLPublishingPropertiesWith);
 
 /// HTML Slide Navigation Control Colors, the simple type `ST_WebColorType` (ECMA-376 Part 4,
 /// section 16.5.1), kept as its member or as the text the file carried.
@@ -5405,6 +5585,8 @@ pub type HandoutMaster = HandoutMasterWith<()>;
 
 impl Eq for HandoutMasterWith<()> {}
 
+officekit_markup_base::unwind_safe!(HandoutMasterWith);
+
 /// The `p:handoutMasterId` element, Handout Master ID (ECMA-376 Part 1, section 19.2.1.14). Its
 /// schema type is `CT_HandoutMasterIdListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5426,6 +5608,8 @@ pub struct HandoutMasterIDWith<X: UserData> {
 pub type HandoutMasterID = HandoutMasterIDWith<()>;
 
 impl Eq for HandoutMasterIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(HandoutMasterIDWith);
 
 /// The `p:hf` element, Header/Footer information for a slide master (ECMA-376 Part 1, section
 /// 19.3.1.25). Its schema type is `CT_HeaderFooter`.
@@ -5456,6 +5640,8 @@ pub type HeaderFooterInformationForASlideMaster = HeaderFooterInformationForASli
 
 impl Eq for HeaderFooterInformationForASlideMasterWith<()> {}
 
+officekit_markup_base::unwind_safe!(HeaderFooterInformationForASlideMasterWith);
+
 /// The `p:hsl` element, HSL (ECMA-376 Part 1, section 19.5.46). Its schema type is
 /// `CT_TLByHslColorTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5478,6 +5664,8 @@ pub struct HslWith<X: UserData> {
 pub type Hsl = HslWith<()>;
 
 impl Eq for HslWith<()> {}
+
+officekit_markup_base::unwind_safe!(HslWith);
 
 /// Indefinite Time Declaration, the simple type `ST_TLTimeIndefinite` (ECMA-376 Part 1, section
 /// 19.7.40), kept as its member or as the text the file carried.
@@ -5536,6 +5724,8 @@ pub type InkTarget = InkTargetWith<()>;
 
 impl Eq for InkTargetWith<()> {}
 
+officekit_markup_base::unwind_safe!(InkTargetWith);
+
 /// The `p:intVal` element, Integer (ECMA-376 Part 1, section 19.5.48). Its schema type is
 /// `CT_TLAnimVariantIntegerVal`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5554,6 +5744,8 @@ pub struct IntegerWith<X: UserData> {
 pub type Integer = IntegerWith<()>;
 
 impl Eq for IntegerWith<()> {}
+
+officekit_markup_base::unwind_safe!(IntegerWith);
 
 /// The `p:italic` element, Italic Embedded Font (ECMA-376 Part 1, section 19.2.1.16). Its schema
 /// type is `CT_EmbeddedFontDataId`.
@@ -5574,6 +5766,8 @@ pub struct ItalicEmbeddedFontWith<X: UserData> {
 pub type ItalicEmbeddedFont = ItalicEmbeddedFontWith<()>;
 
 impl Eq for ItalicEmbeddedFontWith<()> {}
+
+officekit_markup_base::unwind_safe!(ItalicEmbeddedFontWith);
 
 /// The `p:iterate` element, Iterate (ECMA-376 Part 1, section 19.5.49). Its schema type is
 /// `CT_TLIterateData`.
@@ -5599,6 +5793,8 @@ pub type Iterate = IterateWith<()>;
 
 impl Eq for IterateWith<()> {}
 
+officekit_markup_base::unwind_safe!(IterateWith);
+
 /// One child element of a choice: local choice in `CT_TLIterateData`.
 ///
 /// The schema types that hold it: `CT_TLIterateData`.
@@ -5619,6 +5815,8 @@ pub enum IterateContentWith<X: UserData> {
 pub type IterateContent = IterateContentWith<()>;
 
 impl Eq for IterateContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(IterateContentWith);
 
 /// Iterate Type, the simple type `ST_IterateType` (ECMA-376 Part 1, section 19.7.4), kept as its
 /// member or as the text the file carried.
@@ -5671,6 +5869,8 @@ pub type KinsokuSettings = KinsokuSettingsWith<()>;
 
 impl Eq for KinsokuSettingsWith<()> {}
 
+officekit_markup_base::unwind_safe!(KinsokuSettingsWith);
+
 /// The `p:kiosk` element, Kiosk Slide Show Mode (ECMA-376 Part 1, section 19.2.1.18). Its schema
 /// type is `CT_ShowInfoKiosk`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5690,6 +5890,8 @@ pub struct KioskSlideShowModeWith<X: UserData> {
 pub type KioskSlideShowMode = KioskSlideShowModeWith<()>;
 
 impl Eq for KioskSlideShowModeWith<()> {}
+
+officekit_markup_base::unwind_safe!(KioskSlideShowModeWith);
 
 /// The `p:link` element, Linked Object or Control (ECMA-376 Part 1, section 19.3.2.3). Its schema
 /// type is `CT_OleObjectLink`.
@@ -5713,6 +5915,8 @@ pub type LinkedObjectOrControl = LinkedObjectOrControlWith<()>;
 
 impl Eq for LinkedObjectOrControlWith<()> {}
 
+officekit_markup_base::unwind_safe!(LinkedObjectOrControlWith);
+
 /// The `p:cmAuthorLst` element, List of Comment Authors (ECMA-376 Part 1, section 19.4.3). Its
 /// schema type is `CT_CommentAuthorList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5732,6 +5936,8 @@ pub struct ListOfCommentAuthorsWith<X: UserData> {
 pub type ListOfCommentAuthors = ListOfCommentAuthorsWith<()>;
 
 impl Eq for ListOfCommentAuthorsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfCommentAuthorsWith);
 
 /// The `p:controls` element, List of controls (ECMA-376 Part 1, section 19.3.1.15). Its schema type
 /// is `CT_ControlList`.
@@ -5753,6 +5959,8 @@ pub type ListOfControls = ListOfControlsWith<()>;
 
 impl Eq for ListOfControlsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfControlsWith);
+
 /// The `p:custShowLst` element, List of Custom Shows (ECMA-376 Part 1, section 19.2.1.7). Its
 /// schema type is `CT_CustomShowList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5772,6 +5980,8 @@ pub struct ListOfCustomShowsWith<X: UserData> {
 pub type ListOfCustomShows = ListOfCustomShowsWith<()>;
 
 impl Eq for ListOfCustomShowsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfCustomShowsWith);
 
 /// The `p:guideLst` element, List of Guides (ECMA-376 Part 1, section 19.2.2.5). Its schema type is
 /// `CT_GuideList`.
@@ -5793,6 +6003,8 @@ pub type ListOfGuides = ListOfGuidesWith<()>;
 
 impl Eq for ListOfGuidesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfGuidesWith);
+
 /// The `p:handoutMasterIdLst` element, List of Handout Master IDs (ECMA-376 Part 1, section
 /// 19.2.1.15). Its schema type is `CT_HandoutMasterIdList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5812,6 +6024,8 @@ pub struct ListOfHandoutMasterIDsWith<X: UserData> {
 pub type ListOfHandoutMasterIDs = ListOfHandoutMasterIDsWith<()>;
 
 impl Eq for ListOfHandoutMasterIDsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfHandoutMasterIDsWith);
 
 /// The `p:notesMasterIdLst` element, List of Notes Master IDs (ECMA-376 Part 1, section 19.2.1.21).
 /// Its schema type is `CT_NotesMasterIdList`.
@@ -5833,6 +6047,8 @@ pub type ListOfNotesMasterIDs = ListOfNotesMasterIDsWith<()>;
 
 impl Eq for ListOfNotesMasterIDsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfNotesMasterIDsWith);
+
 /// The `p:sldLst` element, List of Presentation Slides (ECMA-376 Part 1, section 19.2.1.35). Its
 /// schema type is `CT_SlideRelationshipList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5852,6 +6068,8 @@ pub struct ListOfPresentationSlidesWith<X: UserData> {
 pub type ListOfPresentationSlides = ListOfPresentationSlidesWith<()>;
 
 impl Eq for ListOfPresentationSlidesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfPresentationSlidesWith);
 
 /// The `p:sldLst` element, List of Presentation Slides (ECMA-376 Part 1, section 19.2.2.15). Its
 /// schema type is `CT_OutlineViewSlideList`.
@@ -5875,6 +6093,8 @@ pub type ListOfPresentationSlidesOutlineViewSlideList =
 
 impl Eq for ListOfPresentationSlidesOutlineViewSlideListWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfPresentationSlidesOutlineViewSlideListWith);
+
 /// The `p:sldIdLst` element, List of Slide IDs (ECMA-376 Part 1, section 19.2.1.34). Its schema
 /// type is `CT_SlideIdList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5894,6 +6114,8 @@ pub struct ListOfSlideIDsWith<X: UserData> {
 pub type ListOfSlideIDs = ListOfSlideIDsWith<()>;
 
 impl Eq for ListOfSlideIDsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfSlideIDsWith);
 
 /// The `p:sldLayoutIdLst` element, List of Slide Layouts (ECMA-376 Part 1, section 19.3.1.41). Its
 /// schema type is `CT_SlideLayoutIdList`.
@@ -5915,6 +6137,8 @@ pub type ListOfSlideLayouts = ListOfSlideLayoutsWith<()>;
 
 impl Eq for ListOfSlideLayoutsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfSlideLayoutsWith);
+
 /// The `p:sldMasterIdLst` element, List of Slide Master IDs (ECMA-376 Part 1, section 19.2.1.37).
 /// Its schema type is `CT_SlideMasterIdList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5934,6 +6158,8 @@ pub struct ListOfSlideMasterIDsWith<X: UserData> {
 pub type ListOfSlideMasterIDs = ListOfSlideMasterIDsWith<()>;
 
 impl Eq for ListOfSlideMasterIDsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfSlideMasterIDsWith);
 
 /// List of View Types, the simple type `ST_ViewType` (ECMA-376 Part 1, section 19.7.55), kept as
 /// its member or as the text the file carried.
@@ -6022,6 +6248,8 @@ pub type ModificationVerifier = ModificationVerifierWith<()>;
 
 impl Eq for ModificationVerifierWith<()> {}
 
+officekit_markup_base::unwind_safe!(ModificationVerifierWith);
+
 /// The `p:newsflash` element, Newsflash Slide Transition (ECMA-376 Part 1, section 19.5.50). Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6039,6 +6267,8 @@ pub struct NewsflashSlideTransitionWith<X: UserData> {
 pub type NewsflashSlideTransition = NewsflashSlideTransitionWith<()>;
 
 impl Eq for NewsflashSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(NewsflashSlideTransitionWith);
 
 /// Next Action Type, the simple type `ST_TLNextActionType` (ECMA-376 Part 1, section 19.7.34), kept
 /// as its member or as the text the file carried.
@@ -6085,6 +6315,8 @@ pub type NextConditionsList = NextConditionsListWith<()>;
 
 impl Eq for NextConditionsListWith<()> {}
 
+officekit_markup_base::unwind_safe!(NextConditionsListWith);
+
 /// The `p:cNvCxnSpPr` element, Non-Visual Connector Shape Drawing Properties (ECMA-376 Part 1,
 /// section 19.3.1.8). Its schema type is `CT_NonVisualConnectorProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6111,6 +6343,8 @@ pub type NonVisualConnectorShapeDrawingProperties =
     NonVisualConnectorShapeDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualConnectorShapeDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualConnectorShapeDrawingPropertiesWith);
 
 /// The `p:cNvPr` element, Non-Visual Drawing Properties (ECMA-376 Part 1, section 19.3.1.12). Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -6146,6 +6380,8 @@ pub type NonVisualDrawingProperties = NonVisualDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesWith);
+
 /// The `p:cNvSpPr` element, Non-Visual Drawing Properties for a Shape (ECMA-376 Part 1, section
 /// 19.3.1.13). Its schema type is `CT_NonVisualDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6170,6 +6406,8 @@ pub type NonVisualDrawingPropertiesForAShape = NonVisualDrawingPropertiesForASha
 
 impl Eq for NonVisualDrawingPropertiesForAShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesForAShapeWith);
+
 /// The `p:cNvGraphicFramePr` element, Non-Visual Graphic Frame Drawing Properties (ECMA-376 Part 1,
 /// section 19.3.1.9). Its schema type is `CT_NonVisualGraphicFrameProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6192,6 +6430,8 @@ pub type NonVisualGraphicFrameDrawingProperties = NonVisualGraphicFrameDrawingPr
 
 impl Eq for NonVisualGraphicFrameDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualGraphicFrameDrawingPropertiesWith);
+
 /// The `p:cNvGrpSpPr` element, Non-Visual Group Shape Drawing Properties (ECMA-376 Part 1, section
 /// 19.3.1.10). Its schema type is `CT_NonVisualGroupDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6213,6 +6453,8 @@ pub struct NonVisualGroupShapeDrawingPropertiesWith<X: UserData> {
 pub type NonVisualGroupShapeDrawingProperties = NonVisualGroupShapeDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualGroupShapeDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualGroupShapeDrawingPropertiesWith);
 
 /// The `p:cNvPicPr` element, Non-Visual Picture Drawing Properties (ECMA-376 Part 1, section
 /// 19.3.1.11). Its schema type is `CT_NonVisualPictureProperties`.
@@ -6237,6 +6479,8 @@ pub struct NonVisualPictureDrawingPropertiesWith<X: UserData> {
 pub type NonVisualPictureDrawingProperties = NonVisualPictureDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualPictureDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPictureDrawingPropertiesWith);
 
 /// The `p:nvPr` element, Non-Visual Properties (ECMA-376 Part 1, section 19.3.1.33). Its schema
 /// type is `CT_ApplicationNonVisualDrawingProps`.
@@ -6268,6 +6512,8 @@ pub type NonVisualProperties = NonVisualPropertiesWith<()>;
 
 impl Eq for NonVisualPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPropertiesWith);
+
 /// One child element of a choice: `EG_Media`.
 ///
 /// The schema types that hold it: `CT_ApplicationNonVisualDrawingProps`.
@@ -6296,6 +6542,8 @@ pub type NonVisualPropertiesContent = NonVisualPropertiesContentWith<()>;
 
 impl Eq for NonVisualPropertiesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPropertiesContentWith);
+
 /// The `p:nvCxnSpPr` element, Non-Visual Properties for a Connection Shape (ECMA-376 Part 1,
 /// section 19.3.1.29). Its schema type is `CT_ConnectorNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6320,6 +6568,8 @@ pub struct NonVisualPropertiesForAConnectionShapeWith<X: UserData> {
 pub type NonVisualPropertiesForAConnectionShape = NonVisualPropertiesForAConnectionShapeWith<()>;
 
 impl Eq for NonVisualPropertiesForAConnectionShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAConnectionShapeWith);
 
 /// The `p:nvGraphicFramePr` element, Non-Visual Properties for a Graphic Frame (ECMA-376 Part 1,
 /// section 19.3.1.30). Its schema type is `CT_GraphicalObjectFrameNonVisual`.
@@ -6346,6 +6596,8 @@ pub type NonVisualPropertiesForAGraphicFrame = NonVisualPropertiesForAGraphicFra
 
 impl Eq for NonVisualPropertiesForAGraphicFrameWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAGraphicFrameWith);
+
 /// The `p:nvGrpSpPr` element, Non-Visual Properties for a Group Shape (ECMA-376 Part 1, section
 /// 19.3.1.31). Its schema type is `CT_GroupShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6369,6 +6621,8 @@ pub struct NonVisualPropertiesForAGroupShapeWith<X: UserData> {
 pub type NonVisualPropertiesForAGroupShape = NonVisualPropertiesForAGroupShapeWith<()>;
 
 impl Eq for NonVisualPropertiesForAGroupShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAGroupShapeWith);
 
 /// The `p:nvPicPr` element, Non-Visual Properties for a Picture (ECMA-376 Part 1, section
 /// 19.3.1.32). Its schema type is `CT_PictureNonVisual`.
@@ -6394,6 +6648,8 @@ pub type NonVisualPropertiesForAPicture = NonVisualPropertiesForAPictureWith<()>
 
 impl Eq for NonVisualPropertiesForAPictureWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAPictureWith);
+
 /// The `p:nvSpPr` element, Non-Visual Properties for a Shape (ECMA-376 Part 1, section 19.3.1.34).
 /// Its schema type is `CT_ShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6417,6 +6673,8 @@ pub struct NonVisualPropertiesForAShapeWith<X: UserData> {
 pub type NonVisualPropertiesForAShape = NonVisualPropertiesForAShapeWith<()>;
 
 impl Eq for NonVisualPropertiesForAShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAShapeWith);
 
 /// The `p:normalViewPr` element, Normal View Properties (ECMA-376 Part 1, section 19.2.2.6). Its
 /// schema type is `CT_NormalViewProperties`.
@@ -6452,6 +6710,8 @@ pub type NormalViewProperties = NormalViewPropertiesWith<()>;
 
 impl Eq for NormalViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NormalViewPropertiesWith);
+
 /// The `p:restoredLeft` element, Normal View Restored Left Properties (ECMA-376 Part 1, section
 /// 19.2.2.11). Its schema type is `CT_NormalViewPortion`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6474,6 +6734,8 @@ pub type NormalViewRestoredLeftProperties = NormalViewRestoredLeftPropertiesWith
 
 impl Eq for NormalViewRestoredLeftPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NormalViewRestoredLeftPropertiesWith);
+
 /// The `p:restoredTop` element, Normal View Restored Top Properties (ECMA-376 Part 1, section
 /// 19.2.2.12). Its schema type is `CT_NormalViewPortion`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6495,6 +6757,8 @@ pub struct NormalViewRestoredTopPropertiesWith<X: UserData> {
 pub type NormalViewRestoredTopProperties = NormalViewRestoredTopPropertiesWith<()>;
 
 impl Eq for NormalViewRestoredTopPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NormalViewRestoredTopPropertiesWith);
 
 /// The `p:notesMaster` element, Notes Master (ECMA-376 Part 1, section 19.3.1.27). Its schema type
 /// is `CT_NotesMaster`.
@@ -6526,6 +6790,8 @@ pub type NotesMaster = NotesMasterWith<()>;
 
 impl Eq for NotesMasterWith<()> {}
 
+officekit_markup_base::unwind_safe!(NotesMasterWith);
+
 /// The `p:notesMasterId` element, Notes Master ID (ECMA-376 Part 1, section 19.2.1.20). Its schema
 /// type is `CT_NotesMasterIdListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6547,6 +6813,8 @@ pub struct NotesMasterIDWith<X: UserData> {
 pub type NotesMasterID = NotesMasterIDWith<()>;
 
 impl Eq for NotesMasterIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(NotesMasterIDWith);
 
 /// The `p:notes` element, Notes Slide (ECMA-376 Part 1, section 19.3.1.26). Its schema type is
 /// `CT_NotesSlide`.
@@ -6577,6 +6845,8 @@ pub type NotesSlide = NotesSlideWith<()>;
 
 impl Eq for NotesSlideWith<()> {}
 
+officekit_markup_base::unwind_safe!(NotesSlideWith);
+
 /// The `p:notesSz` element, Notes Slide Size (ECMA-376 Part 1, section 19.2.1.22). Its schema type
 /// is `CT_PositiveSize2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6598,6 +6868,8 @@ pub struct NotesSlideSizeWith<X: UserData> {
 pub type NotesSlideSize = NotesSlideSizeWith<()>;
 
 impl Eq for NotesSlideSizeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NotesSlideSizeWith);
 
 /// The `p:notesStyle` element, Notes Text Style (ECMA-376 Part 1, section 19.3.1.28). Its schema
 /// type is `CT_TextListStyle`.
@@ -6639,6 +6911,8 @@ pub type NotesTextStyle = NotesTextStyleWith<()>;
 
 impl Eq for NotesTextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(NotesTextStyleWith);
+
 /// The `p:notesTextViewPr` element, Notes Text View Properties (ECMA-376 Part 1, section 19.2.2.7).
 /// Its schema type is `CT_NotesTextViewProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6661,6 +6935,8 @@ pub type NotesTextViewProperties = NotesTextViewPropertiesWith<()>;
 
 impl Eq for NotesTextViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NotesTextViewPropertiesWith);
+
 /// The `p:notesViewPr` element, Notes View Properties (ECMA-376 Part 1, section 19.2.2.8). Its
 /// schema type is `CT_NotesViewProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6682,6 +6958,8 @@ pub struct NotesViewPropertiesWith<X: UserData> {
 pub type NotesViewProperties = NotesViewPropertiesWith<()>;
 
 impl Eq for NotesViewPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NotesViewPropertiesWith);
 
 /// The simple type `ST_OleObjectFollowColorScheme`, kept as its member or as the text the file
 /// carried.
@@ -6735,6 +7013,8 @@ pub type OutlineViewProperties = OutlineViewPropertiesWith<()>;
 
 impl Eq for OutlineViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(OutlineViewPropertiesWith);
+
 /// Paragraph Build Type, the simple type `ST_TLParaBuildType` (ECMA-376 Part 1, section 19.7.36),
 /// kept as its member or as the text the file carried.
 ///
@@ -6786,6 +7066,8 @@ pub type ParagraphTextRange = ParagraphTextRangeWith<()>;
 
 impl Eq for ParagraphTextRangeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ParagraphTextRangeWith);
+
 /// The `p:par` element, Parallel Time Node (ECMA-376 Part 1, section 19.5.53). Its schema type is
 /// `CT_TLTimeNodeParallel`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6806,6 +7088,8 @@ pub type ParallelTimeNode = ParallelTimeNodeWith<()>;
 
 impl Eq for ParallelTimeNodeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ParallelTimeNodeWith);
+
 /// The `p:penClr` element, Pen Color for Slide Show (ECMA-376 Part 1, section 19.2.1.23). Its
 /// schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6825,6 +7109,8 @@ pub struct PenColorForSlideShowWith<X: UserData> {
 pub type PenColorForSlideShow = PenColorForSlideShowWith<()>;
 
 impl Eq for PenColorForSlideShowWith<()> {}
+
+officekit_markup_base::unwind_safe!(PenColorForSlideShowWith);
 
 /// The `p:photoAlbum` element, Photo Album Information (ECMA-376 Part 1, section 19.2.1.24). Its
 /// schema type is `CT_PhotoAlbum`.
@@ -6853,6 +7139,8 @@ pub struct PhotoAlbumInformationWith<X: UserData> {
 pub type PhotoAlbumInformation = PhotoAlbumInformationWith<()>;
 
 impl Eq for PhotoAlbumInformationWith<()> {}
+
+officekit_markup_base::unwind_safe!(PhotoAlbumInformationWith);
 
 /// Photo Album Layout Definition, the simple type `ST_PhotoAlbumLayout` (ECMA-376 Part 1, section
 /// 19.7.8), kept as its member or as the text the file carried.
@@ -6952,6 +7240,8 @@ pub type Picture = PictureWith<()>;
 
 impl Eq for PictureWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureWith);
+
 /// The `p:blipFill` element, Picture Fill (ECMA-376 Part 1, section 19.3.1.4). Its schema type is
 /// `CT_BlipFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6979,6 +7269,8 @@ pub struct PictureFillWith<X: UserData> {
 pub type PictureFill = PictureFillWith<()>;
 
 impl Eq for PictureFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureFillWith);
 
 /// Placeholder IDs, the simple type `ST_PlaceholderType` (ECMA-376 Part 1, section 19.7.10), kept
 /// as its member or as the text the file carried.
@@ -7064,6 +7356,8 @@ pub type PlaceholderShape = PlaceholderShapeWith<()>;
 
 impl Eq for PlaceholderShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlaceholderShapeWith);
+
 /// Placeholder Size, the simple type `ST_PlaceholderSize` (ECMA-376 Part 1, section 19.7.9), kept
 /// as its member or as the text the file carried.
 ///
@@ -7108,6 +7402,8 @@ pub struct PlusSlideTransitionWith<X: UserData> {
 pub type PlusSlideTransition = PlusSlideTransitionWith<()>;
 
 impl Eq for PlusSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(PlusSlideTransitionWith);
 
 /// The `p:presentation` element, Presentation (ECMA-376 Part 1, section 19.2.1.26). Its schema type
 /// is `CT_Presentation`.
@@ -7181,6 +7477,8 @@ pub type Presentation = PresentationWith<()>;
 
 impl Eq for PresentationWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresentationWith);
+
 /// The `p:defaultTextStyle` element, Presentation Default Text Style (ECMA-376 Part 1, section
 /// 19.2.1.8). Its schema type is `CT_TextListStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7221,6 +7519,8 @@ pub type PresentationDefaultTextStyle = PresentationDefaultTextStyleWith<()>;
 
 impl Eq for PresentationDefaultTextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresentationDefaultTextStyleWith);
+
 /// The `p:sld` element, Presentation Slide (ECMA-376 Part 1, section 19.2.1.31). Its schema type is
 /// `CT_SlideRelationshipListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7240,6 +7540,8 @@ pub struct PresentationSlideWith<X: UserData> {
 pub type PresentationSlide = PresentationSlideWith<()>;
 
 impl Eq for PresentationSlideWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresentationSlideWith);
 
 /// The `p:sld` element, Presentation Slide (ECMA-376 Part 1, section 19.2.2.14). Its schema type is
 /// `CT_OutlineViewSlideEntry`.
@@ -7262,6 +7564,8 @@ pub struct PresentationSlideOutlineViewSlideEntryWith<X: UserData> {
 pub type PresentationSlideOutlineViewSlideEntry = PresentationSlideOutlineViewSlideEntryWith<()>;
 
 impl Eq for PresentationSlideOutlineViewSlideEntryWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresentationSlideOutlineViewSlideEntryWith);
 
 /// The `p:sldSz` element, Presentation Slide Size (ECMA-376 Part 1, section 19.2.1.39). Its schema
 /// type is `CT_SlideSize`.
@@ -7286,6 +7590,8 @@ pub struct PresentationSlideSizeWith<X: UserData> {
 pub type PresentationSlideSize = PresentationSlideSizeWith<()>;
 
 impl Eq for PresentationSlideSizeWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresentationSlideSizeWith);
 
 /// The `p:sld` element, Presentation Slide (ECMA-376 Part 1, section 19.3.1.38). Its schema type is
 /// `CT_Slide`.
@@ -7322,6 +7628,8 @@ pub type PresentationSlideSlide = PresentationSlideSlideWith<()>;
 
 impl Eq for PresentationSlideSlideWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresentationSlideSlideWith);
+
 /// The `p:presentationPr` element, Presentation-wide Properties (ECMA-376 Part 1, section
 /// 19.2.1.27). Its schema type is `CT_PresentationProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7351,6 +7659,8 @@ pub struct PresentationWidePropertiesWith<X: UserData> {
 pub type PresentationWideProperties = PresentationWidePropertiesWith<()>;
 
 impl Eq for PresentationWidePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresentationWidePropertiesWith);
 
 /// The `p:showPr` element, Presentation-wide Show Properties (ECMA-376 Part 1, section 19.2.1.30).
 /// Its schema type is `CT_ShowProperties`.
@@ -7385,6 +7695,8 @@ pub struct PresentationWideShowPropertiesWith<X: UserData> {
 pub type PresentationWideShowProperties = PresentationWideShowPropertiesWith<()>;
 
 impl Eq for PresentationWideShowPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresentationWideShowPropertiesWith);
 
 /// The `p:viewPr` element, Presentation-wide View Properties (ECMA-376 Part 1, section 19.2.2.18).
 /// Its schema type is `CT_ViewProperties`.
@@ -7424,6 +7736,8 @@ pub type PresentationWideViewProperties = PresentationWideViewPropertiesWith<()>
 
 impl Eq for PresentationWideViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresentationWideViewPropertiesWith);
+
 /// The `p:present` element, Presenter Slide Show Mode (ECMA-376 Part 1, section 19.2.1.25). Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7441,6 +7755,8 @@ pub struct PresenterSlideShowModeWith<X: UserData> {
 pub type PresenterSlideShowMode = PresenterSlideShowModeWith<()>;
 
 impl Eq for PresenterSlideShowModeWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresenterSlideShowModeWith);
 
 /// Previous Action Type, the simple type `ST_TLPreviousActionType` (ECMA-376 Part 1, section
 /// 19.7.37), kept as its member or as the text the file carried.
@@ -7486,6 +7802,8 @@ pub struct PreviousConditionsListWith<X: UserData> {
 pub type PreviousConditionsList = PreviousConditionsListWith<()>;
 
 impl Eq for PreviousConditionsListWith<()> {}
+
+officekit_markup_base::unwind_safe!(PreviousConditionsListWith);
 
 /// Print Color Mode, the simple type `ST_PrintColorMode` (ECMA-376 Part 1, section 19.7.11), kept
 /// as its member or as the text the file carried.
@@ -7544,6 +7862,8 @@ pub type PrintingProperties = PrintingPropertiesWith<()>;
 
 impl Eq for PrintingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(PrintingPropertiesWith);
+
 /// The `p:tag` element, Programmable Extensibility Tag (ECMA-376 Part 1, section 19.3.3.1). Its
 /// schema type is `CT_StringTag`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7566,6 +7886,8 @@ pub type ProgrammableExtensibilityTag = ProgrammableExtensibilityTagWith<()>;
 
 impl Eq for ProgrammableExtensibilityTagWith<()> {}
 
+officekit_markup_base::unwind_safe!(ProgrammableExtensibilityTagWith);
+
 /// The `p:tagLst` element, Programmable Tab List (ECMA-376 Part 1, section 19.3.3.2). Its schema
 /// type is `CT_TagList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7585,6 +7907,8 @@ pub struct ProgrammableTabListWith<X: UserData> {
 pub type ProgrammableTabList = ProgrammableTabListWith<()>;
 
 impl Eq for ProgrammableTabListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ProgrammableTabListWith);
 
 /// The `p:progress` element, Progress (ECMA-376 Part 1, section 19.5.57). Its schema type is
 /// `CT_TLAnimVariant`.
@@ -7606,6 +7930,8 @@ pub type Progress = ProgressWith<()>;
 
 impl Eq for ProgressWith<()> {}
 
+officekit_markup_base::unwind_safe!(ProgressWith);
+
 /// The `p:pull` element, Pull Slide Transition (ECMA-376 Part 1, section 19.5.58). Its schema type
 /// is `CT_EightDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7625,6 +7951,8 @@ pub struct PullSlideTransitionWith<X: UserData> {
 pub type PullSlideTransition = PullSlideTransitionWith<()>;
 
 impl Eq for PullSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(PullSlideTransitionWith);
 
 /// The `p:push` element, Push Slide Transition (ECMA-376 Part 1, section 19.5.59). Its schema type
 /// is `CT_SideDirectionTransition`.
@@ -7646,6 +7974,8 @@ pub type PushSlideTransition = PushSlideTransitionWith<()>;
 
 impl Eq for PushSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(PushSlideTransitionWith);
+
 /// The `p:randomBar` element, Random Bar Slide Transition (ECMA-376 Part 1, section 19.5.61). Its
 /// schema type is `CT_OrientationTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7666,6 +7996,8 @@ pub type RandomBarSlideTransition = RandomBarSlideTransitionWith<()>;
 
 impl Eq for RandomBarSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(RandomBarSlideTransitionWith);
+
 /// The `p:random` element, Random Slide Transition (ECMA-376 Part 1, section 19.5.60). Its schema
 /// type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7683,6 +8015,8 @@ pub struct RandomSlideTransitionWith<X: UserData> {
 pub type RandomSlideTransition = RandomSlideTransitionWith<()>;
 
 impl Eq for RandomSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(RandomSlideTransitionWith);
 
 /// The `p:regular` element, Regular Embedded Font (ECMA-376 Part 1, section 19.2.1.29). Its schema
 /// type is `CT_EmbeddedFontDataId`.
@@ -7703,6 +8037,8 @@ pub struct RegularEmbeddedFontWith<X: UserData> {
 pub type RegularEmbeddedFont = RegularEmbeddedFontWith<()>;
 
 impl Eq for RegularEmbeddedFontWith<()> {}
+
+officekit_markup_base::unwind_safe!(RegularEmbeddedFontWith);
 
 /// The `p:rgb` element, RGB (ECMA-376 Part 1, section 19.5.63). Its schema type is
 /// `CT_TLByRgbColorTransform`.
@@ -7727,6 +8063,8 @@ pub type Rgb = RgbWith<()>;
 
 impl Eq for RgbWith<()> {}
 
+officekit_markup_base::unwind_safe!(RgbWith);
+
 /// The `p:rCtr` element, Rotation Center (ECMA-376 Part 1, section 19.5.62). Its schema type is
 /// `CT_TLPoint`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7749,6 +8087,8 @@ pub type RotationCenter = RotationCenterWith<()>;
 
 impl Eq for RotationCenterWith<()> {}
 
+officekit_markup_base::unwind_safe!(RotationCenterWith);
+
 /// The `p:rtn` element, Runtime Node Trigger Choice (ECMA-376 Part 1, section 19.5.64). Its schema
 /// type is `CT_TLTriggerRuntimeNode`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7768,6 +8108,8 @@ pub struct RuntimeNodeTriggerChoiceWith<X: UserData> {
 pub type RuntimeNodeTriggerChoice = RuntimeNodeTriggerChoiceWith<()>;
 
 impl Eq for RuntimeNodeTriggerChoiceWith<()> {}
+
+officekit_markup_base::unwind_safe!(RuntimeNodeTriggerChoiceWith);
 
 /// The `p:seq` element, Sequence Time Node (ECMA-376 Part 1, section 19.5.65). Its schema type is
 /// `CT_TLTimeNodeSequence`.
@@ -7799,6 +8141,8 @@ pub type SequenceTimeNode = SequenceTimeNodeWith<()>;
 
 impl Eq for SequenceTimeNodeWith<()> {}
 
+officekit_markup_base::unwind_safe!(SequenceTimeNodeWith);
+
 /// The `p:set` element, Set Time Node Behavior (ECMA-376 Part 1, section 19.5.66). Its schema type
 /// is `CT_TLSetBehavior`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7820,6 +8164,8 @@ pub struct SetTimeNodeBehaviorWith<X: UserData> {
 pub type SetTimeNodeBehavior = SetTimeNodeBehaviorWith<()>;
 
 impl Eq for SetTimeNodeBehaviorWith<()> {}
+
+officekit_markup_base::unwind_safe!(SetTimeNodeBehaviorWith);
 
 /// The `p:sp` element, Shape (ECMA-376 Part 1, section 19.3.1.43). Its schema type is `CT_Shape`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7849,6 +8195,8 @@ pub struct ShapeWith<X: UserData> {
 pub type Shape = ShapeWith<()>;
 
 impl Eq for ShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeWith);
 
 /// The `p:spPr` element, Shape Properties (ECMA-376 Part 1, section 19.3.1.44). Its schema type is
 /// `CT_ShapeProperties`.
@@ -7886,6 +8234,8 @@ pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
+
 /// The `p:style` element, Shape Style (ECMA-376 Part 1, section 19.3.1.46). Its schema type is
 /// `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7912,6 +8262,8 @@ pub type ShapeStyle = ShapeStyleWith<()>;
 
 impl Eq for ShapeStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeStyleWith);
+
 /// The `p:spTgt` element, Shape Target (ECMA-376 Part 1, section 19.5.72). Its schema type is
 /// `CT_TLShapeTargetElement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7933,6 +8285,8 @@ pub struct ShapeTargetWith<X: UserData> {
 pub type ShapeTarget = ShapeTargetWith<()>;
 
 impl Eq for ShapeTargetWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeTargetWith);
 
 /// One child element of a choice: local choice in `CT_TLShapeTargetElement`.
 ///
@@ -7962,6 +8316,8 @@ pub type ShapeTargetContent = ShapeTargetContentWith<()>;
 
 impl Eq for ShapeTargetContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeTargetContentWith);
+
 /// The `p:txBody` element, Shape Text Body (ECMA-376 Part 1, section 19.3.1.51). Its schema type is
 /// `CT_TextBody`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7985,6 +8341,8 @@ pub struct ShapeTextBodyWith<X: UserData> {
 pub type ShapeTextBody = ShapeTextBodyWith<()>;
 
 impl Eq for ShapeTextBodyWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeTextBodyWith);
 
 /// The `p:spTree` element, Shape Tree (ECMA-376 Part 1, section 19.3.1.45). Its schema type is
 /// `CT_GroupShape`.
@@ -8013,6 +8371,8 @@ pub type ShapeTree = ShapeTreeWith<()>;
 
 impl Eq for ShapeTreeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeTreeWith);
+
 /// One child element of a choice: `EG_ShowType`.
 ///
 /// The schema types that hold it: `CT_ShowProperties`.
@@ -8036,6 +8396,8 @@ pub type ShowTypeContent = ShowTypeContentWith<()>;
 
 impl Eq for ShowTypeContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowTypeContentWith);
+
 /// The `p:bg` element, Slide Background (ECMA-376 Part 1, section 19.3.1.1). Its schema type is
 /// `CT_Background`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8057,6 +8419,8 @@ pub struct SlideBackgroundWith<X: UserData> {
 pub type SlideBackground = SlideBackgroundWith<()>;
 
 impl Eq for SlideBackgroundWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideBackgroundWith);
 
 /// One child element of a choice: `EG_Background`.
 ///
@@ -8080,6 +8444,8 @@ pub type SlideBackgroundContent = SlideBackgroundContentWith<()>;
 
 impl Eq for SlideBackgroundContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideBackgroundContentWith);
+
 /// The `p:sldId` element, Slide ID (ECMA-376 Part 1, section 19.2.1.33). Its schema type is
 /// `CT_SlideIdListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8102,6 +8468,8 @@ pub struct SlideIDWith<X: UserData> {
 pub type SlideID = SlideIDWith<()>;
 
 impl Eq for SlideIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideIDWith);
 
 /// Slide Identifier, the simple type `ST_SlideId` (ECMA-376 Part 1, section 19.7.13), kept as the
 /// text the file carried.
@@ -8161,6 +8529,8 @@ pub type SlideLayout = SlideLayoutWith<()>;
 
 impl Eq for SlideLayoutWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideLayoutWith);
+
 /// Slide Layout ID, the simple type `ST_SlideLayoutId` (ECMA-376 Part 1, section 19.7.14), kept as
 /// the text the file carried.
 ///
@@ -8198,6 +8568,8 @@ pub struct SlideLayoutIdWith<X: UserData> {
 pub type SlideLayoutId = SlideLayoutIdWith<()>;
 
 impl Eq for SlideLayoutIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideLayoutIdWith);
 
 /// Slide Layout Type, the simple type `ST_SlideLayoutType` (ECMA-376 Part 1, section 19.7.15), kept
 /// as its member or as the text the file carried.
@@ -8315,6 +8687,8 @@ pub type SlideListContent = SlideListContentWith<()>;
 
 impl Eq for SlideListContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideListContentWith);
+
 /// The `p:sldMaster` element, Slide Master (ECMA-376 Part 1, section 19.3.1.42). Its schema type is
 /// `CT_SlideMaster`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8351,6 +8725,8 @@ pub struct SlideMasterWith<X: UserData> {
 pub type SlideMaster = SlideMasterWith<()>;
 
 impl Eq for SlideMasterWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideMasterWith);
 
 /// The `p:bodyStyle` element, Slide Master Body Text Style (ECMA-376 Part 1, section 19.3.1.5). Its
 /// schema type is `CT_TextListStyle`.
@@ -8392,6 +8768,8 @@ pub type SlideMasterBodyTextStyle = SlideMasterBodyTextStyleWith<()>;
 
 impl Eq for SlideMasterBodyTextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideMasterBodyTextStyleWith);
+
 /// The `p:sldMasterId` element, Slide Master ID (ECMA-376 Part 1, section 19.2.1.36). Its schema
 /// type is `CT_SlideMasterIdListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8415,6 +8793,8 @@ pub struct SlideMasterIDWith<X: UserData> {
 pub type SlideMasterID = SlideMasterIDWith<()>;
 
 impl Eq for SlideMasterIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideMasterIDWith);
 
 /// The `p:otherStyle` element, Slide Master Other Text Style (ECMA-376 Part 1, section 19.3.1.35).
 /// Its schema type is `CT_TextListStyle`.
@@ -8456,6 +8836,8 @@ pub type SlideMasterOtherTextStyle = SlideMasterOtherTextStyleWith<()>;
 
 impl Eq for SlideMasterOtherTextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideMasterOtherTextStyleWith);
+
 /// The `p:txStyles` element, Slide Master Text Styles (ECMA-376 Part 1, section 19.3.1.52). Its
 /// schema type is `CT_SlideMasterTextStyles`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8481,6 +8863,8 @@ pub struct SlideMasterTextStylesWith<X: UserData> {
 pub type SlideMasterTextStyles = SlideMasterTextStylesWith<()>;
 
 impl Eq for SlideMasterTextStylesWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideMasterTextStylesWith);
 
 /// The `p:titleStyle` element, Slide Master Title Text Style (ECMA-376 Part 1, section 19.3.1.49).
 /// Its schema type is `CT_TextListStyle`.
@@ -8522,6 +8906,8 @@ pub type SlideMasterTitleTextStyle = SlideMasterTitleTextStyleWith<()>;
 
 impl Eq for SlideMasterTitleTextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideMasterTitleTextStyleWith);
+
 /// The `p:sldRg` element, Slide Range (ECMA-376 Part 1, section 19.2.1.38). Its schema type is
 /// `CT_IndexRange`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8543,6 +8929,8 @@ pub struct SlideRangeWith<X: UserData> {
 pub type SlideRange = SlideRangeWith<()>;
 
 impl Eq for SlideRangeWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideRangeWith);
 
 /// Slide Size Coordinate, the simple type `ST_SlideSizeCoordinate` (ECMA-376 Part 1, section
 /// 19.7.17), kept as the text the file carried.
@@ -8635,6 +9023,8 @@ pub type SlideSorterViewProperties = SlideSorterViewPropertiesWith<()>;
 
 impl Eq for SlideSorterViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideSorterViewPropertiesWith);
+
 /// The `p:sldSyncPr` element, Slide Synchronization Properties (ECMA-376 Part 1, section 19.6.1).
 /// Its schema type is `CT_SlideSyncProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8661,6 +9051,8 @@ pub type SlideSynchronizationProperties = SlideSynchronizationPropertiesWith<()>
 
 impl Eq for SlideSynchronizationPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideSynchronizationPropertiesWith);
+
 /// The `p:sldTgt` element, Slide Target (ECMA-376 Part 1, section 19.5.67). Its schema type is
 /// `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8678,6 +9070,8 @@ pub struct SlideTargetWith<X: UserData> {
 pub type SlideTarget = SlideTargetWith<()>;
 
 impl Eq for SlideTargetWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideTargetWith);
 
 /// The `p:timing` element, Slide Timing Information for a Slide Layout (ECMA-376 Part 1, section
 /// 19.3.1.48). Its schema type is `CT_SlideTiming`.
@@ -8703,6 +9097,8 @@ pub struct SlideTimingInformationWith<X: UserData> {
 pub type SlideTimingInformation = SlideTimingInformationWith<()>;
 
 impl Eq for SlideTimingInformationWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlideTimingInformationWith);
 
 /// One child element of a choice: local choice in `CT_SlideTransition`.
 ///
@@ -8804,6 +9200,8 @@ pub type SlideTransitionContent = SlideTransitionContentWith<()>;
 
 impl Eq for SlideTransitionContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideTransitionContentWith);
+
 /// The `p:transition` element, Slide Transition for a Slide Layout (ECMA-376 Part 1, section
 /// 19.3.1.50). Its schema type is `CT_SlideTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8837,6 +9235,8 @@ pub type SlideTransitionForASlideLayout = SlideTransitionForASlideLayoutWith<()>
 
 impl Eq for SlideTransitionForASlideLayoutWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideTransitionForASlideLayoutWith);
+
 /// The `p:slideViewPr` element, Slide View Properties (ECMA-376 Part 1, section 19.2.2.16). Its
 /// schema type is `CT_SlideViewProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8859,6 +9259,8 @@ pub type SlideViewProperties = SlideViewPropertiesWith<()>;
 
 impl Eq for SlideViewPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SlideViewPropertiesWith);
+
 /// The `p:smartTags` element, Smart Tags (ECMA-376 Part 1, section 19.2.1.40). Its schema type is
 /// `CT_SmartTags`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8878,6 +9280,8 @@ pub struct SmartTagsWith<X: UserData> {
 pub type SmartTags = SmartTagsWith<()>;
 
 impl Eq for SmartTagsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SmartTagsWith);
 
 /// The `p:snd` element, Sound (ECMA-376 Part 1, section 19.5.68). Its schema type is
 /// `CT_EmbeddedWAVAudioFile`.
@@ -8900,6 +9304,8 @@ pub type Sound = SoundWith<()>;
 
 impl Eq for SoundWith<()> {}
 
+officekit_markup_base::unwind_safe!(SoundWith);
+
 /// The `p:sndAc` element, Sound Action (ECMA-376 Part 1, section 19.5.69). Its schema type is
 /// `CT_TransitionSoundAction`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8919,6 +9325,8 @@ pub struct SoundActionWith<X: UserData> {
 pub type SoundAction = SoundActionWith<()>;
 
 impl Eq for SoundActionWith<()> {}
+
+officekit_markup_base::unwind_safe!(SoundActionWith);
 
 /// One child element of a choice: local choice in `CT_TransitionSoundAction`.
 ///
@@ -8942,6 +9350,8 @@ pub type SoundActionContent = SoundActionContentWith<()>;
 
 impl Eq for SoundActionContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SoundActionContentWith);
+
 /// The `p:sndTgt` element, Sound Target (ECMA-376 Part 1, section 19.5.70). Its schema type is
 /// `CT_EmbeddedWAVAudioFile`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8964,6 +9374,8 @@ pub type SoundTarget = SoundTargetWith<()>;
 
 impl Eq for SoundTargetWith<()> {}
 
+officekit_markup_base::unwind_safe!(SoundTargetWith);
+
 /// The `p:split` element, Split Slide Transition (ECMA-376 Part 1, section 19.5.71). Its schema
 /// type is `CT_SplitTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8985,6 +9397,8 @@ pub struct SplitSlideTransitionWith<X: UserData> {
 pub type SplitSlideTransition = SplitSlideTransitionWith<()>;
 
 impl Eq for SplitSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(SplitSlideTransitionWith);
 
 /// Splitter Bar State, the simple type `ST_SplitterBarState` (ECMA-376 Part 1, section 19.7.19),
 /// kept as its member or as the text the file carried.
@@ -9047,6 +9461,8 @@ pub type StartConditionsList = StartConditionsListWith<()>;
 
 impl Eq for StartConditionsListWith<()> {}
 
+officekit_markup_base::unwind_safe!(StartConditionsListWith);
+
 /// The `p:stSnd` element, Start Sound Action (ECMA-376 Part 1, section 19.5.76). Its schema type is
 /// `CT_TransitionStartSoundAction`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9069,6 +9485,8 @@ pub type StartSoundAction = StartSoundActionWith<()>;
 
 impl Eq for StartSoundActionWith<()> {}
 
+officekit_markup_base::unwind_safe!(StartSoundActionWith);
+
 /// The `p:endSnd` element, Stop Sound Action (ECMA-376 Part 1, section 19.5.38). Its schema type is
 /// `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9086,6 +9504,8 @@ pub struct StopSoundActionWith<X: UserData> {
 pub type StopSoundAction = StopSoundActionWith<()>;
 
 impl Eq for StopSoundActionWith<()> {}
+
+officekit_markup_base::unwind_safe!(StopSoundActionWith);
 
 /// The `p:strVal` element, String Value (ECMA-376 Part 1, section 19.5.75). Its schema type is
 /// `CT_TLAnimVariantStringVal`.
@@ -9107,6 +9527,8 @@ pub type StringValue = StringValueWith<()>;
 
 impl Eq for StringValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(StringValueWith);
+
 /// The `p:strips` element, Strips Slide Transition (ECMA-376 Part 1, section 19.5.74). Its schema
 /// type is `CT_CornerDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9126,6 +9548,8 @@ pub struct StripsSlideTransitionWith<X: UserData> {
 pub type StripsSlideTransition = StripsSlideTransitionWith<()>;
 
 impl Eq for StripsSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(StripsSlideTransitionWith);
 
 /// The `p:subTnLst` element, `Sub-TimeNodes` List (ECMA-376 Part 1, section 19.5.78). Its schema
 /// type is `CT_TimeNodeList`.
@@ -9147,6 +9571,8 @@ pub type SubTimeNodesList = SubTimeNodesListWith<()>;
 
 impl Eq for SubTimeNodesListWith<()> {}
 
+officekit_markup_base::unwind_safe!(SubTimeNodesListWith);
+
 /// The `p:subSp` element, Subshape (ECMA-376 Part 1, section 19.5.77). Its schema type is
 /// `CT_TLSubShapeId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9165,6 +9591,8 @@ pub struct SubshapeWith<X: UserData> {
 pub type Subshape = SubshapeWith<()>;
 
 impl Eq for SubshapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(SubshapeWith);
 
 /// The simple type `ST_TLAnimateBehaviorCalcMode`, kept as its member or as the text the file
 /// carried.
@@ -9290,6 +9718,8 @@ pub type TargetElement = TargetElementWith<()>;
 
 impl Eq for TargetElementWith<()> {}
 
+officekit_markup_base::unwind_safe!(TargetElementWith);
+
 /// One child element of a choice: local choice in `CT_TLTimeTargetElement`.
 ///
 /// The schema types that hold it: `CT_TLTimeTargetElement`.
@@ -9318,6 +9748,8 @@ pub type TargetElementContent = TargetElementContentWith<()>;
 
 impl Eq for TargetElementContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TargetElementContentWith);
+
 /// The `p:tmpl` element, Template Effects (ECMA-376 Part 1, section 19.5.84). Its schema type is
 /// `CT_TLTemplate`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9340,6 +9772,8 @@ pub type TemplateEffectsTmpl = TemplateEffectsTmplWith<()>;
 
 impl Eq for TemplateEffectsTmplWith<()> {}
 
+officekit_markup_base::unwind_safe!(TemplateEffectsTmplWith);
+
 /// The `p:tmplLst` element, Template effects (ECMA-376 Part 1, section 19.5.85). Its schema type is
 /// `CT_TLTemplateList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9360,6 +9794,8 @@ pub type TemplateEffectsTmplLst = TemplateEffectsTmplLstWith<()>;
 
 impl Eq for TemplateEffectsTmplLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(TemplateEffectsTmplLstWith);
+
 /// The `p:txEl` element, Text Element (ECMA-376 Part 1, section 19.5.91). Its schema type is
 /// `CT_TLTextTargetElement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9379,6 +9815,8 @@ pub struct TextElementWith<X: UserData> {
 pub type TextElement = TextElementWith<()>;
 
 impl Eq for TextElementWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextElementWith);
 
 /// One child element of a choice: local choice in `CT_TLTextTargetElement`.
 ///
@@ -9401,6 +9839,8 @@ pub enum TextElementContentWith<X: UserData> {
 pub type TextElementContent = TextElementContentWith<()>;
 
 impl Eq for TextElementContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextElementContentWith);
 
 /// Time, the simple type `ST_TLTime` (ECMA-376 Part 1, section 19.7.38), kept as its member or as
 /// the text the file carried.
@@ -9447,6 +9887,8 @@ pub type TimeAbsolute = TimeAbsoluteWith<()>;
 
 impl Eq for TimeAbsoluteWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimeAbsoluteWith);
+
 /// The `p:tav` element, Time Animate Value (ECMA-376 Part 1, section 19.5.79). Its schema type is
 /// `CT_TLTimeAnimateValue`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9471,6 +9913,8 @@ pub type TimeAnimateValue = TimeAnimateValueWith<()>;
 
 impl Eq for TimeAnimateValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimeAnimateValueWith);
+
 /// The `p:tavLst` element, Time Animated Value List (ECMA-376 Part 1, section 19.5.80). Its schema
 /// type is `CT_TLTimeAnimateValueList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9490,6 +9934,8 @@ pub struct TimeAnimatedValueListWith<X: UserData> {
 pub type TimeAnimatedValueList = TimeAnimatedValueListWith<()>;
 
 impl Eq for TimeAnimatedValueListWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimeAnimatedValueListWith);
 
 /// One child element of a choice: local choice in `CT_TLTimeCondition`.
 ///
@@ -9514,6 +9960,8 @@ pub enum TimeConditionContentWith<X: UserData> {
 pub type TimeConditionContent = TimeConditionContentWith<()>;
 
 impl Eq for TimeConditionContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimeConditionContentWith);
 
 /// Time List Animate Color Direction, the simple type `ST_TLAnimateColorDirection` (ECMA-376 Part
 /// 1, section 19.7.22), kept as its member or as the text the file carried.
@@ -9611,6 +10059,8 @@ pub type TimeNode = TimeNodeWith<()>;
 
 impl Eq for TimeNodeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimeNodeWith);
+
 /// Time Node Fill Type, the simple type `ST_TLTimeNodeFillType` (ECMA-376 Part 1, section 19.7.41),
 /// kept as its member or as the text the file carried.
 ///
@@ -9674,6 +10124,8 @@ pub type TimeNodeList = TimeNodeListWith<()>;
 
 impl Eq for TimeNodeListWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimeNodeListWith);
+
 /// One child element of a choice: local choice in `CT_TimeNodeList`.
 ///
 /// The schema types that hold it: `CT_TimeNodeList`.
@@ -9717,6 +10169,8 @@ pub enum TimeNodeListContentWith<X: UserData> {
 pub type TimeNodeListContent = TimeNodeListContentWith<()>;
 
 impl Eq for TimeNodeListContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TimeNodeListContentWith);
 
 /// Time Node Master Relation, the simple type `ST_TLTimeNodeMasterRelation` (ECMA-376 Part 1,
 /// section 19.7.43), kept as its member or as the text the file carried.
@@ -9889,6 +10343,8 @@ pub type TimePercentage = TimePercentageWith<()>;
 
 impl Eq for TimePercentageWith<()> {}
 
+officekit_markup_base::unwind_safe!(TimePercentageWith);
+
 /// The `p:to` element, To (ECMA-376 Part 1, section 19.5.88). Its schema type is `CT_TLPoint`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -9909,6 +10365,8 @@ pub type To = ToWith<()>;
 
 impl Eq for ToWith<()> {}
 
+officekit_markup_base::unwind_safe!(ToWith);
+
 /// The `p:to` element, To (ECMA-376 Part 1, section 19.5.90). Its schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -9926,6 +10384,8 @@ pub struct ToColorWith<X: UserData> {
 pub type ToColor = ToColorWith<()>;
 
 impl Eq for ToColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(ToColorWith);
 
 /// The `p:to` element, To (ECMA-376 Part 1, section 19.5.89). Its schema type is
 /// `CT_TLAnimVariant`.
@@ -9946,6 +10406,8 @@ pub struct ToTLAnimVariantWith<X: UserData> {
 pub type ToTLAnimVariant = ToTLAnimVariantWith<()>;
 
 impl Eq for ToTLAnimVariantWith<()> {}
+
+officekit_markup_base::unwind_safe!(ToTLAnimVariantWith);
 
 /// Transition Corner Direction Type, the simple type `ST_TransitionCornerDirectionType` (ECMA-376
 /// Part 1, section 19.7.50), kept as its member or as the text the file carried.
@@ -10171,6 +10633,8 @@ pub type Value = ValueWith<()>;
 
 impl Eq for ValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(ValueWith);
+
 /// The `p:video` element, Video (ECMA-376 Part 1, section 19.5.93). Its schema type is
 /// `CT_TLMediaNodeVideo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10191,6 +10655,8 @@ pub struct VideoWith<X: UserData> {
 pub type Video = VideoWith<()>;
 
 impl Eq for VideoWith<()> {}
+
+officekit_markup_base::unwind_safe!(VideoWith);
 
 /// The `p:origin` element, View Origin (ECMA-376 Part 1, section 19.2.2.9). Its schema type is
 /// `CT_Point2D`.
@@ -10214,6 +10680,8 @@ pub type ViewOrigin = ViewOriginWith<()>;
 
 impl Eq for ViewOriginWith<()> {}
 
+officekit_markup_base::unwind_safe!(ViewOriginWith);
+
 /// The `p:scale` element, View Scale (ECMA-376 Part 1, section 19.2.2.13). Its schema type is
 /// `CT_Scale2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10235,6 +10703,8 @@ pub struct ViewScaleWith<X: UserData> {
 pub type ViewScale = ViewScaleWith<()>;
 
 impl Eq for ViewScaleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ViewScaleWith);
 
 /// The `p:webPr` element, Web Properties (ECMA-376 Part 4, section 16.3.1.2). Its schema type is
 /// `CT_WebProperties`.
@@ -10274,6 +10744,8 @@ pub type WebProperties = WebPropertiesWith<()>;
 
 impl Eq for WebPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebPropertiesWith);
+
 /// The `p:wedge` element, Wedge Slide Transition (ECMA-376 Part 1, section 19.5.94). Its schema
 /// type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10291,6 +10763,8 @@ pub struct WedgeSlideTransitionWith<X: UserData> {
 pub type WedgeSlideTransition = WedgeSlideTransitionWith<()>;
 
 impl Eq for WedgeSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(WedgeSlideTransitionWith);
 
 /// The `p:wheel` element, Wheel Slide Transition (ECMA-376 Part 1, section 19.5.95). Its schema
 /// type is `CT_WheelTransition`.
@@ -10312,6 +10786,8 @@ pub type WheelSlideTransition = WheelSlideTransitionWith<()>;
 
 impl Eq for WheelSlideTransitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(WheelSlideTransitionWith);
+
 /// The `p:wipe` element, Wipe Slide Transition (ECMA-376 Part 1, section 19.5.96). Its schema type
 /// is `CT_SideDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10331,6 +10807,8 @@ pub struct WipeSlideTransitionWith<X: UserData> {
 pub type WipeSlideTransition = WipeSlideTransitionWith<()>;
 
 impl Eq for WipeSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(WipeSlideTransitionWith);
 
 /// The `p:xfrm` element. Its schema type is `CT_Transform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10358,6 +10836,8 @@ pub type Xfrm = XfrmWith<()>;
 
 impl Eq for XfrmWith<()> {}
 
+officekit_markup_base::unwind_safe!(XfrmWith);
+
 /// The `p:zoom` element, Zoom Slide Transition (ECMA-376 Part 1, section 19.5.97). Its schema type
 /// is `CT_InOutTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10377,6 +10857,8 @@ pub struct ZoomSlideTransitionWith<X: UserData> {
 pub type ZoomSlideTransition = ZoomSlideTransitionWith<()>;
 
 impl Eq for ZoomSlideTransitionWith<()> {}
+
+officekit_markup_base::unwind_safe!(ZoomSlideTransitionWith);
 
 impl<X: UserData> AGuideWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

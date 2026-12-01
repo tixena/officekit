@@ -267,6 +267,8 @@ pub type CommentId = CommentIdWith<()>;
 
 impl Eq for CommentIdWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentIdWith);
+
 /// The `w16cid:commentsIds` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CommentsIds`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -286,6 +288,8 @@ pub struct CommentsIdsWith<X: UserData> {
 pub type CommentsIds = CommentsIdsWith<()>;
 
 impl Eq for CommentsIdsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentsIdsWith);
 
 /// The hooks of a context for the `w16cid` namespace.
 ///

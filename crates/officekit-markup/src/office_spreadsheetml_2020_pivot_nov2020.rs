@@ -356,6 +356,8 @@ pub type DataFieldFutureData = DataFieldFutureDataWith<()>;
 
 impl Eq for DataFieldFutureDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataFieldFutureDataWith);
+
 /// The `xxpim:ignorableAfterVersion` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_Ignorable`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -376,6 +378,8 @@ pub type IgnorableAfterVersion = IgnorableAfterVersionWith<()>;
 
 impl Eq for IgnorableAfterVersionWith<()> {}
 
+officekit_markup_base::unwind_safe!(IgnorableAfterVersionWith);
+
 /// The `xxpim:implicitMeasureSupport` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -395,6 +399,8 @@ pub struct ImplicitMeasureSupportWith<X: UserData> {
 pub type ImplicitMeasureSupport = ImplicitMeasureSupportWith<()>;
 
 impl Eq for ImplicitMeasureSupportWith<()> {}
+
+officekit_markup_base::unwind_safe!(ImplicitMeasureSupportWith);
 
 /// The hooks of a visitor for the `xxpim` namespace.
 ///

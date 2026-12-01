@@ -618,6 +618,8 @@ pub type AbsoluteAnchorShapeSize = AbsoluteAnchorShapeSizeWith<()>;
 
 impl Eq for AbsoluteAnchorShapeSizeWith<()> {}
 
+officekit_markup_base::unwind_safe!(AbsoluteAnchorShapeSizeWith);
+
 /// Chart Marker Coordinate Value, the simple type `ST_MarkerCoordinate` (ECMA-376 Part 1, section
 /// 21.3.3.1), kept as the text the file carried.
 ///
@@ -660,6 +662,8 @@ pub type ConnectionShape = ConnectionShapeWith<()>;
 
 impl Eq for ConnectionShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectionShapeWith);
+
 /// The `cdr:nvCxnSpPr` element, Connector Non Visual Properties (ECMA-376 Part 1, section
 /// 21.3.2.15). Its schema type is `CT_ConnectorNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -683,6 +687,8 @@ pub type ConnectorNonVisualProperties = ConnectorNonVisualPropertiesWith<()>;
 
 impl Eq for ConnectorNonVisualPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectorNonVisualPropertiesWith);
+
 /// The `cdr:to` element, Ending Anchor Point (ECMA-376 Part 1, section 21.3.2.25). Its schema type
 /// is `CT_Marker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -704,6 +710,8 @@ pub struct EndingAnchorPointWith<X: UserData> {
 pub type EndingAnchorPoint = EndingAnchorPointWith<()>;
 
 impl Eq for EndingAnchorPointWith<()> {}
+
+officekit_markup_base::unwind_safe!(EndingAnchorPointWith);
 
 /// The `cdr:graphicFrame` element, Graphic Frame (ECMA-376 Part 1, section 21.3.2.12). Its schema
 /// type is `CT_GraphicFrame`.
@@ -733,6 +741,8 @@ pub type GraphicFrame = GraphicFrameWith<()>;
 
 impl Eq for GraphicFrameWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicFrameWith);
+
 /// The `cdr:xfrm` element, Graphic Frame Transform (ECMA-376 Part 1, section 21.3.2.28). Its schema
 /// type is `CT_Transform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -761,6 +771,8 @@ pub type GraphicFrameTransform = GraphicFrameTransformWith<()>;
 
 impl Eq for GraphicFrameTransformWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicFrameTransformWith);
+
 /// The `cdr:grpSp` element, Group Shape (ECMA-376 Part 1, section 21.3.2.13). Its schema type is
 /// `CT_GroupShape`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -784,6 +796,8 @@ pub struct GroupShapeWith<X: UserData> {
 pub type GroupShape = GroupShapeWith<()>;
 
 impl Eq for GroupShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeWith);
 
 /// The `cdr:grpSpPr` element, Group Shape Properties (ECMA-376 Part 1, section 21.3.2.14). Its
 /// schema type is `CT_GroupShapeProperties`.
@@ -815,6 +829,8 @@ pub type GroupShapeProperties = GroupShapePropertiesWith<()>;
 
 impl Eq for GroupShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupShapePropertiesWith);
+
 /// The `cdr:cNvCxnSpPr` element, Non-Visual Connection Shape Drawing Properties (ECMA-376 Part 1,
 /// section 21.3.2.3). Its schema type is `CT_NonVisualConnectorProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -841,6 +857,8 @@ pub type NonVisualConnectionShapeDrawingProperties =
     NonVisualConnectionShapeDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualConnectionShapeDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualConnectionShapeDrawingPropertiesWith);
 
 /// The `cdr:cNvPr` element, Non-Visual Drawing Properties (ECMA-376 Part 1, section 21.3.2.7). Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -876,6 +894,8 @@ pub type NonVisualDrawingProperties = NonVisualDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesWith);
+
 /// The `cdr:cNvGraphicFramePr` element, Non-Visual Graphic Frame Drawing Properties (ECMA-376 Part
 /// 1, section 21.3.2.4). Its schema type is `CT_NonVisualGraphicFrameProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -897,6 +917,8 @@ pub struct NonVisualGraphicFrameDrawingPropertiesWith<X: UserData> {
 pub type NonVisualGraphicFrameDrawingProperties = NonVisualGraphicFrameDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualGraphicFrameDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualGraphicFrameDrawingPropertiesWith);
 
 /// The `cdr:nvGraphicFramePr` element, Non-Visual Graphic Frame Properties (ECMA-376 Part 1,
 /// section 21.3.2.16). Its schema type is `CT_GraphicFrameNonVisual`.
@@ -921,6 +943,8 @@ pub type NonVisualGraphicFrameProperties = NonVisualGraphicFramePropertiesWith<(
 
 impl Eq for NonVisualGraphicFramePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualGraphicFramePropertiesWith);
+
 /// The `cdr:cNvGrpSpPr` element, Non-Visual Group Shape Drawing Properties (ECMA-376 Part 1,
 /// section 21.3.2.5). Its schema type is `CT_NonVisualGroupDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -943,6 +967,8 @@ pub type NonVisualGroupShapeDrawingProperties = NonVisualGroupShapeDrawingProper
 
 impl Eq for NonVisualGroupShapeDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualGroupShapeDrawingPropertiesWith);
+
 /// The `cdr:nvGrpSpPr` element, Non-Visual Group Shape Properties (ECMA-376 Part 1, section
 /// 21.3.2.17). Its schema type is `CT_GroupShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -964,6 +990,8 @@ pub struct NonVisualGroupShapePropertiesWith<X: UserData> {
 pub type NonVisualGroupShapeProperties = NonVisualGroupShapePropertiesWith<()>;
 
 impl Eq for NonVisualGroupShapePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualGroupShapePropertiesWith);
 
 /// The `cdr:cNvPicPr` element, Non-Visual Picture Drawing Properties (ECMA-376 Part 1, section
 /// 21.3.2.6). Its schema type is `CT_NonVisualPictureProperties`.
@@ -989,6 +1017,8 @@ pub type NonVisualPictureDrawingProperties = NonVisualPictureDrawingPropertiesWi
 
 impl Eq for NonVisualPictureDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPictureDrawingPropertiesWith);
+
 /// The `cdr:nvPicPr` element, Non-Visual Picture Properties (ECMA-376 Part 1, section 21.3.2.18).
 /// Its schema type is `CT_PictureNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1010,6 +1040,8 @@ pub struct NonVisualPicturePropertiesWith<X: UserData> {
 pub type NonVisualPictureProperties = NonVisualPicturePropertiesWith<()>;
 
 impl Eq for NonVisualPicturePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPicturePropertiesWith);
 
 /// The `cdr:cNvSpPr` element, Non-Visual Shape Drawing Properties (ECMA-376 Part 1, section
 /// 21.3.2.8). Its schema type is `CT_NonVisualDrawingShapeProps`.
@@ -1035,6 +1067,8 @@ pub type NonVisualShapeDrawingProperties = NonVisualShapeDrawingPropertiesWith<(
 
 impl Eq for NonVisualShapeDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualShapeDrawingPropertiesWith);
+
 /// The `cdr:nvSpPr` element, Non-Visual Shape Properties (ECMA-376 Part 1, section 21.3.2.19). Its
 /// schema type is `CT_ShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1056,6 +1090,8 @@ pub struct NonVisualShapePropertiesWith<X: UserData> {
 pub type NonVisualShapeProperties = NonVisualShapePropertiesWith<()>;
 
 impl Eq for NonVisualShapePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualShapePropertiesWith);
 
 /// One child element of a choice: local choice in `CT_GroupShape`, local choice in
 /// `EG_ObjectChoices`.
@@ -1087,6 +1123,8 @@ pub type ObjectContent = ObjectContentWith<()>;
 
 impl Eq for ObjectContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ObjectContentWith);
+
 /// The `cdr:pic` element, Picture (ECMA-376 Part 1, section 21.3.2.20). Its schema type is
 /// `CT_Picture`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1116,6 +1154,8 @@ pub type Picture = PictureWith<()>;
 
 impl Eq for PictureWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureWith);
+
 /// The `cdr:blipFill` element, Picture Fill (ECMA-376 Part 1, section 21.3.2.2). Its schema type is
 /// `CT_BlipFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1144,6 +1184,8 @@ pub type PictureFill = PictureFillWith<()>;
 
 impl Eq for PictureFillWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureFillWith);
+
 /// The `cdr:relSizeAnchor` element, Relative Anchor Shape Size (ECMA-376 Part 1, section
 /// 21.3.2.21). Its schema type is `CT_RelSizeAnchor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1168,6 +1210,8 @@ pub type RelativeAnchorShapeSize = RelativeAnchorShapeSizeWith<()>;
 
 impl Eq for RelativeAnchorShapeSizeWith<()> {}
 
+officekit_markup_base::unwind_safe!(RelativeAnchorShapeSizeWith);
+
 /// The `cdr:x` element, Relative X Coordinate (ECMA-376 Part 1, section 21.3.2.27). Its schema type
 /// is `ST_MarkerCoordinate`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1188,6 +1232,8 @@ pub type RelativeXCoordinate = RelativeXCoordinateWith<()>;
 
 impl Eq for RelativeXCoordinateWith<()> {}
 
+officekit_markup_base::unwind_safe!(RelativeXCoordinateWith);
+
 /// The `cdr:y` element, Relative Y Coordinate (ECMA-376 Part 1, section 21.3.2.29). Its schema type
 /// is `ST_MarkerCoordinate`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1207,6 +1253,8 @@ pub struct RelativeYCoordinateWith<X: UserData> {
 pub type RelativeYCoordinate = RelativeYCoordinateWith<()>;
 
 impl Eq for RelativeYCoordinateWith<()> {}
+
+officekit_markup_base::unwind_safe!(RelativeYCoordinateWith);
 
 /// The `cdr:sp` element, Shape (ECMA-376 Part 1, section 21.3.2.22). Its schema type is `CT_Shape`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1240,6 +1288,8 @@ pub type Shape = ShapeWith<()>;
 
 impl Eq for ShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeWith);
+
 /// The `cdr:ext` element, Shape Extent (ECMA-376 Part 1, section 21.3.2.10). Its schema type is
 /// `CT_PositiveSize2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1261,6 +1311,8 @@ pub struct ShapeExtentWith<X: UserData> {
 pub type ShapeExtent = ShapeExtentWith<()>;
 
 impl Eq for ShapeExtentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeExtentWith);
 
 /// The `cdr:spPr` element, Shape Properties (ECMA-376 Part 1, section 21.3.2.23). Its schema type
 /// is `CT_ShapeProperties`.
@@ -1298,6 +1350,8 @@ pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
+
 /// The `cdr:style` element, Shape Style (ECMA-376 Part 1, section 21.3.2.24). Its schema type is
 /// `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1324,6 +1378,8 @@ pub type ShapeStyle = ShapeStyleWith<()>;
 
 impl Eq for ShapeStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeStyleWith);
+
 /// The `cdr:txBody` element, Shape Text Body (ECMA-376 Part 1, section 21.3.2.26). Its schema type
 /// is `CT_TextBody`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1348,6 +1404,8 @@ pub type ShapeTextBody = ShapeTextBodyWith<()>;
 
 impl Eq for ShapeTextBodyWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeTextBodyWith);
+
 /// The `cdr:from` element, Starting Anchor Point (ECMA-376 Part 1, section 21.3.2.11). Its schema
 /// type is `CT_Marker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1370,6 +1428,8 @@ pub type StartingAnchorPoint = StartingAnchorPointWith<()>;
 
 impl Eq for StartingAnchorPointWith<()> {}
 
+officekit_markup_base::unwind_safe!(StartingAnchorPointWith);
+
 /// One child element of a choice: `EG_Anchor`.
 ///
 /// The schema types that hold it: `CT_Drawing`.
@@ -1390,6 +1450,8 @@ pub enum UserShapesContentWith<X: UserData> {
 pub type UserShapesContent = UserShapesContentWith<()>;
 
 impl Eq for UserShapesContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(UserShapesContentWith);
 
 impl<X: UserData> AbsoluteAnchorShapeSizeWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

@@ -263,6 +263,8 @@ pub type Classification = ClassificationWith<()>;
 
 impl Eq for ClassificationWith<()> {}
 
+officekit_markup_base::unwind_safe!(ClassificationWith);
+
 /// The simple type `ST_ClassificationOutcomeType`, kept as its member or as the text the file
 /// carried.
 ///

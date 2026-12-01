@@ -2751,6 +2751,8 @@ pub type ApplyToEnd = ApplyToEndWith<()>;
 
 impl Eq for ApplyToEndWith<()> {}
 
+officekit_markup_base::unwind_safe!(ApplyToEndWith);
+
 /// The `c:applyToFront` element, Apply To Front (ECMA-376 Part 1, section 21.2.2.2). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2771,6 +2773,8 @@ pub type ApplyToFront = ApplyToFrontWith<()>;
 
 impl Eq for ApplyToFrontWith<()> {}
 
+officekit_markup_base::unwind_safe!(ApplyToFrontWith);
+
 /// The `c:applyToSides` element, Apply To Sides (ECMA-376 Part 1, section 21.2.2.3). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2790,6 +2794,8 @@ pub struct ApplyToSidesWith<X: UserData> {
 pub type ApplyToSides = ApplyToSidesWith<()>;
 
 impl Eq for ApplyToSidesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ApplyToSidesWith);
 
 /// The `c:area3DChart` element. Its schema type is `CT_Area3DChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2823,6 +2829,8 @@ pub struct Area3DChartWith<X: UserData> {
 pub type Area3DChart = Area3DChartWith<()>;
 
 impl Eq for Area3DChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(Area3DChartWith);
 
 /// The `c:ser` element, Area Chart Series (ECMA-376 Part 1, section 21.2.2.168). Its schema type is
 /// `CT_AreaSer`.
@@ -2866,6 +2874,8 @@ pub type AreaChartSeries = AreaChartSeriesWith<()>;
 
 impl Eq for AreaChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(AreaChartSeriesWith);
+
 /// The `c:areaChart` element, Area Charts (ECMA-376 Part 1, section 21.2.2.5). Its schema type is
 /// `CT_AreaChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2898,6 +2908,8 @@ pub type AreaCharts = AreaChartsWith<()>;
 
 impl Eq for AreaChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(AreaChartsWith);
+
 /// The `c:autoTitleDeleted` element, Auto Title Is Deleted (ECMA-376 Part 1, section 21.2.2.7). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2918,6 +2930,8 @@ pub type AutoTitleIsDeleted = AutoTitleIsDeletedWith<()>;
 
 impl Eq for AutoTitleIsDeletedWith<()> {}
 
+officekit_markup_base::unwind_safe!(AutoTitleIsDeletedWith);
+
 /// The `c:auto` element, Automatic Category Axis (ECMA-376 Part 1, section 21.2.2.6). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2937,6 +2951,8 @@ pub struct AutomaticCategoryAxisWith<X: UserData> {
 pub type AutomaticCategoryAxis = AutomaticCategoryAxisWith<()>;
 
 impl Eq for AutomaticCategoryAxisWith<()> {}
+
+officekit_markup_base::unwind_safe!(AutomaticCategoryAxisWith);
 
 /// One child element of a choice: local choice in `EG_AxShared`.
 ///
@@ -2959,6 +2975,8 @@ pub enum AxisCrossingContentWith<X: UserData> {
 pub type AxisCrossingContent = AxisCrossingContentWith<()>;
 
 impl Eq for AxisCrossingContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(AxisCrossingContentWith);
 
 /// One child element of a choice: local choice in `CT_AxDataSource`.
 ///
@@ -2988,6 +3006,8 @@ pub type AxisDataSourceContent = AxisDataSourceContentWith<()>;
 
 impl Eq for AxisDataSourceContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(AxisDataSourceContentWith);
+
 /// The `c:axId` element, Axis ID (ECMA-376 Part 1, section 21.2.2.9). Its schema type is
 /// `CT_UnsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3006,6 +3026,8 @@ pub struct AxisIDWith<X: UserData> {
 pub type AxisID = AxisIDWith<()>;
 
 impl Eq for AxisIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(AxisIDWith);
 
 /// The `c:orientation` element, Axis Orientation (ECMA-376 Part 1, section 21.2.2.130). Its schema
 /// type is `CT_Orientation`.
@@ -3027,6 +3049,8 @@ pub type AxisOrientation = AxisOrientationWith<()>;
 
 impl Eq for AxisOrientationWith<()> {}
 
+officekit_markup_base::unwind_safe!(AxisOrientationWith);
+
 /// The `c:axPos` element, Axis Position (ECMA-376 Part 1, section 21.2.2.10). Its schema type is
 /// `CT_AxPos`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3046,6 +3070,8 @@ pub struct AxisPositionWith<X: UserData> {
 pub type AxisPosition = AxisPositionWith<()>;
 
 impl Eq for AxisPositionWith<()> {}
+
+officekit_markup_base::unwind_safe!(AxisPositionWith);
 
 /// Axis Unit, the simple type `ST_AxisUnit` (ECMA-376 Part 1, section 21.2.3.1), kept as the text
 /// the file carried.
@@ -3087,6 +3113,8 @@ pub type BackWall = BackWallWith<()>;
 
 impl Eq for BackWallWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackWallWith);
+
 /// The `c:backward` element, Backward (ECMA-376 Part 1, section 21.2.2.12). Its schema type is
 /// `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3106,6 +3134,8 @@ pub struct BackwardWith<X: UserData> {
 pub type Backward = BackwardWith<()>;
 
 impl Eq for BackwardWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackwardWith);
 
 /// The `c:bandFmt` element, Band Format (ECMA-376 Part 1, section 21.2.2.13). Its schema type is
 /// `CT_BandFmt`.
@@ -3129,6 +3159,8 @@ pub type BandFormat = BandFormatWith<()>;
 
 impl Eq for BandFormatWith<()> {}
 
+officekit_markup_base::unwind_safe!(BandFormatWith);
+
 /// The `c:bandFmts` element, Band Formats (ECMA-376 Part 1, section 21.2.2.14). Its schema type is
 /// `CT_BandFmts`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3148,6 +3180,8 @@ pub struct BandFormatsWith<X: UserData> {
 pub type BandFormats = BandFormatsWith<()>;
 
 impl Eq for BandFormatsWith<()> {}
+
+officekit_markup_base::unwind_safe!(BandFormatsWith);
 
 /// The `c:bar3DChart` element. Its schema type is `CT_Bar3DChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3185,6 +3219,8 @@ pub struct Bar3DChartWith<X: UserData> {
 pub type Bar3DChart = Bar3DChartWith<()>;
 
 impl Eq for Bar3DChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(Bar3DChartWith);
 
 /// The `c:ser` element, Bar Chart Series (ECMA-376 Part 1, section 21.2.2.170). Its schema type is
 /// `CT_BarSer`.
@@ -3232,6 +3268,8 @@ pub type BarChartSeries = BarChartSeriesWith<()>;
 
 impl Eq for BarChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BarChartSeriesWith);
+
 /// The `c:barChart` element, Bar Charts (ECMA-376 Part 1, section 21.2.2.16). Its schema type is
 /// `CT_BarChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3270,6 +3308,8 @@ pub type BarCharts = BarChartsWith<()>;
 
 impl Eq for BarChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(BarChartsWith);
+
 /// The `c:barDir` element, Bar Direction (ECMA-376 Part 1, section 21.2.2.17). Its schema type is
 /// `CT_BarDir`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3289,6 +3329,8 @@ pub struct BarDirectionWith<X: UserData> {
 pub type BarDirection = BarDirectionWith<()>;
 
 impl Eq for BarDirectionWith<()> {}
+
+officekit_markup_base::unwind_safe!(BarDirectionWith);
 
 /// The `c:grouping` element, Bar Grouping (ECMA-376 Part 1, section 21.2.2.77). Its schema type is
 /// `CT_BarGrouping`.
@@ -3310,6 +3352,8 @@ pub type BarGrouping = BarGroupingWith<()>;
 
 impl Eq for BarGroupingWith<()> {}
 
+officekit_markup_base::unwind_safe!(BarGroupingWith);
+
 /// The `c:baseTimeUnit` element, Base Time Unit (ECMA-376 Part 1, section 21.2.2.18). Its schema
 /// type is `CT_TimeUnit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3330,6 +3374,8 @@ pub type BaseTimeUnit = BaseTimeUnitWith<()>;
 
 impl Eq for BaseTimeUnitWith<()> {}
 
+officekit_markup_base::unwind_safe!(BaseTimeUnitWith);
+
 /// The `c:bubble3D` element. Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -3348,6 +3394,8 @@ pub struct Bubble3DWith<X: UserData> {
 pub type Bubble3D = Bubble3DWith<()>;
 
 impl Eq for Bubble3DWith<()> {}
+
+officekit_markup_base::unwind_safe!(Bubble3DWith);
 
 /// The `c:ser` element, Bubble Chart Series (ECMA-376 Part 1, section 21.2.2.174). Its schema type
 /// is `CT_BubbleSer`.
@@ -3395,6 +3443,8 @@ pub type BubbleChartSeries = BubbleChartSeriesWith<()>;
 
 impl Eq for BubbleChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BubbleChartSeriesWith);
+
 /// The `c:bubbleChart` element, Bubble Charts (ECMA-376 Part 1, section 21.2.2.20). Its schema type
 /// is `CT_BubbleChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3431,6 +3481,8 @@ pub type BubbleCharts = BubbleChartsWith<()>;
 
 impl Eq for BubbleChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(BubbleChartsWith);
+
 /// The `c:bubbleScale` element, Bubble Scale (ECMA-376 Part 1, section 21.2.2.21). Its schema type
 /// is `CT_BubbleScale`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3450,6 +3502,8 @@ pub struct BubbleScaleWith<X: UserData> {
 pub type BubbleScale = BubbleScaleWith<()>;
 
 impl Eq for BubbleScaleWith<()> {}
+
+officekit_markup_base::unwind_safe!(BubbleScaleWith);
 
 /// Bubble Scale Percentage, the simple type `ST_BubbleScalePercent` (ECMA-376 Part 1, section
 /// 21.2.3.58), kept as the text the file carried.
@@ -3499,6 +3553,8 @@ pub type BubbleSize = BubbleSizeWith<()>;
 
 impl Eq for BubbleSizeWith<()> {}
 
+officekit_markup_base::unwind_safe!(BubbleSizeWith);
+
 /// The `c:builtInUnit` element, Built in Display Unit Value (ECMA-376 Part 1, section 21.2.2.23).
 /// Its schema type is `CT_BuiltInUnit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3518,6 +3574,8 @@ pub struct BuiltInDisplayUnitValueWith<X: UserData> {
 pub type BuiltInDisplayUnitValue = BuiltInDisplayUnitValueWith<()>;
 
 impl Eq for BuiltInDisplayUnitValueWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuiltInDisplayUnitValueWith);
 
 /// Built-In Unit, the simple type `ST_BuiltInUnit` (ECMA-376 Part 1, section 21.2.3.6), kept as its
 /// member or as the text the file carried.
@@ -3577,6 +3635,8 @@ pub struct CategoryAxisDataCatWith<X: UserData> {
 pub type CategoryAxisDataCat = CategoryAxisDataCatWith<()>;
 
 impl Eq for CategoryAxisDataCatWith<()> {}
+
+officekit_markup_base::unwind_safe!(CategoryAxisDataCatWith);
 
 /// The `c:catAx` element, Category Axis Data (ECMA-376 Part 1, section 21.2.2.25). Its schema type
 /// is `CT_CatAx`.
@@ -3640,6 +3700,8 @@ pub type CategoryAxisDataCatAx = CategoryAxisDataCatAxWith<()>;
 
 impl Eq for CategoryAxisDataCatAxWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryAxisDataCatAxWith);
+
 /// The `c:chart` element, Chart (ECMA-376 Part 1, section 21.2.2.27). Its schema type is
 /// `CT_Chart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3683,6 +3745,8 @@ pub type Chart = ChartWith<()>;
 
 impl Eq for ChartWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartWith);
+
 /// The `c:extLst` element, Chart Extensibility (ECMA-376 Part 1, section 21.2.2.64). Its schema
 /// type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3703,6 +3767,8 @@ pub type ChartExtensibility = ChartExtensibilityWith<()>;
 
 impl Eq for ChartExtensibilityWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartExtensibilityWith);
+
 /// The `c:chartObject` element, Chart Object (ECMA-376 Part 1, section 21.2.2.28). Its schema type
 /// is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3722,6 +3788,8 @@ pub struct ChartObjectWith<X: UserData> {
 pub type ChartObject = ChartObjectWith<()>;
 
 impl Eq for ChartObjectWith<()> {}
+
+officekit_markup_base::unwind_safe!(ChartObjectWith);
 
 /// The `c:chartSpace` element, Chart Space (ECMA-376 Part 1, section 21.2.2.29). Its schema type is
 /// `CT_ChartSpace`.
@@ -3771,6 +3839,8 @@ pub type ChartSpace = ChartSpaceWith<()>;
 
 impl Eq for ChartSpaceWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartSpaceWith);
+
 /// The `c:tx` element, Chart Text (ECMA-376 Part 1, section 21.2.2.214). Its schema type is
 /// `CT_Tx`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3789,6 +3859,8 @@ pub struct ChartTextWith<X: UserData> {
 pub type ChartText = ChartTextWith<()>;
 
 impl Eq for ChartTextWith<()> {}
+
+officekit_markup_base::unwind_safe!(ChartTextWith);
 
 /// One child element of a choice: local choice in `CT_Tx`.
 ///
@@ -3810,6 +3882,8 @@ pub enum ChartTextContentWith<X: UserData> {
 pub type ChartTextContent = ChartTextContentWith<()>;
 
 impl Eq for ChartTextContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ChartTextContentWith);
 
 /// The `c:clrMapOvr` element, Color Map Override (ECMA-376 Part 1, section 21.2.2.30). Its schema
 /// type is `CT_ColorMapping`.
@@ -3855,6 +3929,8 @@ pub type ColorMapOverride = ColorMapOverrideWith<()>;
 
 impl Eq for ColorMapOverrideWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorMapOverrideWith);
+
 /// The `c:crossBetween` element, Cross Between (ECMA-376 Part 1, section 21.2.2.32). Its schema
 /// type is `CT_CrossBetween`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3874,6 +3950,8 @@ pub struct CrossBetweenWith<X: UserData> {
 pub type CrossBetween = CrossBetweenWith<()>;
 
 impl Eq for CrossBetweenWith<()> {}
+
+officekit_markup_base::unwind_safe!(CrossBetweenWith);
 
 /// The `c:crosses` element, Crosses (ECMA-376 Part 1, section 21.2.2.33). Its schema type is
 /// `CT_Crosses`.
@@ -3895,6 +3973,8 @@ pub type Crosses = CrossesWith<()>;
 
 impl Eq for CrossesWith<()> {}
 
+officekit_markup_base::unwind_safe!(CrossesWith);
+
 /// The `c:crossAx` element, Crossing Axis ID (ECMA-376 Part 1, section 21.2.2.31). Its schema type
 /// is `CT_UnsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3914,6 +3994,8 @@ pub struct CrossingAxisIDWith<X: UserData> {
 pub type CrossingAxisID = CrossingAxisIDWith<()>;
 
 impl Eq for CrossingAxisIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(CrossingAxisIDWith);
 
 /// The `c:crossesAt` element, Crossing Value (ECMA-376 Part 1, section 21.2.2.34). Its schema type
 /// is `CT_Double`.
@@ -3935,6 +4017,8 @@ pub type CrossingValue = CrossingValueWith<()>;
 
 impl Eq for CrossingValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(CrossingValueWith);
+
 /// The `c:custUnit` element, Custom Display Unit (ECMA-376 Part 1, section 21.2.2.36). Its schema
 /// type is `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3954,6 +4038,8 @@ pub struct CustomDisplayUnitWith<X: UserData> {
 pub type CustomDisplayUnit = CustomDisplayUnitWith<()>;
 
 impl Eq for CustomDisplayUnitWith<()> {}
+
+officekit_markup_base::unwind_safe!(CustomDisplayUnitWith);
 
 /// The `c:custSplit` element, Custom Split (ECMA-376 Part 1, section 21.2.2.35). Its schema type is
 /// `CT_CustSplit`.
@@ -3975,6 +4061,8 @@ pub type CustomSplit = CustomSplitWith<()>;
 
 impl Eq for CustomSplitWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomSplitWith);
+
 /// The `c:data` element, Data Cannot Be Changed (ECMA-376 Part 1, section 21.2.2.37). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3994,6 +4082,8 @@ pub struct DataCannotBeChangedWith<X: UserData> {
 pub type DataCannotBeChanged = DataCannotBeChangedWith<()>;
 
 impl Eq for DataCannotBeChangedWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataCannotBeChangedWith);
 
 /// The `c:dLbl` element, Data Label (ECMA-376 Part 1, section 21.2.2.47). Its schema type is
 /// `CT_DLbl`.
@@ -4017,6 +4107,8 @@ pub struct DataLabelWith<X: UserData> {
 pub type DataLabel = DataLabelWith<()>;
 
 impl Eq for DataLabelWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataLabelWith);
 
 /// One child element of a choice: local choice in `CT_DLbl`.
 ///
@@ -4063,6 +4155,8 @@ pub type DataLabelContent = DataLabelContentWith<()>;
 
 impl Eq for DataLabelContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataLabelContentWith);
+
 /// The `c:dLblPos` element, Data Label Position (ECMA-376 Part 1, section 21.2.2.48). Its schema
 /// type is `CT_DLblPos`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4082,6 +4176,8 @@ pub struct DataLabelPositionWith<X: UserData> {
 pub type DataLabelPosition = DataLabelPositionWith<()>;
 
 impl Eq for DataLabelPositionWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataLabelPositionWith);
 
 /// The `c:dLbls` element, Data Labels (ECMA-376 Part 1, section 21.2.2.49). Its schema type is
 /// `CT_DLbls`.
@@ -4106,6 +4202,8 @@ pub struct DataLabelsWith<X: UserData> {
 pub type DataLabels = DataLabelsWith<()>;
 
 impl Eq for DataLabelsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataLabelsWith);
 
 /// One child element of a choice: local choice in `CT_DLbls`.
 ///
@@ -4152,6 +4250,8 @@ pub type DataLabelsContent = DataLabelsContentWith<()>;
 
 impl Eq for DataLabelsContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataLabelsContentWith);
+
 /// The `c:dPt` element, Data Point (ECMA-376 Part 1, section 21.2.2.52). Its schema type is
 /// `CT_DPt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4185,6 +4285,8 @@ pub type DataPoint = DataPointWith<()>;
 
 impl Eq for DataPointWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataPointWith);
+
 /// The `c:dTable` element, Data Table (ECMA-376 Part 1, section 21.2.2.54). Its schema type is
 /// `CT_DTable`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4217,6 +4319,8 @@ pub type DataTable = DataTableWith<()>;
 
 impl Eq for DataTableWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataTableWith);
+
 /// The `c:date1904` element. Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -4235,6 +4339,8 @@ pub struct Date1904With<X: UserData> {
 pub type Date1904 = Date1904With<()>;
 
 impl Eq for Date1904With<()> {}
+
+officekit_markup_base::unwind_safe!(Date1904With);
 
 /// The `c:dateAx` element, Date Axis (ECMA-376 Part 1, section 21.2.2.39). Its schema type is
 /// `CT_DateAx`.
@@ -4300,6 +4406,8 @@ pub type DateAxis = DateAxisWith<()>;
 
 impl Eq for DateAxisWith<()> {}
 
+officekit_markup_base::unwind_safe!(DateAxisWith);
+
 /// The `c:delete` element, Delete (ECMA-376 Part 1, section 21.2.2.40). Its schema type is
 /// `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4318,6 +4426,8 @@ pub struct DeleteWith<X: UserData> {
 pub type Delete = DeleteWith<()>;
 
 impl Eq for DeleteWith<()> {}
+
+officekit_markup_base::unwind_safe!(DeleteWith);
 
 /// The `c:depthPercent` element, Depth Percent (ECMA-376 Part 1, section 21.2.2.41). Its schema
 /// type is `CT_DepthPercent`.
@@ -4338,6 +4448,8 @@ pub struct DepthPercentWith<X: UserData> {
 pub type DepthPercent = DepthPercentWith<()>;
 
 impl Eq for DepthPercentWith<()> {}
+
+officekit_markup_base::unwind_safe!(DepthPercentWith);
 
 /// The simple type `ST_DepthPercentUShort`, kept as the text the file carried.
 ///
@@ -4400,6 +4512,8 @@ pub type DisplayBlanksAs = DisplayBlanksAsWith<()>;
 
 impl Eq for DisplayBlanksAsWith<()> {}
 
+officekit_markup_base::unwind_safe!(DisplayBlanksAsWith);
+
 /// The `c:dispEq` element, Display Equation (ECMA-376 Part 1, section 21.2.2.43). Its schema type
 /// is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4420,6 +4534,8 @@ pub type DisplayEquation = DisplayEquationWith<()>;
 
 impl Eq for DisplayEquationWith<()> {}
 
+officekit_markup_base::unwind_safe!(DisplayEquationWith);
+
 /// The `c:dispRSqr` element, Display R Squared Value (ECMA-376 Part 1, section 21.2.2.44). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4439,6 +4555,8 @@ pub struct DisplayRSquaredValueWith<X: UserData> {
 pub type DisplayRSquaredValue = DisplayRSquaredValueWith<()>;
 
 impl Eq for DisplayRSquaredValueWith<()> {}
+
+officekit_markup_base::unwind_safe!(DisplayRSquaredValueWith);
 
 /// The `c:dispUnits` element, Display Units (ECMA-376 Part 1, section 21.2.2.45). Its schema type
 /// is `CT_DispUnits`.
@@ -4464,6 +4582,8 @@ pub type DisplayUnits = DisplayUnitsWith<()>;
 
 impl Eq for DisplayUnitsWith<()> {}
 
+officekit_markup_base::unwind_safe!(DisplayUnitsWith);
+
 /// One child element of a choice: local choice in `CT_DispUnits`.
 ///
 /// The schema types that hold it: `CT_DispUnits`.
@@ -4485,6 +4605,8 @@ pub enum DisplayUnitsContentWith<X: UserData> {
 pub type DisplayUnitsContent = DisplayUnitsContentWith<()>;
 
 impl Eq for DisplayUnitsContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(DisplayUnitsContentWith);
 
 /// The `c:dispUnitsLbl` element, Display Units Label (ECMA-376 Part 1, section 21.2.2.46). Its
 /// schema type is `CT_DispUnitsLbl`.
@@ -4511,6 +4633,8 @@ pub struct DisplayUnitsLabelWith<X: UserData> {
 pub type DisplayUnitsLabel = DisplayUnitsLabelWith<()>;
 
 impl Eq for DisplayUnitsLabelWith<()> {}
+
+officekit_markup_base::unwind_safe!(DisplayUnitsLabelWith);
 
 /// The `c:doughnutChart` element, Doughnut Charts (ECMA-376 Part 1, section 21.2.2.50). Its schema
 /// type is `CT_DoughnutChart`.
@@ -4542,6 +4666,8 @@ pub type DoughnutCharts = DoughnutChartsWith<()>;
 
 impl Eq for DoughnutChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(DoughnutChartsWith);
+
 /// The `c:downBars` element, Down Bars (ECMA-376 Part 1, section 21.2.2.51). Its schema type is
 /// `CT_UpDownBar`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4561,6 +4687,8 @@ pub struct DownBarsWith<X: UserData> {
 pub type DownBars = DownBarsWith<()>;
 
 impl Eq for DownBarsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DownBarsWith);
 
 /// The `c:dropLines` element, Drop Lines (ECMA-376 Part 1, section 21.2.2.53). Its schema type is
 /// `CT_ChartLines`.
@@ -4582,6 +4710,8 @@ pub type DropLines = DropLinesWith<()>;
 
 impl Eq for DropLinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(DropLinesWith);
+
 /// The `c:lang` element, Editing Language (ECMA-376 Part 1, section 21.2.2.87). Its schema type is
 /// `CT_TextLanguageID`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4601,6 +4731,8 @@ pub struct EditingLanguageWith<X: UserData> {
 pub type EditingLanguage = EditingLanguageWith<()>;
 
 impl Eq for EditingLanguageWith<()> {}
+
+officekit_markup_base::unwind_safe!(EditingLanguageWith);
 
 /// The `c:errDir` element, Error Bar Direction (ECMA-376 Part 1, section 21.2.2.57). Its schema
 /// type is `CT_ErrDir`.
@@ -4622,6 +4754,8 @@ pub type ErrorBarDirection = ErrorBarDirectionWith<()>;
 
 impl Eq for ErrorBarDirectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ErrorBarDirectionWith);
+
 /// The `c:errBarType` element, Error Bar Type (ECMA-376 Part 1, section 21.2.2.56). Its schema type
 /// is `CT_ErrBarType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4641,6 +4775,8 @@ pub struct ErrorBarTypeWith<X: UserData> {
 pub type ErrorBarType = ErrorBarTypeWith<()>;
 
 impl Eq for ErrorBarTypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ErrorBarTypeWith);
 
 /// The `c:val` element, Error Bar Value (ECMA-376 Part 1, section 21.2.2.225). Its schema type is
 /// `CT_Double`.
@@ -4662,6 +4798,8 @@ pub type ErrorBarValue = ErrorBarValueWith<()>;
 
 impl Eq for ErrorBarValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(ErrorBarValueWith);
+
 /// The `c:errValType` element, Error Bar Value Type (ECMA-376 Part 1, section 21.2.2.58). Its
 /// schema type is `CT_ErrValType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4681,6 +4819,8 @@ pub struct ErrorBarValueTypeWith<X: UserData> {
 pub type ErrorBarValueType = ErrorBarValueTypeWith<()>;
 
 impl Eq for ErrorBarValueTypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ErrorBarValueTypeWith);
 
 /// The `c:errBars` element, Error Bars (ECMA-376 Part 1, section 21.2.2.55). Its schema type is
 /// `CT_ErrBars`.
@@ -4717,6 +4857,8 @@ pub struct ErrorBarsWith<X: UserData> {
 pub type ErrorBars = ErrorBarsWith<()>;
 
 impl Eq for ErrorBarsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ErrorBarsWith);
 
 /// Error Value Type, the simple type `ST_ErrValType` (ECMA-376 Part 1, section 21.2.3.14), kept as
 /// its member or as the text the file carried.
@@ -4769,6 +4911,8 @@ pub type EvenFooter = EvenFooterWith<()>;
 
 impl Eq for EvenFooterWith<()> {}
 
+officekit_markup_base::unwind_safe!(EvenFooterWith);
+
 /// The `c:evenHeader` element, Even Header (ECMA-376 Part 1, section 21.2.2.60). Its schema type is
 /// `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4788,6 +4932,8 @@ pub struct EvenHeaderWith<X: UserData> {
 pub type EvenHeader = EvenHeaderWith<()>;
 
 impl Eq for EvenHeaderWith<()> {}
+
+officekit_markup_base::unwind_safe!(EvenHeaderWith);
 
 /// The `c:explosion` element, Explosion (ECMA-376 Part 1, section 21.2.2.61). Its schema type is
 /// `CT_UnsignedInt`.
@@ -4809,6 +4955,8 @@ pub type Explosion = ExplosionWith<()>;
 
 impl Eq for ExplosionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExplosionWith);
+
 /// The `c:ext` element, Extension (ECMA-376 Part 1, section 21.2.2.62). Its schema type is
 /// `CT_Extension`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4829,6 +4977,8 @@ pub struct ExtensionWith<X: UserData> {
 pub type Extension = ExtensionWith<()>;
 
 impl Eq for ExtensionWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtensionWith);
 
 /// The `c:externalData` element, External Data Relationship (ECMA-376 Part 1, section 21.2.2.63).
 /// Its schema type is `CT_ExternalData`.
@@ -4852,6 +5002,8 @@ pub type ExternalDataRelationship = ExternalDataRelationshipWith<()>;
 
 impl Eq for ExternalDataRelationshipWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExternalDataRelationshipWith);
+
 /// The `c:firstFooter` element, First Footer (ECMA-376 Part 1, section 21.2.2.66). Its schema type
 /// is `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4871,6 +5023,8 @@ pub struct FirstFooterWith<X: UserData> {
 pub type FirstFooter = FirstFooterWith<()>;
 
 impl Eq for FirstFooterWith<()> {}
+
+officekit_markup_base::unwind_safe!(FirstFooterWith);
 
 /// The `c:firstHeader` element, First Header (ECMA-376 Part 1, section 21.2.2.67). Its schema type
 /// is `ST_Xstring`.
@@ -4892,6 +5046,8 @@ pub type FirstHeader = FirstHeaderWith<()>;
 
 impl Eq for FirstHeaderWith<()> {}
 
+officekit_markup_base::unwind_safe!(FirstHeaderWith);
+
 /// The `c:firstSliceAng` element, First Slice Angle (ECMA-376 Part 1, section 21.2.2.68). Its
 /// schema type is `CT_FirstSliceAng`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4911,6 +5067,8 @@ pub struct FirstSliceAngleWith<X: UserData> {
 pub type FirstSliceAngle = FirstSliceAngleWith<()>;
 
 impl Eq for FirstSliceAngleWith<()> {}
+
+officekit_markup_base::unwind_safe!(FirstSliceAngleWith);
 
 /// The `c:floor` element, Floor (ECMA-376 Part 1, section 21.2.2.69). Its schema type is
 /// `CT_Surface`.
@@ -4937,6 +5095,8 @@ pub type Floor = FloorWith<()>;
 
 impl Eq for FloorWith<()> {}
 
+officekit_markup_base::unwind_safe!(FloorWith);
+
 /// The `c:formatCode` element, Format Code (ECMA-376 Part 1, section 21.2.2.71). Its schema type is
 /// `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4957,6 +5117,8 @@ pub type FormatCode = FormatCodeWith<()>;
 
 impl Eq for FormatCodeWith<()> {}
 
+officekit_markup_base::unwind_safe!(FormatCodeWith);
+
 /// The `c:fmtId` element, Format ID (ECMA-376 Part 1, section 21.2.2.70). Its schema type is
 /// `CT_UnsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4975,6 +5137,8 @@ pub struct FormatIDWith<X: UserData> {
 pub type FormatID = FormatIDWith<()>;
 
 impl Eq for FormatIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(FormatIDWith);
 
 /// The `c:formatting` element, Formatting (ECMA-376 Part 1, section 21.2.2.72). Its schema type is
 /// `CT_Boolean`.
@@ -4996,6 +5160,8 @@ pub type Formatting = FormattingWith<()>;
 
 impl Eq for FormattingWith<()> {}
 
+officekit_markup_base::unwind_safe!(FormattingWith);
+
 /// The `c:f` element, Formula (ECMA-376 Part 1, section 21.2.2.65). Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -5013,6 +5179,8 @@ pub struct FormulaWith<X: UserData> {
 pub type Formula = FormulaWith<()>;
 
 impl Eq for FormulaWith<()> {}
+
+officekit_markup_base::unwind_safe!(FormulaWith);
 
 /// The `c:forward` element, Forward (ECMA-376 Part 1, section 21.2.2.73). Its schema type is
 /// `CT_Double`.
@@ -5033,6 +5201,8 @@ pub struct ForwardWith<X: UserData> {
 pub type Forward = ForwardWith<()>;
 
 impl Eq for ForwardWith<()> {}
+
+officekit_markup_base::unwind_safe!(ForwardWith);
 
 /// Gap Amount, the simple type `ST_GapAmount` (ECMA-376 Part 1, section 21.2.3.16), kept as its
 /// member or as the text the file carried.
@@ -5107,6 +5277,8 @@ pub type GapDepth = GapDepthWith<()>;
 
 impl Eq for GapDepthWith<()> {}
 
+officekit_markup_base::unwind_safe!(GapDepthWith);
+
 /// The `c:gapWidth` element, Gap Width (ECMA-376 Part 1, section 21.2.2.75). Its schema type is
 /// `CT_GapAmount`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5127,6 +5299,8 @@ pub type GapWidth = GapWidthWith<()>;
 
 impl Eq for GapWidthWith<()> {}
 
+officekit_markup_base::unwind_safe!(GapWidthWith);
+
 /// The `c:grouping` element, Grouping (ECMA-376 Part 1, section 21.2.2.76). Its schema type is
 /// `CT_Grouping`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5146,6 +5320,8 @@ pub struct GroupingWith<X: UserData> {
 pub type Grouping = GroupingWith<()>;
 
 impl Eq for GroupingWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupingWith);
 
 /// The `c:headerFooter` element, Header and Footer (ECMA-376 Part 1, section 21.2.2.79). Its schema
 /// type is `CT_HeaderFooter`.
@@ -5183,6 +5359,8 @@ pub type HeaderAndFooter = HeaderAndFooterWith<()>;
 
 impl Eq for HeaderAndFooterWith<()> {}
 
+officekit_markup_base::unwind_safe!(HeaderAndFooterWith);
+
 /// The `c:h` element, Height (ECMA-376 Part 1, section 21.2.2.78). Its schema type is `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -5200,6 +5378,8 @@ pub struct HeightWith<X: UserData> {
 pub type Height = HeightWith<()>;
 
 impl Eq for HeightWith<()> {}
+
+officekit_markup_base::unwind_safe!(HeightWith);
 
 /// The `c:hMode` element, Height Mode (ECMA-376 Part 1, section 21.2.2.81). Its schema type is
 /// `CT_LayoutMode`.
@@ -5221,6 +5401,8 @@ pub type HeightMode = HeightModeWith<()>;
 
 impl Eq for HeightModeWith<()> {}
 
+officekit_markup_base::unwind_safe!(HeightModeWith);
+
 /// The `c:hPercent` element, Height Percent (ECMA-376 Part 1, section 21.2.2.83). Its schema type
 /// is `CT_HPercent`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5240,6 +5422,8 @@ pub struct HeightPercentWith<X: UserData> {
 pub type HeightPercent = HeightPercentWith<()>;
 
 impl Eq for HeightPercentWith<()> {}
+
+officekit_markup_base::unwind_safe!(HeightPercentWith);
 
 /// Height Percent with Symbol, the simple type `ST_HPercentWithSymbol` (ECMA-376 Part 1, section
 /// 21.2.3.52), kept as the text the file carried.
@@ -5275,6 +5459,8 @@ pub type HighLowLines = HighLowLinesWith<()>;
 
 impl Eq for HighLowLinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(HighLowLinesWith);
+
 /// The `c:holeSize` element, Hole Size (ECMA-376 Part 1, section 21.2.2.82). Its schema type is
 /// `CT_HoleSize`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5294,6 +5480,8 @@ pub struct HoleSizeWith<X: UserData> {
 pub type HoleSize = HoleSizeWith<()>;
 
 impl Eq for HoleSizeWith<()> {}
+
+officekit_markup_base::unwind_safe!(HoleSizeWith);
 
 /// Hole Size Percentage, the simple type `ST_HoleSizePercent` (ECMA-376 Part 1, section 21.2.3.55),
 /// kept as the text the file carried.
@@ -5342,6 +5530,8 @@ pub type Index = IndexWith<()>;
 
 impl Eq for IndexWith<()> {}
 
+officekit_markup_base::unwind_safe!(IndexWith);
+
 /// The `c:intercept` element, Intercept (ECMA-376 Part 1, section 21.2.2.85). Its schema type is
 /// `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5361,6 +5551,8 @@ pub struct InterceptWith<X: UserData> {
 pub type Intercept = InterceptWith<()>;
 
 impl Eq for InterceptWith<()> {}
+
+officekit_markup_base::unwind_safe!(InterceptWith);
 
 /// The `c:invertIfNegative` element, Invert if Negative (ECMA-376 Part 1, section 21.2.2.86). Its
 /// schema type is `CT_Boolean`.
@@ -5382,6 +5574,8 @@ pub type InvertIfNegative = InvertIfNegativeWith<()>;
 
 impl Eq for InvertIfNegativeWith<()> {}
 
+officekit_markup_base::unwind_safe!(InvertIfNegativeWith);
+
 /// The `c:lblAlgn` element, Label Alignment (ECMA-376 Part 1, section 21.2.2.90). Its schema type
 /// is `CT_LblAlgn`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5402,6 +5596,8 @@ pub type LabelAlignment = LabelAlignmentWith<()>;
 
 impl Eq for LabelAlignmentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LabelAlignmentWith);
+
 /// The `c:lblOffset` element, Label Offset (ECMA-376 Part 1, section 21.2.2.91). Its schema type is
 /// `CT_LblOffset`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5421,6 +5617,8 @@ pub struct LabelOffsetWith<X: UserData> {
 pub type LabelOffset = LabelOffsetWith<()>;
 
 impl Eq for LabelOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(LabelOffsetWith);
 
 /// Label Offset Percentage, the simple type `ST_LblOffsetPercent` (ECMA-376 Part 1, section
 /// 21.2.3.56), kept as the text the file carried.
@@ -5471,6 +5669,8 @@ pub type Layout = LayoutWith<()>;
 
 impl Eq for LayoutWith<()> {}
 
+officekit_markup_base::unwind_safe!(LayoutWith);
+
 /// Layout Mode, the simple type `ST_LayoutMode` (ECMA-376 Part 1, section 21.2.3.20), kept as its
 /// member or as the text the file carried.
 ///
@@ -5516,6 +5716,8 @@ pub type LayoutTarget = LayoutTargetWith<()>;
 
 impl Eq for LayoutTargetWith<()> {}
 
+officekit_markup_base::unwind_safe!(LayoutTargetWith);
+
 /// The `c:leaderLines` element, Leader Lines (ECMA-376 Part 1, section 21.2.2.92). Its schema type
 /// is `CT_ChartLines`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5536,6 +5738,8 @@ pub type LeaderLines = LeaderLinesWith<()>;
 
 impl Eq for LeaderLinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(LeaderLinesWith);
+
 /// The `c:x` element, Left (ECMA-376 Part 1, section 21.2.2.232). Its schema type is `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -5553,6 +5757,8 @@ pub struct LeftWith<X: UserData> {
 pub type Left = LeftWith<()>;
 
 impl Eq for LeftWith<()> {}
+
+officekit_markup_base::unwind_safe!(LeftWith);
 
 /// The `c:xMode` element, Left Mode (ECMA-376 Part 1, section 21.2.2.233). Its schema type is
 /// `CT_LayoutMode`.
@@ -5573,6 +5779,8 @@ pub type LeftMode = LeftModeWith<()>;
 
 impl Eq for LeftModeWith<()> {}
 
+officekit_markup_base::unwind_safe!(LeftModeWith);
+
 /// The `c:legacyDrawingHF` element, Legacy Drawing for Headers and Footers (ECMA-376 Part 4,
 /// section 18.1.2.1). Its schema type is `CT_RelId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5592,6 +5800,8 @@ pub struct LegacyDrawingForHeadersAndFootersWith<X: UserData> {
 pub type LegacyDrawingForHeadersAndFooters = LegacyDrawingForHeadersAndFootersWith<()>;
 
 impl Eq for LegacyDrawingForHeadersAndFootersWith<()> {}
+
+officekit_markup_base::unwind_safe!(LegacyDrawingForHeadersAndFootersWith);
 
 /// The `c:legend` element, Legend (ECMA-376 Part 1, section 21.2.2.93). Its schema type is
 /// `CT_Legend`.
@@ -5624,6 +5834,8 @@ pub type Legend = LegendWith<()>;
 
 impl Eq for LegendWith<()> {}
 
+officekit_markup_base::unwind_safe!(LegendWith);
+
 /// The `c:legendEntry` element, Legend Entry (ECMA-376 Part 1, section 21.2.2.94). Its schema type
 /// is `CT_LegendEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5648,6 +5860,8 @@ pub type LegendEntry = LegendEntryWith<()>;
 
 impl Eq for LegendEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(LegendEntryWith);
+
 /// One child element of a choice: local choice in `CT_LegendEntry`.
 ///
 /// The schema types that hold it: `CT_LegendEntry`.
@@ -5670,6 +5884,8 @@ pub type LegendEntryContent = LegendEntryContentWith<()>;
 
 impl Eq for LegendEntryContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LegendEntryContentWith);
+
 /// The `c:legendPos` element, Legend Position (ECMA-376 Part 1, section 21.2.2.95). Its schema type
 /// is `CT_LegendPos`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5690,6 +5906,8 @@ pub type LegendPosition = LegendPositionWith<()>;
 
 impl Eq for LegendPositionWith<()> {}
 
+officekit_markup_base::unwind_safe!(LegendPositionWith);
+
 /// The `c:lvl` element, Level (ECMA-376 Part 1, section 21.2.2.99). Its schema type is `CT_Lvl`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -5707,6 +5925,8 @@ pub struct LevelWith<X: UserData> {
 pub type Level = LevelWith<()>;
 
 impl Eq for LevelWith<()> {}
+
+officekit_markup_base::unwind_safe!(LevelWith);
 
 /// The `c:line3DChart` element. Its schema type is `CT_Line3DChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5740,6 +5960,8 @@ pub struct Line3DChartWith<X: UserData> {
 pub type Line3DChart = Line3DChartWith<()>;
 
 impl Eq for Line3DChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(Line3DChartWith);
 
 /// The `c:ser` element, Line Chart Series (ECMA-376 Part 1, section 21.2.2.171). Its schema type is
 /// `CT_LineSer`.
@@ -5785,6 +6007,8 @@ pub type LineChartSeries = LineChartSeriesWith<()>;
 
 impl Eq for LineChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineChartSeriesWith);
+
 /// The `c:lineChart` element, Line Charts (ECMA-376 Part 1, section 21.2.2.97). Its schema type is
 /// `CT_LineChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5825,6 +6049,8 @@ pub type LineCharts = LineChartsWith<()>;
 
 impl Eq for LineChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineChartsWith);
+
 /// The `c:logBase` element, Logarithmic Base (ECMA-376 Part 1, section 21.2.2.98). Its schema type
 /// is `CT_LogBase`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5844,6 +6070,8 @@ pub struct LogarithmicBaseWith<X: UserData> {
 pub type LogarithmicBase = LogarithmicBaseWith<()>;
 
 impl Eq for LogarithmicBaseWith<()> {}
+
+officekit_markup_base::unwind_safe!(LogarithmicBaseWith);
 
 /// The `c:majorGridlines` element, Major Gridlines (ECMA-376 Part 1, section 21.2.2.100). Its
 /// schema type is `CT_ChartLines`.
@@ -5865,6 +6093,8 @@ pub type MajorGridlines = MajorGridlinesWith<()>;
 
 impl Eq for MajorGridlinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(MajorGridlinesWith);
+
 /// The `c:majorTickMark` element, Major Tick Mark (ECMA-376 Part 1, section 21.2.2.101). Its schema
 /// type is `CT_TickMark`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5884,6 +6114,8 @@ pub struct MajorTickMarkWith<X: UserData> {
 pub type MajorTickMark = MajorTickMarkWith<()>;
 
 impl Eq for MajorTickMarkWith<()> {}
+
+officekit_markup_base::unwind_safe!(MajorTickMarkWith);
 
 /// The `c:majorTimeUnit` element, Major Time Unit (ECMA-376 Part 1, section 21.2.2.102). Its schema
 /// type is `CT_TimeUnit`.
@@ -5905,6 +6137,8 @@ pub type MajorTimeUnit = MajorTimeUnitWith<()>;
 
 impl Eq for MajorTimeUnitWith<()> {}
 
+officekit_markup_base::unwind_safe!(MajorTimeUnitWith);
+
 /// The `c:majorUnit` element, Major Unit (ECMA-376 Part 1, section 21.2.2.103). Its schema type is
 /// `CT_AxisUnit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5924,6 +6158,8 @@ pub struct MajorUnitWith<X: UserData> {
 pub type MajorUnit = MajorUnitWith<()>;
 
 impl Eq for MajorUnitWith<()> {}
+
+officekit_markup_base::unwind_safe!(MajorUnitWith);
 
 /// The `c:manualLayout` element, Manual Layout (ECMA-376 Part 1, section 21.2.2.104). Its schema
 /// type is `CT_ManualLayout`.
@@ -5963,6 +6199,8 @@ pub type ManualLayout = ManualLayoutWith<()>;
 
 impl Eq for ManualLayoutWith<()> {}
 
+officekit_markup_base::unwind_safe!(ManualLayoutWith);
+
 /// The `c:marker` element, Marker (ECMA-376 Part 1, section 21.2.2.106). Its schema type is
 /// `CT_Marker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5987,6 +6225,8 @@ pub struct MarkerWith<X: UserData> {
 pub type Marker = MarkerWith<()>;
 
 impl Eq for MarkerWith<()> {}
+
+officekit_markup_base::unwind_safe!(MarkerWith);
 
 /// Marker Size, the simple type `ST_MarkerSize` (ECMA-376 Part 1, section 21.2.3.26), kept as the
 /// text the file carried.
@@ -6066,6 +6306,8 @@ pub type Maximum = MaximumWith<()>;
 
 impl Eq for MaximumWith<()> {}
 
+officekit_markup_base::unwind_safe!(MaximumWith);
+
 /// The `c:min` element, Minimum (ECMA-376 Part 1, section 21.2.2.108). Its schema type is
 /// `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6084,6 +6326,8 @@ pub struct MinimumWith<X: UserData> {
 pub type Minimum = MinimumWith<()>;
 
 impl Eq for MinimumWith<()> {}
+
+officekit_markup_base::unwind_safe!(MinimumWith);
 
 /// The `c:minorGridlines` element, Minor Gridlines (ECMA-376 Part 1, section 21.2.2.109). Its
 /// schema type is `CT_ChartLines`.
@@ -6105,6 +6349,8 @@ pub type MinorGridlines = MinorGridlinesWith<()>;
 
 impl Eq for MinorGridlinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(MinorGridlinesWith);
+
 /// The `c:minorTickMark` element, Minor Tick Mark (ECMA-376 Part 1, section 21.2.2.110). Its schema
 /// type is `CT_TickMark`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6124,6 +6370,8 @@ pub struct MinorTickMarkWith<X: UserData> {
 pub type MinorTickMark = MinorTickMarkWith<()>;
 
 impl Eq for MinorTickMarkWith<()> {}
+
+officekit_markup_base::unwind_safe!(MinorTickMarkWith);
 
 /// The `c:minorTimeUnit` element, Minor Time Unit (ECMA-376 Part 1, section 21.2.2.111). Its schema
 /// type is `CT_TimeUnit`.
@@ -6145,6 +6393,8 @@ pub type MinorTimeUnit = MinorTimeUnitWith<()>;
 
 impl Eq for MinorTimeUnitWith<()> {}
 
+officekit_markup_base::unwind_safe!(MinorTimeUnitWith);
+
 /// The `c:minorUnit` element, Minor Unit (ECMA-376 Part 1, section 21.2.2.112). Its schema type is
 /// `CT_AxisUnit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6165,6 +6415,8 @@ pub type MinorUnit = MinorUnitWith<()>;
 
 impl Eq for MinorUnitWith<()> {}
 
+officekit_markup_base::unwind_safe!(MinorUnitWith);
+
 /// The `c:minus` element, Minus (ECMA-376 Part 1, section 21.2.2.113). Its schema type is
 /// `CT_NumDataSource`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6183,6 +6435,8 @@ pub struct MinusWith<X: UserData> {
 pub type Minus = MinusWith<()>;
 
 impl Eq for MinusWith<()> {}
+
+officekit_markup_base::unwind_safe!(MinusWith);
 
 /// The `c:multiLvlStrCache` element, Multi Level String Cache (ECMA-376 Part 1, section
 /// 21.2.2.114). Its schema type is `CT_MultiLvlStrData`.
@@ -6208,6 +6462,8 @@ pub type MultiLevelStringCache = MultiLevelStringCacheWith<()>;
 
 impl Eq for MultiLevelStringCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(MultiLevelStringCacheWith);
+
 /// The `c:multiLvlStrRef` element, Multi Level String Reference (ECMA-376 Part 1, section
 /// 21.2.2.115). Its schema type is `CT_MultiLvlStrRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6232,6 +6488,8 @@ pub type MultiLevelStringReference = MultiLevelStringReferenceWith<()>;
 
 impl Eq for MultiLevelStringReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(MultiLevelStringReferenceWith);
+
 /// The `c:noEndCap` element, No End Cap (ECMA-376 Part 1, section 21.2.2.118). Its schema type is
 /// `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6252,6 +6510,8 @@ pub type NoEndCap = NoEndCapWith<()>;
 
 impl Eq for NoEndCapWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoEndCapWith);
+
 /// The `c:noMultiLvlLbl` element, No Multi-level Labels (ECMA-376 Part 1, section 21.2.2.119). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6271,6 +6531,8 @@ pub struct NoMultiLevelLabelsWith<X: UserData> {
 pub type NoMultiLevelLabels = NoMultiLevelLabelsWith<()>;
 
 impl Eq for NoMultiLevelLabelsWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoMultiLevelLabelsWith);
 
 /// The `c:numCache` element, Number Cache (ECMA-376 Part 1, section 21.2.2.120). Its schema type is
 /// `CT_NumData`.
@@ -6298,6 +6560,8 @@ pub type NumberCache = NumberCacheWith<()>;
 
 impl Eq for NumberCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(NumberCacheWith);
+
 /// One child element of a choice: local choice in `CT_NumDataSource`.
 ///
 /// The schema types that hold it: `CT_NumDataSource`.
@@ -6320,6 +6584,8 @@ pub type NumberDataSourceContent = NumberDataSourceContentWith<()>;
 
 impl Eq for NumberDataSourceContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(NumberDataSourceContentWith);
+
 /// The `c:numFmt` element, Number Format (ECMA-376 Part 1, section 21.2.2.121). Its schema type is
 /// `CT_NumFmt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6341,6 +6607,8 @@ pub struct NumberFormatWith<X: UserData> {
 pub type NumberFormat = NumberFormatWith<()>;
 
 impl Eq for NumberFormatWith<()> {}
+
+officekit_markup_base::unwind_safe!(NumberFormatWith);
 
 /// The `c:numLit` element, Number Literal (ECMA-376 Part 1, section 21.2.2.122). Its schema type is
 /// `CT_NumData`.
@@ -6368,6 +6636,8 @@ pub type NumberLiteral = NumberLiteralWith<()>;
 
 impl Eq for NumberLiteralWith<()> {}
 
+officekit_markup_base::unwind_safe!(NumberLiteralWith);
+
 /// The `c:numRef` element, Number Reference (ECMA-376 Part 1, section 21.2.2.123). Its schema type
 /// is `CT_NumRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6391,6 +6661,8 @@ pub struct NumberReferenceWith<X: UserData> {
 pub type NumberReference = NumberReferenceWith<()>;
 
 impl Eq for NumberReferenceWith<()> {}
+
+officekit_markup_base::unwind_safe!(NumberReferenceWith);
 
 /// The `c:pt` element, Numeric Point (ECMA-376 Part 1, section 21.2.2.150). Its schema type is
 /// `CT_NumVal`.
@@ -6416,6 +6688,8 @@ pub type NumericPoint = NumericPointWith<()>;
 
 impl Eq for NumericPointWith<()> {}
 
+officekit_markup_base::unwind_safe!(NumericPointWith);
+
 /// The `c:v` element, Numeric Value (ECMA-376 Part 1, section 21.2.2.222). Its schema type is
 /// `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6434,6 +6708,8 @@ pub struct NumericValueWith<X: UserData> {
 pub type NumericValue = NumericValueWith<()>;
 
 impl Eq for NumericValueWith<()> {}
+
+officekit_markup_base::unwind_safe!(NumericValueWith);
 
 /// The `c:oddFooter` element, Odd Footer (ECMA-376 Part 1, section 21.2.2.124). Its schema type is
 /// `ST_Xstring`.
@@ -6455,6 +6731,8 @@ pub type OddFooter = OddFooterWith<()>;
 
 impl Eq for OddFooterWith<()> {}
 
+officekit_markup_base::unwind_safe!(OddFooterWith);
+
 /// The `c:oddHeader` element, Odd Header (ECMA-376 Part 1, section 21.2.2.125). Its schema type is
 /// `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6475,6 +6753,8 @@ pub type OddHeader = OddHeaderWith<()>;
 
 impl Eq for OddHeaderWith<()> {}
 
+officekit_markup_base::unwind_safe!(OddHeaderWith);
+
 /// The `c:order` element, Order (ECMA-376 Part 1, section 21.2.2.128). Its schema type is
 /// `CT_UnsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6493,6 +6773,8 @@ pub struct OrderWith<X: UserData> {
 pub type Order = OrderWith<()>;
 
 impl Eq for OrderWith<()> {}
+
+officekit_markup_base::unwind_safe!(OrderWith);
 
 /// Orientation, the simple type `ST_Orientation` (ECMA-376 Part 1, section 21.2.3.30), kept as its
 /// member or as the text the file carried.
@@ -6538,6 +6820,8 @@ pub struct OverlapWith<X: UserData> {
 pub type Overlap = OverlapWith<()>;
 
 impl Eq for OverlapWith<()> {}
+
+officekit_markup_base::unwind_safe!(OverlapWith);
 
 /// Overlap Byte, the simple type `ST_OverlapByte` (ECMA-376 Part 4, section 18.1.3.14), kept as the
 /// text the file carried.
@@ -6587,6 +6871,8 @@ pub type Overlay = OverlayWith<()>;
 
 impl Eq for OverlayWith<()> {}
 
+officekit_markup_base::unwind_safe!(OverlayWith);
+
 /// The `c:pageMargins` element, Page Margins (ECMA-376 Part 1, section 21.2.2.133). Its schema type
 /// is `CT_PageMargins`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6616,6 +6902,8 @@ pub struct PageMarginsWith<X: UserData> {
 pub type PageMargins = PageMarginsWith<()>;
 
 impl Eq for PageMarginsWith<()> {}
+
+officekit_markup_base::unwind_safe!(PageMarginsWith);
 
 /// The `c:pageSetup` element, Page Setup (ECMA-376 Part 1, section 21.2.2.134). Its schema type is
 /// `CT_PageSetup`.
@@ -6657,6 +6945,8 @@ pub type PageSetup = PageSetupWith<()>;
 
 impl Eq for PageSetupWith<()> {}
 
+officekit_markup_base::unwind_safe!(PageSetupWith);
+
 /// The `c:period` element, Period (ECMA-376 Part 1, section 21.2.2.135). Its schema type is
 /// `CT_Period`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6675,6 +6965,8 @@ pub struct PeriodWith<X: UserData> {
 pub type Period = PeriodWith<()>;
 
 impl Eq for PeriodWith<()> {}
+
+officekit_markup_base::unwind_safe!(PeriodWith);
 
 /// The `c:perspective` element, Perspective (ECMA-376 Part 1, section 21.2.2.136). Its schema type
 /// is `CT_Perspective`.
@@ -6696,6 +6988,8 @@ pub type Perspective = PerspectiveWith<()>;
 
 impl Eq for PerspectiveWith<()> {}
 
+officekit_markup_base::unwind_safe!(PerspectiveWith);
+
 /// The `c:pictureFormat` element, Picture Format (ECMA-376 Part 1, section 21.2.2.137). Its schema
 /// type is `CT_PictureFormat`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6715,6 +7009,8 @@ pub struct PictureFormatWith<X: UserData> {
 pub type PictureFormat = PictureFormatWith<()>;
 
 impl Eq for PictureFormatWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureFormatWith);
 
 /// The `c:pictureOptions` element, Picture Options (ECMA-376 Part 1, section 21.2.2.138). Its
 /// schema type is `CT_PictureOptions`.
@@ -6744,6 +7040,8 @@ pub type PictureOptions = PictureOptionsWith<()>;
 
 impl Eq for PictureOptionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureOptionsWith);
+
 /// The `c:pictureStackUnit` element, Picture Stack Unit (ECMA-376 Part 1, section 21.2.2.139). Its
 /// schema type is `CT_PictureStackUnit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6763,6 +7061,8 @@ pub struct PictureStackUnitWith<X: UserData> {
 pub type PictureStackUnit = PictureStackUnitWith<()>;
 
 impl Eq for PictureStackUnitWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureStackUnitWith);
 
 /// The `c:pie3DChart` element. Its schema type is `CT_Pie3DChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6788,6 +7088,8 @@ pub struct Pie3DChartWith<X: UserData> {
 pub type Pie3DChart = Pie3DChartWith<()>;
 
 impl Eq for Pie3DChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(Pie3DChartWith);
 
 /// The `c:ser` element, Pie Chart Series (ECMA-376 Part 1, section 21.2.2.172). Its schema type is
 /// `CT_PieSer`.
@@ -6827,6 +7129,8 @@ pub type PieChartSeries = PieChartSeriesWith<()>;
 
 impl Eq for PieChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(PieChartSeriesWith);
+
 /// The `c:pieChart` element, Pie Charts (ECMA-376 Part 1, section 21.2.2.141). Its schema type is
 /// `CT_PieChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6854,6 +7158,8 @@ pub struct PieChartsWith<X: UserData> {
 pub type PieCharts = PieChartsWith<()>;
 
 impl Eq for PieChartsWith<()> {}
+
+officekit_markup_base::unwind_safe!(PieChartsWith);
 
 /// The `c:ofPieChart` element, Pie of Pie or Bar of Pie Charts (ECMA-376 Part 1, section
 /// 21.2.2.126). Its schema type is `CT_OfPieChart`.
@@ -6895,6 +7201,8 @@ pub type PieOfPieCharts = PieOfPieChartsWith<()>;
 
 impl Eq for PieOfPieChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PieOfPieChartsWith);
+
 /// The `c:ofPieType` element, Pie of Pie or Bar of Pie Type (ECMA-376 Part 1, section 21.2.2.127).
 /// Its schema type is `CT_OfPieType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6914,6 +7222,8 @@ pub struct PieOfPieTypeWith<X: UserData> {
 pub type PieOfPieType = PieOfPieTypeWith<()>;
 
 impl Eq for PieOfPieTypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(PieOfPieTypeWith);
 
 /// The `c:pivotFmt` element, Pivot Format (ECMA-376 Part 1, section 21.2.2.142). Its schema type is
 /// `CT_PivotFmt`.
@@ -6945,6 +7255,8 @@ pub type PivotFormat = PivotFormatWith<()>;
 
 impl Eq for PivotFormatWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotFormatWith);
+
 /// The `c:pivotFmts` element, Pivot Formats (ECMA-376 Part 1, section 21.2.2.143). Its schema type
 /// is `CT_PivotFmts`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6965,6 +7277,8 @@ pub type PivotFormats = PivotFormatsWith<()>;
 
 impl Eq for PivotFormatsWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotFormatsWith);
+
 /// The `c:name` element, Pivot Name (ECMA-376 Part 1, section 21.2.2.117). Its schema type is
 /// `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6983,6 +7297,8 @@ pub struct PivotNameWith<X: UserData> {
 pub type PivotName = PivotNameWith<()>;
 
 impl Eq for PivotNameWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotNameWith);
 
 /// The `c:pivotSource` element, Pivot Source (ECMA-376 Part 1, section 21.2.2.144). Its schema type
 /// is `CT_PivotSource`.
@@ -7007,6 +7323,8 @@ pub struct PivotSourceWith<X: UserData> {
 pub type PivotSource = PivotSourceWith<()>;
 
 impl Eq for PivotSourceWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotSourceWith);
 
 /// The `c:plotArea` element, Plot Area (ECMA-376 Part 1, section 21.2.2.145). Its schema type is
 /// `CT_PlotArea`.
@@ -7038,6 +7356,8 @@ pub type PlotArea = PlotAreaWith<()>;
 
 impl Eq for PlotAreaWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlotAreaWith);
+
 /// One child element of a choice: local choice in `CT_PlotArea`.
 ///
 /// The schema types that hold it: `CT_PlotArea`.
@@ -7063,6 +7383,8 @@ pub enum PlotAreaAxisContentWith<X: UserData> {
 pub type PlotAreaAxisContent = PlotAreaAxisContentWith<()>;
 
 impl Eq for PlotAreaAxisContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(PlotAreaAxisContentWith);
 
 /// One child element of a choice: local choice in `CT_PlotArea`.
 ///
@@ -7114,6 +7436,8 @@ pub type PlotAreaChartContent = PlotAreaChartContentWith<()>;
 
 impl Eq for PlotAreaChartContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlotAreaChartContentWith);
+
 /// The `c:plotVisOnly` element, Plot Visible Only (ECMA-376 Part 1, section 21.2.2.146). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7134,6 +7458,8 @@ pub type PlotVisibleOnly = PlotVisibleOnlyWith<()>;
 
 impl Eq for PlotVisibleOnlyWith<()> {}
 
+officekit_markup_base::unwind_safe!(PlotVisibleOnlyWith);
+
 /// The `c:plus` element, Plus (ECMA-376 Part 1, section 21.2.2.147). Its schema type is
 /// `CT_NumDataSource`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7152,6 +7478,8 @@ pub struct PlusWith<X: UserData> {
 pub type Plus = PlusWith<()>;
 
 impl Eq for PlusWith<()> {}
+
+officekit_markup_base::unwind_safe!(PlusWith);
 
 /// The `c:ptCount` element, Point Count (ECMA-376 Part 1, section 21.2.2.152). Its schema type is
 /// `CT_UnsignedInt`.
@@ -7173,6 +7501,8 @@ pub type PointCount = PointCountWith<()>;
 
 impl Eq for PointCountWith<()> {}
 
+officekit_markup_base::unwind_safe!(PointCountWith);
+
 /// The `c:order` element, Polynomial Trendline Order (ECMA-376 Part 1, section 21.2.2.129). Its
 /// schema type is `CT_Order`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7192,6 +7522,8 @@ pub struct PolynomialTrendlineOrderWith<X: UserData> {
 pub type PolynomialTrendlineOrder = PolynomialTrendlineOrderWith<()>;
 
 impl Eq for PolynomialTrendlineOrderWith<()> {}
+
+officekit_markup_base::unwind_safe!(PolynomialTrendlineOrderWith);
 
 /// The `c:printSettings` element, Print Settings (ECMA-376 Part 1, section 21.2.2.148). Its schema
 /// type is `CT_PrintSettings`.
@@ -7219,6 +7551,8 @@ pub struct PrintSettingsWith<X: UserData> {
 pub type PrintSettings = PrintSettingsWith<()>;
 
 impl Eq for PrintSettingsWith<()> {}
+
+officekit_markup_base::unwind_safe!(PrintSettingsWith);
 
 /// Printed Page Orientation, the simple type `ST_PageSetupOrientation` (ECMA-376 Part 1, section
 /// 21.2.3.32), kept as its member or as the text the file carried.
@@ -7275,6 +7609,8 @@ pub type Protection = ProtectionWith<()>;
 
 impl Eq for ProtectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ProtectionWith);
+
 /// The `c:ser` element, Radar Chart Series (ECMA-376 Part 1, section 21.2.2.169). Its schema type
 /// is `CT_RadarSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7313,6 +7649,8 @@ pub type RadarChartSeries = RadarChartSeriesWith<()>;
 
 impl Eq for RadarChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(RadarChartSeriesWith);
+
 /// The `c:radarChart` element, Radar Charts (ECMA-376 Part 1, section 21.2.2.153). Its schema type
 /// is `CT_RadarChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7343,6 +7681,8 @@ pub type RadarCharts = RadarChartsWith<()>;
 
 impl Eq for RadarChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(RadarChartsWith);
+
 /// The `c:radarStyle` element, Radar Style (ECMA-376 Part 1, section 21.2.2.154). Its schema type
 /// is `CT_RadarStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7362,6 +7702,8 @@ pub struct RadarStyleWith<X: UserData> {
 pub type RadarStyle = RadarStyleWith<()>;
 
 impl Eq for RadarStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(RadarStyleWith);
 
 /// The `c:userShapes` element, Reference to Chart Drawing Part (ECMA-376 Part 1, section
 /// 21.2.2.221). Its schema type is `CT_RelId`.
@@ -7383,6 +7725,8 @@ pub type ReferenceToChartDrawingPart = ReferenceToChartDrawingPartWith<()>;
 
 impl Eq for ReferenceToChartDrawingPartWith<()> {}
 
+officekit_markup_base::unwind_safe!(ReferenceToChartDrawingPartWith);
+
 /// The `c:chart` element, Reference to Chart Part (ECMA-376 Part 1, section 21.2.2.26). Its schema
 /// type is `CT_RelId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7402,6 +7746,8 @@ pub struct ReferenceToChartPartWith<X: UserData> {
 pub type ReferenceToChartPart = ReferenceToChartPartWith<()>;
 
 impl Eq for ReferenceToChartPartWith<()> {}
+
+officekit_markup_base::unwind_safe!(ReferenceToChartPartWith);
 
 /// The `c:rich` element, Rich Text (ECMA-376 Part 1, section 21.2.2.156). Its schema type is
 /// `CT_TextBody`.
@@ -7426,6 +7772,8 @@ pub type RichText = RichTextWith<()>;
 
 impl Eq for RichTextWith<()> {}
 
+officekit_markup_base::unwind_safe!(RichTextWith);
+
 /// The `c:rAngAx` element, Right Angle Axes (ECMA-376 Part 1, section 21.2.2.155). Its schema type
 /// is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7446,6 +7794,8 @@ pub type RightAngleAxes = RightAngleAxesWith<()>;
 
 impl Eq for RightAngleAxesWith<()> {}
 
+officekit_markup_base::unwind_safe!(RightAngleAxesWith);
+
 /// The `c:roundedCorners` element, Rounded Corners (ECMA-376 Part 1, section 21.2.2.159). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7465,6 +7815,8 @@ pub struct RoundedCornersWith<X: UserData> {
 pub type RoundedCorners = RoundedCornersWith<()>;
 
 impl Eq for RoundedCornersWith<()> {}
+
+officekit_markup_base::unwind_safe!(RoundedCornersWith);
 
 /// The `c:scaling` element, Scaling (ECMA-376 Part 1, section 21.2.2.160). Its schema type is
 /// `CT_Scaling`.
@@ -7493,6 +7845,8 @@ pub struct ScalingWith<X: UserData> {
 pub type Scaling = ScalingWith<()>;
 
 impl Eq for ScalingWith<()> {}
+
+officekit_markup_base::unwind_safe!(ScalingWith);
 
 /// The `c:ser` element, Scatter Chart Series (ECMA-376 Part 1, section 21.2.2.167). Its schema type
 /// is `CT_ScatterSer`.
@@ -7538,6 +7892,8 @@ pub type ScatterChartSeries = ScatterChartSeriesWith<()>;
 
 impl Eq for ScatterChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ScatterChartSeriesWith);
+
 /// The `c:scatterChart` element, Scatter Charts (ECMA-376 Part 1, section 21.2.2.161). Its schema
 /// type is `CT_ScatterChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7568,6 +7924,8 @@ pub type ScatterCharts = ScatterChartsWith<()>;
 
 impl Eq for ScatterChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ScatterChartsWith);
+
 /// The `c:scatterStyle` element, Scatter Style (ECMA-376 Part 1, section 21.2.2.162). Its schema
 /// type is `CT_ScatterStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7587,6 +7945,8 @@ pub struct ScatterStyleWith<X: UserData> {
 pub type ScatterStyle = ScatterStyleWith<()>;
 
 impl Eq for ScatterStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ScatterStyleWith);
 
 /// The `c:secondPiePt` element, Second Pie Point (ECMA-376 Part 1, section 21.2.2.163). Its schema
 /// type is `CT_UnsignedInt`.
@@ -7608,6 +7968,8 @@ pub type SecondPiePoint = SecondPiePointWith<()>;
 
 impl Eq for SecondPiePointWith<()> {}
 
+officekit_markup_base::unwind_safe!(SecondPiePointWith);
+
 /// The `c:secondPieSize` element, Second Pie Size (ECMA-376 Part 1, section 21.2.2.164). Its schema
 /// type is `CT_SecondPieSize`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7627,6 +7989,8 @@ pub struct SecondPieSizeWith<X: UserData> {
 pub type SecondPieSize = SecondPieSizeWith<()>;
 
 impl Eq for SecondPieSizeWith<()> {}
+
+officekit_markup_base::unwind_safe!(SecondPieSizeWith);
 
 /// Second Pie Size Percentage, the simple type `ST_SecondPieSizePercent` (ECMA-376 Part 1, section
 /// 21.2.3.54), kept as the text the file carried.
@@ -7676,6 +8040,8 @@ pub type Selection = SelectionWith<()>;
 
 impl Eq for SelectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SelectionWith);
+
 /// The `c:separator` element, Separator (ECMA-376 Part 1, section 21.2.2.166). Its schema type is
 /// `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7695,6 +8061,8 @@ pub struct SeparatorWith<X: UserData> {
 pub type Separator = SeparatorWith<()>;
 
 impl Eq for SeparatorWith<()> {}
+
+officekit_markup_base::unwind_safe!(SeparatorWith);
 
 /// The `c:serAx` element, Series Axis (ECMA-376 Part 1, section 21.2.2.175). Its schema type is
 /// `CT_SerAx`.
@@ -7750,6 +8118,8 @@ pub type SeriesAxis = SeriesAxisWith<()>;
 
 impl Eq for SeriesAxisWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeriesAxisWith);
+
 /// The `c:serLines` element, Series Lines (ECMA-376 Part 1, section 21.2.2.176). Its schema type is
 /// `CT_ChartLines`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7770,6 +8140,8 @@ pub type SeriesLines = SeriesLinesWith<()>;
 
 impl Eq for SeriesLinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeriesLinesWith);
+
 /// The `c:tx` element, Series Text (ECMA-376 Part 1, section 21.2.2.215). Its schema type is
 /// `CT_SerTx`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7788,6 +8160,8 @@ pub struct SeriesTextWith<X: UserData> {
 pub type SeriesText = SeriesTextWith<()>;
 
 impl Eq for SeriesTextWith<()> {}
+
+officekit_markup_base::unwind_safe!(SeriesTextWith);
 
 /// One child element of a choice: local choice in `CT_SerTx`.
 ///
@@ -7810,6 +8184,8 @@ pub type SeriesTextContent = SeriesTextContentWith<()>;
 
 impl Eq for SeriesTextContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeriesTextContentWith);
+
 /// The `c:shape` element, Shape (ECMA-376 Part 1, section 21.2.2.177). Its schema type is
 /// `CT_Shape`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7828,6 +8204,8 @@ pub struct ShapeWith<X: UserData> {
 pub type Shape = ShapeWith<()>;
 
 impl Eq for ShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeWith);
 
 /// The `c:spPr` element, Shape Properties (ECMA-376 Part 1, section 21.2.2.197). Its schema type is
 /// `CT_ShapeProperties`.
@@ -7865,6 +8243,8 @@ pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
+
 /// The `c:showBubbleSize` element, Show Bubble Size (ECMA-376 Part 1, section 21.2.2.178). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7884,6 +8264,8 @@ pub struct ShowBubbleSizeWith<X: UserData> {
 pub type ShowBubbleSize = ShowBubbleSizeWith<()>;
 
 impl Eq for ShowBubbleSizeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowBubbleSizeWith);
 
 /// The `c:showCatName` element, Show Category Name (ECMA-376 Part 1, section 21.2.2.179). Its
 /// schema type is `CT_Boolean`.
@@ -7905,6 +8287,8 @@ pub type ShowCategoryName = ShowCategoryNameWith<()>;
 
 impl Eq for ShowCategoryNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowCategoryNameWith);
+
 /// The `c:showDLblsOverMax` element, Show Data Labels over Maximum (ECMA-376 Part 1, section
 /// 21.2.2.180). Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7924,6 +8308,8 @@ pub struct ShowDataLabelsOverMaximumWith<X: UserData> {
 pub type ShowDataLabelsOverMaximum = ShowDataLabelsOverMaximumWith<()>;
 
 impl Eq for ShowDataLabelsOverMaximumWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowDataLabelsOverMaximumWith);
 
 /// The `c:showHorzBorder` element, Show Horizontal Border (ECMA-376 Part 1, section 21.2.2.181).
 /// Its schema type is `CT_Boolean`.
@@ -7945,6 +8331,8 @@ pub type ShowHorizontalBorder = ShowHorizontalBorderWith<()>;
 
 impl Eq for ShowHorizontalBorderWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowHorizontalBorderWith);
+
 /// The `c:showLeaderLines` element, Show Leader Lines (ECMA-376 Part 1, section 21.2.2.183). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7964,6 +8352,8 @@ pub struct ShowLeaderLinesWith<X: UserData> {
 pub type ShowLeaderLines = ShowLeaderLinesWith<()>;
 
 impl Eq for ShowLeaderLinesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowLeaderLinesWith);
 
 /// The `c:showLegendKey` element, Show Legend Key (ECMA-376 Part 1, section 21.2.2.184). Its schema
 /// type is `CT_Boolean`.
@@ -7985,6 +8375,8 @@ pub type ShowLegendKey = ShowLegendKeyWith<()>;
 
 impl Eq for ShowLegendKeyWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowLegendKeyWith);
+
 /// The `c:showKeys` element, Show Legend Keys (ECMA-376 Part 1, section 21.2.2.182). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8004,6 +8396,8 @@ pub struct ShowLegendKeysWith<X: UserData> {
 pub type ShowLegendKeys = ShowLegendKeysWith<()>;
 
 impl Eq for ShowLegendKeysWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowLegendKeysWith);
 
 /// The `c:marker` element, Show Marker (ECMA-376 Part 1, section 21.2.2.105). Its schema type is
 /// `CT_Boolean`.
@@ -8025,6 +8419,8 @@ pub type ShowMarker = ShowMarkerWith<()>;
 
 impl Eq for ShowMarkerWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowMarkerWith);
+
 /// The `c:showNegBubbles` element, Show Negative Bubbles (ECMA-376 Part 1, section 21.2.2.185). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8044,6 +8440,8 @@ pub struct ShowNegativeBubblesWith<X: UserData> {
 pub type ShowNegativeBubbles = ShowNegativeBubblesWith<()>;
 
 impl Eq for ShowNegativeBubblesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowNegativeBubblesWith);
 
 /// The `c:showOutline` element, Show Outline Border (ECMA-376 Part 1, section 21.2.2.186). Its
 /// schema type is `CT_Boolean`.
@@ -8065,6 +8463,8 @@ pub type ShowOutlineBorder = ShowOutlineBorderWith<()>;
 
 impl Eq for ShowOutlineBorderWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowOutlineBorderWith);
+
 /// The `c:showPercent` element, Show Percent (ECMA-376 Part 1, section 21.2.2.187). Its schema type
 /// is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8084,6 +8484,8 @@ pub struct ShowPercentWith<X: UserData> {
 pub type ShowPercent = ShowPercentWith<()>;
 
 impl Eq for ShowPercentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowPercentWith);
 
 /// The `c:showSerName` element, Show Series Name (ECMA-376 Part 1, section 21.2.2.188). Its schema
 /// type is `CT_Boolean`.
@@ -8105,6 +8507,8 @@ pub type ShowSeriesName = ShowSeriesNameWith<()>;
 
 impl Eq for ShowSeriesNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowSeriesNameWith);
+
 /// The `c:showVal` element, Show Value (ECMA-376 Part 1, section 21.2.2.189). Its schema type is
 /// `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8125,6 +8529,8 @@ pub type ShowValue = ShowValueWith<()>;
 
 impl Eq for ShowValueWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowValueWith);
+
 /// The `c:showVertBorder` element, Show Vertical Border (ECMA-376 Part 1, section 21.2.2.190). Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8144,6 +8550,8 @@ pub struct ShowVerticalBorderWith<X: UserData> {
 pub type ShowVerticalBorder = ShowVerticalBorderWith<()>;
 
 impl Eq for ShowVerticalBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowVerticalBorderWith);
 
 /// The `c:sideWall` element, Side Wall (ECMA-376 Part 1, section 21.2.2.191). Its schema type is
 /// `CT_Surface`.
@@ -8171,6 +8579,8 @@ pub type SideWall = SideWallWith<()>;
 
 impl Eq for SideWallWith<()> {}
 
+officekit_markup_base::unwind_safe!(SideWallWith);
+
 /// The `c:size` element, Size (ECMA-376 Part 1, section 21.2.2.192). Its schema type is
 /// `CT_MarkerSize`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8189,6 +8599,8 @@ pub struct SizeWith<X: UserData> {
 pub type Size = SizeWith<()>;
 
 impl Eq for SizeWith<()> {}
+
+officekit_markup_base::unwind_safe!(SizeWith);
 
 /// The `c:sizeRepresents` element, Size Represents (ECMA-376 Part 1, section 21.2.2.193). Its
 /// schema type is `CT_SizeRepresents`.
@@ -8209,6 +8621,8 @@ pub struct SizeRepresentsWith<X: UserData> {
 pub type SizeRepresents = SizeRepresentsWith<()>;
 
 impl Eq for SizeRepresentsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SizeRepresentsWith);
 
 /// Skip, the simple type `ST_Skip` (ECMA-376 Part 1, section 21.2.3.44), kept as the text the file
 /// carried.
@@ -8244,6 +8658,8 @@ pub type Smoothing = SmoothingWith<()>;
 
 impl Eq for SmoothingWith<()> {}
 
+officekit_markup_base::unwind_safe!(SmoothingWith);
+
 /// The `c:splitPos` element, Split Position (ECMA-376 Part 1, section 21.2.2.195). Its schema type
 /// is `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8264,6 +8680,8 @@ pub type SplitPosition = SplitPositionWith<()>;
 
 impl Eq for SplitPositionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SplitPositionWith);
+
 /// The `c:splitType` element, Split Type (ECMA-376 Part 1, section 21.2.2.196). Its schema type is
 /// `CT_SplitType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8283,6 +8701,8 @@ pub struct SplitTypeWith<X: UserData> {
 pub type SplitType = SplitTypeWith<()>;
 
 impl Eq for SplitTypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(SplitTypeWith);
 
 /// Axis Position, the simple type `ST_AxPos` (ECMA-376 Part 1, section 21.2.3.2), kept as its
 /// member or as the text the file carried.
@@ -9282,6 +9702,8 @@ pub type StockCharts = StockChartsWith<()>;
 
 impl Eq for StockChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(StockChartsWith);
+
 /// The `c:strCache` element, String Cache (ECMA-376 Part 1, section 21.2.2.199). Its schema type is
 /// `CT_StrData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9305,6 +9727,8 @@ pub struct StringCacheWith<X: UserData> {
 pub type StringCache = StringCacheWith<()>;
 
 impl Eq for StringCacheWith<()> {}
+
+officekit_markup_base::unwind_safe!(StringCacheWith);
 
 /// The `c:strLit` element, String Literal (ECMA-376 Part 1, section 21.2.2.200). Its schema type is
 /// `CT_StrData`.
@@ -9330,6 +9754,8 @@ pub type StringLiteral = StringLiteralWith<()>;
 
 impl Eq for StringLiteralWith<()> {}
 
+officekit_markup_base::unwind_safe!(StringLiteralWith);
+
 /// The `c:pt` element, String Point (ECMA-376 Part 1, section 21.2.2.151). Its schema type is
 /// `CT_StrVal`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9350,6 +9776,8 @@ pub struct StringPointWith<X: UserData> {
 pub type StringPoint = StringPointWith<()>;
 
 impl Eq for StringPointWith<()> {}
+
+officekit_markup_base::unwind_safe!(StringPointWith);
 
 /// The `c:strRef` element, String Reference (ECMA-376 Part 1, section 21.2.2.201). Its schema type
 /// is `CT_StrRef`.
@@ -9375,6 +9803,8 @@ pub type StringReference = StringReferenceWith<()>;
 
 impl Eq for StringReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(StringReferenceWith);
+
 /// The `c:style` element, Style (ECMA-376 Part 1, section 21.2.2.202). Its schema type is
 /// `CT_Style`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9393,6 +9823,8 @@ pub struct StyleWith<X: UserData> {
 pub type Style = StyleWith<()>;
 
 impl Eq for StyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleWith);
 
 /// The `c:surface3DChart` element. Its schema type is `CT_Surface3DChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9420,6 +9852,8 @@ pub struct Surface3DChartWith<X: UserData> {
 pub type Surface3DChart = Surface3DChartWith<()>;
 
 impl Eq for Surface3DChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(Surface3DChartWith);
 
 /// The `c:ser` element, Surface Chart Series (ECMA-376 Part 1, section 21.2.2.173). Its schema type
 /// is `CT_SurfaceSer`.
@@ -9453,6 +9887,8 @@ pub type SurfaceChartSeries = SurfaceChartSeriesWith<()>;
 
 impl Eq for SurfaceChartSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(SurfaceChartSeriesWith);
+
 /// The `c:surfaceChart` element, Surface Charts (ECMA-376 Part 1, section 21.2.2.204). Its schema
 /// type is `CT_SurfaceChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9481,6 +9917,8 @@ pub type SurfaceCharts = SurfaceChartsWith<()>;
 
 impl Eq for SurfaceChartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(SurfaceChartsWith);
+
 /// The `c:symbol` element, Symbol (ECMA-376 Part 1, section 21.2.2.205). Its schema type is
 /// `CT_MarkerStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9499,6 +9937,8 @@ pub struct SymbolWith<X: UserData> {
 pub type Symbol = SymbolWith<()>;
 
 impl Eq for SymbolWith<()> {}
+
+officekit_markup_base::unwind_safe!(SymbolWith);
 
 /// The `c:txPr` element, Text Properties (ECMA-376 Part 1, section 21.2.2.216). Its schema type is
 /// `CT_TextBody`.
@@ -9524,6 +9964,8 @@ pub type TextProperties = TextPropertiesWith<()>;
 
 impl Eq for TextPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextPropertiesWith);
+
 /// The `c:thickness` element, Thickness (ECMA-376 Part 1, section 21.2.2.206). Its schema type is
 /// `CT_Thickness`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9543,6 +9985,8 @@ pub struct ThicknessWith<X: UserData> {
 pub type Thickness = ThicknessWith<()>;
 
 impl Eq for ThicknessWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThicknessWith);
 
 /// The `c:tickLblPos` element, Tick Label Position (ECMA-376 Part 1, section 21.2.2.207). Its
 /// schema type is `CT_TickLblPos`.
@@ -9564,6 +10008,8 @@ pub type TickLabelPosition = TickLabelPositionWith<()>;
 
 impl Eq for TickLabelPositionWith<()> {}
 
+officekit_markup_base::unwind_safe!(TickLabelPositionWith);
+
 /// The `c:tickLblSkip` element, Tick Label Skip (ECMA-376 Part 1, section 21.2.2.208). Its schema
 /// type is `CT_Skip`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9583,6 +10029,8 @@ pub struct TickLabelSkipWith<X: UserData> {
 pub type TickLabelSkip = TickLabelSkipWith<()>;
 
 impl Eq for TickLabelSkipWith<()> {}
+
+officekit_markup_base::unwind_safe!(TickLabelSkipWith);
 
 /// Tick Mark, the simple type `ST_TickMark` (ECMA-376 Part 1, section 21.2.3.48), kept as its
 /// member or as the text the file carried.
@@ -9632,6 +10080,8 @@ pub struct TickMarkSkipWith<X: UserData> {
 pub type TickMarkSkip = TickMarkSkipWith<()>;
 
 impl Eq for TickMarkSkipWith<()> {}
+
+officekit_markup_base::unwind_safe!(TickMarkSkipWith);
 
 /// Time Unit, the simple type `ST_TimeUnit` (ECMA-376 Part 1, section 21.2.3.49), kept as its
 /// member or as the text the file carried.
@@ -9689,6 +10139,8 @@ pub type Title = TitleWith<()>;
 
 impl Eq for TitleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TitleWith);
+
 /// The `c:y` element, Top (ECMA-376 Part 1, section 21.2.2.235). Its schema type is `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -9706,6 +10158,8 @@ pub struct TopWith<X: UserData> {
 pub type Top = TopWith<()>;
 
 impl Eq for TopWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopWith);
 
 /// The `c:yMode` element, Top Mode (ECMA-376 Part 1, section 21.2.2.236). Its schema type is
 /// `CT_LayoutMode`.
@@ -9725,6 +10179,8 @@ pub struct TopModeWith<X: UserData> {
 pub type TopMode = TopModeWith<()>;
 
 impl Eq for TopModeWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopModeWith);
 
 /// The `c:trendlineLbl` element, Trendline Label (ECMA-376 Part 1, section 21.2.2.212). Its schema
 /// type is `CT_TrendlineLbl`.
@@ -9756,6 +10212,8 @@ pub type TrendlineLabel = TrendlineLabelWith<()>;
 
 impl Eq for TrendlineLabelWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrendlineLabelWith);
+
 /// The `c:name` element, Trendline Name (ECMA-376 Part 1, section 21.2.2.116). Its schema type is
 /// `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9776,6 +10234,8 @@ pub type TrendlineName = TrendlineNameWith<()>;
 
 impl Eq for TrendlineNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrendlineNameWith);
+
 /// The `c:trendlineType` element, Trendline Type (ECMA-376 Part 1, section 21.2.2.213). Its schema
 /// type is `CT_TrendlineType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9795,6 +10255,8 @@ pub struct TrendlineTypeWith<X: UserData> {
 pub type TrendlineType = TrendlineTypeWith<()>;
 
 impl Eq for TrendlineTypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(TrendlineTypeWith);
 
 /// The `c:trendline` element, Trendlines (ECMA-376 Part 1, section 21.2.2.211). Its schema type is
 /// `CT_Trendline`.
@@ -9838,6 +10300,8 @@ pub type Trendlines = TrendlinesWith<()>;
 
 impl Eq for TrendlinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrendlinesWith);
+
 /// The `c:upBars` element, Up Bars (ECMA-376 Part 1, section 21.2.2.217). Its schema type is
 /// `CT_UpDownBar`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9856,6 +10320,8 @@ pub struct UpBarsWith<X: UserData> {
 pub type UpBars = UpBarsWith<()>;
 
 impl Eq for UpBarsWith<()> {}
+
+officekit_markup_base::unwind_safe!(UpBarsWith);
 
 /// The `c:upDownBars` element, Up/Down Bars (ECMA-376 Part 1, section 21.2.2.218). Its schema type
 /// is `CT_UpDownBars`.
@@ -9883,6 +10349,8 @@ pub type UpDownBars = UpDownBarsWith<()>;
 
 impl Eq for UpDownBarsWith<()> {}
 
+officekit_markup_base::unwind_safe!(UpDownBarsWith);
+
 /// The `c:autoUpdate` element, Update Automatically (ECMA-376 Part 1, section 21.2.2.8). Its schema
 /// type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9902,6 +10370,8 @@ pub struct UpdateAutomaticallyWith<X: UserData> {
 pub type UpdateAutomatically = UpdateAutomaticallyWith<()>;
 
 impl Eq for UpdateAutomaticallyWith<()> {}
+
+officekit_markup_base::unwind_safe!(UpdateAutomaticallyWith);
 
 /// The `c:userInterface` element, User Interface (ECMA-376 Part 1, section 21.2.2.219). Its schema
 /// type is `CT_Boolean`.
@@ -9923,6 +10393,8 @@ pub type UserInterface = UserInterfaceWith<()>;
 
 impl Eq for UserInterfaceWith<()> {}
 
+officekit_markup_base::unwind_safe!(UserInterfaceWith);
+
 /// The `c:userShapes` element, User Shapes (ECMA-376 Part 1, section 21.2.2.220). Its schema type
 /// is `CT_Drawing`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9942,6 +10414,8 @@ pub struct UserShapesWith<X: UserData> {
 pub type UserShapes = UserShapesWith<()>;
 
 impl Eq for UserShapesWith<()> {}
+
+officekit_markup_base::unwind_safe!(UserShapesWith);
 
 /// The `c:valAx` element, Value Axis (ECMA-376 Part 1, section 21.2.2.226). Its schema type is
 /// `CT_ValAx`.
@@ -10001,6 +10475,8 @@ pub type ValueAxis = ValueAxisWith<()>;
 
 impl Eq for ValueAxisWith<()> {}
 
+officekit_markup_base::unwind_safe!(ValueAxisWith);
+
 /// The `c:val` element, Values (ECMA-376 Part 1, section 21.2.2.224). Its schema type is
 /// `CT_NumDataSource`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10019,6 +10495,8 @@ pub struct ValuesWith<X: UserData> {
 pub type Values = ValuesWith<()>;
 
 impl Eq for ValuesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ValuesWith);
 
 /// The `c:varyColors` element, Vary Colors by Point (ECMA-376 Part 1, section 21.2.2.227). Its
 /// schema type is `CT_Boolean`.
@@ -10039,6 +10517,8 @@ pub struct VaryColorsByPointWith<X: UserData> {
 pub type VaryColorsByPoint = VaryColorsByPointWith<()>;
 
 impl Eq for VaryColorsByPointWith<()> {}
+
+officekit_markup_base::unwind_safe!(VaryColorsByPointWith);
 
 /// The `c:view3D` element, View In 3D (ECMA-376 Part 1, section 21.2.2.228). Its schema type is
 /// `CT_View3D`.
@@ -10072,6 +10552,8 @@ pub type ViewIn3D = ViewIn3DWith<()>;
 
 impl Eq for ViewIn3DWith<()> {}
 
+officekit_markup_base::unwind_safe!(ViewIn3DWith);
+
 /// The `c:w` element, Width (ECMA-376 Part 1, section 21.2.2.229). Its schema type is `CT_Double`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -10089,6 +10571,8 @@ pub struct WidthWith<X: UserData> {
 pub type Width = WidthWith<()>;
 
 impl Eq for WidthWith<()> {}
+
+officekit_markup_base::unwind_safe!(WidthWith);
 
 /// The `c:wMode` element, Width Mode (ECMA-376 Part 1, section 21.2.2.231). Its schema type is
 /// `CT_LayoutMode`.
@@ -10110,6 +10594,8 @@ pub type WidthMode = WidthModeWith<()>;
 
 impl Eq for WidthModeWith<()> {}
 
+officekit_markup_base::unwind_safe!(WidthModeWith);
+
 /// The `c:wireframe` element, Wireframe (ECMA-376 Part 1, section 21.2.2.230). Its schema type is
 /// `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10130,6 +10616,8 @@ pub type Wireframe = WireframeWith<()>;
 
 impl Eq for WireframeWith<()> {}
 
+officekit_markup_base::unwind_safe!(WireframeWith);
+
 /// The `c:rotX` element, X Rotation (ECMA-376 Part 1, section 21.2.2.157). Its schema type is
 /// `CT_RotX`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10148,6 +10636,8 @@ pub struct XRotationWith<X: UserData> {
 pub type XRotation = XRotationWith<()>;
 
 impl Eq for XRotationWith<()> {}
+
+officekit_markup_base::unwind_safe!(XRotationWith);
 
 /// The `c:xVal` element, X Values (ECMA-376 Part 1, section 21.2.2.234). Its schema type is
 /// `CT_AxDataSource`.
@@ -10168,6 +10658,8 @@ pub type XValues = XValuesWith<()>;
 
 impl Eq for XValuesWith<()> {}
 
+officekit_markup_base::unwind_safe!(XValuesWith);
+
 /// The `c:rotY` element, Y Rotation (ECMA-376 Part 1, section 21.2.2.158). Its schema type is
 /// `CT_RotY`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10187,6 +10679,8 @@ pub type YRotation = YRotationWith<()>;
 
 impl Eq for YRotationWith<()> {}
 
+officekit_markup_base::unwind_safe!(YRotationWith);
+
 /// The `c:yVal` element, Y Values (ECMA-376 Part 1, section 21.2.2.237). Its schema type is
 /// `CT_NumDataSource`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10205,6 +10699,8 @@ pub struct YValuesWith<X: UserData> {
 pub type YValues = YValuesWith<()>;
 
 impl Eq for YValuesWith<()> {}
+
+officekit_markup_base::unwind_safe!(YValuesWith);
 
 impl<X: UserData> ApplyToEndWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

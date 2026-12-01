@@ -293,6 +293,8 @@ pub type HlinkClr = HlinkClrWith<()>;
 
 impl Eq for HlinkClrWith<()> {}
 
+officekit_markup_base::unwind_safe!(HlinkClrWith);
+
 /// The simple type `ST_HyperlinkColor`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a

@@ -259,6 +259,8 @@ pub type F = FWith<()>;
 
 impl Eq for FWith<()> {}
 
+crate::unwind_safe!(FWith);
+
 /// The `xne:sqref` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `ST_Sqref`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -277,6 +279,8 @@ pub struct SqrefWith<X: UserData> {
 pub type Sqref = SqrefWith<()>;
 
 impl Eq for SqrefWith<()> {}
+
+crate::unwind_safe!(SqrefWith);
 
 impl<X: UserData> FWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

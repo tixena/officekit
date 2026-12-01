@@ -258,6 +258,8 @@ pub type CompatSp = CompatSpWith<()>;
 
 impl Eq for CompatSpWith<()> {}
 
+officekit_markup_base::unwind_safe!(CompatSpWith);
+
 /// The hooks of a context for the `com14` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a

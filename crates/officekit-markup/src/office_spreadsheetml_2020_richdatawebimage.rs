@@ -300,6 +300,8 @@ pub type Address = AddressWith<()>;
 
 impl Eq for AddressWith<()> {}
 
+officekit_markup_base::unwind_safe!(AddressWith);
+
 /// The `xlrdwi:blip` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_WebImageSupportingRichDataRelationship`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -316,6 +318,8 @@ pub struct BlipWith<X: UserData> {
 pub type Blip = BlipWith<()>;
 
 impl Eq for BlipWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlipWith);
 
 /// The hooks of a context for the `xlrdwi` namespace.
 ///
@@ -456,6 +460,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `xlrdwi:moreImagesAddress` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_WebImageSupportingRichDataRelationship`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -473,6 +479,8 @@ pub struct MoreImagesAddressWith<X: UserData> {
 pub type MoreImagesAddress = MoreImagesAddressWith<()>;
 
 impl Eq for MoreImagesAddressWith<()> {}
+
+officekit_markup_base::unwind_safe!(MoreImagesAddressWith);
 
 /// The hooks of a visitor for the `xlrdwi` namespace.
 ///
@@ -538,6 +546,8 @@ pub type WebImageSrd = WebImageSrdWith<()>;
 
 impl Eq for WebImageSrdWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebImageSrdWith);
+
 /// The `xlrdwi:webImagesSrd` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_WebImagesSupportingRichData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -559,6 +569,8 @@ pub struct WebImagesSrdWith<X: UserData> {
 pub type WebImagesSrd = WebImagesSrdWith<()>;
 
 impl Eq for WebImagesSrdWith<()> {}
+
+officekit_markup_base::unwind_safe!(WebImagesSrdWith);
 
 impl<X: UserData> AddressWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

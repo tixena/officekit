@@ -309,6 +309,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `sle:slicer` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Slicer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -330,6 +332,8 @@ pub struct SlicerWith<X: UserData> {
 pub type Slicer = SlicerWith<()>;
 
 impl Eq for SlicerWith<()> {}
+
+officekit_markup_base::unwind_safe!(SlicerWith);
 
 /// The hooks of a visitor for the `sle` namespace.
 ///

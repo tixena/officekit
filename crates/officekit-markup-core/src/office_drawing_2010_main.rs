@@ -713,6 +713,8 @@ pub type ArtisticBlur = ArtisticBlurWith<()>;
 
 impl Eq for ArtisticBlurWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticBlurWith);
+
 /// The `a14:artisticCement` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectCement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -734,6 +736,8 @@ pub struct ArtisticCementWith<X: UserData> {
 pub type ArtisticCement = ArtisticCementWith<()>;
 
 impl Eq for ArtisticCementWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticCementWith);
 
 /// The `a14:artisticChalkSketch` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectChalkSketch`.
@@ -757,6 +761,8 @@ pub type ArtisticChalkSketch = ArtisticChalkSketchWith<()>;
 
 impl Eq for ArtisticChalkSketchWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticChalkSketchWith);
+
 /// The `a14:artisticCrisscrossEtching` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PictureEffectCrisscrossEtching`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -778,6 +784,8 @@ pub struct ArtisticCrisscrossEtchingWith<X: UserData> {
 pub type ArtisticCrisscrossEtching = ArtisticCrisscrossEtchingWith<()>;
 
 impl Eq for ArtisticCrisscrossEtchingWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticCrisscrossEtchingWith);
 
 /// The `a14:artisticCutout` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectCutout`.
@@ -801,6 +809,8 @@ pub type ArtisticCutout = ArtisticCutoutWith<()>;
 
 impl Eq for ArtisticCutoutWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticCutoutWith);
+
 /// The `a14:artisticFilmGrain` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectFilmGrain`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -822,6 +832,8 @@ pub struct ArtisticFilmGrainWith<X: UserData> {
 pub type ArtisticFilmGrain = ArtisticFilmGrainWith<()>;
 
 impl Eq for ArtisticFilmGrainWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticFilmGrainWith);
 
 /// The `a14:artisticGlass` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PictureEffectGlass`.
@@ -845,6 +857,8 @@ pub type ArtisticGlass = ArtisticGlassWith<()>;
 
 impl Eq for ArtisticGlassWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticGlassWith);
+
 /// The `a14:artisticGlowDiffused` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectGlowDiffused`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -866,6 +880,8 @@ pub struct ArtisticGlowDiffusedWith<X: UserData> {
 pub type ArtisticGlowDiffused = ArtisticGlowDiffusedWith<()>;
 
 impl Eq for ArtisticGlowDiffusedWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticGlowDiffusedWith);
 
 /// The `a14:artisticGlowEdges` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectGlowEdges`.
@@ -889,6 +905,8 @@ pub type ArtisticGlowEdges = ArtisticGlowEdgesWith<()>;
 
 impl Eq for ArtisticGlowEdgesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticGlowEdgesWith);
+
 /// The `a14:artisticLightScreen` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectLightScreen`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -910,6 +928,8 @@ pub struct ArtisticLightScreenWith<X: UserData> {
 pub type ArtisticLightScreen = ArtisticLightScreenWith<()>;
 
 impl Eq for ArtisticLightScreenWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticLightScreenWith);
 
 /// The `a14:artisticLineDrawing` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectLineDrawing`.
@@ -933,6 +953,8 @@ pub type ArtisticLineDrawing = ArtisticLineDrawingWith<()>;
 
 impl Eq for ArtisticLineDrawingWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticLineDrawingWith);
+
 /// The `a14:artisticMarker` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectMarker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -954,6 +976,8 @@ pub struct ArtisticMarkerWith<X: UserData> {
 pub type ArtisticMarker = ArtisticMarkerWith<()>;
 
 impl Eq for ArtisticMarkerWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticMarkerWith);
 
 /// The `a14:artisticMosiaicBubbles` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PictureEffectMosiaicBubbles`.
@@ -977,6 +1001,8 @@ pub type ArtisticMosiaicBubbles = ArtisticMosiaicBubblesWith<()>;
 
 impl Eq for ArtisticMosiaicBubblesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticMosiaicBubblesWith);
+
 /// The `a14:artisticPaintBrush` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectPaintBrush`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -998,6 +1024,8 @@ pub struct ArtisticPaintBrushWith<X: UserData> {
 pub type ArtisticPaintBrush = ArtisticPaintBrushWith<()>;
 
 impl Eq for ArtisticPaintBrushWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticPaintBrushWith);
 
 /// The `a14:artisticPaintStrokes` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectPaintStrokes`.
@@ -1021,6 +1049,8 @@ pub type ArtisticPaintStrokes = ArtisticPaintStrokesWith<()>;
 
 impl Eq for ArtisticPaintStrokesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticPaintStrokesWith);
+
 /// The `a14:artisticPastelsSmooth` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PictureEffectPastelsSmooth`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1042,6 +1072,8 @@ pub struct ArtisticPastelsSmoothWith<X: UserData> {
 pub type ArtisticPastelsSmooth = ArtisticPastelsSmoothWith<()>;
 
 impl Eq for ArtisticPastelsSmoothWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticPastelsSmoothWith);
 
 /// The `a14:artisticPencilGrayscale` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PictureEffectPencilGrayscale`.
@@ -1065,6 +1097,8 @@ pub type ArtisticPencilGrayscale = ArtisticPencilGrayscaleWith<()>;
 
 impl Eq for ArtisticPencilGrayscaleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticPencilGrayscaleWith);
+
 /// The `a14:artisticPencilSketch` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectPencilSketch`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1086,6 +1120,8 @@ pub struct ArtisticPencilSketchWith<X: UserData> {
 pub type ArtisticPencilSketch = ArtisticPencilSketchWith<()>;
 
 impl Eq for ArtisticPencilSketchWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticPencilSketchWith);
 
 /// The `a14:artisticPhotocopy` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectPhotocopy`.
@@ -1109,6 +1145,8 @@ pub type ArtisticPhotocopy = ArtisticPhotocopyWith<()>;
 
 impl Eq for ArtisticPhotocopyWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticPhotocopyWith);
+
 /// The `a14:artisticPlasticWrap` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectPlasticWrap`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1130,6 +1168,8 @@ pub struct ArtisticPlasticWrapWith<X: UserData> {
 pub type ArtisticPlasticWrap = ArtisticPlasticWrapWith<()>;
 
 impl Eq for ArtisticPlasticWrapWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticPlasticWrapWith);
 
 /// The `a14:artisticTexturizer` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectTexturizer`.
@@ -1153,6 +1193,8 @@ pub type ArtisticTexturizer = ArtisticTexturizerWith<()>;
 
 impl Eq for ArtisticTexturizerWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArtisticTexturizerWith);
+
 /// The `a14:artisticWatercolorSponge` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_PictureEffectWatercolorSponge`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1174,6 +1216,8 @@ pub struct ArtisticWatercolorSpongeWith<X: UserData> {
 pub type ArtisticWatercolorSponge = ArtisticWatercolorSpongeWith<()>;
 
 impl Eq for ArtisticWatercolorSpongeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ArtisticWatercolorSpongeWith);
 
 /// The `a14:backgroundMark` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectBackgroundRemovalBackgroundMark`.
@@ -1200,6 +1244,8 @@ pub struct BackgroundMarkWith<X: UserData> {
 pub type BackgroundMark = BackgroundMarkWith<()>;
 
 impl Eq for BackgroundMarkWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackgroundMarkWith);
 
 /// The `a14:backgroundRemoval` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectBackgroundRemoval`.
@@ -1231,6 +1277,8 @@ pub type BackgroundRemoval = BackgroundRemovalWith<()>;
 
 impl Eq for BackgroundRemovalWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackgroundRemovalWith);
+
 /// The `a14:brightnessContrast` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectBrightnessContrast`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1252,6 +1300,8 @@ pub struct BrightnessContrastWith<X: UserData> {
 pub type BrightnessContrast = BrightnessContrastWith<()>;
 
 impl Eq for BrightnessContrastWith<()> {}
+
+officekit_markup_base::unwind_safe!(BrightnessContrastWith);
 
 /// The `a14:cNvContentPartPr` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_NonVisualInkContentPartProperties`.
@@ -1276,6 +1326,8 @@ pub struct CNvContentPartPrWith<X: UserData> {
 pub type CNvContentPartPr = CNvContentPartPrWith<()>;
 
 impl Eq for CNvContentPartPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvContentPartPrWith);
 
 /// The `a14:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -1310,6 +1362,8 @@ pub type CNvPr = CNvPrWith<()>;
 
 impl Eq for CNvPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvPrWith);
+
 /// The `a14:cameraTool` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CameraTool`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1332,6 +1386,8 @@ pub type CameraTool = CameraToolWith<()>;
 
 impl Eq for CameraToolWith<()> {}
 
+officekit_markup_base::unwind_safe!(CameraToolWith);
+
 /// The `a14:colorTemperature` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectColorTemperature`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1352,6 +1408,8 @@ pub type ColorTemperature = ColorTemperatureWith<()>;
 
 impl Eq for ColorTemperatureWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorTemperatureWith);
+
 /// The `a14:compatExt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CompatExt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1371,6 +1429,8 @@ pub struct CompatExtWith<X: UserData> {
 pub type CompatExt = CompatExtWith<()>;
 
 impl Eq for CompatExtWith<()> {}
+
+officekit_markup_base::unwind_safe!(CompatExtWith);
 
 /// The `a14:contentPart` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GvmlContentPart`.
@@ -1399,6 +1459,8 @@ pub struct ContentPartWith<X: UserData> {
 pub type ContentPart = ContentPartWith<()>;
 
 impl Eq for ContentPartWith<()> {}
+
+officekit_markup_base::unwind_safe!(ContentPartWith);
 
 /// The `a14:cpLocks` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ContentPartLocking`.
@@ -1440,6 +1502,8 @@ pub type CpLocks = CpLocksWith<()>;
 
 impl Eq for CpLocksWith<()> {}
 
+officekit_markup_base::unwind_safe!(CpLocksWith);
+
 /// The `a14:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1459,6 +1523,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `a14:foregroundMark` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PictureEffectBackgroundRemovalForegroundMark`.
@@ -1486,6 +1552,8 @@ pub type ForegroundMark = ForegroundMarkWith<()>;
 
 impl Eq for ForegroundMarkWith<()> {}
 
+officekit_markup_base::unwind_safe!(ForegroundMarkWith);
+
 /// The `a14:hiddenEffects` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_EffectProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1507,6 +1575,8 @@ pub type HiddenEffects = HiddenEffectsWith<()>;
 
 impl Eq for HiddenEffectsWith<()> {}
 
+officekit_markup_base::unwind_safe!(HiddenEffectsWith);
+
 /// The `a14:hiddenFill` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_FillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1527,6 +1597,8 @@ pub struct HiddenFillWith<X: UserData> {
 pub type HiddenFill = HiddenFillWith<()>;
 
 impl Eq for HiddenFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(HiddenFillWith);
 
 /// The `a14:hiddenLine` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_LineProperties`.
@@ -1566,6 +1638,8 @@ pub type HiddenLine = HiddenLineWith<()>;
 
 impl Eq for HiddenLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(HiddenLineWith);
+
 /// The `a14:hiddenScene3d` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Scene3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1591,6 +1665,8 @@ pub struct HiddenScene3dWith<X: UserData> {
 pub type HiddenScene3d = HiddenScene3dWith<()>;
 
 impl Eq for HiddenScene3dWith<()> {}
+
+officekit_markup_base::unwind_safe!(HiddenScene3dWith);
 
 /// The `a14:hiddenSp3d` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Shape3D`.
@@ -1628,6 +1704,8 @@ pub type HiddenSp3d = HiddenSp3dWith<()>;
 
 impl Eq for HiddenSp3dWith<()> {}
 
+officekit_markup_base::unwind_safe!(HiddenSp3dWith);
+
 /// The `a14:imgEffect` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PictureEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1649,6 +1727,8 @@ pub struct ImgEffectWith<X: UserData> {
 pub type ImgEffect = ImgEffectWith<()>;
 
 impl Eq for ImgEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(ImgEffectWith);
 
 /// The `a14:imgLayer` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PictureLayer`.
@@ -1672,6 +1752,8 @@ pub type ImgLayer = ImgLayerWith<()>;
 
 impl Eq for ImgLayerWith<()> {}
 
+officekit_markup_base::unwind_safe!(ImgLayerWith);
+
 /// The `a14:imgProps` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Photo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1691,6 +1773,8 @@ pub struct ImgPropsWith<X: UserData> {
 pub type ImgProps = ImgPropsWith<()>;
 
 impl Eq for ImgPropsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ImgPropsWith);
 
 /// The `a14:isCanvas` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_IsGvmlCanvas`.
@@ -1712,6 +1796,8 @@ pub type IsCanvas = IsCanvasWith<()>;
 
 impl Eq for IsCanvasWith<()> {}
 
+officekit_markup_base::unwind_safe!(IsCanvasWith);
+
 /// The `a14:m` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_TextMath`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1728,6 +1814,8 @@ pub struct MWith<X: UserData> {
 pub type M = MWith<()>;
 
 impl Eq for MWith<()> {}
+
+officekit_markup_base::unwind_safe!(MWith);
 
 /// The `a14:nvContentPartPr` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_GvmlContentPartNonVisual`.
@@ -1750,6 +1838,8 @@ pub struct NvContentPartPrWith<X: UserData> {
 pub type NvContentPartPr = NvContentPartPrWith<()>;
 
 impl Eq for NvContentPartPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(NvContentPartPrWith);
 
 /// One child element of a choice: choice in `CT_PictureEffect`.
 ///
@@ -1823,6 +1913,8 @@ pub type PictureEffectContent = PictureEffectContentWith<()>;
 
 impl Eq for PictureEffectContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureEffectContentWith);
+
 /// The `a14:saturation` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PictureEffectSaturation`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1842,6 +1934,8 @@ pub struct SaturationWith<X: UserData> {
 pub type Saturation = SaturationWith<()>;
 
 impl Eq for SaturationWith<()> {}
+
+officekit_markup_base::unwind_safe!(SaturationWith);
 
 /// The `a14:shadowObscured` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ShadowObscured`.
@@ -1863,6 +1957,8 @@ pub type ShadowObscured = ShadowObscuredWith<()>;
 
 impl Eq for ShadowObscuredWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShadowObscuredWith);
+
 /// The `a14:sharpenSoften` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PictureEffectSharpenSoften`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1883,6 +1979,8 @@ pub type SharpenSoften = SharpenSoftenWith<()>;
 
 impl Eq for SharpenSoftenWith<()> {}
 
+officekit_markup_base::unwind_safe!(SharpenSoftenWith);
+
 /// The `a14:useLocalDpi` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_UseLocalDpi`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1902,6 +2000,8 @@ pub struct UseLocalDpiWith<X: UserData> {
 pub type UseLocalDpi = UseLocalDpiWith<()>;
 
 impl Eq for UseLocalDpiWith<()> {}
+
+officekit_markup_base::unwind_safe!(UseLocalDpiWith);
 
 /// The `a14:xfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Transform2D`.
@@ -1929,6 +2029,8 @@ pub struct XfrmWith<X: UserData> {
 pub type Xfrm = XfrmWith<()>;
 
 impl Eq for XfrmWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmWith);
 
 impl<X: UserData> ArtisticBlurWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

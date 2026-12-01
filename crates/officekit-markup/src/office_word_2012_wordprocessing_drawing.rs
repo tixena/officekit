@@ -305,6 +305,8 @@ pub type WebVideoPr = WebVideoPrWith<()>;
 
 impl Eq for WebVideoPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebVideoPrWith);
+
 impl<X: UserData> WebVideoPrWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.

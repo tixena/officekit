@@ -467,6 +467,8 @@ pub type Bubble3D = Bubble3DWith<()>;
 
 impl Eq for Bubble3DWith<()> {}
 
+officekit_markup_base::unwind_safe!(Bubble3DWith);
+
 /// The `c16:categoryFilterException` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_CategoryFilterException`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -499,6 +501,8 @@ pub type CategoryFilterException = CategoryFilterExceptionWith<()>;
 
 impl Eq for CategoryFilterExceptionWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryFilterExceptionWith);
+
 /// The `c16:categoryFilterExceptions` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_CategoryFilterExceptions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -518,6 +522,8 @@ pub struct CategoryFilterExceptionsWith<X: UserData> {
 pub type CategoryFilterExceptions = CategoryFilterExceptionsWith<()>;
 
 impl Eq for CategoryFilterExceptionsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CategoryFilterExceptionsWith);
 
 /// The hooks of a context for the `c16` namespace.
 ///
@@ -993,6 +999,8 @@ pub type DLbl = DLblWith<()>;
 
 impl Eq for DLblWith<()> {}
 
+officekit_markup_base::unwind_safe!(DLblWith);
+
 /// The `c16:datapointuniqueidmap` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ChartDataPointUniqueIDMap`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1013,6 +1021,8 @@ pub type Datapointuniqueidmap = DatapointuniqueidmapWith<()>;
 
 impl Eq for DatapointuniqueidmapWith<()> {}
 
+officekit_markup_base::unwind_safe!(DatapointuniqueidmapWith);
+
 /// The `c16:explosion` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_UnsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1032,6 +1042,8 @@ pub struct ExplosionWith<X: UserData> {
 pub type Explosion = ExplosionWith<()>;
 
 impl Eq for ExplosionWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExplosionWith);
 
 /// The `c16:filteredLitCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_MultiLvlStrFilteredLiteralCache`.
@@ -1054,6 +1066,8 @@ pub type FilteredLitCacheMultiLvlStrFilteredLiteralCache =
 
 impl Eq for FilteredLitCacheMultiLvlStrFilteredLiteralCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredLitCacheMultiLvlStrFilteredLiteralCacheWith);
+
 /// The `c16:filteredLitCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_NumFilteredLiteralCache`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1073,6 +1087,8 @@ pub struct FilteredLitCacheNumFilteredLiteralCacheWith<X: UserData> {
 pub type FilteredLitCacheNumFilteredLiteralCache = FilteredLitCacheNumFilteredLiteralCacheWith<()>;
 
 impl Eq for FilteredLitCacheNumFilteredLiteralCacheWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilteredLitCacheNumFilteredLiteralCacheWith);
 
 /// The `c16:filteredLitCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_StrFilteredLiteralCache`.
@@ -1094,6 +1110,8 @@ pub type FilteredLitCacheStrFilteredLiteralCache = FilteredLitCacheStrFilteredLi
 
 impl Eq for FilteredLitCacheStrFilteredLiteralCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredLitCacheStrFilteredLiteralCacheWith);
+
 /// The `c16:invertIfNegative` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1114,6 +1132,8 @@ pub type InvertIfNegative = InvertIfNegativeWith<()>;
 
 impl Eq for InvertIfNegativeWith<()> {}
 
+officekit_markup_base::unwind_safe!(InvertIfNegativeWith);
+
 /// The `c16:literalDataChart` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_LiteralDataChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1133,6 +1153,8 @@ pub struct LiteralDataChartWith<X: UserData> {
 pub type LiteralDataChart = LiteralDataChartWith<()>;
 
 impl Eq for LiteralDataChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(LiteralDataChartWith);
 
 /// The `c16:marker` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Marker`.
@@ -1160,6 +1182,8 @@ pub type Marker = MarkerWith<()>;
 
 impl Eq for MarkerWith<()> {}
 
+officekit_markup_base::unwind_safe!(MarkerWith);
+
 /// The `c16:multiLvlStrCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_MultiLvlStrData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1183,6 +1207,8 @@ pub struct MultiLvlStrCacheWith<X: UserData> {
 pub type MultiLvlStrCache = MultiLvlStrCacheWith<()>;
 
 impl Eq for MultiLvlStrCacheWith<()> {}
+
+officekit_markup_base::unwind_safe!(MultiLvlStrCacheWith);
 
 /// The `c16:numCache` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NumData`.
@@ -1210,6 +1236,8 @@ pub type NumCache = NumCacheWith<()>;
 
 impl Eq for NumCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(NumCacheWith);
+
 /// The `c16:pivotOptions16` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PivotOptions16`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1229,6 +1257,8 @@ pub struct PivotOptions16With<X: UserData> {
 pub type PivotOptions16 = PivotOptions16With<()>;
 
 impl Eq for PivotOptions16With<()> {}
+
+officekit_markup_base::unwind_safe!(PivotOptions16With);
 
 /// The `c16:ptentry` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ChartDataPointUniqueIDMapEntry`.
@@ -1252,6 +1282,8 @@ pub type Ptentry = PtentryWith<()>;
 
 impl Eq for PtentryWith<()> {}
 
+officekit_markup_base::unwind_safe!(PtentryWith);
+
 /// The `c16:ptidx` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `unsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1270,6 +1302,8 @@ pub struct PtidxWith<X: UserData> {
 pub type Ptidx = PtidxWith<()>;
 
 impl Eq for PtidxWith<()> {}
+
+officekit_markup_base::unwind_safe!(PtidxWith);
 
 /// The `c16:showExpandCollapseFieldButtons` element, declared by the schema data of the Open XML
 /// SDK, version 3.5.1. Its schema type is `CT_BooleanFalse`.
@@ -1290,6 +1324,8 @@ pub struct ShowExpandCollapseFieldButtonsWith<X: UserData> {
 pub type ShowExpandCollapseFieldButtons = ShowExpandCollapseFieldButtonsWith<()>;
 
 impl Eq for ShowExpandCollapseFieldButtonsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowExpandCollapseFieldButtonsWith);
 
 /// The `c16:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
@@ -1326,6 +1362,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `c16:strCache` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_StrData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1350,6 +1388,8 @@ pub type StrCache = StrCacheWith<()>;
 
 impl Eq for StrCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(StrCacheWith);
+
 /// The `c16:uniqueID` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ChartUniqueID`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1368,6 +1408,8 @@ pub type UniqueID = UniqueIDWith<()>;
 
 impl Eq for UniqueIDWith<()> {}
 
+officekit_markup_base::unwind_safe!(UniqueIDWith);
+
 /// The `c16:uniqueId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ChartUniqueID`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1385,6 +1427,8 @@ pub struct UniqueIdWith<X: UserData> {
 pub type UniqueId = UniqueIdWith<()>;
 
 impl Eq for UniqueIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(UniqueIdWith);
 
 /// The hooks of a visitor for the `c16` namespace.
 ///

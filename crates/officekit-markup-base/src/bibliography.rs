@@ -873,6 +873,8 @@ pub type AbbreviatedCaseNumber = AbbreviatedCaseNumberWith<()>;
 
 impl Eq for AbbreviatedCaseNumberWith<()> {}
 
+crate::unwind_safe!(AbbreviatedCaseNumberWith);
+
 /// The `b:AlbumTitle` element, Album Title (ECMA-376 Part 1, section 22.6.2.2). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -893,6 +895,8 @@ pub type AlbumTitle = AlbumTitleWith<()>;
 
 impl Eq for AlbumTitleWith<()> {}
 
+crate::unwind_safe!(AlbumTitleWith);
+
 /// The `b:Artist` element, Artist (ECMA-376 Part 1, section 22.6.2.3). Its schema type is
 /// `CT_NameType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -912,6 +916,8 @@ pub type Artist = ArtistWith<()>;
 
 impl Eq for ArtistWith<()> {}
 
+crate::unwind_safe!(ArtistWith);
+
 /// The `b:Author` element, Author (ECMA-376 Part 1, section 22.6.2.5). Its schema type is
 /// `CT_NameOrCorporateType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -930,6 +936,8 @@ pub struct AuthorWith<X: UserData> {
 pub type Author = AuthorWith<()>;
 
 impl Eq for AuthorWith<()> {}
+
+crate::unwind_safe!(AuthorWith);
 
 /// Bibliographic Data Source Types, the simple type `ST_SourceType` (ECMA-376 Part 1, section
 /// 22.6.3.1), kept as its member or as the text the file carried.
@@ -1006,6 +1014,8 @@ pub type BookAuthor = BookAuthorWith<()>;
 
 impl Eq for BookAuthorWith<()> {}
 
+crate::unwind_safe!(BookAuthorWith);
+
 /// The `b:BookTitle` element, Book Title (ECMA-376 Part 1, section 22.6.2.7). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1025,6 +1035,8 @@ pub struct BookTitleWith<X: UserData> {
 pub type BookTitle = BookTitleWith<()>;
 
 impl Eq for BookTitleWith<()> {}
+
+crate::unwind_safe!(BookTitleWith);
 
 /// The `b:BroadcastTitle` element, Broadcast Title (ECMA-376 Part 1, section 22.6.2.9). Its schema
 /// type is `ST_String`.
@@ -1046,6 +1058,8 @@ pub type BroadcastTitle = BroadcastTitleWith<()>;
 
 impl Eq for BroadcastTitleWith<()> {}
 
+crate::unwind_safe!(BroadcastTitleWith);
+
 /// The `b:Broadcaster` element, Broadcaster (ECMA-376 Part 1, section 22.6.2.8). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1065,6 +1079,8 @@ pub struct BroadcasterWith<X: UserData> {
 pub type Broadcaster = BroadcasterWith<()>;
 
 impl Eq for BroadcasterWith<()> {}
+
+crate::unwind_safe!(BroadcasterWith);
 
 /// The `b:CaseNumber` element, Case Number (ECMA-376 Part 1, section 22.6.2.10). Its schema type is
 /// `ST_String`.
@@ -1086,6 +1102,8 @@ pub type CaseNumber = CaseNumberWith<()>;
 
 impl Eq for CaseNumberWith<()> {}
 
+crate::unwind_safe!(CaseNumberWith);
+
 /// The `b:ChapterNumber` element, Chapter Number (ECMA-376 Part 1, section 22.6.2.11). Its schema
 /// type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1106,6 +1124,8 @@ pub type ChapterNumber = ChapterNumberWith<()>;
 
 impl Eq for ChapterNumberWith<()> {}
 
+crate::unwind_safe!(ChapterNumberWith);
+
 /// The `b:City` element, City (ECMA-376 Part 1, section 22.6.2.12). Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1123,6 +1143,8 @@ pub struct CityWith<X: UserData> {
 pub type City = CityWith<()>;
 
 impl Eq for CityWith<()> {}
+
+crate::unwind_safe!(CityWith);
 
 /// The `b:Comments` element, Comments (ECMA-376 Part 1, section 22.6.2.13). Its schema type is
 /// `ST_String`.
@@ -1144,6 +1166,8 @@ pub type Comments = CommentsWith<()>;
 
 impl Eq for CommentsWith<()> {}
 
+crate::unwind_safe!(CommentsWith);
+
 /// The `b:Compiler` element, Compiler (ECMA-376 Part 1, section 22.6.2.14). Its schema type is
 /// `CT_NameType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1163,6 +1187,8 @@ pub struct CompilerWith<X: UserData> {
 pub type Compiler = CompilerWith<()>;
 
 impl Eq for CompilerWith<()> {}
+
+crate::unwind_safe!(CompilerWith);
 
 /// The `b:Composer` element, Composer (ECMA-376 Part 1, section 22.6.2.15). Its schema type is
 /// `CT_NameType`.
@@ -1184,6 +1210,8 @@ pub type Composer = ComposerWith<()>;
 
 impl Eq for ComposerWith<()> {}
 
+crate::unwind_safe!(ComposerWith);
+
 /// The `b:Conductor` element, Conductor (ECMA-376 Part 1, section 22.6.2.16). Its schema type is
 /// `CT_NameType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1203,6 +1231,8 @@ pub struct ConductorWith<X: UserData> {
 pub type Conductor = ConductorWith<()>;
 
 impl Eq for ConductorWith<()> {}
+
+crate::unwind_safe!(ConductorWith);
 
 /// The `b:ConferenceName` element, Conference or Proceedings Name (ECMA-376 Part 1, section
 /// 22.6.2.17). Its schema type is `ST_String`.
@@ -1224,6 +1254,8 @@ pub type ConferenceOrProceedingsName = ConferenceOrProceedingsNameWith<()>;
 
 impl Eq for ConferenceOrProceedingsNameWith<()> {}
 
+crate::unwind_safe!(ConferenceOrProceedingsNameWith);
+
 /// The `b:Author` element, Contributors List (ECMA-376 Part 1, section 22.6.2.4). Its schema type
 /// is `CT_AuthorType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1243,6 +1275,8 @@ pub struct ContributorsListWith<X: UserData> {
 pub type ContributorsList = ContributorsListWith<()>;
 
 impl Eq for ContributorsListWith<()> {}
+
+crate::unwind_safe!(ContributorsListWith);
 
 /// One child element of a choice: local choice in `CT_AuthorType`.
 ///
@@ -1294,6 +1328,8 @@ pub type ContributorsListContent = ContributorsListContentWith<()>;
 
 impl Eq for ContributorsListContentWith<()> {}
 
+crate::unwind_safe!(ContributorsListContentWith);
+
 /// The `b:Corporate` element, Corporate Author (ECMA-376 Part 1, section 22.6.2.18). Its schema
 /// type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1313,6 +1349,8 @@ pub struct CorporateAuthorWith<X: UserData> {
 pub type CorporateAuthor = CorporateAuthorWith<()>;
 
 impl Eq for CorporateAuthorWith<()> {}
+
+crate::unwind_safe!(CorporateAuthorWith);
 
 /// The `b:Counsel` element, Counsel (ECMA-376 Part 1, section 22.6.2.19). Its schema type is
 /// `CT_NameType`.
@@ -1334,6 +1372,8 @@ pub type Counsel = CounselWith<()>;
 
 impl Eq for CounselWith<()> {}
 
+crate::unwind_safe!(CounselWith);
+
 /// The `b:CountryRegion` element, Country or Region (ECMA-376 Part 1, section 22.6.2.20). Its
 /// schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1354,6 +1394,8 @@ pub type CountryOrRegion = CountryOrRegionWith<()>;
 
 impl Eq for CountryOrRegionWith<()> {}
 
+crate::unwind_safe!(CountryOrRegionWith);
+
 /// The `b:Court` element, Court (ECMA-376 Part 1, section 22.6.2.21). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1373,6 +1415,8 @@ pub type Court = CourtWith<()>;
 
 impl Eq for CourtWith<()> {}
 
+crate::unwind_safe!(CourtWith);
+
 /// The `b:Day` element, Day (ECMA-376 Part 1, section 22.6.2.22). Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1390,6 +1434,8 @@ pub struct DayWith<X: UserData> {
 pub type Day = DayWith<()>;
 
 impl Eq for DayWith<()> {}
+
+crate::unwind_safe!(DayWith);
 
 /// The `b:DayAccessed` element, Day Accessed (ECMA-376 Part 1, section 22.6.2.23). Its schema type
 /// is `ST_String`.
@@ -1411,6 +1457,8 @@ pub type DayAccessed = DayAccessedWith<()>;
 
 impl Eq for DayAccessedWith<()> {}
 
+crate::unwind_safe!(DayAccessedWith);
+
 /// The `b:Department` element, Department (ECMA-376 Part 1, section 22.6.2.24). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1430,6 +1478,8 @@ pub struct DepartmentWith<X: UserData> {
 pub type Department = DepartmentWith<()>;
 
 impl Eq for DepartmentWith<()> {}
+
+crate::unwind_safe!(DepartmentWith);
 
 /// The `b:Director` element, Director (ECMA-376 Part 1, section 22.6.2.25). Its schema type is
 /// `CT_NameType`.
@@ -1451,6 +1501,8 @@ pub type Director = DirectorWith<()>;
 
 impl Eq for DirectorWith<()> {}
 
+crate::unwind_safe!(DirectorWith);
+
 /// The `b:Distributor` element, Distributor (ECMA-376 Part 1, section 22.6.2.26). Its schema type
 /// is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1471,6 +1523,8 @@ pub type Distributor = DistributorWith<()>;
 
 impl Eq for DistributorWith<()> {}
 
+crate::unwind_safe!(DistributorWith);
+
 /// The `b:Editor` element, Editor (ECMA-376 Part 1, section 22.6.2.28). Its schema type is
 /// `CT_NameType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1489,6 +1543,8 @@ pub struct EditorWith<X: UserData> {
 pub type Editor = EditorWith<()>;
 
 impl Eq for EditorWith<()> {}
+
+crate::unwind_safe!(EditorWith);
 
 /// The `b:Edition` element, Editor (ECMA-376 Part 1, section 22.6.2.27). Its schema type is
 /// `ST_String`.
@@ -1510,6 +1566,8 @@ pub type EditorEdition = EditorEditionWith<()>;
 
 impl Eq for EditorEditionWith<()> {}
 
+crate::unwind_safe!(EditorEditionWith);
+
 /// The `b:Guid` element, GUID (ECMA-376 Part 1, section 22.6.2.30). Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1527,6 +1585,8 @@ pub struct GuidWith<X: UserData> {
 pub type Guid = GuidWith<()>;
 
 impl Eq for GuidWith<()> {}
+
+crate::unwind_safe!(GuidWith);
 
 /// The `b:Institution` element, Institution (ECMA-376 Part 1, section 22.6.2.31). Its schema type
 /// is `ST_String`.
@@ -1548,6 +1608,8 @@ pub type Institution = InstitutionWith<()>;
 
 impl Eq for InstitutionWith<()> {}
 
+crate::unwind_safe!(InstitutionWith);
+
 /// The `b:InternetSiteTitle` element, Internet Site Title (ECMA-376 Part 1, section 22.6.2.32). Its
 /// schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1567,6 +1629,8 @@ pub struct InternetSiteTitleWith<X: UserData> {
 pub type InternetSiteTitle = InternetSiteTitleWith<()>;
 
 impl Eq for InternetSiteTitleWith<()> {}
+
+crate::unwind_safe!(InternetSiteTitleWith);
 
 /// The `b:Interviewee` element, Interviewee (ECMA-376 Part 1, section 22.6.2.33). Its schema type
 /// is `CT_NameType`.
@@ -1588,6 +1652,8 @@ pub type Interviewee = IntervieweeWith<()>;
 
 impl Eq for IntervieweeWith<()> {}
 
+crate::unwind_safe!(IntervieweeWith);
+
 /// The `b:Interviewer` element, Interviewer (ECMA-376 Part 1, section 22.6.2.34). Its schema type
 /// is `CT_NameType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1607,6 +1673,8 @@ pub struct InterviewerWith<X: UserData> {
 pub type Interviewer = InterviewerWith<()>;
 
 impl Eq for InterviewerWith<()> {}
+
+crate::unwind_safe!(InterviewerWith);
 
 /// The `b:Inventor` element, Inventor (ECMA-376 Part 1, section 22.6.2.35). Its schema type is
 /// `CT_NameType`.
@@ -1628,6 +1696,8 @@ pub type Inventor = InventorWith<()>;
 
 impl Eq for InventorWith<()> {}
 
+crate::unwind_safe!(InventorWith);
+
 /// The `b:Issue` element, Issue (ECMA-376 Part 1, section 22.6.2.36). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1646,6 +1716,8 @@ pub struct IssueWith<X: UserData> {
 pub type Issue = IssueWith<()>;
 
 impl Eq for IssueWith<()> {}
+
+crate::unwind_safe!(IssueWith);
 
 /// The `b:JournalName` element, Journal Name (ECMA-376 Part 1, section 22.6.2.37). Its schema type
 /// is `ST_String`.
@@ -1667,6 +1739,8 @@ pub type JournalName = JournalNameWith<()>;
 
 impl Eq for JournalNameWith<()> {}
 
+crate::unwind_safe!(JournalNameWith);
+
 /// The `b:LCID` element, Locale ID (ECMA-376 Part 1, section 22.6.2.39). Its schema type is
 /// `ST_Lang`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1685,6 +1759,8 @@ pub struct LocaleIDWith<X: UserData> {
 pub type LocaleID = LocaleIDWith<()>;
 
 impl Eq for LocaleIDWith<()> {}
+
+crate::unwind_safe!(LocaleIDWith);
 
 /// The `b:Medium` element, Medium (ECMA-376 Part 1, section 22.6.2.40). Its schema type is
 /// `ST_String`.
@@ -1705,6 +1781,8 @@ pub type Medium = MediumWith<()>;
 
 impl Eq for MediumWith<()> {}
 
+crate::unwind_safe!(MediumWith);
+
 /// The `b:Month` element, Month (ECMA-376 Part 1, section 22.6.2.42). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1723,6 +1801,8 @@ pub struct MonthWith<X: UserData> {
 pub type Month = MonthWith<()>;
 
 impl Eq for MonthWith<()> {}
+
+crate::unwind_safe!(MonthWith);
 
 /// The `b:MonthAccessed` element, Month Accessed (ECMA-376 Part 1, section 22.6.2.43). Its schema
 /// type is `ST_String`.
@@ -1744,6 +1824,8 @@ pub type MonthAccessed = MonthAccessedWith<()>;
 
 impl Eq for MonthAccessedWith<()> {}
 
+crate::unwind_safe!(MonthAccessedWith);
+
 /// The `b:NameList` element, Name List (ECMA-376 Part 1, section 22.6.2.44). Its schema type is
 /// `CT_NameListType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1763,6 +1845,8 @@ pub struct NameListWith<X: UserData> {
 pub type NameList = NameListWith<()>;
 
 impl Eq for NameListWith<()> {}
+
+crate::unwind_safe!(NameListWith);
 
 /// One child element of a choice: local choice in `CT_NameOrCorporateType`.
 ///
@@ -1786,6 +1870,8 @@ pub type NameOrCorporateContent = NameOrCorporateContentWith<()>;
 
 impl Eq for NameOrCorporateContentWith<()> {}
 
+crate::unwind_safe!(NameOrCorporateContentWith);
+
 /// The `b:NumberVolumes` element, Number of Volumes (ECMA-376 Part 1, section 22.6.2.45). Its
 /// schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1806,6 +1892,8 @@ pub type NumberOfVolumes = NumberOfVolumesWith<()>;
 
 impl Eq for NumberOfVolumesWith<()> {}
 
+crate::unwind_safe!(NumberOfVolumesWith);
+
 /// The `b:Pages` element, Pages (ECMA-376 Part 1, section 22.6.2.46). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1824,6 +1912,8 @@ pub struct PagesWith<X: UserData> {
 pub type Pages = PagesWith<()>;
 
 impl Eq for PagesWith<()> {}
+
+crate::unwind_safe!(PagesWith);
 
 /// The `b:PatentNumber` element, Patent Number (ECMA-376 Part 1, section 22.6.2.47). Its schema
 /// type is `ST_String`.
@@ -1845,6 +1935,8 @@ pub type PatentNumber = PatentNumberWith<()>;
 
 impl Eq for PatentNumberWith<()> {}
 
+crate::unwind_safe!(PatentNumberWith);
+
 /// The `b:Type` element, Patent Type (ECMA-376 Part 1, section 22.6.2.70). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1864,6 +1956,8 @@ pub struct PatentTypeWith<X: UserData> {
 pub type PatentType = PatentTypeWith<()>;
 
 impl Eq for PatentTypeWith<()> {}
+
+crate::unwind_safe!(PatentTypeWith);
 
 /// The `b:Performer` element, Performer (ECMA-376 Part 1, section 22.6.2.48). Its schema type is
 /// `CT_NameOrCorporateType`.
@@ -1885,6 +1979,8 @@ pub type Performer = PerformerWith<()>;
 
 impl Eq for PerformerWith<()> {}
 
+crate::unwind_safe!(PerformerWith);
+
 /// The `b:PeriodicalTitle` element, Periodical Title (ECMA-376 Part 1, section 22.6.2.49). Its
 /// schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1904,6 +2000,8 @@ pub struct PeriodicalTitleWith<X: UserData> {
 pub type PeriodicalTitle = PeriodicalTitleWith<()>;
 
 impl Eq for PeriodicalTitleWith<()> {}
+
+crate::unwind_safe!(PeriodicalTitleWith);
 
 /// The `b:Person` element, Person (ECMA-376 Part 1, section 22.6.2.50). Its schema type is
 /// `CT_PersonType`.
@@ -1928,6 +2026,8 @@ pub type Person = PersonWith<()>;
 
 impl Eq for PersonWith<()> {}
 
+crate::unwind_safe!(PersonWith);
+
 /// The `b:First` element, Person's First, or Given, Name (ECMA-376 Part 1, section 22.6.2.29). Its
 /// schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1947,6 +2047,8 @@ pub struct PersonsFirstOrGivenNameWith<X: UserData> {
 pub type PersonsFirstOrGivenName = PersonsFirstOrGivenNameWith<()>;
 
 impl Eq for PersonsFirstOrGivenNameWith<()> {}
+
+crate::unwind_safe!(PersonsFirstOrGivenNameWith);
 
 /// The `b:Last` element, Person's Last, or Family, Name (ECMA-376 Part 1, section 22.6.2.38). Its
 /// schema type is `ST_String`.
@@ -1968,6 +2070,8 @@ pub type PersonsLastOrFamilyName = PersonsLastOrFamilyNameWith<()>;
 
 impl Eq for PersonsLastOrFamilyNameWith<()> {}
 
+crate::unwind_safe!(PersonsLastOrFamilyNameWith);
+
 /// The `b:Middle` element, Person's Middle, or Other, Name (ECMA-376 Part 1, section 22.6.2.41).
 /// Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1987,6 +2091,8 @@ pub struct PersonsMiddleOrOtherNameWith<X: UserData> {
 pub type PersonsMiddleOrOtherName = PersonsMiddleOrOtherNameWith<()>;
 
 impl Eq for PersonsMiddleOrOtherNameWith<()> {}
+
+crate::unwind_safe!(PersonsMiddleOrOtherNameWith);
 
 /// The `b:ProducerName` element, Producer Name (ECMA-376 Part 1, section 22.6.2.51). Its schema
 /// type is `CT_NameType`.
@@ -2008,6 +2114,8 @@ pub type ProducerName = ProducerNameWith<()>;
 
 impl Eq for ProducerNameWith<()> {}
 
+crate::unwind_safe!(ProducerNameWith);
+
 /// The `b:ProductionCompany` element, Production Company (ECMA-376 Part 1, section 22.6.2.52). Its
 /// schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2027,6 +2135,8 @@ pub struct ProductionCompanyWith<X: UserData> {
 pub type ProductionCompany = ProductionCompanyWith<()>;
 
 impl Eq for ProductionCompanyWith<()> {}
+
+crate::unwind_safe!(ProductionCompanyWith);
 
 /// The `b:PublicationTitle` element, Publication Title (ECMA-376 Part 1, section 22.6.2.53). Its
 /// schema type is `ST_String`.
@@ -2048,6 +2158,8 @@ pub type PublicationTitle = PublicationTitleWith<()>;
 
 impl Eq for PublicationTitleWith<()> {}
 
+crate::unwind_safe!(PublicationTitleWith);
+
 /// The `b:Publisher` element, Publisher (ECMA-376 Part 1, section 22.6.2.54). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2067,6 +2179,8 @@ pub struct PublisherWith<X: UserData> {
 pub type Publisher = PublisherWith<()>;
 
 impl Eq for PublisherWith<()> {}
+
+crate::unwind_safe!(PublisherWith);
 
 /// The `b:RecordingNumber` element, Recording Number (ECMA-376 Part 1, section 22.6.2.55). Its
 /// schema type is `ST_String`.
@@ -2088,6 +2202,8 @@ pub type RecordingNumber = RecordingNumberWith<()>;
 
 impl Eq for RecordingNumberWith<()> {}
 
+crate::unwind_safe!(RecordingNumberWith);
+
 /// The `b:RefOrder` element, Reference Order (ECMA-376 Part 1, section 22.6.2.56). Its schema type
 /// is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2107,6 +2223,8 @@ pub struct ReferenceOrderWith<X: UserData> {
 pub type ReferenceOrder = ReferenceOrderWith<()>;
 
 impl Eq for ReferenceOrderWith<()> {}
+
+crate::unwind_safe!(ReferenceOrderWith);
 
 /// The `b:Reporter` element, Reporter (ECMA-376 Part 1, section 22.6.2.57). Its schema type is
 /// `ST_String`.
@@ -2128,6 +2246,8 @@ pub type Reporter = ReporterWith<()>;
 
 impl Eq for ReporterWith<()> {}
 
+crate::unwind_safe!(ReporterWith);
+
 /// The `b:ShortTitle` element, Short Title (ECMA-376 Part 1, section 22.6.2.58). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2148,6 +2268,8 @@ pub type ShortTitle = ShortTitleWith<()>;
 
 impl Eq for ShortTitleWith<()> {}
 
+crate::unwind_safe!(ShortTitleWith);
+
 /// The `b:Source` element, Source (ECMA-376 Part 1, section 22.6.2.59). Its schema type is
 /// `CT_SourceType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2166,6 +2288,8 @@ pub struct SourceWith<X: UserData> {
 pub type Source = SourceWith<()>;
 
 impl Eq for SourceWith<()> {}
+
+crate::unwind_safe!(SourceWith);
 
 /// One child element of a choice: local choice in `CT_SourceType`.
 ///
@@ -2288,6 +2412,8 @@ pub type SourceContent = SourceContentWith<()>;
 
 impl Eq for SourceContentWith<()> {}
 
+crate::unwind_safe!(SourceContentWith);
+
 /// The `b:SourceType` element, Source Type (ECMA-376 Part 1, section 22.6.2.61). Its schema type is
 /// `ST_SourceType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2307,6 +2433,8 @@ pub struct SourceTypeWith<X: UserData> {
 pub type SourceType = SourceTypeWith<()>;
 
 impl Eq for SourceTypeWith<()> {}
+
+crate::unwind_safe!(SourceTypeWith);
 
 /// The `b:Sources` element, Sources (ECMA-376 Part 1, section 22.6.2.60). Its schema type is
 /// `CT_Sources`.
@@ -2334,6 +2462,8 @@ pub type Sources = SourcesWith<()>;
 
 impl Eq for SourcesWith<()> {}
 
+crate::unwind_safe!(SourcesWith);
+
 /// The `b:StandardNumber` element, Standard Number (ECMA-376 Part 1, section 22.6.2.62). Its schema
 /// type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2353,6 +2483,8 @@ pub struct StandardNumberWith<X: UserData> {
 pub type StandardNumber = StandardNumberWith<()>;
 
 impl Eq for StandardNumberWith<()> {}
+
+crate::unwind_safe!(StandardNumberWith);
 
 /// The `b:StateProvince` element, State or Province (ECMA-376 Part 1, section 22.6.2.63). Its
 /// schema type is `ST_String`.
@@ -2374,6 +2506,8 @@ pub type StateOrProvince = StateOrProvinceWith<()>;
 
 impl Eq for StateOrProvinceWith<()> {}
 
+crate::unwind_safe!(StateOrProvinceWith);
+
 /// The `b:Station` element, Station (ECMA-376 Part 1, section 22.6.2.64). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2394,6 +2528,8 @@ pub type Station = StationWith<()>;
 
 impl Eq for StationWith<()> {}
 
+crate::unwind_safe!(StationWith);
+
 /// The `b:Tag` element, Tag (ECMA-376 Part 1, section 22.6.2.65). Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -2411,6 +2547,8 @@ pub struct TagWith<X: UserData> {
 pub type Tag = TagWith<()>;
 
 impl Eq for TagWith<()> {}
+
+crate::unwind_safe!(TagWith);
 
 /// The `b:Theater` element, Theater (ECMA-376 Part 1, section 22.6.2.66). Its schema type is
 /// `ST_String`.
@@ -2432,6 +2570,8 @@ pub type Theater = TheaterWith<()>;
 
 impl Eq for TheaterWith<()> {}
 
+crate::unwind_safe!(TheaterWith);
+
 /// The `b:ThesisType` element, Thesis Type (ECMA-376 Part 1, section 22.6.2.67). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2452,6 +2592,8 @@ pub type ThesisType = ThesisTypeWith<()>;
 
 impl Eq for ThesisTypeWith<()> {}
 
+crate::unwind_safe!(ThesisTypeWith);
+
 /// The `b:Title` element, Title (ECMA-376 Part 1, section 22.6.2.68). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2470,6 +2612,8 @@ pub struct TitleWith<X: UserData> {
 pub type Title = TitleWith<()>;
 
 impl Eq for TitleWith<()> {}
+
+crate::unwind_safe!(TitleWith);
 
 /// The `b:Translator` element, Translator (ECMA-376 Part 1, section 22.6.2.69). Its schema type is
 /// `CT_NameType`.
@@ -2491,6 +2635,8 @@ pub type Translator = TranslatorWith<()>;
 
 impl Eq for TranslatorWith<()> {}
 
+crate::unwind_safe!(TranslatorWith);
+
 /// The `b:URL` element, URL (ECMA-376 Part 1, section 22.6.2.71). Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -2508,6 +2654,8 @@ pub struct UrlWith<X: UserData> {
 pub type Url = UrlWith<()>;
 
 impl Eq for UrlWith<()> {}
+
+crate::unwind_safe!(UrlWith);
 
 /// The `b:Version` element, Version (ECMA-376 Part 1, section 22.6.2.72). Its schema type is
 /// `ST_String`.
@@ -2529,6 +2677,8 @@ pub type Version = VersionWith<()>;
 
 impl Eq for VersionWith<()> {}
 
+crate::unwind_safe!(VersionWith);
+
 /// The `b:Volume` element, Volume (ECMA-376 Part 1, section 22.6.2.73). Its schema type is
 /// `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2547,6 +2697,8 @@ pub struct VolumeWith<X: UserData> {
 pub type Volume = VolumeWith<()>;
 
 impl Eq for VolumeWith<()> {}
+
+crate::unwind_safe!(VolumeWith);
 
 /// The `b:Writer` element, Writer (ECMA-376 Part 1, section 22.6.2.74). Its schema type is
 /// `CT_NameType`.
@@ -2567,6 +2719,8 @@ pub type Writer = WriterWith<()>;
 
 impl Eq for WriterWith<()> {}
 
+crate::unwind_safe!(WriterWith);
+
 /// The `b:Year` element, Year (ECMA-376 Part 1, section 22.6.2.75). Its schema type is `ST_String`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -2584,6 +2738,8 @@ pub struct YearWith<X: UserData> {
 pub type Year = YearWith<()>;
 
 impl Eq for YearWith<()> {}
+
+crate::unwind_safe!(YearWith);
 
 /// The `b:YearAccessed` element, Year Accessed (ECMA-376 Part 1, section 22.6.2.76). Its schema
 /// type is `ST_String`.
@@ -2604,6 +2760,8 @@ pub struct YearAccessedWith<X: UserData> {
 pub type YearAccessed = YearAccessedWith<()>;
 
 impl Eq for YearAccessedWith<()> {}
+
+crate::unwind_safe!(YearAccessedWith);
 
 impl<X: UserData> AbbreviatedCaseNumberWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

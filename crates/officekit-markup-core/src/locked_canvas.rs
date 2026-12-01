@@ -268,6 +268,8 @@ pub type LockedCanvasContainer = LockedCanvasContainerWith<()>;
 
 impl Eq for LockedCanvasContainerWith<()> {}
 
+officekit_markup_base::unwind_safe!(LockedCanvasContainerWith);
+
 impl<X: UserData> LockedCanvasContainerWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.

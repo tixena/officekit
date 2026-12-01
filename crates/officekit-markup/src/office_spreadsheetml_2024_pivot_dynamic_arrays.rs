@@ -293,6 +293,8 @@ pub type PivotCacheDynamicArray = PivotCacheDynamicArrayWith<()>;
 
 impl Eq for PivotCacheDynamicArrayWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotCacheDynamicArrayWith);
+
 /// The hooks of a visitor for the `xlpda` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

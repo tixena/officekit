@@ -307,6 +307,8 @@ pub type AnimPr = AnimPrWith<()>;
 
 impl Eq for AnimPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnimPrWith);
+
 /// The hooks of a context for the `a3danim` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -413,6 +415,8 @@ pub type EmbedAnim = EmbedAnimWith<()>;
 
 impl Eq for EmbedAnimWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbedAnimWith);
+
 /// The `a3danim:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -432,6 +436,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `a3danim:posterFrame` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PosterFrame`.
@@ -454,6 +460,8 @@ pub struct PosterFrameWith<X: UserData> {
 pub type PosterFrame = PosterFrameWith<()>;
 
 impl Eq for PosterFrameWith<()> {}
+
+officekit_markup_base::unwind_safe!(PosterFrameWith);
 
 /// The hooks of a visitor for the `a3danim` namespace.
 ///

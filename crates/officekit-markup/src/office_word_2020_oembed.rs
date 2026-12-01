@@ -292,6 +292,8 @@ pub type Oembed = OembedWith<()>;
 
 impl Eq for OembedWith<()> {}
 
+officekit_markup_base::unwind_safe!(OembedWith);
+
 /// The hooks of a visitor for the `woe` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

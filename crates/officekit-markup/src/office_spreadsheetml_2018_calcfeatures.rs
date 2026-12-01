@@ -265,6 +265,8 @@ pub type CalcFeatures = CalcFeaturesWith<()>;
 
 impl Eq for CalcFeaturesWith<()> {}
 
+officekit_markup_base::unwind_safe!(CalcFeaturesWith);
+
 /// The hooks of a context for the `xcalcf` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -330,6 +332,8 @@ pub struct FeatureWith<X: UserData> {
 pub type Feature = FeatureWith<()>;
 
 impl Eq for FeatureWith<()> {}
+
+officekit_markup_base::unwind_safe!(FeatureWith);
 
 /// The hooks of a visitor for the `xcalcf` namespace.
 ///

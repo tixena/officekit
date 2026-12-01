@@ -752,6 +752,8 @@ pub type AutoCat = AutoCatWith<()>;
 
 impl Eq for AutoCatWith<()> {}
 
+officekit_markup_base::unwind_safe!(AutoCatWith);
+
 /// The `c15:bubble3D` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -772,6 +774,8 @@ pub type Bubble3D = Bubble3DWith<()>;
 
 impl Eq for Bubble3DWith<()> {}
 
+officekit_markup_base::unwind_safe!(Bubble3DWith);
+
 /// The `c15:cat` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_AxDataSource`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -790,6 +794,8 @@ pub struct CatWith<X: UserData> {
 pub type Cat = CatWith<()>;
 
 impl Eq for CatWith<()> {}
+
+officekit_markup_base::unwind_safe!(CatWith);
 
 /// The `c15:categoryFilterException` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_CategoryFilterException`.
@@ -823,6 +829,8 @@ pub type CategoryFilterException = CategoryFilterExceptionWith<()>;
 
 impl Eq for CategoryFilterExceptionWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryFilterExceptionWith);
+
 /// The `c15:categoryFilterExceptions` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_CategoryFilterExceptions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -842,6 +850,8 @@ pub struct CategoryFilterExceptionsWith<X: UserData> {
 pub type CategoryFilterExceptions = CategoryFilterExceptionsWith<()>;
 
 impl Eq for CategoryFilterExceptionsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CategoryFilterExceptionsWith);
 
 /// The hooks of a context for the `c15` namespace.
 ///
@@ -1810,6 +1820,8 @@ pub type DLbl = DLblWith<()>;
 
 impl Eq for DLblWith<()> {}
 
+officekit_markup_base::unwind_safe!(DLblWith);
+
 /// The `c15:datalabelsRange` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_SeriesDataLabelsRange`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1831,6 +1843,8 @@ pub struct DatalabelsRangeWith<X: UserData> {
 pub type DatalabelsRange = DatalabelsRangeWith<()>;
 
 impl Eq for DatalabelsRangeWith<()> {}
+
+officekit_markup_base::unwind_safe!(DatalabelsRangeWith);
 
 /// The `c15:dlblFTEntry` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_DataLabelFieldTableEntry`.
@@ -1856,6 +1870,8 @@ pub type DlblFTEntry = DlblFTEntryWith<()>;
 
 impl Eq for DlblFTEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(DlblFTEntryWith);
+
 /// The `c15:dlblFieldTable` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DataLabelFieldTable`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1875,6 +1891,8 @@ pub struct DlblFieldTableWith<X: UserData> {
 pub type DlblFieldTable = DlblFieldTableWith<()>;
 
 impl Eq for DlblFieldTableWith<()> {}
+
+officekit_markup_base::unwind_safe!(DlblFieldTableWith);
 
 /// The `c15:dlblFieldTableCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_StrData`.
@@ -1900,6 +1918,8 @@ pub type DlblFieldTableCache = DlblFieldTableCacheWith<()>;
 
 impl Eq for DlblFieldTableCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(DlblFieldTableCacheWith);
+
 /// The `c15:dlblRangeCache` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_StrData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1924,6 +1944,8 @@ pub type DlblRangeCache = DlblRangeCacheWith<()>;
 
 impl Eq for DlblRangeCacheWith<()> {}
 
+officekit_markup_base::unwind_safe!(DlblRangeCacheWith);
+
 /// The `c15:explosion` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_UnsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1944,6 +1966,8 @@ pub type Explosion = ExplosionWith<()>;
 
 impl Eq for ExplosionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExplosionWith);
+
 /// The `c15:f` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1962,6 +1986,8 @@ pub struct FWith<X: UserData> {
 pub type F = FWith<()>;
 
 impl Eq for FWith<()> {}
+
+officekit_markup_base::unwind_safe!(FWith);
 
 /// The `c15:filteredAreaSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredAreaSer`.
@@ -1983,6 +2009,8 @@ pub type FilteredAreaSeries = FilteredAreaSeriesWith<()>;
 
 impl Eq for FilteredAreaSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredAreaSeriesWith);
+
 /// The `c15:filteredBarSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredBarSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2002,6 +2030,8 @@ pub struct FilteredBarSeriesWith<X: UserData> {
 pub type FilteredBarSeries = FilteredBarSeriesWith<()>;
 
 impl Eq for FilteredBarSeriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilteredBarSeriesWith);
 
 /// The `c15:filteredBubbleSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredBubbleSer`.
@@ -2023,6 +2053,8 @@ pub type FilteredBubbleSeries = FilteredBubbleSeriesWith<()>;
 
 impl Eq for FilteredBubbleSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredBubbleSeriesWith);
+
 /// The `c15:filteredCategoryTitle` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_FilteredCategoryTitle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2042,6 +2074,8 @@ pub struct FilteredCategoryTitleWith<X: UserData> {
 pub type FilteredCategoryTitle = FilteredCategoryTitleWith<()>;
 
 impl Eq for FilteredCategoryTitleWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilteredCategoryTitleWith);
 
 /// The `c15:filteredLineSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredLineSer`.
@@ -2063,6 +2097,8 @@ pub type FilteredLineSeries = FilteredLineSeriesWith<()>;
 
 impl Eq for FilteredLineSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredLineSeriesWith);
+
 /// The `c15:filteredPieSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredPieSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2082,6 +2118,8 @@ pub struct FilteredPieSeriesWith<X: UserData> {
 pub type FilteredPieSeries = FilteredPieSeriesWith<()>;
 
 impl Eq for FilteredPieSeriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilteredPieSeriesWith);
 
 /// The `c15:filteredRadarSeries` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredRadarSer`.
@@ -2103,6 +2141,8 @@ pub type FilteredRadarSeries = FilteredRadarSeriesWith<()>;
 
 impl Eq for FilteredRadarSeriesWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredRadarSeriesWith);
+
 /// The `c15:filteredScatterSeries` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_FilteredScatterSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2122,6 +2162,8 @@ pub struct FilteredScatterSeriesWith<X: UserData> {
 pub type FilteredScatterSeries = FilteredScatterSeriesWith<()>;
 
 impl Eq for FilteredScatterSeriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilteredScatterSeriesWith);
 
 /// The `c15:filteredSeriesTitle` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FilteredSeriesTitle`.
@@ -2143,6 +2185,8 @@ pub type FilteredSeriesTitle = FilteredSeriesTitleWith<()>;
 
 impl Eq for FilteredSeriesTitleWith<()> {}
 
+officekit_markup_base::unwind_safe!(FilteredSeriesTitleWith);
+
 /// The `c15:filteredSurfaceSeries` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_FilteredSurfaceSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2162,6 +2206,8 @@ pub struct FilteredSurfaceSeriesWith<X: UserData> {
 pub type FilteredSurfaceSeries = FilteredSurfaceSeriesWith<()>;
 
 impl Eq for FilteredSurfaceSeriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(FilteredSurfaceSeriesWith);
 
 /// The `c15:formulaRef` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_FormulaRef`.
@@ -2183,6 +2229,8 @@ pub type FormulaRef = FormulaRefWith<()>;
 
 impl Eq for FormulaRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(FormulaRefWith);
+
 /// The `c15:fullRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_FullRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2203,6 +2251,8 @@ pub type FullRef = FullRefWith<()>;
 
 impl Eq for FullRefWith<()> {}
 
+officekit_markup_base::unwind_safe!(FullRefWith);
+
 /// The `c15:invertIfNegative` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2222,6 +2272,8 @@ pub struct InvertIfNegativeWith<X: UserData> {
 pub type InvertIfNegative = InvertIfNegativeWith<()>;
 
 impl Eq for InvertIfNegativeWith<()> {}
+
+officekit_markup_base::unwind_safe!(InvertIfNegativeWith);
 
 /// The `c15:layout` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Layout`.
@@ -2245,6 +2297,8 @@ pub type Layout = LayoutWith<()>;
 
 impl Eq for LayoutWith<()> {}
 
+officekit_markup_base::unwind_safe!(LayoutWith);
+
 /// The `c15:leaderLines` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ChartLines`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2265,6 +2319,8 @@ pub type LeaderLines = LeaderLinesWith<()>;
 
 impl Eq for LeaderLinesWith<()> {}
 
+officekit_markup_base::unwind_safe!(LeaderLinesWith);
+
 /// The `c15:levelRef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LevelRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2284,6 +2340,8 @@ pub struct LevelRefWith<X: UserData> {
 pub type LevelRef = LevelRefWith<()>;
 
 impl Eq for LevelRefWith<()> {}
+
+officekit_markup_base::unwind_safe!(LevelRefWith);
 
 /// The `c15:marker` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Marker`.
@@ -2311,6 +2369,8 @@ pub type Marker = MarkerWith<()>;
 
 impl Eq for MarkerWith<()> {}
 
+officekit_markup_base::unwind_safe!(MarkerWith);
+
 /// The `c15:numFmt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NumFmt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2332,6 +2392,8 @@ pub struct NumFmtWith<X: UserData> {
 pub type NumFmt = NumFmtWith<()>;
 
 impl Eq for NumFmtWith<()> {}
+
+officekit_markup_base::unwind_safe!(NumFmtWith);
 
 /// The `c15:pivotSource` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PivotSource`.
@@ -2356,6 +2418,8 @@ pub struct PivotSourceWith<X: UserData> {
 pub type PivotSource = PivotSourceWith<()>;
 
 impl Eq for PivotSourceWith<()> {}
+
+officekit_markup_base::unwind_safe!(PivotSourceWith);
 
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_AreaSer`.
@@ -2398,6 +2462,8 @@ pub struct SerAreaSerWith<X: UserData> {
 pub type SerAreaSer = SerAreaSerWith<()>;
 
 impl Eq for SerAreaSerWith<()> {}
+
+officekit_markup_base::unwind_safe!(SerAreaSerWith);
 
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BarSer`.
@@ -2445,6 +2511,8 @@ pub type SerBarSer = SerBarSerWith<()>;
 
 impl Eq for SerBarSerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SerBarSerWith);
+
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BubbleSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2491,6 +2559,8 @@ pub type SerBubbleSer = SerBubbleSerWith<()>;
 
 impl Eq for SerBubbleSerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SerBubbleSerWith);
+
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LineSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2535,6 +2605,8 @@ pub type SerLineSer = SerLineSerWith<()>;
 
 impl Eq for SerLineSerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SerLineSerWith);
+
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PieSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2573,6 +2645,8 @@ pub type SerPieSer = SerPieSerWith<()>;
 
 impl Eq for SerPieSerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SerPieSerWith);
+
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RadarSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2610,6 +2684,8 @@ pub struct SerRadarSerWith<X: UserData> {
 pub type SerRadarSer = SerRadarSerWith<()>;
 
 impl Eq for SerRadarSerWith<()> {}
+
+officekit_markup_base::unwind_safe!(SerRadarSerWith);
 
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ScatterSer`.
@@ -2655,6 +2731,8 @@ pub type SerScatterSer = SerScatterSerWith<()>;
 
 impl Eq for SerScatterSerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SerScatterSerWith);
+
 /// The `c15:ser` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SurfaceSer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2687,6 +2765,8 @@ pub type SerSurfaceSer = SerSurfaceSerWith<()>;
 
 impl Eq for SerSurfaceSerWith<()> {}
 
+officekit_markup_base::unwind_safe!(SerSurfaceSerWith);
+
 /// The `c15:showDataLabelsRange` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2707,6 +2787,8 @@ pub type ShowDataLabelsRange = ShowDataLabelsRangeWith<()>;
 
 impl Eq for ShowDataLabelsRangeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowDataLabelsRangeWith);
+
 /// The `c15:showLeaderLines` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2726,6 +2808,8 @@ pub struct ShowLeaderLinesWith<X: UserData> {
 pub type ShowLeaderLines = ShowLeaderLinesWith<()>;
 
 impl Eq for ShowLeaderLinesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowLeaderLinesWith);
 
 /// The `c15:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
@@ -2762,6 +2846,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `c15:sqref` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2780,6 +2866,8 @@ pub struct SqrefWith<X: UserData> {
 pub type Sqref = SqrefWith<()>;
 
 impl Eq for SqrefWith<()> {}
+
+officekit_markup_base::unwind_safe!(SqrefWith);
 
 /// The `c15:tx` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Tx`.
@@ -2800,6 +2888,8 @@ pub type Tx = TxWith<()>;
 
 impl Eq for TxWith<()> {}
 
+officekit_markup_base::unwind_safe!(TxWith);
+
 /// The `c15:txfldGUID` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2819,6 +2909,8 @@ pub struct TxfldGUIDWith<X: UserData> {
 pub type TxfldGUID = TxfldGUIDWith<()>;
 
 impl Eq for TxfldGUIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(TxfldGUIDWith);
 
 /// The hooks of a visitor for the `c15` namespace.
 ///
@@ -3150,6 +3242,8 @@ pub struct XForSaveWith<X: UserData> {
 pub type XForSave = XForSaveWith<()>;
 
 impl Eq for XForSaveWith<()> {}
+
+officekit_markup_base::unwind_safe!(XForSaveWith);
 
 impl<X: UserData> AutoCatWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

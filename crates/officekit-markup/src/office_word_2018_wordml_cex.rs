@@ -287,6 +287,8 @@ pub type CommentExtensible = CommentExtensibleWith<()>;
 
 impl Eq for CommentExtensibleWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentExtensibleWith);
+
 /// The `w16cex:commentsExtensible` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_CommentsExtensible`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -308,6 +310,8 @@ pub struct CommentsExtensibleWith<X: UserData> {
 pub type CommentsExtensible = CommentsExtensibleWith<()>;
 
 impl Eq for CommentsExtensibleWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentsExtensibleWith);
 
 /// The hooks of a context for the `w16cex` namespace.
 ///
@@ -394,6 +398,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The hooks of a visitor for the `w16cex` namespace.
 ///

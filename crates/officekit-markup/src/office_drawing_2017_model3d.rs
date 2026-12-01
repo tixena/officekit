@@ -827,6 +827,8 @@ pub type AmbientLight = AmbientLightWith<()>;
 
 impl Eq for AmbientLightWith<()> {}
 
+officekit_markup_base::unwind_safe!(AmbientLightWith);
+
 /// The `am3d:attrSrcUrl` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PictureAttributionSourceURL`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -846,6 +848,8 @@ pub struct AttrSrcUrlWith<X: UserData> {
 pub type AttrSrcUrl = AttrSrcUrlWith<()>;
 
 impl Eq for AttrSrcUrlWith<()> {}
+
+officekit_markup_base::unwind_safe!(AttrSrcUrlWith);
 
 /// The `am3d:blip` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Blip`.
@@ -873,6 +877,8 @@ pub struct BlipWith<X: UserData> {
 pub type Blip = BlipWith<()>;
 
 impl Eq for BlipWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlipWith);
 
 /// The `am3d:camera` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Model3DCamera`.
@@ -902,6 +908,8 @@ pub type Camera = CameraWith<()>;
 
 impl Eq for CameraWith<()> {}
 
+officekit_markup_base::unwind_safe!(CameraWith);
+
 /// The `am3d:clr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -920,6 +928,8 @@ pub struct ClrWith<X: UserData> {
 pub type Clr = ClrWith<()>;
 
 impl Eq for ClrWith<()> {}
+
+officekit_markup_base::unwind_safe!(ClrWith);
 
 /// The hooks of a context for the `am3d` namespace.
 ///
@@ -1698,6 +1708,8 @@ pub type DirLight = DirLightWith<()>;
 
 impl Eq for DirLightWith<()> {}
 
+officekit_markup_base::unwind_safe!(DirLightWith);
+
 /// The `am3d:ext` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Model3DExtension`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1719,6 +1731,8 @@ pub type Ext = ExtWith<()>;
 
 impl Eq for ExtWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtWith);
+
 /// The `am3d:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Model3DExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1738,6 +1752,8 @@ pub struct ExtLstModel3DExtensionListWith<X: UserData> {
 pub type ExtLstModel3DExtensionList = ExtLstModel3DExtensionListWith<()>;
 
 impl Eq for ExtLstModel3DExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstModel3DExtensionListWith);
 
 /// The `am3d:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OfficeArtExtensionList`.
@@ -1759,6 +1775,8 @@ pub type ExtLstOfficeArtExtensionList = ExtLstOfficeArtExtensionListWith<()>;
 
 impl Eq for ExtLstOfficeArtExtensionListWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstOfficeArtExtensionListWith);
+
 /// The `am3d:illuminance` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PositiveRatio`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1777,6 +1795,8 @@ pub type Illuminance = IlluminanceWith<()>;
 
 impl Eq for IlluminanceWith<()> {}
 
+officekit_markup_base::unwind_safe!(IlluminanceWith);
+
 /// The `am3d:intensity` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PositiveRatio`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1794,6 +1814,8 @@ pub struct IntensityWith<X: UserData> {
 pub type Intensity = IntensityWith<()>;
 
 impl Eq for IntensityWith<()> {}
+
+officekit_markup_base::unwind_safe!(IntensityWith);
 
 /// The `am3d:lookAt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Point3D`.
@@ -1819,6 +1841,8 @@ pub type LookAt = LookAtWith<()>;
 
 impl Eq for LookAtWith<()> {}
 
+officekit_markup_base::unwind_safe!(LookAtWith);
+
 /// The `am3d:meterPerModelUnit` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_PositiveRatio`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1836,6 +1860,8 @@ pub struct MeterPerModelUnitWith<X: UserData> {
 pub type MeterPerModelUnit = MeterPerModelUnitWith<()>;
 
 impl Eq for MeterPerModelUnitWith<()> {}
+
+officekit_markup_base::unwind_safe!(MeterPerModelUnitWith);
 
 /// One child element of a choice: choice in `CT_Model3DCamera`.
 ///
@@ -1858,6 +1884,8 @@ pub enum Model3DCameraContentWith<X: UserData> {
 pub type Model3DCameraContent = Model3DCameraContentWith<()>;
 
 impl Eq for Model3DCameraContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(Model3DCameraContentWith);
 
 /// One child element of a choice: choice in `CT_Model3DExtension`.
 ///
@@ -2241,6 +2269,8 @@ pub type Model3DExtensionContent = Model3DExtensionContentWith<()>;
 
 impl Eq for Model3DExtensionContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(Model3DExtensionContentWith);
+
 /// One child element of a choice: choice in `CT_Model3D`.
 ///
 /// The schema types that hold it: `CT_Model3D`.
@@ -2267,6 +2297,8 @@ pub type Model3DLightContent = Model3DLightContentWith<()>;
 
 impl Eq for Model3DLightContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(Model3DLightContentWith);
+
 /// One child element of a choice: choice in `CT_Model3D`.
 ///
 /// The schema types that hold it: `CT_Model3D`.
@@ -2288,6 +2320,8 @@ pub enum Model3DViewportContentWith<X: UserData> {
 pub type Model3DViewportContent = Model3DViewportContentWith<()>;
 
 impl Eq for Model3DViewportContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(Model3DViewportContentWith);
 
 /// The `am3d:model3d` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Model3D`.
@@ -2329,6 +2363,8 @@ pub type Model3d = Model3dWith<()>;
 
 impl Eq for Model3dWith<()> {}
 
+officekit_markup_base::unwind_safe!(Model3dWith);
+
 /// The `am3d:objViewport` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ObjectViewport`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2350,6 +2386,8 @@ pub struct ObjViewportWith<X: UserData> {
 pub type ObjViewport = ObjViewportWith<()>;
 
 impl Eq for ObjViewportWith<()> {}
+
+officekit_markup_base::unwind_safe!(ObjViewportWith);
 
 /// The `am3d:orthographic` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_OrthographicProjection`.
@@ -2373,6 +2411,8 @@ pub type Orthographic = OrthographicWith<()>;
 
 impl Eq for OrthographicWith<()> {}
 
+officekit_markup_base::unwind_safe!(OrthographicWith);
+
 /// The `am3d:perspective` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PerspectiveProjection`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2394,6 +2434,8 @@ pub struct PerspectiveWith<X: UserData> {
 pub type Perspective = PerspectiveWith<()>;
 
 impl Eq for PerspectiveWith<()> {}
+
+officekit_markup_base::unwind_safe!(PerspectiveWith);
 
 /// The `am3d:pos` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Point3D`.
@@ -2417,6 +2459,8 @@ pub struct PosWith<X: UserData> {
 pub type Pos = PosWith<()>;
 
 impl Eq for PosWith<()> {}
+
+officekit_markup_base::unwind_safe!(PosWith);
 
 /// The `am3d:postTrans` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Vector3D`.
@@ -2442,6 +2486,8 @@ pub type PostTrans = PostTransWith<()>;
 
 impl Eq for PostTransWith<()> {}
 
+officekit_markup_base::unwind_safe!(PostTransWith);
+
 /// The `am3d:preTrans` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Vector3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2465,6 +2511,8 @@ pub struct PreTransWith<X: UserData> {
 pub type PreTrans = PreTransWith<()>;
 
 impl Eq for PreTransWith<()> {}
+
+officekit_markup_base::unwind_safe!(PreTransWith);
 
 /// The `am3d:ptLight` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PointLight`.
@@ -2496,6 +2544,8 @@ pub type PtLight = PtLightWith<()>;
 
 impl Eq for PtLightWith<()> {}
 
+officekit_markup_base::unwind_safe!(PtLightWith);
+
 /// The `am3d:raster` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Model3DRaster`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2520,6 +2570,8 @@ pub type Raster = RasterWith<()>;
 
 impl Eq for RasterWith<()> {}
 
+officekit_markup_base::unwind_safe!(RasterWith);
+
 /// The `am3d:rot` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Rotate3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2543,6 +2595,8 @@ pub type Rot = RotWith<()>;
 
 impl Eq for RotWith<()> {}
 
+officekit_markup_base::unwind_safe!(RotWith);
+
 /// The `am3d:scale` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Scale3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2565,6 +2619,8 @@ pub struct ScaleWith<X: UserData> {
 pub type Scale = ScaleWith<()>;
 
 impl Eq for ScaleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ScaleWith);
 
 /// The `am3d:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
@@ -2601,6 +2657,8 @@ pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpPrWith);
+
 /// The `am3d:spotLight` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SpotLight`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2635,6 +2693,8 @@ pub type SpotLight = SpotLightWith<()>;
 
 impl Eq for SpotLightWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpotLightWith);
+
 /// The `am3d:sx` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Ratio`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2655,6 +2715,8 @@ pub struct SxWith<X: UserData> {
 pub type Sx = SxWith<()>;
 
 impl Eq for SxWith<()> {}
+
+officekit_markup_base::unwind_safe!(SxWith);
 
 /// The `am3d:sy` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Ratio`.
@@ -2677,6 +2739,8 @@ pub type Sy = SyWith<()>;
 
 impl Eq for SyWith<()> {}
 
+officekit_markup_base::unwind_safe!(SyWith);
+
 /// The `am3d:sz` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PositiveRatio`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2694,6 +2758,8 @@ pub struct SzPositiveRatioWith<X: UserData> {
 pub type SzPositiveRatio = SzPositiveRatioWith<()>;
 
 impl Eq for SzPositiveRatioWith<()> {}
+
+officekit_markup_base::unwind_safe!(SzPositiveRatioWith);
 
 /// The `am3d:sz` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Ratio`.
@@ -2715,6 +2781,8 @@ pub struct SzRatioWith<X: UserData> {
 pub type SzRatio = SzRatioWith<()>;
 
 impl Eq for SzRatioWith<()> {}
+
+officekit_markup_base::unwind_safe!(SzRatioWith);
 
 /// The `am3d:trans` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Model3DTransform`.
@@ -2745,6 +2813,8 @@ pub type Trans = TransWith<()>;
 
 impl Eq for TransWith<()> {}
 
+officekit_markup_base::unwind_safe!(TransWith);
+
 /// The `am3d:unkLight` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_UnknownLight`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2762,6 +2832,8 @@ pub struct UnkLightWith<X: UserData> {
 pub type UnkLight = UnkLightWith<()>;
 
 impl Eq for UnkLightWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnkLightWith);
 
 /// The `am3d:up` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Vector3D`.
@@ -2785,6 +2857,8 @@ pub struct UpWith<X: UserData> {
 pub type Up = UpWith<()>;
 
 impl Eq for UpWith<()> {}
+
+officekit_markup_base::unwind_safe!(UpWith);
 
 /// The hooks of a visitor for the `am3d` namespace.
 ///
@@ -3035,6 +3109,8 @@ pub struct WinViewportWith<X: UserData> {
 pub type WinViewport = WinViewportWith<()>;
 
 impl Eq for WinViewportWith<()> {}
+
+officekit_markup_base::unwind_safe!(WinViewportWith);
 
 impl<X: UserData> AmbientLightWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

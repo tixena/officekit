@@ -1115,6 +1115,8 @@ pub type Algorithm = AlgorithmWith<()>;
 
 impl Eq for AlgorithmWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlgorithmWith);
+
 /// Algorithm Types, the simple type `ST_AlgorithmType` (ECMA-376 Part 1, section 21.4.7.1), kept as
 /// its member or as the text the file carried.
 ///
@@ -1320,6 +1322,8 @@ pub type BackgroundFormatting = BackgroundFormattingWith<()>;
 
 impl Eq for BackgroundFormattingWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackgroundFormattingWith);
+
 /// Bend Point, the simple type `ST_BendPoint` (ECMA-376 Part 1, section 21.4.7.8), kept as its
 /// member or as the text the file carried.
 ///
@@ -1438,6 +1442,8 @@ pub type Category = CategoryWith<()>;
 
 impl Eq for CategoryWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryWith);
+
 /// The `dgm:catLst` element, Category List (ECMA-376 Part 1, section 21.4.2.5). Its schema type is
 /// `CT_Categories`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1458,6 +1464,8 @@ pub type CategoryList = CategoryListWith<()>;
 
 impl Eq for CategoryListWith<()> {}
 
+officekit_markup_base::unwind_safe!(CategoryListWith);
+
 /// The `dgm:catLst` element, Category List (ECMA-376 Part 1, section 21.4.5.2). Its schema type is
 /// `CT_SDCategories`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1477,6 +1485,8 @@ pub struct CategoryListSDCategoriesWith<X: UserData> {
 pub type CategoryListSDCategories = CategoryListSDCategoriesWith<()>;
 
 impl Eq for CategoryListSDCategoriesWith<()> {}
+
+officekit_markup_base::unwind_safe!(CategoryListSDCategoriesWith);
 
 /// The `dgm:cat` element, Category (ECMA-376 Part 1, section 21.4.5.1). Its schema type is
 /// `CT_SDCategory`.
@@ -1499,6 +1509,8 @@ pub struct CategorySDCategoryWith<X: UserData> {
 pub type CategorySDCategory = CategorySDCategoryWith<()>;
 
 impl Eq for CategorySDCategoryWith<()> {}
+
+officekit_markup_base::unwind_safe!(CategorySDCategoryWith);
 
 /// Center Shape Mapping, the simple type `ST_CenterShapeMapping` (ECMA-376 Part 1, section
 /// 21.4.7.12), kept as its member or as the text the file carried.
@@ -1628,6 +1640,8 @@ pub type ChooseElement = ChooseElementWith<()>;
 
 impl Eq for ChooseElementWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChooseElementWith);
+
 /// Color Application Method Type, the simple type `ST_ClrAppMethod` (ECMA-376 Part 1, section
 /// 21.4.7.16), kept as its member or as the text the file carried.
 ///
@@ -1677,6 +1691,8 @@ pub type ColorTransformCategory = ColorTransformCategoryWith<()>;
 
 impl Eq for ColorTransformCategoryWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorTransformCategoryWith);
+
 /// The `dgm:catLst` element, Color Transform Category List (ECMA-376 Part 1, section 21.4.4.2). Its
 /// schema type is `CT_CTCategories`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1696,6 +1712,8 @@ pub struct ColorTransformCategoryListWith<X: UserData> {
 pub type ColorTransformCategoryList = ColorTransformCategoryListWith<()>;
 
 impl Eq for ColorTransformCategoryListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorTransformCategoryListWith);
 
 /// The `dgm:colorsDefHdr` element, Color Transform Definition Header (ECMA-376 Part 1, section
 /// 21.4.4.4). Its schema type is `CT_ColorTransformHeader`.
@@ -1729,6 +1747,8 @@ pub type ColorTransformDefinitionHeader = ColorTransformDefinitionHeaderWith<()>
 
 impl Eq for ColorTransformDefinitionHeaderWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorTransformDefinitionHeaderWith);
+
 /// The `dgm:colorsDef` element, Color Transform Definitions (ECMA-376 Part 1, section 21.4.4.3).
 /// Its schema type is `CT_ColorTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1761,6 +1781,8 @@ pub type ColorTransformDefinitions = ColorTransformDefinitionsWith<()>;
 
 impl Eq for ColorTransformDefinitionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorTransformDefinitionsWith);
+
 /// The `dgm:colorsDefHdrLst` element, Color Transform Header List (ECMA-376 Part 1, section
 /// 21.4.4.5). Its schema type is `CT_ColorTransformHeaderLst`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1780,6 +1802,8 @@ pub struct ColorTransformHeaderListWith<X: UserData> {
 pub type ColorTransformHeaderList = ColorTransformHeaderListWith<()>;
 
 impl Eq for ColorTransformHeaderListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorTransformHeaderListWith);
 
 /// The `dgm:clrData` element, Color Transform Sample Data (ECMA-376 Part 1, section 21.4.2.7). Its
 /// schema type is `CT_SampleData`.
@@ -1802,6 +1826,8 @@ pub struct ColorTransformSampleDataWith<X: UserData> {
 pub type ColorTransformSampleData = ColorTransformSampleDataWith<()>;
 
 impl Eq for ColorTransformSampleDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorTransformSampleDataWith);
 
 /// The `dgm:cxn` element, Connection (ECMA-376 Part 1, section 21.4.3.2). Its schema type is
 /// `CT_Cxn`.
@@ -1841,6 +1867,8 @@ pub type Connection = ConnectionWith<()>;
 
 impl Eq for ConnectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectionWith);
+
 /// The `dgm:cxnLst` element, Connection List (ECMA-376 Part 1, section 21.4.3.3). Its schema type
 /// is `CT_CxnList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1860,6 +1888,8 @@ pub struct ConnectionListWith<X: UserData> {
 pub type ConnectionList = ConnectionListWith<()>;
 
 impl Eq for ConnectionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConnectionListWith);
 
 /// Connection Type, the simple type `ST_CxnType` (ECMA-376 Part 1, section 21.4.7.23), kept as its
 /// member or as the text the file carried.
@@ -2031,6 +2061,8 @@ pub type Constraint = ConstraintWith<()>;
 
 impl Eq for ConstraintWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConstraintWith);
+
 /// The `dgm:constrLst` element, Constraint List (ECMA-376 Part 1, section 21.4.2.9). Its schema
 /// type is `CT_Constraints`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2050,6 +2082,8 @@ pub struct ConstraintListWith<X: UserData> {
 pub type ConstraintList = ConstraintListWith<()>;
 
 impl Eq for ConstraintListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConstraintListWith);
 
 /// Constraint Relationship, the simple type `ST_ConstraintRelationship` (ECMA-376 Part 1, section
 /// 21.4.7.20), kept as its member or as the text the file carried.
@@ -2280,6 +2314,8 @@ pub type DataModel = DataModelWith<()>;
 
 impl Eq for DataModelWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataModelWith);
+
 /// Data Point Type, the simple type `ST_ElementType` (ECMA-376 Part 1, section 21.4.7.27), kept as
 /// its member or as the text the file carried.
 ///
@@ -2343,6 +2379,8 @@ pub type Description = DescriptionWith<()>;
 
 impl Eq for DescriptionWith<()> {}
 
+officekit_markup_base::unwind_safe!(DescriptionWith);
+
 /// The `dgm:desc` element, Description (ECMA-376 Part 1, section 21.4.4.6). Its schema type is
 /// `CT_CTDescription`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2365,6 +2403,8 @@ pub type DescriptionCTDescription = DescriptionCTDescriptionWith<()>;
 
 impl Eq for DescriptionCTDescriptionWith<()> {}
 
+officekit_markup_base::unwind_safe!(DescriptionCTDescriptionWith);
+
 /// The `dgm:dir` element, Diagram Direction (ECMA-376 Part 1, section 21.4.6.6). Its schema type is
 /// `CT_Direction`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2384,6 +2424,8 @@ pub struct DiagramDirectionWith<X: UserData> {
 pub type DiagramDirection = DiagramDirectionWith<()>;
 
 impl Eq for DiagramDirectionWith<()> {}
+
+officekit_markup_base::unwind_safe!(DiagramDirectionWith);
 
 /// Diagram Direction Definition, the simple type `ST_Direction` (ECMA-376 Part 1, section
 /// 21.4.7.26), kept as its member or as the text the file carried.
@@ -2430,6 +2472,8 @@ pub type DiagramLayoutHeaderList = DiagramLayoutHeaderListWith<()>;
 
 impl Eq for DiagramLayoutHeaderListWith<()> {}
 
+officekit_markup_base::unwind_safe!(DiagramLayoutHeaderListWith);
+
 /// Diagream Layout Node Type List, the simple type `ST_ElementTypes` (ECMA-376 Part 1, section
 /// 21.4.7.28), kept as the text the file carried.
 ///
@@ -2468,6 +2512,8 @@ pub type EffectColorList = EffectColorListWith<()>;
 
 impl Eq for EffectColorListWith<()> {}
 
+officekit_markup_base::unwind_safe!(EffectColorListWith);
+
 /// The `dgm:else` element, Else (ECMA-376 Part 1, section 21.4.2.12). Its schema type is
 /// `CT_Otherwise`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2488,6 +2534,8 @@ pub struct ElseWith<X: UserData> {
 pub type Else = ElseWith<()>;
 
 impl Eq for ElseWith<()> {}
+
+officekit_markup_base::unwind_safe!(ElseWith);
 
 /// The `dgm:relIds` element, Explicit Relationships to Diagram Parts (ECMA-376 Part 1, section
 /// 21.4.2.22). Its schema type is `CT_RelIds`.
@@ -2515,6 +2563,8 @@ pub type ExplicitRelationshipsToDiagramParts = ExplicitRelationshipsToDiagramPar
 
 impl Eq for ExplicitRelationshipsToDiagramPartsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExplicitRelationshipsToDiagramPartsWith);
+
 /// The `dgm:extLst` element, Extension List (ECMA-376 Part 1, section 21.4.2.13). Its schema type
 /// is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2534,6 +2584,8 @@ pub struct ExtensionListWith<X: UserData> {
 pub type ExtensionList = ExtensionListWith<()>;
 
 impl Eq for ExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtensionListWith);
 
 /// Fallback Dimension, the simple type `ST_FallbackDimension` (ECMA-376 Part 1, section 21.4.7.29),
 /// kept as its member or as the text the file carried.
@@ -2583,6 +2635,8 @@ pub struct FillColorListWith<X: UserData> {
 pub type FillColorList = FillColorListWith<()>;
 
 impl Eq for FillColorListWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillColorListWith);
 
 /// Flow Direction, the simple type `ST_FlowDirection` (ECMA-376 Part 1, section 21.4.7.30), kept as
 /// its member or as the text the file carried.
@@ -2644,6 +2698,8 @@ pub struct ForEachWith<X: UserData> {
 pub type ForEach = ForEachWith<()>;
 
 impl Eq for ForEachWith<()> {}
+
+officekit_markup_base::unwind_safe!(ForEachWith);
 
 /// Function Argument, the simple type `ST_FunctionArgument` (ECMA-376 Part 1, section 21.4.7.31),
 /// kept as its member or as the text the file carried.
@@ -2980,6 +3036,8 @@ pub type If = IfWith<()>;
 
 impl Eq for IfWith<()> {}
 
+officekit_markup_base::unwind_safe!(IfWith);
+
 /// The simple type `ST_Index1`, kept as the text the file carried.
 ///
 /// `value` checks the text and gives the typed value, or a `ValueError`. A text that is no value
@@ -3047,6 +3105,8 @@ pub type LayoutDefinition = LayoutDefinitionWith<()>;
 
 impl Eq for LayoutDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(LayoutDefinitionWith);
+
 /// The `dgm:layoutDefHdr` element, Layout Definition Header (ECMA-376 Part 1, section 21.4.2.17).
 /// Its schema type is `CT_DiagramDefinitionHeader`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3080,6 +3140,8 @@ pub struct LayoutDefinitionHeaderWith<X: UserData> {
 pub type LayoutDefinitionHeader = LayoutDefinitionHeaderWith<()>;
 
 impl Eq for LayoutDefinitionHeaderWith<()> {}
+
+officekit_markup_base::unwind_safe!(LayoutDefinitionHeaderWith);
 
 /// One child element of a choice: local choice in `CT_ForEach`, local choice in `CT_When`, local
 /// choice in `CT_Otherwise`.
@@ -3118,6 +3180,8 @@ pub type LayoutElementContent = LayoutElementContentWith<()>;
 
 impl Eq for LayoutElementContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LayoutElementContentWith);
+
 /// The `dgm:layoutNode` element, Layout Node (ECMA-376 Part 1, section 21.4.2.19). Its schema type
 /// is `CT_LayoutNode`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3145,6 +3209,8 @@ pub struct LayoutNodeWith<X: UserData> {
 pub type LayoutNode = LayoutNodeWith<()>;
 
 impl Eq for LayoutNodeWith<()> {}
+
+officekit_markup_base::unwind_safe!(LayoutNodeWith);
 
 /// One child element of a choice: local choice in `CT_LayoutNode`.
 ///
@@ -3182,6 +3248,8 @@ pub enum LayoutNodeContentWith<X: UserData> {
 pub type LayoutNodeContent = LayoutNodeContentWith<()>;
 
 impl Eq for LayoutNodeContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(LayoutNodeContentWith);
 
 /// Layout Shape Type, the simple type `ST_LayoutShapeType` (ECMA-376 Part 1, section 21.4.7.41),
 /// kept as its member or as the text the file carried.
@@ -3228,6 +3296,8 @@ pub type LevelAnimation = LevelAnimationWith<()>;
 
 impl Eq for LevelAnimationWith<()> {}
 
+officekit_markup_base::unwind_safe!(LevelAnimationWith);
+
 /// The `dgm:linClrLst` element, Line Color List (ECMA-376 Part 1, section 21.4.4.9). Its schema
 /// type is `CT_Colors`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3251,6 +3321,8 @@ pub struct LineColorListWith<X: UserData> {
 pub type LineColorList = LineColorListWith<()>;
 
 impl Eq for LineColorListWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineColorListWith);
 
 /// Linear Direction, the simple type `ST_LinearDirection` (ECMA-376 Part 1, section 21.4.7.42),
 /// kept as its member or as the text the file carried.
@@ -3301,6 +3373,8 @@ pub type ListOfStyleDefinitionHeaders = ListOfStyleDefinitionHeadersWith<()>;
 
 impl Eq for ListOfStyleDefinitionHeadersWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfStyleDefinitionHeadersWith);
+
 /// The `dgm:chMax` element, Maximum Children (ECMA-376 Part 1, section 21.4.6.4). Its schema type
 /// is `CT_ChildMax`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3320,6 +3394,8 @@ pub struct MaximumChildrenWith<X: UserData> {
 pub type MaximumChildren = MaximumChildrenWith<()>;
 
 impl Eq for MaximumChildrenWith<()> {}
+
+officekit_markup_base::unwind_safe!(MaximumChildrenWith);
 
 /// Model Identifier, the simple type `ST_ModelId` (ECMA-376 Part 1, section 21.4.7.43), kept as its
 /// member or as the text the file carried.
@@ -3459,6 +3535,8 @@ pub type OneByOneAnimationString = OneByOneAnimationStringWith<()>;
 
 impl Eq for OneByOneAnimationStringWith<()> {}
 
+officekit_markup_base::unwind_safe!(OneByOneAnimationStringWith);
+
 /// One by One Animation Value Definition, the simple type `ST_AnimOneStr` (ECMA-376 Part 1, section
 /// 21.4.7.3), kept as its member or as the text the file carried.
 ///
@@ -3506,6 +3584,8 @@ pub type OrganizationChartBranchStyle = OrganizationChartBranchStyleWith<()>;
 
 impl Eq for OrganizationChartBranchStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(OrganizationChartBranchStyleWith);
+
 /// Output Shape Type, the simple type `ST_OutputShapeType` (ECMA-376 Part 1, section 21.4.7.48),
 /// kept as its member or as the text the file carried.
 ///
@@ -3552,6 +3632,8 @@ pub struct ParameterWith<X: UserData> {
 pub type Parameter = ParameterWith<()>;
 
 impl Eq for ParameterWith<()> {}
+
+officekit_markup_base::unwind_safe!(ParameterWith);
 
 /// Parameter Identifier, the simple type `ST_ParameterId` (ECMA-376 Part 1, section 21.4.7.49),
 /// kept as its member or as the text the file carried.
@@ -3807,6 +3889,8 @@ pub type Point = PointWith<()>;
 
 impl Eq for PointWith<()> {}
 
+officekit_markup_base::unwind_safe!(PointWith);
+
 /// The `dgm:ptLst` element, Point List (ECMA-376 Part 1, section 21.4.3.6). Its schema type is
 /// `CT_PtList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3826,6 +3910,8 @@ pub struct PointListWith<X: UserData> {
 pub type PointList = PointListWith<()>;
 
 impl Eq for PointListWith<()> {}
+
+officekit_markup_base::unwind_safe!(PointListWith);
 
 /// Point Type, the simple type `ST_PtType` (ECMA-376 Part 1, section 21.4.7.51), kept as its member
 /// or as the text the file carried.
@@ -3880,6 +3966,8 @@ pub type PreferredNumberOfChildren = PreferredNumberOfChildrenWith<()>;
 
 impl Eq for PreferredNumberOfChildrenWith<()> {}
 
+officekit_markup_base::unwind_safe!(PreferredNumberOfChildrenWith);
+
 /// The `dgm:presLayoutVars` element, Presentation Layout Variables (ECMA-376 Part 1, section
 /// 21.4.5.4). Its schema type is `CT_LayoutVariablePropertySet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3917,6 +4005,8 @@ pub type PresentationLayoutVariables = PresentationLayoutVariablesWith<()>;
 
 impl Eq for PresentationLayoutVariablesWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresentationLayoutVariablesWith);
+
 /// The `dgm:presOf` element, Presentation Of (ECMA-376 Part 1, section 21.4.2.21). Its schema type
 /// is `CT_PresentationOf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3948,6 +4038,8 @@ pub struct PresentationOfWith<X: UserData> {
 pub type PresentationOf = PresentationOfWith<()>;
 
 impl Eq for PresentationOfWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresentationOfWith);
 
 /// The `dgm:prSet` element, Property Set (ECMA-376 Part 1, section 21.4.3.4). Its schema type is
 /// `CT_ElemPropSet`.
@@ -4026,6 +4118,8 @@ pub struct PropertySetWith<X: UserData> {
 pub type PropertySet = PropertySetWith<()>;
 
 impl Eq for PropertySetWith<()> {}
+
+officekit_markup_base::unwind_safe!(PropertySetWith);
 
 /// Property Set Customized Value, the simple type `ST_PrSetCustVal` (ECMA-376 Part 1, section
 /// 21.4.7.66), kept as its member or as the text the file carried.
@@ -4185,6 +4279,8 @@ pub type Rule = RuleWith<()>;
 
 impl Eq for RuleWith<()> {}
 
+officekit_markup_base::unwind_safe!(RuleWith);
+
 /// The `dgm:ruleLst` element, Rule List (ECMA-376 Part 1, section 21.4.2.25). Its schema type is
 /// `CT_Rules`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4204,6 +4300,8 @@ pub struct RuleListWith<X: UserData> {
 pub type RuleList = RuleListWith<()>;
 
 impl Eq for RuleListWith<()> {}
+
+officekit_markup_base::unwind_safe!(RuleListWith);
 
 /// The `dgm:sampData` element, Sample Data (ECMA-376 Part 1, section 21.4.2.26). Its schema type is
 /// `CT_SampleData`.
@@ -4226,6 +4324,8 @@ pub struct SampleDataWith<X: UserData> {
 pub type SampleData = SampleDataWith<()>;
 
 impl Eq for SampleDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(SampleDataWith);
 
 /// The `dgm:scene3d` element. Its schema type is `CT_Scene3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4251,6 +4351,8 @@ pub struct Scene3dWith<X: UserData> {
 pub type Scene3d = Scene3dWith<()>;
 
 impl Eq for Scene3dWith<()> {}
+
+officekit_markup_base::unwind_safe!(Scene3dWith);
 
 /// Secondary Child Alignment, the simple type `ST_SecondaryChildAlignment` (ECMA-376 Part 1,
 /// section 21.4.7.56), kept as its member or as the text the file carried.
@@ -4349,6 +4451,8 @@ pub type Shape = ShapeWith<()>;
 
 impl Eq for ShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeWith);
+
 /// The `dgm:adj` element, Shape Adjust (ECMA-376 Part 1, section 21.4.2.1). Its schema type is
 /// `CT_Adj`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4371,6 +4475,8 @@ pub type ShapeAdjust = ShapeAdjustWith<()>;
 
 impl Eq for ShapeAdjustWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeAdjustWith);
+
 /// The `dgm:adjLst` element, Shape Adjust List (ECMA-376 Part 1, section 21.4.2.2). Its schema type
 /// is `CT_AdjLst`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4390,6 +4496,8 @@ pub struct ShapeAdjustListWith<X: UserData> {
 pub type ShapeAdjustList = ShapeAdjustListWith<()>;
 
 impl Eq for ShapeAdjustListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeAdjustListWith);
 
 /// The `dgm:spPr` element, Shape Properties (ECMA-376 Part 1, section 21.4.3.7). Its schema type is
 /// `CT_ShapeProperties`.
@@ -4427,6 +4535,8 @@ pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
+
 /// The `dgm:resizeHandles` element, Shape Resize Style (ECMA-376 Part 1, section 21.4.2.23). Its
 /// schema type is `CT_ResizeHandles`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4446,6 +4556,8 @@ pub struct ShapeResizeStyleWith<X: UserData> {
 pub type ShapeResizeStyle = ShapeResizeStyleWith<()>;
 
 impl Eq for ShapeResizeStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeResizeStyleWith);
 
 /// The `dgm:style` element, Shape Style (ECMA-376 Part 1, section 21.4.2.28). Its schema type is
 /// `CT_ShapeStyle`.
@@ -4473,6 +4585,8 @@ pub type ShapeStyle = ShapeStyleWith<()>;
 
 impl Eq for ShapeStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeStyleWith);
+
 /// The `dgm:bulletEnabled` element, Show Insert Node (ECMA-376 Part 1, section 21.4.6.3). Its
 /// schema type is `CT_BulletEnabled`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4493,6 +4607,8 @@ pub type ShowInsertNode = ShowInsertNodeWith<()>;
 
 impl Eq for ShowInsertNodeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowInsertNodeWith);
+
 /// The `dgm:orgChart` element, Show Organization Chart User Interface (ECMA-376 Part 1, section
 /// 21.4.6.8). Its schema type is `CT_OrgChart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4512,6 +4628,8 @@ pub struct ShowOrganizationChartUserInterfaceWith<X: UserData> {
 pub type ShowOrganizationChartUserInterface = ShowOrganizationChartUserInterfaceWith<()>;
 
 impl Eq for ShowOrganizationChartUserInterfaceWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowOrganizationChartUserInterfaceWith);
 
 /// The `dgm:sp3d` element. Its schema type is `CT_Shape3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4546,6 +4664,8 @@ pub struct Sp3dWith<X: UserData> {
 pub type Sp3d = Sp3dWith<()>;
 
 impl Eq for Sp3dWith<()> {}
+
+officekit_markup_base::unwind_safe!(Sp3dWith);
 
 /// Starting Element, the simple type `ST_StartingElement` (ECMA-376 Part 1, section 21.4.7.58),
 /// kept as its member or as the text the file carried.
@@ -4594,6 +4714,8 @@ pub type StyleData = StyleDataWith<()>;
 
 impl Eq for StyleDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(StyleDataWith);
+
 /// The `dgm:styleDef` element, Style Definition (ECMA-376 Part 1, section 21.4.5.7). Its schema
 /// type is `CT_StyleDefinition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4628,6 +4750,8 @@ pub type StyleDefinition = StyleDefinitionWith<()>;
 
 impl Eq for StyleDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(StyleDefinitionWith);
+
 /// The `dgm:styleDefHdr` element, Style Definition Header (ECMA-376 Part 1, section 21.4.5.8). Its
 /// schema type is `CT_StyleDefinitionHeader`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4659,6 +4783,8 @@ pub struct StyleDefinitionHeaderWith<X: UserData> {
 pub type StyleDefinitionHeader = StyleDefinitionHeaderWith<()>;
 
 impl Eq for StyleDefinitionHeaderWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleDefinitionHeaderWith);
 
 /// The `dgm:styleLbl` element, Style Label (ECMA-376 Part 1, section 21.4.4.10). Its schema type is
 /// `CT_CTStyleLabel`.
@@ -4694,6 +4820,8 @@ pub type StyleLabel = StyleLabelWith<()>;
 
 impl Eq for StyleLabelWith<()> {}
 
+officekit_markup_base::unwind_safe!(StyleLabelWith);
+
 /// The `dgm:desc` element, Style Label Description (ECMA-376 Part 1, section 21.4.5.3). Its schema
 /// type is `CT_SDDescription`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4715,6 +4843,8 @@ pub struct StyleLabelDescriptionWith<X: UserData> {
 pub type StyleLabelDescription = StyleLabelDescriptionWith<()>;
 
 impl Eq for StyleLabelDescriptionWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleLabelDescriptionWith);
 
 /// The `dgm:styleLbl` element, Style Label (ECMA-376 Part 1, section 21.4.5.10). Its schema type is
 /// `CT_StyleLabel`.
@@ -4745,6 +4875,8 @@ pub struct StyleLabelStyleLabelWith<X: UserData> {
 pub type StyleLabelStyleLabel = StyleLabelStyleLabelWith<()>;
 
 impl Eq for StyleLabelStyleLabelWith<()> {}
+
+officekit_markup_base::unwind_safe!(StyleLabelStyleLabelWith);
 
 /// Text Alignment, the simple type `ST_DiagramTextAlignment` (ECMA-376 Part 1, section 21.4.7.25),
 /// kept as its member or as the text the file carried.
@@ -4873,6 +5005,8 @@ pub type TextBody = TextBodyWith<()>;
 
 impl Eq for TextBodyWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBodyWith);
+
 /// Text Direction, the simple type `ST_TextDirection` (ECMA-376 Part 1, section 21.4.7.62), kept as
 /// its member or as the text the file carried.
 ///
@@ -4922,6 +5056,8 @@ pub type TextEffectColorList = TextEffectColorListWith<()>;
 
 impl Eq for TextEffectColorListWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextEffectColorListWith);
+
 /// The `dgm:txFillClrLst` element, Text Fill Color List (ECMA-376 Part 1, section 21.4.4.13). Its
 /// schema type is `CT_Colors`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4945,6 +5081,8 @@ pub struct TextFillColorListWith<X: UserData> {
 pub type TextFillColorList = TextFillColorListWith<()>;
 
 impl Eq for TextFillColorListWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextFillColorListWith);
 
 /// The `dgm:txLinClrLst` element, Text Line Color List (ECMA-376 Part 1, section 21.4.4.14). Its
 /// schema type is `CT_Colors`.
@@ -4970,6 +5108,8 @@ pub type TextLineColorList = TextLineColorListWith<()>;
 
 impl Eq for TextLineColorListWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextLineColorListWith);
+
 /// The `dgm:txPr` element, Text Properties (ECMA-376 Part 1, section 21.4.5.12). Its schema type is
 /// `CT_TextProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4989,6 +5129,8 @@ pub struct TextPropertiesWith<X: UserData> {
 pub type TextProperties = TextPropertiesWith<()>;
 
 impl Eq for TextPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextPropertiesWith);
 
 /// The `dgm:title` element, Title (ECMA-376 Part 1, section 21.4.2.30). Its schema type is
 /// `CT_Name`.
@@ -5010,6 +5152,8 @@ pub struct TitleWith<X: UserData> {
 pub type Title = TitleWith<()>;
 
 impl Eq for TitleWith<()> {}
+
+officekit_markup_base::unwind_safe!(TitleWith);
 
 /// The `dgm:title` element, Title (ECMA-376 Part 1, section 21.4.4.11). Its schema type is
 /// `CT_CTName`.
@@ -5033,6 +5177,8 @@ pub type TitleCTName = TitleCTNameWith<()>;
 
 impl Eq for TitleCTNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(TitleCTNameWith);
+
 /// The `dgm:title` element, Title (ECMA-376 Part 1, section 21.4.5.11). Its schema type is
 /// `CT_SDName`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5054,6 +5200,8 @@ pub struct TitleSDNameWith<X: UserData> {
 pub type TitleSDName = TitleSDNameWith<()>;
 
 impl Eq for TitleSDNameWith<()> {}
+
+officekit_markup_base::unwind_safe!(TitleSDNameWith);
 
 /// Unsigned Integer List, the simple type `ST_UnsignedInts` (ECMA-376 Part 1, section 21.4.7.63),
 /// kept as the text the file carried.
@@ -5105,6 +5253,8 @@ pub struct VariableListWith<X: UserData> {
 pub type VariableList = VariableListWith<()>;
 
 impl Eq for VariableListWith<()> {}
+
+officekit_markup_base::unwind_safe!(VariableListWith);
 
 /// Variable Type, the simple type `ST_VariableType` (ECMA-376 Part 1, section 21.4.7.64), kept as
 /// its member or as the text the file carried.
@@ -5197,6 +5347,8 @@ pub struct WholeE2OFormattingWith<X: UserData> {
 pub type WholeE2OFormatting = WholeE2OFormattingWith<()>;
 
 impl Eq for WholeE2OFormattingWith<()> {}
+
+officekit_markup_base::unwind_safe!(WholeE2OFormattingWith);
 
 impl<X: UserData> AlgorithmWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

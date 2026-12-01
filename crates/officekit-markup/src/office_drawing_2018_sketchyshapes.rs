@@ -515,6 +515,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `ask:lineSketchCurved` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -532,6 +534,8 @@ pub struct LineSketchCurvedWith<X: UserData> {
 pub type LineSketchCurved = LineSketchCurvedWith<()>;
 
 impl Eq for LineSketchCurvedWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineSketchCurvedWith);
 
 /// The `ask:lineSketchFreehand` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
@@ -551,6 +555,8 @@ pub type LineSketchFreehand = LineSketchFreehandWith<()>;
 
 impl Eq for LineSketchFreehandWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineSketchFreehandWith);
+
 /// The `ask:lineSketchNone` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -569,6 +575,8 @@ pub type LineSketchNone = LineSketchNoneWith<()>;
 
 impl Eq for LineSketchNoneWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineSketchNoneWith);
+
 /// The `ask:lineSketchScribble` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -586,6 +594,8 @@ pub struct LineSketchScribbleWith<X: UserData> {
 pub type LineSketchScribble = LineSketchScribbleWith<()>;
 
 impl Eq for LineSketchScribbleWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineSketchScribbleWith);
 
 /// The `ask:lineSketchStyleProps` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_LineSketchStyleProperties`.
@@ -615,6 +625,8 @@ pub type LineSketchStyleProps = LineSketchStylePropsWith<()>;
 
 impl Eq for LineSketchStylePropsWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineSketchStylePropsWith);
+
 /// One child element of a choice: choice in `CT_LineSketchTypeProperties`.
 ///
 /// The schema types that hold it: `CT_LineSketchTypeProperties`.
@@ -641,6 +653,8 @@ pub type LineSketchTypePropertiesContent = LineSketchTypePropertiesContentWith<(
 
 impl Eq for LineSketchTypePropertiesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineSketchTypePropertiesContentWith);
+
 /// The `ask:seed` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `ST_LineSketchSeed`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -660,6 +674,8 @@ pub type Seed = SeedWith<()>;
 
 impl Eq for SeedWith<()> {}
 
+officekit_markup_base::unwind_safe!(SeedWith);
+
 /// The `ask:type` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LineSketchTypeProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -678,6 +694,8 @@ pub struct TypeWith<X: UserData> {
 pub type Type = TypeWith<()>;
 
 impl Eq for TypeWith<()> {}
+
+officekit_markup_base::unwind_safe!(TypeWith);
 
 /// The hooks of a visitor for the `ask` namespace.
 ///

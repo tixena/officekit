@@ -283,6 +283,8 @@ pub type ColId = ColIdWith<()>;
 
 impl Eq for ColIdWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColIdWith);
+
 /// The hooks of a context for the `a16` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -405,6 +407,8 @@ pub type CreationId = CreationIdWith<()>;
 
 impl Eq for CreationIdWith<()> {}
 
+officekit_markup_base::unwind_safe!(CreationIdWith);
+
 /// The `a16:cxnDERefs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ConnectableReferences`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -427,6 +431,8 @@ pub type CxnDERefs = CxnDERefsWith<()>;
 
 impl Eq for CxnDERefsWith<()> {}
 
+officekit_markup_base::unwind_safe!(CxnDERefsWith);
+
 /// The `a16:predDERef` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PredecessorDrawingElementReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -447,6 +453,8 @@ pub type PredDERef = PredDERefWith<()>;
 
 impl Eq for PredDERefWith<()> {}
 
+officekit_markup_base::unwind_safe!(PredDERefWith);
+
 /// The `a16:rowId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Identifier`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -463,6 +471,8 @@ pub struct RowIdWith<X: UserData> {
 pub type RowId = RowIdWith<()>;
 
 impl Eq for RowIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(RowIdWith);
 
 /// The hooks of a visitor for the `a16` namespace.
 ///

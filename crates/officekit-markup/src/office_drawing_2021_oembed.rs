@@ -313,6 +313,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `aoe:oembedShared` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_OEmbedShared`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -336,6 +338,8 @@ pub struct OembedSharedWith<X: UserData> {
 pub type OembedShared = OembedSharedWith<()>;
 
 impl Eq for OembedSharedWith<()> {}
+
+officekit_markup_base::unwind_safe!(OembedSharedWith);
 
 /// The hooks of a visitor for the `aoe` namespace.
 ///

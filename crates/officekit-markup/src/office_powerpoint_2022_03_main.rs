@@ -363,6 +363,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `p223:instance` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ReactionInstance`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -387,6 +389,8 @@ pub type Instance = InstanceWith<()>;
 
 impl Eq for InstanceWith<()> {}
 
+officekit_markup_base::unwind_safe!(InstanceWith);
+
 /// The `p223:reactions` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_Reactions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -406,6 +410,8 @@ pub struct ReactionsWith<X: UserData> {
 pub type Reactions = ReactionsWith<()>;
 
 impl Eq for ReactionsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ReactionsWith);
 
 /// The `p223:rxn` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Reaction`.
@@ -427,6 +433,8 @@ pub struct RxnWith<X: UserData> {
 pub type Rxn = RxnWith<()>;
 
 impl Eq for RxnWith<()> {}
+
+officekit_markup_base::unwind_safe!(RxnWith);
 
 /// The hooks of a visitor for the `p223` namespace.
 ///

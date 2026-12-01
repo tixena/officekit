@@ -865,6 +865,8 @@ pub type Callout = CalloutWith<()>;
 
 impl Eq for CalloutWith<()> {}
 
+officekit_markup_base::unwind_safe!(CalloutWith);
+
 /// Callout Angles, the simple type `ST_Angle` (ECMA-376 Part 4, section 19.2.3.2), kept as its
 /// member or as the text the file carried.
 ///
@@ -917,6 +919,8 @@ pub struct ComplexWith<X: UserData> {
 pub type Complex = ComplexWith<()>;
 
 impl Eq for ComplexWith<()> {}
+
+officekit_markup_base::unwind_safe!(ComplexWith);
 
 /// Connection Locations Type, the simple type `ST_ConnectType` (ECMA-376 Part 4, section 19.2.3.8),
 /// kept as its member or as the text the file carried.
@@ -1016,6 +1020,8 @@ pub type DiagramRelationship = DiagramRelationshipWith<()>;
 
 impl Eq for DiagramRelationshipWith<()> {}
 
+officekit_markup_base::unwind_safe!(DiagramRelationshipWith);
+
 /// The `o:relationtable` element, Diagram Relationship Table (ECMA-376 Part 4, section 19.2.2.25).
 /// Its schema type is `CT_RelationTable`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1037,6 +1043,8 @@ pub struct DiagramRelationshipTableWith<X: UserData> {
 pub type DiagramRelationshipTable = DiagramRelationshipTableWith<()>;
 
 impl Eq for DiagramRelationshipTableWith<()> {}
+
+officekit_markup_base::unwind_safe!(DiagramRelationshipTableWith);
 
 /// The `o:signatureline` element, Digital Signature Line (ECMA-376 Part 4, section 19.2.2.30). Its
 /// schema type is `CT_SignatureLine`.
@@ -1082,6 +1090,8 @@ pub type DigitalSignatureLine = DigitalSignatureLineWith<()>;
 
 impl Eq for DigitalSignatureLineWith<()> {}
 
+officekit_markup_base::unwind_safe!(DigitalSignatureLineWith);
+
 /// The `o:OLEObject` element, Embedded OLE Object (ECMA-376 Part 4, section 19.2.2.20). Its schema
 /// type is `CT_OLEObject`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1121,6 +1131,8 @@ pub type EmbeddedOLEObject = EmbeddedOLEObjectWith<()>;
 
 impl Eq for EmbeddedOLEObjectWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedOLEObjectWith);
+
 /// The `o:LinkType` element, Embedded Object Alternate Image Request (ECMA-376 Part 4, section
 /// 19.2.2.17). Its schema type is `ST_OLELinkType`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1141,6 +1153,8 @@ pub type EmbeddedObjectAlternateImageRequest = EmbeddedObjectAlternateImageReque
 
 impl Eq for EmbeddedObjectAlternateImageRequestWith<()> {}
 
+officekit_markup_base::unwind_safe!(EmbeddedObjectAlternateImageRequestWith);
+
 /// The `o:LockedField` element, Embedded Object Cannot Be Refreshed (ECMA-376 Part 4, section
 /// 19.2.2.19). Its schema type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1160,6 +1174,8 @@ pub struct EmbeddedObjectCannotBeRefreshedWith<X: UserData> {
 pub type EmbeddedObjectCannotBeRefreshed = EmbeddedObjectCannotBeRefreshedWith<()>;
 
 impl Eq for EmbeddedObjectCannotBeRefreshedWith<()> {}
+
+officekit_markup_base::unwind_safe!(EmbeddedObjectCannotBeRefreshedWith);
 
 /// The `o:extrusion` element. Its schema type is `CT_Extrusion`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1243,6 +1259,8 @@ pub struct ExtrusionWith<X: UserData> {
 pub type Extrusion = ExtrusionWith<()>;
 
 impl Eq for ExtrusionWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtrusionWith);
 
 /// Extrusion Color Types, the simple type `ST_ColorMode` (ECMA-376 Part 4, section 19.2.3.6), kept
 /// as its member or as the text the file carried.
@@ -1370,6 +1388,8 @@ pub type Ink = InkWith<()>;
 
 impl Eq for InkWith<()> {}
 
+officekit_markup_base::unwind_safe!(InkWith);
+
 /// Inset Margin Type, the simple type `ST_InsetMode` (ECMA-376 Part 4, section 19.2.3.17), kept as
 /// its member or as the text the file carried.
 ///
@@ -1417,6 +1437,8 @@ pub type MostRecentlyUsedColors = MostRecentlyUsedColorsWith<()>;
 
 impl Eq for MostRecentlyUsedColorsWith<()> {}
 
+officekit_markup_base::unwind_safe!(MostRecentlyUsedColorsWith);
+
 /// The `o:shapedefaults` element, New Shape Defaults (ECMA-376 Part 4, section 19.2.2.28). Its
 /// schema type is `CT_ShapeDefaults`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1452,6 +1474,8 @@ pub struct NewShapeDefaultsWith<X: UserData> {
 pub type NewShapeDefaults = NewShapeDefaultsWith<()>;
 
 impl Eq for NewShapeDefaultsWith<()> {}
+
+officekit_markup_base::unwind_safe!(NewShapeDefaultsWith);
 
 /// One child element of a choice: xsd:all in `CT_ShapeDefaults`.
 ///
@@ -1490,6 +1514,8 @@ pub enum NewShapeDefaultsContentWith<X: UserData> {
 pub type NewShapeDefaultsContent = NewShapeDefaultsContentWith<()>;
 
 impl Eq for NewShapeDefaultsContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(NewShapeDefaultsContentWith);
 
 /// The simple type `ST_OLEDrawAspect`, kept as its member or as the text the file carried.
 ///
@@ -1585,6 +1611,8 @@ pub type RegroupEntry = RegroupEntryWith<()>;
 
 impl Eq for RegroupEntryWith<()> {}
 
+officekit_markup_base::unwind_safe!(RegroupEntryWith);
+
 /// The `o:r` element, Rule (ECMA-376 Part 4, section 19.2.2.22). Its schema type is `CT_R`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -1611,6 +1639,8 @@ pub type Rule = RuleWith<()>;
 
 impl Eq for RuleWith<()> {}
 
+officekit_markup_base::unwind_safe!(RuleWith);
+
 /// The `o:rules` element, Rule Set (ECMA-376 Part 4, section 19.2.2.27). Its schema type is
 /// `CT_Rules`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1631,6 +1661,8 @@ pub struct RuleSetWith<X: UserData> {
 pub type RuleSet = RuleSetWith<()>;
 
 impl Eq for RuleSetWith<()> {}
+
+officekit_markup_base::unwind_safe!(RuleSetWith);
 
 /// Rule Type, the simple type `ST_RType` (ECMA-376 Part 4, section 19.2.3.22), kept as its member
 /// or as the text the file carried.
@@ -1714,6 +1746,8 @@ pub type ShapeClippingPath = ShapeClippingPathWith<()>;
 
 impl Eq for ShapeClippingPathWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeClippingPathWith);
+
 /// The `o:fill` element, Shape Fill Extended Properties (ECMA-376 Part 4, section 19.2.2.13). Its
 /// schema type is `CT_Fill`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1735,6 +1769,8 @@ pub struct ShapeFillExtendedPropertiesWith<X: UserData> {
 pub type ShapeFillExtendedProperties = ShapeFillExtendedPropertiesWith<()>;
 
 impl Eq for ShapeFillExtendedPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeFillExtendedPropertiesWith);
 
 /// Shape Fill Type, the simple type `ST_FillType` (ECMA-376 Part 4, section 19.2.3.14), kept as its
 /// member or as the text the file carried.
@@ -1797,6 +1833,8 @@ pub type ShapeGroupingHistory = ShapeGroupingHistoryWith<()>;
 
 impl Eq for ShapeGroupingHistoryWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeGroupingHistoryWith);
+
 /// The `o:idmap` element, Shape ID Map (ECMA-376 Part 4, section 19.2.2.14). Its schema type is
 /// `CT_IdMap`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1819,6 +1857,8 @@ pub type ShapeIDMap = ShapeIDMapWith<()>;
 
 impl Eq for ShapeIDMapWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeIDMapWith);
+
 /// The `o:shapelayout` element, Shape Layout Properties (ECMA-376 Part 4, section 19.2.2.29). Its
 /// schema type is `CT_ShapeLayout`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1840,6 +1880,8 @@ pub struct ShapeLayoutPropertiesWith<X: UserData> {
 pub type ShapeLayoutProperties = ShapeLayoutPropertiesWith<()>;
 
 impl Eq for ShapeLayoutPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeLayoutPropertiesWith);
 
 /// One child element of a choice: xsd:all in `CT_ShapeLayout`.
 ///
@@ -1864,6 +1906,8 @@ pub enum ShapeLayoutPropertiesContentWith<X: UserData> {
 pub type ShapeLayoutPropertiesContent = ShapeLayoutPropertiesContentWith<()>;
 
 impl Eq for ShapeLayoutPropertiesContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeLayoutPropertiesContentWith);
 
 /// The `o:lock` element, Shape Protections (ECMA-376 Part 4, section 19.2.2.18). Its schema type is
 /// `CT_Lock`.
@@ -1907,6 +1951,8 @@ pub type ShapeProtections = ShapeProtectionsWith<()>;
 
 impl Eq for ShapeProtectionsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeProtectionsWith);
+
 /// The `o:proxy` element, Shape Reference (ECMA-376 Part 4, section 19.2.2.21). Its schema type is
 /// `CT_Proxy`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1932,6 +1978,8 @@ pub struct ShapeReferenceWith<X: UserData> {
 pub type ShapeReference = ShapeReferenceWith<()>;
 
 impl Eq for ShapeReferenceWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeReferenceWith);
 
 /// The `o:skew` element, Skew Transform (ECMA-376 Part 4, section 19.2.2.31). Its schema type is
 /// `CT_Skew`.
@@ -1962,6 +2010,8 @@ pub struct SkewTransformWith<X: UserData> {
 pub type SkewTransform = SkewTransformWith<()>;
 
 impl Eq for SkewTransformWith<()> {}
+
+officekit_markup_base::unwind_safe!(SkewTransformWith);
 
 /// Alignment Type, the simple type `ST_How` (ECMA-376 Part 4, section 19.2.3.15), kept as its
 /// member or as the text the file carried.
@@ -2045,6 +2095,8 @@ pub type StorageForAlternateMathContent = StorageForAlternateMathContentWith<()>
 
 impl Eq for StorageForAlternateMathContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(StorageForAlternateMathContentWith);
+
 /// The `o:bottom` element, Text Box Bottom Stroke (ECMA-376 Part 4, section 19.2.2.1). Its schema
 /// type is `CT_StrokeChild`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2116,6 +2168,8 @@ pub struct TextBoxBottomStrokeWith<X: UserData> {
 pub type TextBoxBottomStroke = TextBoxBottomStrokeWith<()>;
 
 impl Eq for TextBoxBottomStrokeWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextBoxBottomStrokeWith);
 
 /// The `o:column` element, Text Box Interior Stroke (ECMA-376 Part 4, section 19.2.2.6). Its schema
 /// type is `CT_StrokeChild`.
@@ -2189,6 +2243,8 @@ pub type TextBoxInteriorStroke = TextBoxInteriorStrokeWith<()>;
 
 impl Eq for TextBoxInteriorStrokeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBoxInteriorStrokeWith);
+
 /// The `o:left` element, Text Box Left Stroke (ECMA-376 Part 4, section 19.2.2.16). Its schema type
 /// is `CT_StrokeChild`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2260,6 +2316,8 @@ pub struct TextBoxLeftStrokeWith<X: UserData> {
 pub type TextBoxLeftStroke = TextBoxLeftStrokeWith<()>;
 
 impl Eq for TextBoxLeftStrokeWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextBoxLeftStrokeWith);
 
 /// The `o:right` element, Text Box Right Stroke (ECMA-376 Part 4, section 19.2.2.26). Its schema
 /// type is `CT_StrokeChild`.
@@ -2333,6 +2391,8 @@ pub type TextBoxRightStroke = TextBoxRightStrokeWith<()>;
 
 impl Eq for TextBoxRightStrokeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBoxRightStrokeWith);
+
 /// The `o:top` element, Text Box Top Stroke (ECMA-376 Part 4, section 19.2.2.32). Its schema type
 /// is `CT_StrokeChild`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2405,6 +2465,8 @@ pub type TextBoxTopStroke = TextBoxTopStrokeWith<()>;
 
 impl Eq for TextBoxTopStrokeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBoxTopStrokeWith);
+
 /// The `o:colormenu` element, UI Default Colors (ECMA-376 Part 4, section 19.2.2.4). Its schema
 /// type is `CT_ColorMenu`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2432,6 +2494,8 @@ pub struct UIDefaultColorsWith<X: UserData> {
 pub type UIDefaultColors = UIDefaultColorsWith<()>;
 
 impl Eq for UIDefaultColorsWith<()> {}
+
+officekit_markup_base::unwind_safe!(UIDefaultColorsWith);
 
 /// The `o:diagram` element, VML Diagram (ECMA-376 Part 4, section 19.2.2.8). Its schema type is
 /// `CT_Diagram`.
@@ -2473,6 +2537,8 @@ pub type VMLDiagram = VMLDiagramWith<()>;
 
 impl Eq for VMLDiagramWith<()> {}
 
+officekit_markup_base::unwind_safe!(VMLDiagramWith);
+
 /// The `o:FieldCodes` element, `WordprocessingML` Field Switches (ECMA-376 Part 4, section
 /// 19.2.2.12). Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2492,6 +2558,8 @@ pub struct WordprocessingMLFieldSwitchesWith<X: UserData> {
 pub type WordprocessingMLFieldSwitches = WordprocessingMLFieldSwitchesWith<()>;
 
 impl Eq for WordprocessingMLFieldSwitchesWith<()> {}
+
+officekit_markup_base::unwind_safe!(WordprocessingMLFieldSwitchesWith);
 
 #[cfg(feature = "binary-format")]
 officekit_markup_base::archive_as_spelling!(BlackAndWhiteModes);

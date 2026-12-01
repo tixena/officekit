@@ -379,6 +379,8 @@ pub type CNvFrPr = CNvFrPrWith<()>;
 
 impl Eq for CNvFrPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvFrPrWith);
+
 /// The `wpg:cNvGrpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_NonVisualGroupDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -400,6 +402,8 @@ pub struct CNvGrpSpPrWith<X: UserData> {
 pub type CNvGrpSpPr = CNvGrpSpPrWith<()>;
 
 impl Eq for CNvGrpSpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvGrpSpPrWith);
 
 /// The `wpg:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -433,6 +437,8 @@ pub struct CNvPrWith<X: UserData> {
 pub type CNvPr = CNvPrWith<()>;
 
 impl Eq for CNvPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvPrWith);
 
 /// The hooks of a context for the `wpg` namespace.
 ///
@@ -670,6 +676,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `wpg:graphicFrame` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GraphicFrame`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -698,6 +706,8 @@ pub type GraphicFrame = GraphicFrameWith<()>;
 
 impl Eq for GraphicFrameWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicFrameWith);
+
 /// The `wpg:grpSp` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_WordprocessingGroup`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -724,6 +734,8 @@ pub struct GrpSpWith<X: UserData> {
 pub type GrpSp = GrpSpWith<()>;
 
 impl Eq for GrpSpWith<()> {}
+
+officekit_markup_base::unwind_safe!(GrpSpWith);
 
 /// The `wpg:grpSpPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GroupShapeProperties`.
@@ -754,6 +766,8 @@ pub struct GrpSpPrWith<X: UserData> {
 pub type GrpSpPr = GrpSpPrWith<()>;
 
 impl Eq for GrpSpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(GrpSpPrWith);
 
 /// The hooks of a visitor for the `wpg` namespace.
 ///
@@ -845,6 +859,8 @@ pub type Wgp = WgpWith<()>;
 
 impl Eq for WgpWith<()> {}
 
+officekit_markup_base::unwind_safe!(WgpWith);
+
 /// One child element of a choice: choice in `CT_WordprocessingGroup`.
 ///
 /// The schema types that hold it: `CT_WordprocessingGroup`.
@@ -873,6 +889,8 @@ pub type WordprocessingGroupContent = WordprocessingGroupContentWith<()>;
 
 impl Eq for WordprocessingGroupContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(WordprocessingGroupContentWith);
+
 /// The `wpg:xfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Transform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -899,6 +917,8 @@ pub struct XfrmWith<X: UserData> {
 pub type Xfrm = XfrmWith<()>;
 
 impl Eq for XfrmWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmWith);
 
 impl<X: UserData> CNvFrPrWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

@@ -488,6 +488,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `xlrd:fb` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueFallback`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -509,6 +511,8 @@ pub type Fb = FbWith<()>;
 
 impl Eq for FbWith<()> {}
 
+officekit_markup_base::unwind_safe!(FbWith);
+
 /// The `xlrd:k` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Key`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -529,6 +533,8 @@ pub struct KWith<X: UserData> {
 pub type K = KWith<()>;
 
 impl Eq for KWith<()> {}
+
+officekit_markup_base::unwind_safe!(KWith);
 
 /// The simple type `ST_RichValueFallbackType`, kept as its member or as the text the file carried.
 ///
@@ -617,6 +623,8 @@ pub type Rv = RvWith<()>;
 
 impl Eq for RvWith<()> {}
 
+officekit_markup_base::unwind_safe!(RvWith);
+
 /// The `xlrd:rvData` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -640,6 +648,8 @@ pub struct RvDataWith<X: UserData> {
 pub type RvData = RvDataWith<()>;
 
 impl Eq for RvDataWith<()> {}
+
+officekit_markup_base::unwind_safe!(RvDataWith);
 
 /// The `xlrd:rvStructures` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RichValueStructures`.
@@ -665,6 +675,8 @@ pub type RvStructures = RvStructuresWith<()>;
 
 impl Eq for RvStructuresWith<()> {}
 
+officekit_markup_base::unwind_safe!(RvStructuresWith);
+
 /// The `xlrd:rvb` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueBlock`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -683,6 +695,8 @@ pub struct RvbWith<X: UserData> {
 pub type Rvb = RvbWith<()>;
 
 impl Eq for RvbWith<()> {}
+
+officekit_markup_base::unwind_safe!(RvbWith);
 
 /// The `xlrd:s` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_RichValueStructure`.
@@ -705,6 +719,8 @@ pub type S = SWith<()>;
 
 impl Eq for SWith<()> {}
 
+officekit_markup_base::unwind_safe!(SWith);
+
 /// The `xlrd:v` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Value`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -723,6 +739,8 @@ pub struct VWith<X: UserData> {
 pub type V = VWith<()>;
 
 impl Eq for VWith<()> {}
+
+officekit_markup_base::unwind_safe!(VWith);
 
 /// The hooks of a visitor for the `xlrd` namespace.
 ///

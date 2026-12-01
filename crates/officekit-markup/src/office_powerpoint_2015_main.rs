@@ -288,6 +288,8 @@ pub type DesignElem = DesignElemWith<()>;
 
 impl Eq for DesignElemWith<()> {}
 
+officekit_markup_base::unwind_safe!(DesignElemWith);
+
 /// The hooks of a visitor for the `p16` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

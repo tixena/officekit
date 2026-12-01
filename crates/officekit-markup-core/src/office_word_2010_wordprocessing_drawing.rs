@@ -296,6 +296,8 @@ pub type PctHeight = PctHeightWith<()>;
 
 impl Eq for PctHeightWith<()> {}
 
+officekit_markup_base::unwind_safe!(PctHeightWith);
+
 /// The `wp14:pctPosHOffset` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `ST_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -315,6 +317,8 @@ pub struct PctPosHOffsetWith<X: UserData> {
 pub type PctPosHOffset = PctPosHOffsetWith<()>;
 
 impl Eq for PctPosHOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(PctPosHOffsetWith);
 
 /// The `wp14:pctPosVOffset` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `ST_Percentage`.
@@ -336,6 +340,8 @@ pub type PctPosVOffset = PctPosVOffsetWith<()>;
 
 impl Eq for PctPosVOffsetWith<()> {}
 
+officekit_markup_base::unwind_safe!(PctPosVOffsetWith);
+
 /// The `wp14:pctWidth` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `ST_PositivePercentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -355,6 +361,8 @@ pub struct PctWidthWith<X: UserData> {
 pub type PctWidth = PctWidthWith<()>;
 
 impl Eq for PctWidthWith<()> {}
+
+officekit_markup_base::unwind_safe!(PctWidthWith);
 
 /// The simple type `ST_SizeRelFromH`, kept as its member or as the text the file carried.
 ///
@@ -442,6 +450,8 @@ pub type SizeRelH = SizeRelHWith<()>;
 
 impl Eq for SizeRelHWith<()> {}
 
+officekit_markup_base::unwind_safe!(SizeRelHWith);
+
 /// The `wp14:sizeRelV` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SizeRelV`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -463,6 +473,8 @@ pub struct SizeRelVWith<X: UserData> {
 pub type SizeRelV = SizeRelVWith<()>;
 
 impl Eq for SizeRelVWith<()> {}
+
+officekit_markup_base::unwind_safe!(SizeRelVWith);
 
 impl<X: UserData> PctHeightWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

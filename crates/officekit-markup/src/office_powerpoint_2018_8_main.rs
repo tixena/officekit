@@ -415,6 +415,8 @@ pub type Author = AuthorWith<()>;
 
 impl Eq for AuthorWith<()> {}
 
+officekit_markup_base::unwind_safe!(AuthorWith);
+
 /// The `p188:authorLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_AuthorList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -434,6 +436,8 @@ pub struct AuthorLstWith<X: UserData> {
 pub type AuthorLst = AuthorLstWith<()>;
 
 impl Eq for AuthorLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(AuthorLstWith);
 
 /// The `p188:cm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Comment`.
@@ -487,6 +491,8 @@ pub type Cm = CmWith<()>;
 
 impl Eq for CmWith<()> {}
 
+officekit_markup_base::unwind_safe!(CmWith);
+
 /// The `p188:cmLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -505,6 +511,8 @@ pub struct CmLstWith<X: UserData> {
 pub type CmLst = CmLstWith<()>;
 
 impl Eq for CmLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(CmLstWith);
 
 /// One child element of a choice: choice in `CT_Comment`.
 ///
@@ -543,6 +551,8 @@ pub type CommentContent = CommentContentWith<()>;
 
 impl Eq for CommentContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(CommentContentWith);
+
 /// The `p188:commentRel` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CommentRelationship`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -562,6 +572,8 @@ pub struct CommentRelWith<X: UserData> {
 pub type CommentRel = CommentRelWith<()>;
 
 impl Eq for CommentRelWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentRelWith);
 
 /// The simple type `ST_CommentStatus`, kept as its member or as the text the file carried.
 ///
@@ -881,6 +893,8 @@ pub type ExtLstCommentPropertiesExtensionList = ExtLstCommentPropertiesExtension
 
 impl Eq for ExtLstCommentPropertiesExtensionListWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstCommentPropertiesExtensionListWith);
+
 /// The `p188:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -900,6 +914,8 @@ pub struct ExtLstExtensionListWith<X: UserData> {
 pub type ExtLstExtensionList = ExtLstExtensionListWith<()>;
 
 impl Eq for ExtLstExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstExtensionListWith);
 
 /// The `p188:pos` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Point2D`.
@@ -921,6 +937,8 @@ pub struct PosWith<X: UserData> {
 pub type Pos = PosWith<()>;
 
 impl Eq for PosWith<()> {}
+
+officekit_markup_base::unwind_safe!(PosWith);
 
 /// The `p188:reply` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentReply`.
@@ -956,6 +974,8 @@ pub type Reply = ReplyWith<()>;
 
 impl Eq for ReplyWith<()> {}
 
+officekit_markup_base::unwind_safe!(ReplyWith);
+
 /// The `p188:replyLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentReplyList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -975,6 +995,8 @@ pub struct ReplyLstWith<X: UserData> {
 pub type ReplyLst = ReplyLstWith<()>;
 
 impl Eq for ReplyLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ReplyLstWith);
 
 /// The `p188:txBody` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TextBody`.
@@ -1000,6 +1022,8 @@ pub type TxBody = TxBodyWith<()>;
 
 impl Eq for TxBodyWith<()> {}
 
+officekit_markup_base::unwind_safe!(TxBodyWith);
+
 /// The `p188:unknownAnchor` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_CommentUnknownAnchor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1017,6 +1041,8 @@ pub struct UnknownAnchorWith<X: UserData> {
 pub type UnknownAnchor = UnknownAnchorWith<()>;
 
 impl Eq for UnknownAnchorWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnknownAnchorWith);
 
 /// The hooks of a visitor for the `p188` namespace.
 ///

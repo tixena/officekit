@@ -706,6 +706,8 @@ pub type Bmk = BmkWith<()>;
 
 impl Eq for BmkWith<()> {}
 
+officekit_markup_base::unwind_safe!(BmkWith);
+
 /// The `p14:bmkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaBookmarkList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -725,6 +727,8 @@ pub struct BmkLstWith<X: UserData> {
 pub type BmkLst = BmkLstWith<()>;
 
 impl Eq for BmkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(BmkLstWith);
 
 /// The `p14:bmkTgt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaBookmarkTarget`.
@@ -748,6 +752,8 @@ pub type BmkTgt = BmkTgtWith<()>;
 
 impl Eq for BmkTgtWith<()> {}
 
+officekit_markup_base::unwind_safe!(BmkTgtWith);
+
 /// The `p14:browseMode` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_BrowseMode`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -767,6 +773,8 @@ pub struct BrowseModeWith<X: UserData> {
 pub type BrowseMode = BrowseModeWith<()>;
 
 impl Eq for BrowseModeWith<()> {}
+
+officekit_markup_base::unwind_safe!(BrowseModeWith);
 
 /// The `p14:cNvContentPartPr` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_NonVisualInkContentPartProperties`.
@@ -791,6 +799,8 @@ pub struct CNvContentPartPrWith<X: UserData> {
 pub type CNvContentPartPr = CNvContentPartPrWith<()>;
 
 impl Eq for CNvContentPartPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(CNvContentPartPrWith);
 
 /// The `p14:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -825,6 +835,8 @@ pub type CNvPr = CNvPrWith<()>;
 
 impl Eq for CNvPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvPrWith);
+
 /// The `p14:conveyor` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LeftRightDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -843,6 +855,8 @@ pub type Conveyor = ConveyorWith<()>;
 
 impl Eq for ConveyorWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConveyorWith);
+
 /// The `p14:creationId` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RandomId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -860,6 +874,8 @@ pub struct CreationIdWith<X: UserData> {
 pub type CreationId = CreationIdWith<()>;
 
 impl Eq for CreationIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(CreationIdWith);
 
 /// The `p14:defaultImageDpi` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DefaultImageDpi`.
@@ -881,6 +897,8 @@ pub type DefaultImageDpi = DefaultImageDpiWith<()>;
 
 impl Eq for DefaultImageDpiWith<()> {}
 
+officekit_markup_base::unwind_safe!(DefaultImageDpiWith);
+
 /// The `p14:discardImageEditData` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DiscardImageEditData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -901,6 +919,8 @@ pub type DiscardImageEditData = DiscardImageEditDataWith<()>;
 
 impl Eq for DiscardImageEditDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(DiscardImageEditDataWith);
+
 /// The `p14:doors` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OrientationTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -919,6 +939,8 @@ pub struct DoorsWith<X: UserData> {
 pub type Doors = DoorsWith<()>;
 
 impl Eq for DoorsWith<()> {}
+
+officekit_markup_base::unwind_safe!(DoorsWith);
 
 /// The `p14:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
@@ -939,6 +961,8 @@ pub struct ExtLstExtensionListWith<X: UserData> {
 pub type ExtLstExtensionList = ExtLstExtensionListWith<()>;
 
 impl Eq for ExtLstExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstExtensionListWith);
 
 /// The `p14:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionListModify`.
@@ -962,6 +986,8 @@ pub type ExtLstExtensionListModify = ExtLstExtensionListModifyWith<()>;
 
 impl Eq for ExtLstExtensionListModifyWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstExtensionListModifyWith);
+
 /// The `p14:fade` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaFade`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -983,6 +1009,8 @@ pub type Fade = FadeWith<()>;
 
 impl Eq for FadeWith<()> {}
 
+officekit_markup_base::unwind_safe!(FadeWith);
+
 /// The `p14:ferris` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LeftRightDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1001,6 +1029,8 @@ pub type Ferris = FerrisWith<()>;
 
 impl Eq for FerrisWith<()> {}
 
+officekit_markup_base::unwind_safe!(FerrisWith);
+
 /// The `p14:flash` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1018,6 +1048,8 @@ pub type Flash = FlashWith<()>;
 
 impl Eq for FlashWith<()> {}
 
+officekit_markup_base::unwind_safe!(FlashWith);
+
 /// The `p14:flip` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LeftRightDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1034,6 +1066,8 @@ pub struct FlipWith<X: UserData> {
 pub type Flip = FlipWith<()>;
 
 impl Eq for FlipWith<()> {}
+
+officekit_markup_base::unwind_safe!(FlipWith);
 
 /// The `p14:flythrough` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_FlyThroughTransition`.
@@ -1057,6 +1091,8 @@ pub type Flythrough = FlythroughWith<()>;
 
 impl Eq for FlythroughWith<()> {}
 
+officekit_markup_base::unwind_safe!(FlythroughWith);
+
 /// The `p14:gallery` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LeftRightDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1074,6 +1110,8 @@ pub struct GalleryWith<X: UserData> {
 pub type Gallery = GalleryWith<()>;
 
 impl Eq for GalleryWith<()> {}
+
+officekit_markup_base::unwind_safe!(GalleryWith);
 
 /// The `p14:glitter` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GlitterTransition`.
@@ -1097,6 +1135,8 @@ pub type Glitter = GlitterWith<()>;
 
 impl Eq for GlitterWith<()> {}
 
+officekit_markup_base::unwind_safe!(GlitterWith);
+
 /// The `p14:honeycomb` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Empty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1114,6 +1154,8 @@ pub struct HoneycombWith<X: UserData> {
 pub type Honeycomb = HoneycombWith<()>;
 
 impl Eq for HoneycombWith<()> {}
+
+officekit_markup_base::unwind_safe!(HoneycombWith);
 
 /// The `p14:laserClr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Color`.
@@ -1135,6 +1177,8 @@ pub type LaserClr = LaserClrWith<()>;
 
 impl Eq for LaserClrWith<()> {}
 
+officekit_markup_base::unwind_safe!(LaserClrWith);
+
 /// The `p14:laserTraceLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_LaserTraceList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1154,6 +1198,8 @@ pub struct LaserTraceLstWith<X: UserData> {
 pub type LaserTraceLst = LaserTraceLstWith<()>;
 
 impl Eq for LaserTraceLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(LaserTraceLstWith);
 
 /// The `p14:media` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Media`.
@@ -1184,6 +1230,8 @@ pub type Media = MediaWith<()>;
 
 impl Eq for MediaWith<()> {}
 
+officekit_markup_base::unwind_safe!(MediaWith);
+
 /// The `p14:modId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RandomId`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1200,6 +1248,8 @@ pub struct ModIdWith<X: UserData> {
 pub type ModId = ModIdWith<()>;
 
 impl Eq for ModIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(ModIdWith);
 
 /// The `p14:nullEvt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NullEventRecord`.
@@ -1222,6 +1272,8 @@ pub struct NullEvtWith<X: UserData> {
 pub type NullEvt = NullEvtWith<()>;
 
 impl Eq for NullEvtWith<()> {}
+
+officekit_markup_base::unwind_safe!(NullEvtWith);
 
 /// The `p14:nvContentPartPr` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ContentPartNonVisual`.
@@ -1246,6 +1298,8 @@ pub struct NvContentPartPrWith<X: UserData> {
 pub type NvContentPartPr = NvContentPartPrWith<()>;
 
 impl Eq for NvContentPartPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(NvContentPartPrWith);
 
 /// The `p14:nvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ApplicationNonVisualDrawingProps`.
@@ -1277,6 +1331,8 @@ pub type NvPr = NvPrWith<()>;
 
 impl Eq for NvPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(NvPrWith);
+
 /// The `p14:pan` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SideDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1296,6 +1352,8 @@ pub type Pan = PanWith<()>;
 
 impl Eq for PanWith<()> {}
 
+officekit_markup_base::unwind_safe!(PanWith);
+
 /// The `p14:pauseEvt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaPlaybackEventRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1314,6 +1372,8 @@ pub type PauseEvt = PauseEvtWith<()>;
 
 impl Eq for PauseEvtWith<()> {}
 
+officekit_markup_base::unwind_safe!(PauseEvtWith);
+
 /// The `p14:playEvt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaPlaybackEventRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1331,6 +1391,8 @@ pub struct PlayEvtWith<X: UserData> {
 pub type PlayEvt = PlayEvtWith<()>;
 
 impl Eq for PlayEvtWith<()> {}
+
+officekit_markup_base::unwind_safe!(PlayEvtWith);
 
 /// The `p14:prism` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_PrismTransition`.
@@ -1355,6 +1417,8 @@ pub type Prism = PrismWith<()>;
 
 impl Eq for PrismWith<()> {}
 
+officekit_markup_base::unwind_safe!(PrismWith);
+
 /// The `p14:resumeEvt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaPlaybackEventRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1372,6 +1436,8 @@ pub struct ResumeEvtWith<X: UserData> {
 pub type ResumeEvt = ResumeEvtWith<()>;
 
 impl Eq for ResumeEvtWith<()> {}
+
+officekit_markup_base::unwind_safe!(ResumeEvtWith);
 
 /// The `p14:reveal` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevealTransition`.
@@ -1395,6 +1461,8 @@ pub type Reveal = RevealWith<()>;
 
 impl Eq for RevealWith<()> {}
 
+officekit_markup_base::unwind_safe!(RevealWith);
+
 /// The `p14:ripple` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RippleTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1414,6 +1482,8 @@ pub struct RippleWith<X: UserData> {
 pub type Ripple = RippleWith<()>;
 
 impl Eq for RippleWith<()> {}
+
+officekit_markup_base::unwind_safe!(RippleWith);
 
 /// The `p14:sectionLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SectionList`.
@@ -1435,6 +1505,8 @@ pub type SectionLst = SectionLstWith<()>;
 
 impl Eq for SectionLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(SectionLstWith);
+
 /// The `p14:sectionPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SectionProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1454,6 +1526,8 @@ pub struct SectionPrWith<X: UserData> {
 pub type SectionPr = SectionPrWith<()>;
 
 impl Eq for SectionPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(SectionPrWith);
 
 /// The `p14:section` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Section`.
@@ -1481,6 +1555,8 @@ pub type SectionSection = SectionSectionWith<()>;
 
 impl Eq for SectionSectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(SectionSectionWith);
+
 /// The `p14:section` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SectionOld`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1507,6 +1583,8 @@ pub type SectionSectionOld = SectionSectionOldWith<()>;
 
 impl Eq for SectionSectionOldWith<()> {}
 
+officekit_markup_base::unwind_safe!(SectionSectionOldWith);
+
 /// The `p14:seekEvt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaSeekEventRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1530,6 +1608,8 @@ pub struct SeekEvtWith<X: UserData> {
 pub type SeekEvt = SeekEvtWith<()>;
 
 impl Eq for SeekEvtWith<()> {}
+
+officekit_markup_base::unwind_safe!(SeekEvtWith);
 
 /// One child element of a choice: choice in `CT_ShowEventRecordList`.
 ///
@@ -1563,6 +1643,8 @@ pub type ShowEventRecordListContent = ShowEventRecordListContentWith<()>;
 
 impl Eq for ShowEventRecordListContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowEventRecordListContentWith);
+
 /// The `p14:showEvtLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ShowEventRecordList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1583,6 +1665,8 @@ pub type ShowEvtLst = ShowEvtLstWith<()>;
 
 impl Eq for ShowEvtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShowEvtLstWith);
+
 /// The `p14:showMediaCtrls` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ShowMediaControls`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1602,6 +1686,8 @@ pub struct ShowMediaCtrlsWith<X: UserData> {
 pub type ShowMediaCtrls = ShowMediaCtrlsWith<()>;
 
 impl Eq for ShowMediaCtrlsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowMediaCtrlsWith);
 
 /// The `p14:shred` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShredTransition`.
@@ -1624,6 +1710,8 @@ pub type Shred = ShredWith<()>;
 
 impl Eq for ShredWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShredWith);
+
 /// The `p14:sldId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SectionSlideIdListEntry`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1642,6 +1730,8 @@ pub struct SldIdWith<X: UserData> {
 pub type SldId = SldIdWith<()>;
 
 impl Eq for SldIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(SldIdWith);
 
 /// The `p14:sldIdLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SectionSlideIdList`.
@@ -1663,6 +1753,8 @@ pub type SldIdLst = SldIdLstWith<()>;
 
 impl Eq for SldIdLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(SldIdLstWith);
+
 /// The `p14:stopEvt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaPlaybackEventRecord`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1681,6 +1773,8 @@ pub type StopEvt = StopEvtWith<()>;
 
 impl Eq for StopEvtWith<()> {}
 
+officekit_markup_base::unwind_safe!(StopEvtWith);
+
 /// The `p14:switch` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LeftRightDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1698,6 +1792,8 @@ pub struct SwitchWith<X: UserData> {
 pub type Switch = SwitchWith<()>;
 
 impl Eq for SwitchWith<()> {}
+
+officekit_markup_base::unwind_safe!(SwitchWith);
 
 /// The `p14:tracePt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_LaserTracePoint`.
@@ -1723,6 +1819,8 @@ pub type TracePt = TracePtWith<()>;
 
 impl Eq for TracePtWith<()> {}
 
+officekit_markup_base::unwind_safe!(TracePtWith);
+
 /// The `p14:tracePtLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_LaserTrace`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1742,6 +1840,8 @@ pub struct TracePtLstWith<X: UserData> {
 pub type TracePtLst = TracePtLstWith<()>;
 
 impl Eq for TracePtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(TracePtLstWith);
 
 /// The simple type `ST_TransitionLeftRightDirectionType`, kept as its member or as the text the
 /// file carried.
@@ -1840,6 +1940,8 @@ pub type TriggerEvt = TriggerEvtWith<()>;
 
 impl Eq for TriggerEvtWith<()> {}
 
+officekit_markup_base::unwind_safe!(TriggerEvtWith);
+
 /// The `p14:trim` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_MediaTrim`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1861,6 +1963,8 @@ pub type Trim = TrimWith<()>;
 
 impl Eq for TrimWith<()> {}
 
+officekit_markup_base::unwind_safe!(TrimWith);
+
 /// The `p14:vortex` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SideDirectionTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1881,6 +1985,8 @@ pub type Vortex = VortexWith<()>;
 
 impl Eq for VortexWith<()> {}
 
+officekit_markup_base::unwind_safe!(VortexWith);
+
 /// The `p14:warp` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_InOutTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1899,6 +2005,8 @@ pub struct WarpWith<X: UserData> {
 pub type Warp = WarpWith<()>;
 
 impl Eq for WarpWith<()> {}
+
+officekit_markup_base::unwind_safe!(WarpWith);
 
 /// The `p14:wheelReverse` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_WheelTransition`.
@@ -1920,6 +2028,8 @@ pub type WheelReverse = WheelReverseWith<()>;
 
 impl Eq for WheelReverseWith<()> {}
 
+officekit_markup_base::unwind_safe!(WheelReverseWith);
+
 /// The `p14:window` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OrientationTransition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1939,6 +2049,8 @@ pub struct WindowWith<X: UserData> {
 pub type Window = WindowWith<()>;
 
 impl Eq for WindowWith<()> {}
+
+officekit_markup_base::unwind_safe!(WindowWith);
 
 /// The `p14:xfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Transform2D`.
@@ -1966,6 +2078,8 @@ pub struct XfrmWith<X: UserData> {
 pub type Xfrm = XfrmWith<()>;
 
 impl Eq for XfrmWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmWith);
 
 impl<X: UserData> BmkWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

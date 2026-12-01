@@ -325,6 +325,8 @@ pub type Bg = BgWith<()>;
 
 impl Eq for BgWith<()> {}
 
+officekit_markup_base::unwind_safe!(BgWith);
+
 /// The hooks of a context for the `wpc` namespace.
 ///
 /// A tree hook and a write hook per node kind, and a list hook and a list write hook per enum a
@@ -485,6 +487,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `wpc:graphicFrame` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_GraphicFrame`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -515,6 +519,8 @@ pub struct GraphicFrameWith<X: UserData> {
 pub type GraphicFrame = GraphicFrameWith<()>;
 
 impl Eq for GraphicFrameWith<()> {}
+
+officekit_markup_base::unwind_safe!(GraphicFrameWith);
 
 /// The hooks of a visitor for the `wpc` namespace.
 ///
@@ -579,6 +585,8 @@ pub type Whole = WholeWith<()>;
 
 impl Eq for WholeWith<()> {}
 
+officekit_markup_base::unwind_safe!(WholeWith);
+
 /// One child element of a choice: choice in `CT_WordprocessingCanvas`.
 ///
 /// The schema types that hold it: `CT_WordprocessingCanvas`.
@@ -607,6 +615,8 @@ pub type WordprocessingCanvasContent = WordprocessingCanvasContentWith<()>;
 
 impl Eq for WordprocessingCanvasContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(WordprocessingCanvasContentWith);
+
 /// The `wpc:wpc` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_WordprocessingCanvas`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -631,6 +641,8 @@ pub struct WpcWith<X: UserData> {
 pub type Wpc = WpcWith<()>;
 
 impl Eq for WpcWith<()> {}
+
+officekit_markup_base::unwind_safe!(WpcWith);
 
 impl<X: UserData> BgWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

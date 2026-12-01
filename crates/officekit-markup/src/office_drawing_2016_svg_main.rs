@@ -291,6 +291,8 @@ pub type SvgBlip = SvgBlipWith<()>;
 
 impl Eq for SvgBlipWith<()> {}
 
+officekit_markup_base::unwind_safe!(SvgBlipWith);
+
 /// The hooks of a visitor for the `asvg` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

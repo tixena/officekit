@@ -377,6 +377,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `thm15:themeFamily` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ThemeFamily`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -402,6 +404,8 @@ pub struct ThemeFamilyWith<X: UserData> {
 pub type ThemeFamily = ThemeFamilyWith<()>;
 
 impl Eq for ThemeFamilyWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThemeFamilyWith);
 
 /// The `thm15:themeVariant` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ThemeVariant`.
@@ -433,6 +437,8 @@ pub type ThemeVariant = ThemeVariantWith<()>;
 
 impl Eq for ThemeVariantWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThemeVariantWith);
+
 /// The `thm15:themeVariantLst` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ThemeVariantList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -452,6 +458,8 @@ pub struct ThemeVariantLstWith<X: UserData> {
 pub type ThemeVariantLst = ThemeVariantLstWith<()>;
 
 impl Eq for ThemeVariantLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThemeVariantLstWith);
 
 /// The hooks of a visitor for the `thm15` namespace.
 ///

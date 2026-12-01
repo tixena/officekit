@@ -215,6 +215,26 @@ macro_rules! archive_as_spelling {
     };
 }
 
+/// The unwind-safety of a node type `$node`: it is `UnwindSafe` and `RefUnwindSafe` when `X` is.
+///
+/// A node holds its tree by values, boxes and lists that go round a cycle of types; proving the
+/// two traits through that cycle overflows the compiler's recursion limit where rustdoc lists a
+/// type's auto traits, so each type states them.
+#[macro_export]
+macro_rules! unwind_safe {
+    ($node:ident) => {
+        impl<X: $crate::UserData + ::core::panic::UnwindSafe> ::core::panic::UnwindSafe
+            for $node<X>
+        {
+        }
+
+        impl<X: $crate::UserData + ::core::panic::RefUnwindSafe> ::core::panic::RefUnwindSafe
+            for $node<X>
+        {
+        }
+    };
+}
+
 /// The `into_user_data` of an enum too long to write out.
 ///
 /// It is the match that converts each arm of `$item`, the plain ones as they are and the `boxed`

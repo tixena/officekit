@@ -288,6 +288,8 @@ pub type Decorative = DecorativeWith<()>;
 
 impl Eq for DecorativeWith<()> {}
 
+officekit_markup_base::unwind_safe!(DecorativeWith);
+
 /// The hooks of a visitor for the `adec` namespace.
 ///
 /// One per node kind, each answering `Descend::Yes` to walk into the node's children or

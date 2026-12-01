@@ -420,6 +420,8 @@ pub type Anchor = AnchorWith<()>;
 
 impl Eq for AnchorWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnchorWith);
+
 /// The `t:Assign` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUser`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -436,6 +438,8 @@ pub struct AssignWith<X: UserData> {
 pub type Assign = AssignWith<()>;
 
 impl Eq for AssignWith<()> {}
+
+officekit_markup_base::unwind_safe!(AssignWith);
 
 /// The `t:Attribution` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUser`.
@@ -454,6 +458,8 @@ pub struct AttributionWith<X: UserData> {
 pub type Attribution = AttributionWith<()>;
 
 impl Eq for AttributionWith<()> {}
+
+officekit_markup_base::unwind_safe!(AttributionWith);
 
 /// The `t:Comment` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentAnchor`.
@@ -474,6 +480,8 @@ pub struct CommentWith<X: UserData> {
 pub type Comment = CommentWith<()>;
 
 impl Eq for CommentWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentWith);
 
 /// The hooks of a context for the `t` namespace.
 ///
@@ -861,6 +869,8 @@ pub type Create = CreateWith<()>;
 
 impl Eq for CreateWith<()> {}
 
+officekit_markup_base::unwind_safe!(CreateWith);
+
 /// The `t:Delete` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskDeleteEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -877,6 +887,8 @@ pub struct DeleteWith<X: UserData> {
 pub type Delete = DeleteWith<()>;
 
 impl Eq for DeleteWith<()> {}
+
+officekit_markup_base::unwind_safe!(DeleteWith);
 
 /// The `t:Event` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskHistoryEvent`.
@@ -907,6 +919,8 @@ pub type Event = EventWith<()>;
 
 impl Eq for EventWith<()> {}
 
+officekit_markup_base::unwind_safe!(EventWith);
+
 /// The `t:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -925,6 +939,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `t:History` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskHistory`.
@@ -946,6 +962,8 @@ pub type History = HistoryWith<()>;
 
 impl Eq for HistoryWith<()> {}
 
+officekit_markup_base::unwind_safe!(HistoryWith);
+
 /// The `t:Priority` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskPriorityEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -966,6 +984,8 @@ pub type Priority = PriorityWith<()>;
 
 impl Eq for PriorityWith<()> {}
 
+officekit_markup_base::unwind_safe!(PriorityWith);
+
 /// The `t:Progress` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskProgressEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -985,6 +1005,8 @@ pub struct ProgressWith<X: UserData> {
 pub type Progress = ProgressWith<()>;
 
 impl Eq for ProgressWith<()> {}
+
+officekit_markup_base::unwind_safe!(ProgressWith);
 
 /// The `t:Schedule` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskScheduleEventInfo`.
@@ -1008,6 +1030,8 @@ pub type Schedule = ScheduleWith<()>;
 
 impl Eq for ScheduleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ScheduleWith);
+
 /// The `t:SetTitle` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskTitleEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1027,6 +1051,8 @@ pub struct SetTitleWith<X: UserData> {
 pub type SetTitle = SetTitleWith<()>;
 
 impl Eq for SetTitleWith<()> {}
+
+officekit_markup_base::unwind_safe!(SetTitleWith);
 
 /// The `t:Task` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Task`.
@@ -1052,6 +1078,8 @@ pub struct TaskWith<X: UserData> {
 pub type Task = TaskWith<()>;
 
 impl Eq for TaskWith<()> {}
+
+officekit_markup_base::unwind_safe!(TaskWith);
 
 /// One child element of a choice: choice in `CT_TaskHistoryEvent`.
 ///
@@ -1093,6 +1121,8 @@ pub type TaskHistoryEventContent = TaskHistoryEventContentWith<()>;
 
 impl Eq for TaskHistoryEventContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TaskHistoryEventContentWith);
+
 /// The `t:Tasks` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Tasks`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1114,6 +1144,8 @@ pub type Tasks = TasksWith<()>;
 
 impl Eq for TasksWith<()> {}
 
+officekit_markup_base::unwind_safe!(TasksWith);
+
 /// The `t:Unassign` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUser`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1131,6 +1163,8 @@ pub struct UnassignWith<X: UserData> {
 pub type Unassign = UnassignWith<()>;
 
 impl Eq for UnassignWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnassignWith);
 
 /// The `t:UnassignAll` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUnassignAll`.
@@ -1150,6 +1184,8 @@ pub type UnassignAll = UnassignAllWith<()>;
 
 impl Eq for UnassignAllWith<()> {}
 
+officekit_markup_base::unwind_safe!(UnassignAllWith);
+
 /// The `t:Undelete` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_TaskUndeleteEventInfo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1167,6 +1203,8 @@ pub struct UndeleteWith<X: UserData> {
 pub type Undelete = UndeleteWith<()>;
 
 impl Eq for UndeleteWith<()> {}
+
+officekit_markup_base::unwind_safe!(UndeleteWith);
 
 /// The `t:Undo` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_TaskUndo`.
@@ -1186,6 +1224,8 @@ pub struct UndoWith<X: UserData> {
 pub type Undo = UndoWith<()>;
 
 impl Eq for UndoWith<()> {}
+
+officekit_markup_base::unwind_safe!(UndoWith);
 
 /// The hooks of a visitor for the `t` namespace.
 ///

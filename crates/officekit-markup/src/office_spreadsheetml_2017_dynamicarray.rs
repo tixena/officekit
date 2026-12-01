@@ -321,6 +321,8 @@ pub type DynamicArrayProperties = DynamicArrayPropertiesWith<()>;
 
 impl Eq for DynamicArrayPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(DynamicArrayPropertiesWith);
+
 /// The `xda:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -340,6 +342,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The hooks of a visitor for the `xda` namespace.
 ///

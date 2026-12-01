@@ -285,6 +285,8 @@ pub type CmMK = CmMKWith<()>;
 
 impl Eq for CmMKWith<()> {}
 
+officekit_markup_base::unwind_safe!(CmMKWith);
+
 /// The `pc2:cmMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentV2MonikerList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -308,6 +310,8 @@ pub type CmMkLst = CmMkLstWith<()>;
 
 impl Eq for CmMkLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(CmMkLstWith);
+
 /// The `pc2:cmRplyMk` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_CommentReplyV2Moniker`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -327,6 +331,8 @@ pub struct CmRplyMkWith<X: UserData> {
 pub type CmRplyMk = CmRplyMkWith<()>;
 
 impl Eq for CmRplyMkWith<()> {}
+
+officekit_markup_base::unwind_safe!(CmRplyMkWith);
 
 /// The `pc2:cmRplyMkLst` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_CommentReplyV2MonikerList`.
@@ -349,6 +355,8 @@ pub struct CmRplyMkLstWith<X: UserData> {
 pub type CmRplyMkLst = CmRplyMkLstWith<()>;
 
 impl Eq for CmRplyMkLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(CmRplyMkLstWith);
 
 /// The hooks of a context for the `pc2` namespace.
 ///

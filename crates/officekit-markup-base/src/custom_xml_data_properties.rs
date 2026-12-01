@@ -267,6 +267,8 @@ pub type AssociatedXMLSchema = AssociatedXMLSchemaWith<()>;
 
 impl Eq for AssociatedXMLSchemaWith<()> {}
 
+crate::unwind_safe!(AssociatedXMLSchemaWith);
+
 /// The `ds:datastoreItem` element, Custom XML Data Properties (ECMA-376 Part 1, section 22.5.2.1).
 /// Its schema type is `CT_DatastoreItem`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -289,6 +291,8 @@ pub type CustomXMLDataProperties = CustomXMLDataPropertiesWith<()>;
 
 impl Eq for CustomXMLDataPropertiesWith<()> {}
 
+crate::unwind_safe!(CustomXMLDataPropertiesWith);
+
 /// The `ds:schemaRefs` element, Set of Associated XML Schemas (ECMA-376 Part 1, section 22.5.2.3).
 /// Its schema type is `CT_DatastoreSchemaRefs`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -308,6 +312,8 @@ pub struct SetOfAssociatedXMLSchemasWith<X: UserData> {
 pub type SetOfAssociatedXMLSchemas = SetOfAssociatedXMLSchemasWith<()>;
 
 impl Eq for SetOfAssociatedXMLSchemasWith<()> {}
+
+crate::unwind_safe!(SetOfAssociatedXMLSchemasWith);
 
 impl<X: UserData> AssociatedXMLSchemaWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

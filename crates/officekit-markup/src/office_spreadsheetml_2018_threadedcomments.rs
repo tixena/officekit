@@ -491,6 +491,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `xltc:mention` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Mention`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -517,6 +519,8 @@ pub type Mention = MentionWith<()>;
 
 impl Eq for MentionWith<()> {}
 
+officekit_markup_base::unwind_safe!(MentionWith);
+
 /// The `xltc:mentions` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ThreadedCommentMentions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -536,6 +540,8 @@ pub struct MentionsWith<X: UserData> {
 pub type Mentions = MentionsWith<()>;
 
 impl Eq for MentionsWith<()> {}
+
+officekit_markup_base::unwind_safe!(MentionsWith);
 
 /// The `xltc:person` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Person`.
@@ -565,6 +571,8 @@ pub type Person = PersonWith<()>;
 
 impl Eq for PersonWith<()> {}
 
+officekit_markup_base::unwind_safe!(PersonWith);
+
 /// The `xltc:personList` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_PersonList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -587,6 +595,8 @@ pub type PersonList = PersonListWith<()>;
 
 impl Eq for PersonListWith<()> {}
 
+officekit_markup_base::unwind_safe!(PersonListWith);
+
 /// The `xltc:text` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -605,6 +615,8 @@ pub struct TextWith<X: UserData> {
 pub type Text = TextWith<()>;
 
 impl Eq for TextWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextWith);
 
 /// The `xltc:threadedComment` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ThreadedComment`.
@@ -642,6 +654,8 @@ pub type ThreadedComment = ThreadedCommentWith<()>;
 
 impl Eq for ThreadedCommentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThreadedCommentWith);
+
 /// The `xltc:ThreadedComments` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ThreadedComments`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -663,6 +677,8 @@ pub struct ThreadedCommentsWith<X: UserData> {
 pub type ThreadedComments = ThreadedCommentsWith<()>;
 
 impl Eq for ThreadedCommentsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThreadedCommentsWith);
 
 /// The hooks of a visitor for the `xltc` namespace.
 ///

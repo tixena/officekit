@@ -801,6 +801,8 @@ pub type Anchor = AnchorWith<()>;
 
 impl Eq for AnchorWith<()> {}
 
+crate::unwind_safe!(AnchorWith);
+
 /// The `xvml:ClientData` element, Attached Object Data (ECMA-376 Part 4, section 19.4.2.12). Its
 /// schema type is `CT_ClientData`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -822,6 +824,8 @@ pub struct AttachedObjectDataWith<X: UserData> {
 pub type AttachedObjectData = AttachedObjectDataWith<()>;
 
 impl Eq for AttachedObjectDataWith<()> {}
+
+crate::unwind_safe!(AttachedObjectDataWith);
 
 /// One child element of a choice: local choice in `CT_ClientData`.
 ///
@@ -975,6 +979,8 @@ pub type AttachedObjectDataContent = AttachedObjectDataContentWith<()>;
 
 impl Eq for AttachedObjectDataContentWith<()> {}
 
+crate::unwind_safe!(AttachedObjectDataContentWith);
+
 /// The `xvml:AutoFill` element, `AutoFill` (ECMA-376 Part 4, section 19.4.2.4). Its schema type is
 /// `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -994,6 +1000,8 @@ pub struct AutoFillWith<X: UserData> {
 pub type AutoFill = AutoFillWith<()>;
 
 impl Eq for AutoFillWith<()> {}
+
+crate::unwind_safe!(AutoFillWith);
 
 /// The `xvml:AutoLine` element, `AutoLine` (ECMA-376 Part 4, section 19.4.2.5). Its schema type is
 /// `ST_TrueFalseBlank`.
@@ -1015,6 +1023,8 @@ pub type AutoLine = AutoLineWith<()>;
 
 impl Eq for AutoLineWith<()> {}
 
+crate::unwind_safe!(AutoLineWith);
+
 /// The `xvml:AutoPict` element, Automatically Size (ECMA-376 Part 4, section 19.4.2.6). Its schema
 /// type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1034,6 +1044,8 @@ pub struct AutomaticallySizeWith<X: UserData> {
 pub type AutomaticallySize = AutomaticallySizeWith<()>;
 
 impl Eq for AutomaticallySizeWith<()> {}
+
+crate::unwind_safe!(AutomaticallySizeWith);
 
 /// The `xvml:LCT` element, Callback Type (ECMA-376 Part 4, section 19.4.2.35). Its schema type is
 /// `string`.
@@ -1055,6 +1067,8 @@ pub type CallbackType = CallbackTypeWith<()>;
 
 impl Eq for CallbackTypeWith<()> {}
 
+crate::unwind_safe!(CallbackTypeWith);
+
 /// The `xvml:FmlaPict` element, Camera Source Range (ECMA-376 Part 4, section 19.4.2.28). Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1074,6 +1088,8 @@ pub struct CameraSourceRangeWith<X: UserData> {
 pub type CameraSourceRange = CameraSourceRangeWith<()>;
 
 impl Eq for CameraSourceRangeWith<()> {}
+
+crate::unwind_safe!(CameraSourceRangeWith);
 
 /// The `xvml:Camera` element, Camera Tool (ECMA-376 Part 4, section 19.4.2.8). Its schema type is
 /// `ST_TrueFalseBlank`.
@@ -1095,6 +1111,8 @@ pub type CameraTool = CameraToolWith<()>;
 
 impl Eq for CameraToolWith<()> {}
 
+crate::unwind_safe!(CameraToolWith);
+
 /// The `xvml:Cancel` element, Cancel Button (ECMA-376 Part 4, section 19.4.2.9). Its schema type is
 /// `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1114,6 +1132,8 @@ pub struct CancelButtonWith<X: UserData> {
 pub type CancelButton = CancelButtonWith<()>;
 
 impl Eq for CancelButtonWith<()> {}
+
+crate::unwind_safe!(CancelButtonWith);
 
 /// The `xvml:Checked` element, Checked (ECMA-376 Part 4, section 19.4.2.11). Its schema type is
 /// `integer`.
@@ -1135,6 +1155,8 @@ pub type Checked = CheckedWith<()>;
 
 impl Eq for CheckedWith<()> {}
 
+crate::unwind_safe!(CheckedWith);
+
 /// The `xvml:CF` element, Clipboard Format (ECMA-376 Part 4, section 19.4.2.10). Its schema type is
 /// `ST_CF`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1154,6 +1176,8 @@ pub struct ClipboardFormatWith<X: UserData> {
 pub type ClipboardFormat = ClipboardFormatWith<()>;
 
 impl Eq for ClipboardFormatWith<()> {}
+
+crate::unwind_safe!(ClipboardFormatWith);
 
 /// The `xvml:Column` element, Comment Column Target (ECMA-376 Part 4, section 19.4.2.15). Its
 /// schema type is `integer`.
@@ -1175,6 +1199,8 @@ pub type CommentColumnTarget = CommentColumnTargetWith<()>;
 
 impl Eq for CommentColumnTargetWith<()> {}
 
+crate::unwind_safe!(CommentColumnTargetWith);
+
 /// The `xvml:Row` element, Comment Row Target (ECMA-376 Part 4, section 19.4.2.50). Its schema type
 /// is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1194,6 +1220,8 @@ pub struct CommentRowTargetWith<X: UserData> {
 pub type CommentRowTarget = CommentRowTargetWith<()>;
 
 impl Eq for CommentRowTargetWith<()> {}
+
+crate::unwind_safe!(CommentRowTargetWith);
 
 /// The `xvml:Visible` element, Comment Visibility Toggle (ECMA-376 Part 4, section 19.4.2.65). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1215,6 +1243,8 @@ pub type CommentVisibilityToggle = CommentVisibilityToggleWith<()>;
 
 impl Eq for CommentVisibilityToggleWith<()> {}
 
+crate::unwind_safe!(CommentVisibilityToggleWith);
+
 /// The `xvml:ColHidden` element, Comment's Column is Hidden (ECMA-376 Part 4, section 19.4.2.13).
 /// Its schema type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1234,6 +1264,8 @@ pub struct CommentsColumnIsHiddenWith<X: UserData> {
 pub type CommentsColumnIsHidden = CommentsColumnIsHiddenWith<()>;
 
 impl Eq for CommentsColumnIsHiddenWith<()> {}
+
+crate::unwind_safe!(CommentsColumnIsHiddenWith);
 
 /// The `xvml:RowHidden` element, Comment's Row is Hidden (ECMA-376 Part 4, section 19.4.2.51). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1255,6 +1287,8 @@ pub type CommentsRowIsHidden = CommentsRowIsHiddenWith<()>;
 
 impl Eq for CommentsRowIsHiddenWith<()> {}
 
+crate::unwind_safe!(CommentsRowIsHiddenWith);
+
 /// The `xvml:Default` element, Default Button (ECMA-376 Part 4, section 19.4.2.17). Its schema type
 /// is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1274,6 +1308,8 @@ pub struct DefaultButtonWith<X: UserData> {
 pub type DefaultButton = DefaultButtonWith<()>;
 
 impl Eq for DefaultButtonWith<()> {}
+
+crate::unwind_safe!(DefaultButtonWith);
 
 /// The `xvml:DefaultSize` element, Default Size Toggle (ECMA-376 Part 4, section 19.4.2.18). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1295,6 +1331,8 @@ pub type DefaultSizeToggle = DefaultSizeToggleWith<()>;
 
 impl Eq for DefaultSizeToggleWith<()> {}
 
+crate::unwind_safe!(DefaultSizeToggleWith);
+
 /// The `xvml:NoThreeD` element, Disable 3D (ECMA-376 Part 4, section 19.4.2.45). Its schema type is
 /// `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1314,6 +1352,8 @@ pub struct Disable3DNoThreeDWith<X: UserData> {
 pub type Disable3DNoThreeD = Disable3DNoThreeDWith<()>;
 
 impl Eq for Disable3DNoThreeDWith<()> {}
+
+crate::unwind_safe!(Disable3DNoThreeDWith);
 
 /// The `xvml:NoThreeD2` element, Disable 3D (ECMA-376 Part 4, section 19.4.2.46). Its schema type
 /// is `ST_TrueFalseBlank`.
@@ -1335,6 +1375,8 @@ pub type Disable3DNoThreeD2 = Disable3DNoThreeD2With<()>;
 
 impl Eq for Disable3DNoThreeD2With<()> {}
 
+crate::unwind_safe!(Disable3DNoThreeD2With);
+
 /// The `xvml:Dismiss` element, Dismiss Button (ECMA-376 Part 4, section 19.4.2.20). Its schema type
 /// is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1354,6 +1396,8 @@ pub struct DismissButtonWith<X: UserData> {
 pub type DismissButton = DismissButtonWith<()>;
 
 impl Eq for DismissButtonWith<()> {}
+
+crate::unwind_safe!(DismissButtonWith);
 
 /// The `xvml:Colored` element, Dropdown Color Toggle (ECMA-376 Part 4, section 19.4.2.14). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1375,6 +1419,8 @@ pub type DropdownColorToggle = DropdownColorToggleWith<()>;
 
 impl Eq for DropdownColorToggleWith<()> {}
 
+crate::unwind_safe!(DropdownColorToggleWith);
+
 /// The `xvml:DropLines` element, Dropdown Maximum Lines (ECMA-376 Part 4, section 19.4.2.21). Its
 /// schema type is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1394,6 +1440,8 @@ pub struct DropdownMaximumLinesWith<X: UserData> {
 pub type DropdownMaximumLines = DropdownMaximumLinesWith<()>;
 
 impl Eq for DropdownMaximumLinesWith<()> {}
+
+crate::unwind_safe!(DropdownMaximumLinesWith);
 
 /// The `xvml:DropStyle` element, Dropdown Style (ECMA-376 Part 4, section 19.4.2.22). Its schema
 /// type is `string`.
@@ -1415,6 +1463,8 @@ pub type DropdownStyle = DropdownStyleWith<()>;
 
 impl Eq for DropdownStyleWith<()> {}
 
+crate::unwind_safe!(DropdownStyleWith);
+
 /// The `xvml:DDE` element, Dynamic Data Exchange (ECMA-376 Part 4, section 19.4.2.16). Its schema
 /// type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1434,6 +1484,8 @@ pub struct DynamicDataExchangeWith<X: UserData> {
 pub type DynamicDataExchange = DynamicDataExchangeWith<()>;
 
 impl Eq for DynamicDataExchangeWith<()> {}
+
+crate::unwind_safe!(DynamicDataExchangeWith);
 
 /// The `xvml:MapOCX` element, Embedded Control (ECMA-376 Part 4, section 19.4.2.39). Its schema
 /// type is `ST_TrueFalseBlank`.
@@ -1455,6 +1507,8 @@ pub type EmbeddedControl = EmbeddedControlWith<()>;
 
 impl Eq for EmbeddedControlWith<()> {}
 
+crate::unwind_safe!(EmbeddedControlWith);
+
 /// The `xvml:JustLastX` element, Far East Alignment Toggle (ECMA-376 Part 4, section 19.4.2.34).
 /// Its schema type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1474,6 +1528,8 @@ pub struct FarEastAlignmentToggleWith<X: UserData> {
 pub type FarEastAlignmentToggle = FarEastAlignmentToggleWith<()>;
 
 impl Eq for FarEastAlignmentToggleWith<()> {}
+
+crate::unwind_safe!(FarEastAlignmentToggleWith);
 
 /// The `xvml:FirstButton` element, First Radio Button (ECMA-376 Part 4, section 19.4.2.24). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1495,6 +1551,8 @@ pub type FirstRadioButton = FirstRadioButtonWith<()>;
 
 impl Eq for FirstRadioButtonWith<()> {}
 
+crate::unwind_safe!(FirstRadioButtonWith);
+
 /// The `xvml:AutoScale` element, Font `AutoScale` (ECMA-376 Part 4, section 19.4.2.7). Its schema
 /// type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1514,6 +1572,8 @@ pub struct FontAutoScaleWith<X: UserData> {
 pub type FontAutoScale = FontAutoScaleWith<()>;
 
 impl Eq for FontAutoScaleWith<()> {}
+
+crate::unwind_safe!(FontAutoScaleWith);
 
 /// The `xvml:ScriptExtended` element, HTML Script Attributes (ECMA-376 Part 4, section 19.4.2.52).
 /// Its schema type is `string`.
@@ -1535,6 +1595,8 @@ pub type HTMLScriptAttributes = HTMLScriptAttributesWith<()>;
 
 impl Eq for HTMLScriptAttributesWith<()> {}
 
+crate::unwind_safe!(HTMLScriptAttributesWith);
+
 /// The `xvml:ScriptLanguage` element, HTML Script Language (ECMA-376 Part 4, section 19.4.2.53).
 /// Its schema type is `nonNegativeInteger`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1554,6 +1616,8 @@ pub struct HTMLScriptLanguageWith<X: UserData> {
 pub type HTMLScriptLanguage = HTMLScriptLanguageWith<()>;
 
 impl Eq for HTMLScriptLanguageWith<()> {}
+
+crate::unwind_safe!(HTMLScriptLanguageWith);
 
 /// The `xvml:ScriptLocation` element, HTML Script Location (ECMA-376 Part 4, section 19.4.2.54).
 /// Its schema type is `nonNegativeInteger`.
@@ -1575,6 +1639,8 @@ pub type HTMLScriptLocation = HTMLScriptLocationWith<()>;
 
 impl Eq for HTMLScriptLocationWith<()> {}
 
+crate::unwind_safe!(HTMLScriptLocationWith);
+
 /// The `xvml:ScriptText` element, HTML Script Text (ECMA-376 Part 4, section 19.4.2.55). Its schema
 /// type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1594,6 +1660,8 @@ pub struct HTMLScriptTextWith<X: UserData> {
 pub type HTMLScriptText = HTMLScriptTextWith<()>;
 
 impl Eq for HTMLScriptTextWith<()> {}
+
+crate::unwind_safe!(HTMLScriptTextWith);
 
 /// The `xvml:Help` element, Help Button (ECMA-376 Part 4, section 19.4.2.31). Its schema type is
 /// `ST_TrueFalseBlank`.
@@ -1615,6 +1683,8 @@ pub type HelpButton = HelpButtonWith<()>;
 
 impl Eq for HelpButtonWith<()> {}
 
+crate::unwind_safe!(HelpButtonWith);
+
 /// The `xvml:TextHAlign` element, Horizontal Text Alignment (ECMA-376 Part 4, section 19.4.2.60).
 /// Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1634,6 +1704,8 @@ pub struct HorizontalTextAlignmentWith<X: UserData> {
 pub type HorizontalTextAlignment = HorizontalTextAlignmentWith<()>;
 
 impl Eq for HorizontalTextAlignmentWith<()> {}
+
+crate::unwind_safe!(HorizontalTextAlignmentWith);
 
 /// The `xvml:FmlaLink` element, Linked Formula (ECMA-376 Part 4, section 19.4.2.26). Its schema
 /// type is `string`.
@@ -1655,6 +1727,8 @@ pub type LinkedFormula = LinkedFormulaWith<()>;
 
 impl Eq for LinkedFormulaWith<()> {}
 
+crate::unwind_safe!(LinkedFormulaWith);
+
 /// The `xvml:FmlaGroup` element, Linked Formula - Group Box (ECMA-376 Part 4, section 19.4.2.25).
 /// Its schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1674,6 +1748,8 @@ pub struct LinkedFormulaGroupBoxWith<X: UserData> {
 pub type LinkedFormulaGroupBox = LinkedFormulaGroupBoxWith<()>;
 
 impl Eq for LinkedFormulaGroupBoxWith<()> {}
+
+crate::unwind_safe!(LinkedFormulaGroupBoxWith);
 
 /// The `xvml:FmlaRange` element, List Items Source Range (ECMA-376 Part 4, section 19.4.2.29). Its
 /// schema type is `string`.
@@ -1695,6 +1771,8 @@ pub type ListItemsSourceRange = ListItemsSourceRangeWith<()>;
 
 impl Eq for ListItemsSourceRangeWith<()> {}
 
+crate::unwind_safe!(ListItemsSourceRangeWith);
+
 /// The `xvml:Locked` element, Lock Toggle (ECMA-376 Part 4, section 19.4.2.37). Its schema type is
 /// `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1714,6 +1792,8 @@ pub struct LockToggleWith<X: UserData> {
 pub type LockToggle = LockToggleWith<()>;
 
 impl Eq for LockToggleWith<()> {}
+
+crate::unwind_safe!(LockToggleWith);
 
 /// The `xvml:Disabled` element, Macro Disable Toggle (ECMA-376 Part 4, section 19.4.2.19). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1735,6 +1815,8 @@ pub type MacroDisableToggle = MacroDisableToggleWith<()>;
 
 impl Eq for MacroDisableToggleWith<()> {}
 
+crate::unwind_safe!(MacroDisableToggleWith);
+
 /// The `xvml:WidthMin` element, Minimum Width (ECMA-376 Part 4, section 19.4.2.68). Its schema type
 /// is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1754,6 +1836,8 @@ pub struct MinimumWidthWith<X: UserData> {
 pub type MinimumWidth = MinimumWidthWith<()>;
 
 impl Eq for MinimumWidthWith<()> {}
+
+crate::unwind_safe!(MinimumWidthWith);
 
 /// The `xvml:MoveWithCells` element, Move with Cells (ECMA-376 Part 4, section 19.4.2.42). Its
 /// schema type is `ST_TrueFalseBlank`.
@@ -1775,6 +1859,8 @@ pub type MoveWithCells = MoveWithCellsWith<()>;
 
 impl Eq for MoveWithCellsWith<()> {}
 
+crate::unwind_safe!(MoveWithCellsWith);
+
 /// The `xvml:MultiLine` element, Multi-line (ECMA-376 Part 4, section 19.4.2.43). Its schema type
 /// is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1794,6 +1880,8 @@ pub struct MultiLineWith<X: UserData> {
 pub type MultiLine = MultiLineWith<()>;
 
 impl Eq for MultiLineWith<()> {}
+
+crate::unwind_safe!(MultiLineWith);
 
 /// The `xvml:MultiSel` element, Multiple Selections (ECMA-376 Part 4, section 19.4.2.44). Its
 /// schema type is `string`.
@@ -1815,6 +1903,8 @@ pub type MultipleSelections = MultipleSelectionsWith<()>;
 
 impl Eq for MultipleSelectionsWith<()> {}
 
+crate::unwind_safe!(MultipleSelectionsWith);
+
 /// The `xvml:ListItem` element, Non-linked List Item (ECMA-376 Part 4, section 19.4.2.36). Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1834,6 +1924,8 @@ pub struct NonLinkedListItemWith<X: UserData> {
 pub type NonLinkedListItem = NonLinkedListItemWith<()>;
 
 impl Eq for NonLinkedListItemWith<()> {}
+
+crate::unwind_safe!(NonLinkedListItemWith);
 
 /// Object Type, the simple type `ST_ObjectType` (ECMA-376 Part 4, section 19.4.3.2), kept as its
 /// member or as the text the file carried.
@@ -1914,6 +2006,8 @@ pub type PasswordEdit = PasswordEditWith<()>;
 
 impl Eq for PasswordEditWith<()> {}
 
+crate::unwind_safe!(PasswordEditWith);
+
 /// The `xvml:Accel` element, Primary Keyboard Accelerator (ECMA-376 Part 4, section 19.4.2.1). Its
 /// schema type is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1933,6 +2027,8 @@ pub struct PrimaryKeyboardAcceleratorWith<X: UserData> {
 pub type PrimaryKeyboardAccelerator = PrimaryKeyboardAcceleratorWith<()>;
 
 impl Eq for PrimaryKeyboardAcceleratorWith<()> {}
+
+crate::unwind_safe!(PrimaryKeyboardAcceleratorWith);
 
 /// The `xvml:PrintObject` element, Print Toggle (ECMA-376 Part 4, section 19.4.2.48). Its schema
 /// type is `ST_TrueFalseBlank`.
@@ -1954,6 +2050,8 @@ pub type PrintToggle = PrintToggleWith<()>;
 
 impl Eq for PrintToggleWith<()> {}
 
+crate::unwind_safe!(PrintToggleWith);
+
 /// The `xvml:RecalcAlways` element, Recalculation Toggle (ECMA-376 Part 4, section 19.4.2.49). Its
 /// schema type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1973,6 +2071,8 @@ pub struct RecalculationToggleWith<X: UserData> {
 pub type RecalculationToggle = RecalculationToggleWith<()>;
 
 impl Eq for RecalculationToggleWith<()> {}
+
+crate::unwind_safe!(RecalculationToggleWith);
 
 /// The `xvml:FmlaMacro` element, Reference to Custom Function (ECMA-376 Part 4, section 19.4.2.27).
 /// Its schema type is `string`.
@@ -1994,6 +2094,8 @@ pub type ReferenceToCustomFunction = ReferenceToCustomFunctionWith<()>;
 
 impl Eq for ReferenceToCustomFunctionWith<()> {}
 
+crate::unwind_safe!(ReferenceToCustomFunctionWith);
+
 /// The `xvml:SizeWithCells` element, Resize with Cells (ECMA-376 Part 4, section 19.4.2.59). Its
 /// schema type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2013,6 +2115,8 @@ pub struct ResizeWithCellsWith<X: UserData> {
 pub type ResizeWithCells = ResizeWithCellsWith<()>;
 
 impl Eq for ResizeWithCellsWith<()> {}
+
+crate::unwind_safe!(ResizeWithCellsWith);
 
 /// The `xvml:Inc` element, Scroll Bar Increment (ECMA-376 Part 4, section 19.4.2.33). Its schema
 /// type is `integer`.
@@ -2034,6 +2138,8 @@ pub type ScrollBarIncrement = ScrollBarIncrementWith<()>;
 
 impl Eq for ScrollBarIncrementWith<()> {}
 
+crate::unwind_safe!(ScrollBarIncrementWith);
+
 /// The `xvml:Max` element, Scroll Bar Maximum (ECMA-376 Part 4, section 19.4.2.40). Its schema type
 /// is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2053,6 +2159,8 @@ pub struct ScrollBarMaximumWith<X: UserData> {
 pub type ScrollBarMaximum = ScrollBarMaximumWith<()>;
 
 impl Eq for ScrollBarMaximumWith<()> {}
+
+crate::unwind_safe!(ScrollBarMaximumWith);
 
 /// The `xvml:Min` element, Scroll Bar Minimum (ECMA-376 Part 4, section 19.4.2.41). Its schema type
 /// is `integer`.
@@ -2074,6 +2182,8 @@ pub type ScrollBarMinimum = ScrollBarMinimumWith<()>;
 
 impl Eq for ScrollBarMinimumWith<()> {}
 
+crate::unwind_safe!(ScrollBarMinimumWith);
+
 /// The `xvml:Horiz` element, Scroll Bar Orientation (ECMA-376 Part 4, section 19.4.2.32). Its
 /// schema type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2093,6 +2203,8 @@ pub struct ScrollBarOrientationWith<X: UserData> {
 pub type ScrollBarOrientation = ScrollBarOrientationWith<()>;
 
 impl Eq for ScrollBarOrientationWith<()> {}
+
+crate::unwind_safe!(ScrollBarOrientationWith);
 
 /// The `xvml:Page` element, Scroll Bar Page Increment (ECMA-376 Part 4, section 19.4.2.47). Its
 /// schema type is `integer`.
@@ -2114,6 +2226,8 @@ pub type ScrollBarPageIncrement = ScrollBarPageIncrementWith<()>;
 
 impl Eq for ScrollBarPageIncrementWith<()> {}
 
+crate::unwind_safe!(ScrollBarPageIncrementWith);
+
 /// The `xvml:Val` element, Scroll bar position (ECMA-376 Part 4, section 19.4.2.63). Its schema
 /// type is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2133,6 +2247,8 @@ pub struct ScrollBarPositionWith<X: UserData> {
 pub type ScrollBarPosition = ScrollBarPositionWith<()>;
 
 impl Eq for ScrollBarPositionWith<()> {}
+
+crate::unwind_safe!(ScrollBarPositionWith);
 
 /// The `xvml:Dx` element, Scroll Bar Width (ECMA-376 Part 4, section 19.4.2.23). Its schema type is
 /// `integer`.
@@ -2154,6 +2270,8 @@ pub type ScrollBarWidth = ScrollBarWidthWith<()>;
 
 impl Eq for ScrollBarWidthWith<()> {}
 
+crate::unwind_safe!(ScrollBarWidthWith);
+
 /// The `xvml:Accel2` element, Secondary Keyboard Accelerator (ECMA-376 Part 4, section 19.4.2.2).
 /// Its schema type is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2173,6 +2291,8 @@ pub struct SecondaryKeyboardAcceleratorWith<X: UserData> {
 pub type SecondaryKeyboardAccelerator = SecondaryKeyboardAcceleratorWith<()>;
 
 impl Eq for SecondaryKeyboardAcceleratorWith<()> {}
+
+crate::unwind_safe!(SecondaryKeyboardAcceleratorWith);
 
 /// The `xvml:Sel` element, Selected Entry (ECMA-376 Part 4, section 19.4.2.57). Its schema type is
 /// `integer`.
@@ -2194,6 +2314,8 @@ pub type SelectedEntry = SelectedEntryWith<()>;
 
 impl Eq for SelectedEntryWith<()> {}
 
+crate::unwind_safe!(SelectedEntryWith);
+
 /// The `xvml:SelType` element, Selection Type (ECMA-376 Part 4, section 19.4.2.58). Its schema type
 /// is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2213,6 +2335,8 @@ pub struct SelectionTypeWith<X: UserData> {
 pub type SelectionType = SelectionTypeWith<()>;
 
 impl Eq for SelectionTypeWith<()> {}
+
+crate::unwind_safe!(SelectionTypeWith);
 
 /// The `xvml:FmlaTxbx` element, Text Formula (ECMA-376 Part 4, section 19.4.2.30). Its schema type
 /// is `string`.
@@ -2234,6 +2358,8 @@ pub type TextFormula = TextFormulaWith<()>;
 
 impl Eq for TextFormulaWith<()> {}
 
+crate::unwind_safe!(TextFormulaWith);
+
 /// The `xvml:LockText` element, Text Lock (ECMA-376 Part 4, section 19.4.2.38). Its schema type is
 /// `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2253,6 +2379,8 @@ pub struct TextLockWith<X: UserData> {
 pub type TextLock = TextLockWith<()>;
 
 impl Eq for TextLockWith<()> {}
+
+crate::unwind_safe!(TextLockWith);
 
 /// The `xvml:UIObj` element, UI Object Toggle (ECMA-376 Part 4, section 19.4.2.62). Its schema type
 /// is `ST_TrueFalseBlank`.
@@ -2274,6 +2402,8 @@ pub type UIObjectToggle = UIObjectToggleWith<()>;
 
 impl Eq for UIObjectToggleWith<()> {}
 
+crate::unwind_safe!(UIObjectToggleWith);
+
 /// The `xvml:ValidIds` element, Valid ID (ECMA-376 Part 4, section 19.4.2.64). Its schema type is
 /// `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2293,6 +2423,8 @@ pub struct ValidIDWith<X: UserData> {
 pub type ValidID = ValidIDWith<()>;
 
 impl Eq for ValidIDWith<()> {}
+
+crate::unwind_safe!(ValidIDWith);
 
 /// The `xvml:VTEdit` element, Validation Type (ECMA-376 Part 4, section 19.4.2.67). Its schema type
 /// is `integer`.
@@ -2314,6 +2446,8 @@ pub type ValidationType = ValidationTypeWith<()>;
 
 impl Eq for ValidationTypeWith<()> {}
 
+crate::unwind_safe!(ValidationTypeWith);
+
 /// The `xvml:VScroll` element, Vertical Scroll (ECMA-376 Part 4, section 19.4.2.66). Its schema
 /// type is `ST_TrueFalseBlank`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2334,6 +2468,8 @@ pub type VerticalScroll = VerticalScrollWith<()>;
 
 impl Eq for VerticalScrollWith<()> {}
 
+crate::unwind_safe!(VerticalScrollWith);
+
 /// The `xvml:TextVAlign` element, Vertical Text Alignment (ECMA-376 Part 4, section 19.4.2.61). Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2353,6 +2489,8 @@ pub struct VerticalTextAlignmentWith<X: UserData> {
 pub type VerticalTextAlignment = VerticalTextAlignmentWith<()>;
 
 impl Eq for VerticalTextAlignmentWith<()> {}
+
+crate::unwind_safe!(VerticalTextAlignmentWith);
 
 impl<X: UserData> AnchorWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

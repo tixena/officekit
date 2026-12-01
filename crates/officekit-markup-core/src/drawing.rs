@@ -4208,6 +4208,8 @@ pub type Accent1 = Accent1With<()>;
 
 impl Eq for Accent1With<()> {}
 
+officekit_markup_base::unwind_safe!(Accent1With);
+
 /// The `a:accent2` element, Accent 2 (ECMA-376 Part 1, section 20.1.4.1.2). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4227,6 +4229,8 @@ pub struct Accent2With<X: UserData> {
 pub type Accent2 = Accent2With<()>;
 
 impl Eq for Accent2With<()> {}
+
+officekit_markup_base::unwind_safe!(Accent2With);
 
 /// The `a:accent3` element, Accent 3 (ECMA-376 Part 1, section 20.1.4.1.3). Its schema type is
 /// `CT_Color`.
@@ -4248,6 +4252,8 @@ pub type Accent3 = Accent3With<()>;
 
 impl Eq for Accent3With<()> {}
 
+officekit_markup_base::unwind_safe!(Accent3With);
+
 /// The `a:accent4` element, Accent 4 (ECMA-376 Part 1, section 20.1.4.1.4). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4267,6 +4273,8 @@ pub struct Accent4With<X: UserData> {
 pub type Accent4 = Accent4With<()>;
 
 impl Eq for Accent4With<()> {}
+
+officekit_markup_base::unwind_safe!(Accent4With);
 
 /// The `a:accent5` element, Accent 5 (ECMA-376 Part 1, section 20.1.4.1.5). Its schema type is
 /// `CT_Color`.
@@ -4288,6 +4296,8 @@ pub type Accent5 = Accent5With<()>;
 
 impl Eq for Accent5With<()> {}
 
+officekit_markup_base::unwind_safe!(Accent5With);
+
 /// The `a:accent6` element, Accent 6 (ECMA-376 Part 1, section 20.1.4.1.6). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4307,6 +4317,8 @@ pub struct Accent6With<X: UserData> {
 pub type Accent6 = Accent6With<()>;
 
 impl Eq for Accent6With<()> {}
+
+officekit_markup_base::unwind_safe!(Accent6With);
 
 /// Adjustable Angle Methods, the simple type `ST_AdjAngle` (ECMA-376 Part 1, section 20.1.10.1),
 /// kept as its member or as the text the file carried.
@@ -4404,6 +4416,8 @@ pub type Alpha = AlphaWith<()>;
 
 impl Eq for AlphaWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaWith);
+
 /// The `a:alphaBiLevel` element, Alpha Bi-Level Effect (ECMA-376 Part 1, section 20.1.8.1). Its
 /// schema type is `CT_AlphaBiLevelEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4424,6 +4438,8 @@ pub type AlphaBiLevelEffect = AlphaBiLevelEffectWith<()>;
 
 impl Eq for AlphaBiLevelEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaBiLevelEffectWith);
+
 /// The `a:alphaCeiling` element, Alpha Ceiling Effect (ECMA-376 Part 1, section 20.1.8.2). Its
 /// schema type is `CT_AlphaCeilingEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4442,6 +4458,8 @@ pub type AlphaCeilingEffect = AlphaCeilingEffectWith<()>;
 
 impl Eq for AlphaCeilingEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaCeilingEffectWith);
+
 /// The `a:alphaFloor` element, Alpha Floor Effect (ECMA-376 Part 1, section 20.1.8.3). Its schema
 /// type is `CT_AlphaFloorEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4459,6 +4477,8 @@ pub struct AlphaFloorEffectWith<X: UserData> {
 pub type AlphaFloorEffect = AlphaFloorEffectWith<()>;
 
 impl Eq for AlphaFloorEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(AlphaFloorEffectWith);
 
 /// The `a:alphaOutset` element, Alpha Inset/Outset Effect (ECMA-376 Part 1, section 20.1.8.7). Its
 /// schema type is `CT_AlphaOutsetEffect`.
@@ -4480,6 +4500,8 @@ pub type AlphaInsetOutsetEffect = AlphaInsetOutsetEffectWith<()>;
 
 impl Eq for AlphaInsetOutsetEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaInsetOutsetEffectWith);
+
 /// The `a:alphaInv` element, Alpha Inverse Effect (ECMA-376 Part 1, section 20.1.8.4). Its schema
 /// type is `CT_AlphaInverseEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4499,6 +4521,8 @@ pub struct AlphaInverseEffectWith<X: UserData> {
 pub type AlphaInverseEffect = AlphaInverseEffectWith<()>;
 
 impl Eq for AlphaInverseEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(AlphaInverseEffectWith);
 
 /// The `a:alphaMod` element, Alpha Modulate Effect (ECMA-376 Part 1, section 20.1.8.5). Its schema
 /// type is `CT_AlphaModulateEffect`.
@@ -4520,6 +4544,8 @@ pub type AlphaModulateEffect = AlphaModulateEffectWith<()>;
 
 impl Eq for AlphaModulateEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaModulateEffectWith);
+
 /// The `a:alphaModFix` element, Alpha Modulate Fixed Effect (ECMA-376 Part 1, section 20.1.8.6).
 /// Its schema type is `CT_AlphaModulateFixedEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4539,6 +4565,8 @@ pub struct AlphaModulateFixedEffectWith<X: UserData> {
 pub type AlphaModulateFixedEffect = AlphaModulateFixedEffectWith<()>;
 
 impl Eq for AlphaModulateFixedEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(AlphaModulateFixedEffectWith);
 
 /// The `a:alphaMod` element, Alpha Modulation (ECMA-376 Part 1, section 20.1.2.3.2). Its schema
 /// type is `CT_PositivePercentage`.
@@ -4560,6 +4588,8 @@ pub type AlphaModulation = AlphaModulationWith<()>;
 
 impl Eq for AlphaModulationWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaModulationWith);
+
 /// The `a:alphaOff` element, Alpha Offset (ECMA-376 Part 1, section 20.1.2.3.3). Its schema type is
 /// `CT_FixedPercentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4580,6 +4610,8 @@ pub type AlphaOffset = AlphaOffsetWith<()>;
 
 impl Eq for AlphaOffsetWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlphaOffsetWith);
+
 /// The `a:alphaRepl` element, Alpha Replace Effect (ECMA-376 Part 1, section 20.1.8.8). Its schema
 /// type is `CT_AlphaReplaceEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4599,6 +4631,8 @@ pub struct AlphaReplaceEffectWith<X: UserData> {
 pub type AlphaReplaceEffect = AlphaReplaceEffectWith<()>;
 
 impl Eq for AlphaReplaceEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(AlphaReplaceEffectWith);
 
 /// The `a:anchor` element, Anchor Point (ECMA-376 Part 1, section 20.1.5.1). Its schema type is
 /// `CT_Point3D`.
@@ -4623,6 +4657,8 @@ pub struct AnchorPointWith<X: UserData> {
 pub type AnchorPoint = AnchorPointWith<()>;
 
 impl Eq for AnchorPointWith<()> {}
+
+officekit_markup_base::unwind_safe!(AnchorPointWith);
 
 /// Angle, the simple type `ST_Angle` (ECMA-376 Part 1, section 20.1.10.3), kept as the text the
 /// file carried.
@@ -5044,6 +5080,8 @@ pub type AnyElementContent = AnyElementContentWith<()>;
 
 impl Eq for AnyElementContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(AnyElementContentWith);
+
 /// The `a:sp3d` element, Apply 3D shape properties (ECMA-376 Part 1, section 20.1.5.12). Its schema
 /// type is `CT_Shape3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5080,6 +5118,8 @@ pub type Apply3DShapeProperties = Apply3DShapePropertiesWith<()>;
 
 impl Eq for Apply3DShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(Apply3DShapePropertiesWith);
+
 /// The `a:end` element, Audio End Time (ECMA-376 Part 1, section 20.1.3.3). Its schema type is
 /// `CT_AudioCDTime`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5101,6 +5141,8 @@ pub struct AudioEndTimeWith<X: UserData> {
 pub type AudioEndTime = AudioEndTimeWith<()>;
 
 impl Eq for AudioEndTimeWith<()> {}
+
+officekit_markup_base::unwind_safe!(AudioEndTimeWith);
 
 /// The `a:audioCd` element, Audio from CD (ECMA-376 Part 1, section 20.1.3.1). Its schema type is
 /// `CT_AudioCD`.
@@ -5126,6 +5168,8 @@ pub type AudioFromCD = AudioFromCDWith<()>;
 
 impl Eq for AudioFromCDWith<()> {}
 
+officekit_markup_base::unwind_safe!(AudioFromCDWith);
+
 /// The `a:audioFile` element, Audio from File (ECMA-376 Part 1, section 20.1.3.2). Its schema type
 /// is `CT_AudioFile`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5150,6 +5194,8 @@ pub type AudioFromFile = AudioFromFileWith<()>;
 
 impl Eq for AudioFromFileWith<()> {}
 
+officekit_markup_base::unwind_safe!(AudioFromFileWith);
+
 /// The `a:wavAudioFile` element, Audio from WAV File (ECMA-376 Part 1, section 20.1.3.7). Its
 /// schema type is `CT_EmbeddedWAVAudioFile`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5171,6 +5217,8 @@ pub struct AudioFromWAVFileWith<X: UserData> {
 pub type AudioFromWAVFile = AudioFromWAVFileWith<()>;
 
 impl Eq for AudioFromWAVFileWith<()> {}
+
+officekit_markup_base::unwind_safe!(AudioFromWAVFileWith);
 
 /// The `a:st` element, Audio Start Time (ECMA-376 Part 1, section 20.1.3.5). Its schema type is
 /// `CT_AudioCDTime`.
@@ -5194,6 +5242,8 @@ pub type AudioStartTime = AudioStartTimeWith<()>;
 
 impl Eq for AudioStartTimeWith<()> {}
 
+officekit_markup_base::unwind_safe!(AudioStartTimeWith);
+
 /// The `a:buAutoNum` element, Auto-Numbered Bullet (ECMA-376 Part 1, section 21.1.2.4.1). Its
 /// schema type is `CT_TextAutonumberBullet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5215,6 +5265,8 @@ pub struct AutoNumberedBulletWith<X: UserData> {
 pub type AutoNumberedBullet = AutoNumberedBulletWith<()>;
 
 impl Eq for AutoNumberedBulletWith<()> {}
+
+officekit_markup_base::unwind_safe!(AutoNumberedBulletWith);
 
 /// The `a:backdrop` element, Backdrop Plane (ECMA-376 Part 1, section 20.1.5.2). Its schema type is
 /// `CT_Backdrop`.
@@ -5242,6 +5294,8 @@ pub type BackdropPlane = BackdropPlaneWith<()>;
 
 impl Eq for BackdropPlaneWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackdropPlaneWith);
+
 /// The `a:bgClr` element, Background color (ECMA-376 Part 1, section 20.1.8.10). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5262,6 +5316,8 @@ pub type BackgroundColor = BackgroundColorWith<()>;
 
 impl Eq for BackgroundColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(BackgroundColorWith);
+
 /// The `a:bgFillStyleLst` element, Background Fill Style List (ECMA-376 Part 1, section
 /// 20.1.4.1.7). Its schema type is `CT_BackgroundFillStyleList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5281,6 +5337,8 @@ pub struct BackgroundFillStyleListWith<X: UserData> {
 pub type BackgroundFillStyleList = BackgroundFillStyleListWith<()>;
 
 impl Eq for BackgroundFillStyleListWith<()> {}
+
+officekit_markup_base::unwind_safe!(BackgroundFillStyleListWith);
 
 /// The `a:band1H` element, Band 1 Horizontal (ECMA-376 Part 1, section 20.1.4.2.1). Its schema type
 /// is `CT_TablePartStyle`.
@@ -5304,6 +5362,8 @@ pub type Band1Horizontal = Band1HorizontalWith<()>;
 
 impl Eq for Band1HorizontalWith<()> {}
 
+officekit_markup_base::unwind_safe!(Band1HorizontalWith);
+
 /// The `a:band1V` element, Band 1 Vertical (ECMA-376 Part 1, section 20.1.4.2.2). Its schema type
 /// is `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5325,6 +5385,8 @@ pub struct Band1VerticalWith<X: UserData> {
 pub type Band1Vertical = Band1VerticalWith<()>;
 
 impl Eq for Band1VerticalWith<()> {}
+
+officekit_markup_base::unwind_safe!(Band1VerticalWith);
 
 /// The `a:band2H` element, Band 2 Horizontal (ECMA-376 Part 1, section 20.1.4.2.3). Its schema type
 /// is `CT_TablePartStyle`.
@@ -5348,6 +5410,8 @@ pub type Band2Horizontal = Band2HorizontalWith<()>;
 
 impl Eq for Band2HorizontalWith<()> {}
 
+officekit_markup_base::unwind_safe!(Band2HorizontalWith);
+
 /// The `a:band2V` element, Band 2 Vertical (ECMA-376 Part 1, section 20.1.4.2.4). Its schema type
 /// is `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5369,6 +5433,8 @@ pub struct Band2VerticalWith<X: UserData> {
 pub type Band2Vertical = Band2VerticalWith<()>;
 
 impl Eq for Band2VerticalWith<()> {}
+
+officekit_markup_base::unwind_safe!(Band2VerticalWith);
 
 /// The `a:bevel` element, Bevel (ECMA-376 Part 1, section 20.1.4.2.5). Its schema type is
 /// `CT_Bevel`.
@@ -5392,6 +5458,8 @@ pub struct BevelWith<X: UserData> {
 pub type Bevel = BevelWith<()>;
 
 impl Eq for BevelWith<()> {}
+
+officekit_markup_base::unwind_safe!(BevelWith);
 
 /// Bevel Presets, the simple type `ST_BevelPresetType` (ECMA-376 Part 1, section 20.1.10.9), kept
 /// as its member or as the text the file carried.
@@ -5456,6 +5524,8 @@ pub struct BiLevelWith<X: UserData> {
 pub type BiLevel = BiLevelWith<()>;
 
 impl Eq for BiLevelWith<()> {}
+
+officekit_markup_base::unwind_safe!(BiLevelWith);
 
 /// Black and White Mode, the simple type `ST_BlackWhiteMode` (ECMA-376 Part 1, section 20.1.10.10),
 /// kept as its member or as the text the file carried.
@@ -5522,6 +5592,8 @@ pub type BlendEffect = BlendEffectWith<()>;
 
 impl Eq for BlendEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(BlendEffectWith);
+
 /// Blend Mode, the simple type `ST_BlendMode` (ECMA-376 Part 1, section 20.1.10.11), kept as its
 /// member or as the text the file carried.
 ///
@@ -5578,6 +5650,8 @@ pub struct BlipWith<X: UserData> {
 pub type Blip = BlipWith<()>;
 
 impl Eq for BlipWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlipWith);
 
 /// Blip Compression Type, the simple type `ST_BlipCompression` (ECMA-376 Part 1, section
 /// 20.1.10.12), kept as its member or as the text the file carried.
@@ -5661,6 +5735,8 @@ pub type BlipContent = BlipContentWith<()>;
 
 impl Eq for BlipContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(BlipContentWith);
+
 /// The `a:blue` element, Blue (ECMA-376 Part 1, section 20.1.2.3.4). Its schema type is
 /// `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5679,6 +5755,8 @@ pub struct BlueWith<X: UserData> {
 pub type Blue = BlueWith<()>;
 
 impl Eq for BlueWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlueWith);
 
 /// The `a:blueMod` element, Blue Modulation (ECMA-376 Part 1, section 20.1.2.3.5). Its schema type
 /// is `CT_Percentage`.
@@ -5700,6 +5778,8 @@ pub type BlueModulation = BlueModulationWith<()>;
 
 impl Eq for BlueModulationWith<()> {}
 
+officekit_markup_base::unwind_safe!(BlueModulationWith);
+
 /// The `a:blueOff` element, Blue Offset (ECMA-376 Part 1, section 20.1.2.3.6). Its schema type is
 /// `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5719,6 +5799,8 @@ pub struct BlueOffsetWith<X: UserData> {
 pub type BlueOffset = BlueOffsetWith<()>;
 
 impl Eq for BlueOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlueOffsetWith);
 
 /// The `a:blur` element, Blur Effect (ECMA-376 Part 1, section 20.1.8.15). Its schema type is
 /// `CT_BlurEffect`.
@@ -5741,6 +5823,8 @@ pub struct BlurEffectWith<X: UserData> {
 pub type BlurEffect = BlurEffectWith<()>;
 
 impl Eq for BlurEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(BlurEffectWith);
 
 /// The `a:bodyPr` element, Body Properties (ECMA-376 Part 1, section 21.1.2.1.1). Its schema type
 /// is `CT_TextBodyProperties`.
@@ -5808,6 +5892,8 @@ pub type BodyProperties = BodyPropertiesWith<()>;
 
 impl Eq for BodyPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BodyPropertiesWith);
+
 /// The `a:bevelB` element, Bottom Bevel (ECMA-376 Part 1, section 20.1.5.3). Its schema type is
 /// `CT_Bevel`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5832,6 +5918,8 @@ pub type BottomBevel = BottomBevelWith<()>;
 
 impl Eq for BottomBevelWith<()> {}
 
+officekit_markup_base::unwind_safe!(BottomBevelWith);
+
 /// The `a:bottom` element, Bottom Border (ECMA-376 Part 1, section 20.1.4.2.6). Its schema type is
 /// `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5851,6 +5939,8 @@ pub struct BottomBorderWith<X: UserData> {
 pub type BottomBorder = BottomBorderWith<()>;
 
 impl Eq for BottomBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(BottomBorderWith);
 
 /// The `a:lnB` element, Bottom Border Line Properties (ECMA-376 Part 1, section 21.1.3.5). Its
 /// schema type is `CT_LineProperties`.
@@ -5889,6 +5979,8 @@ pub struct BottomBorderLinePropertiesWith<X: UserData> {
 pub type BottomBorderLineProperties = BottomBorderLinePropertiesWith<()>;
 
 impl Eq for BottomBorderLinePropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(BottomBorderLinePropertiesWith);
 
 /// The `a:lnBlToTr` element, Bottom-Left to Top-Right Border Line Properties (ECMA-376 Part 1,
 /// section 21.1.3.6). Its schema type is `CT_LineProperties`.
@@ -5929,6 +6021,8 @@ pub type BottomLeftToTopRightBorderLineProperties =
 
 impl Eq for BottomLeftToTopRightBorderLinePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(BottomLeftToTopRightBorderLinePropertiesWith);
+
 /// The `a:bldChart` element, Build Chart (ECMA-376 Part 1, section 20.1.2.2.1). Its schema type is
 /// `CT_AnimationChartBuildProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -5950,6 +6044,8 @@ pub struct BuildChartWith<X: UserData> {
 pub type BuildChart = BuildChartWith<()>;
 
 impl Eq for BuildChartWith<()> {}
+
+officekit_markup_base::unwind_safe!(BuildChartWith);
 
 /// The `a:bldDgm` element, Build Diagram (ECMA-376 Part 1, section 20.1.2.2.2). Its schema type is
 /// `CT_AnimationDgmBuildProperties`.
@@ -5973,6 +6069,8 @@ pub type BuildDiagram = BuildDiagramWith<()>;
 
 impl Eq for BuildDiagramWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildDiagramWith);
+
 /// One child element of a choice: local choice in `CT_AnimationGraphicalObjectBuildProperties`.
 ///
 /// The schema types that hold it: `CT_AnimationGraphicalObjectBuildProperties`.
@@ -5995,6 +6093,8 @@ pub type BuildSubElementsContent = BuildSubElementsContentWith<()>;
 
 impl Eq for BuildSubElementsContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(BuildSubElementsContentWith);
+
 /// The `a:buSzTx` element, Bullet Size Follows Text (ECMA-376 Part 1, section 21.1.2.4.11). Its
 /// schema type is `CT_TextBulletSizeFollowText`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6012,6 +6112,8 @@ pub struct BulletSizeFollowsTextWith<X: UserData> {
 pub type BulletSizeFollowsText = BulletSizeFollowsTextWith<()>;
 
 impl Eq for BulletSizeFollowsTextWith<()> {}
+
+officekit_markup_base::unwind_safe!(BulletSizeFollowsTextWith);
 
 /// The `a:buSzPct` element, Bullet Size Percentage (ECMA-376 Part 1, section 21.1.2.4.9). Its
 /// schema type is `CT_TextBulletSizePercent`.
@@ -6033,6 +6135,8 @@ pub type BulletSizePercentage = BulletSizePercentageWith<()>;
 
 impl Eq for BulletSizePercentageWith<()> {}
 
+officekit_markup_base::unwind_safe!(BulletSizePercentageWith);
+
 /// The `a:buSzPts` element, Bullet Size Points (ECMA-376 Part 1, section 21.1.2.4.10). Its schema
 /// type is `CT_TextBulletSizePoint`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6052,6 +6156,8 @@ pub struct BulletSizePointsWith<X: UserData> {
 pub type BulletSizePoints = BulletSizePointsWith<()>;
 
 impl Eq for BulletSizePointsWith<()> {}
+
+officekit_markup_base::unwind_safe!(BulletSizePointsWith);
 
 /// The `a:camera` element, Camera (ECMA-376 Part 1, section 20.1.5.5). Its schema type is
 /// `CT_Camera`.
@@ -6078,6 +6184,8 @@ pub type Camera = CameraWith<()>;
 
 impl Eq for CameraWith<()> {}
 
+officekit_markup_base::unwind_safe!(CameraWith);
+
 /// The `a:cell3D` element, Cell 3-D (ECMA-376 Part 1, section 21.1.3.1). Its schema type is
 /// `CT_Cell3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6103,6 +6211,8 @@ pub type Cell3D = Cell3DWith<()>;
 
 impl Eq for Cell3DWith<()> {}
 
+officekit_markup_base::unwind_safe!(Cell3DWith);
+
 /// The `a:clrFrom` element, Change Color From (ECMA-376 Part 1, section 20.1.8.17). Its schema type
 /// is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6122,6 +6232,8 @@ pub struct ChangeColorFromWith<X: UserData> {
 pub type ChangeColorFrom = ChangeColorFromWith<()>;
 
 impl Eq for ChangeColorFromWith<()> {}
+
+officekit_markup_base::unwind_safe!(ChangeColorFromWith);
 
 /// The `a:clrTo` element, Change Color To (ECMA-376 Part 1, section 20.1.8.19). Its schema type is
 /// `CT_Color`.
@@ -6143,6 +6255,8 @@ pub type ChangeColorTo = ChangeColorToWith<()>;
 
 impl Eq for ChangeColorToWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChangeColorToWith);
+
 /// The `a:buChar` element, Character Bullet (ECMA-376 Part 1, section 21.1.2.4.3). Its schema type
 /// is `CT_TextCharBullet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6162,6 +6276,8 @@ pub struct CharacterBulletWith<X: UserData> {
 pub type CharacterBullet = CharacterBulletWith<()>;
 
 impl Eq for CharacterBulletWith<()> {}
+
+officekit_markup_base::unwind_safe!(CharacterBulletWith);
 
 /// Chart Animation Build Step, the simple type `ST_ChartBuildStep` (ECMA-376 Part 1, section
 /// 20.1.10.13), kept as its member or as the text the file carried.
@@ -6274,6 +6390,8 @@ pub type ChartToAnimate = ChartToAnimateWith<()>;
 
 impl Eq for ChartToAnimateWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChartToAnimateWith);
+
 /// The `a:chExt` element, Child Extents (ECMA-376 Part 1, section 20.1.7.1). Its schema type is
 /// `CT_PositiveSize2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6296,6 +6414,8 @@ pub type ChildExtents = ChildExtentsWith<()>;
 
 impl Eq for ChildExtentsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ChildExtentsWith);
+
 /// The `a:chOff` element, Child Offset (ECMA-376 Part 1, section 20.1.7.2). Its schema type is
 /// `CT_Point2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6317,6 +6437,8 @@ pub struct ChildOffsetWith<X: UserData> {
 pub type ChildOffset = ChildOffsetWith<()>;
 
 impl Eq for ChildOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(ChildOffsetWith);
 
 /// The `a:hlinkClick` element, Click Hyperlink (ECMA-376 Part 1, section 21.1.2.3.5). Its schema
 /// type is `CT_Hyperlink`.
@@ -6356,6 +6478,8 @@ pub type ClickHyperlink = ClickHyperlinkWith<()>;
 
 impl Eq for ClickHyperlinkWith<()> {}
 
+officekit_markup_base::unwind_safe!(ClickHyperlinkWith);
+
 /// The `a:close` element, Close Shape Path (ECMA-376 Part 1, section 20.1.9.6). Its schema type is
 /// `CT_Path2DClose`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6373,6 +6497,8 @@ pub struct CloseShapePathWith<X: UserData> {
 pub type CloseShapePath = CloseShapePathWith<()>;
 
 impl Eq for CloseShapePathWith<()> {}
+
+officekit_markup_base::unwind_safe!(CloseShapePathWith);
 
 /// The `a:clrChange` element, Color Change Effect (ECMA-376 Part 1, section 20.1.8.16). Its schema
 /// type is `CT_ColorChangeEffect`.
@@ -6397,6 +6523,8 @@ pub struct ColorChangeEffectWith<X: UserData> {
 pub type ColorChangeEffect = ColorChangeEffectWith<()>;
 
 impl Eq for ColorChangeEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorChangeEffectWith);
 
 /// One child element of a choice: `EG_ColorChoice`.
 ///
@@ -6431,6 +6559,8 @@ pub enum ColorContentWith<X: UserData> {
 pub type ColorContent = ColorContentWith<()>;
 
 impl Eq for ColorContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorContentWith);
 
 /// The `a:clrMap` element, Color Map (ECMA-376 Part 1, section 20.1.6.1). Its schema type is
 /// `CT_ColorMapping`.
@@ -6475,6 +6605,8 @@ pub struct ColorMapWith<X: UserData> {
 pub type ColorMap = ColorMapWith<()>;
 
 impl Eq for ColorMapWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorMapWith);
 
 /// The `a:clrScheme` element, Color Scheme (ECMA-376 Part 1, section 20.1.6.2). Its schema type is
 /// `CT_ColorScheme`.
@@ -6522,6 +6654,8 @@ pub type ColorScheme = ColorSchemeWith<()>;
 
 impl Eq for ColorSchemeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorSchemeWith);
+
 /// One child element of a choice: local choice in `CT_ColorMappingOverride`.
 ///
 /// The schema types that hold it: `CT_ColorMappingOverride`.
@@ -6544,6 +6678,8 @@ pub type ColorSchemeMapOverrideContent = ColorSchemeMapOverrideContentWith<()>;
 
 impl Eq for ColorSchemeMapOverrideContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorSchemeMapOverrideContentWith);
+
 /// The `a:buClr` element, Color Specified (ECMA-376 Part 1, section 21.1.2.4.4). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6563,6 +6699,8 @@ pub struct ColorSpecifiedWith<X: UserData> {
 pub type ColorSpecified = ColorSpecifiedWith<()>;
 
 impl Eq for ColorSpecifiedWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColorSpecifiedWith);
 
 /// One child element of a choice: `EG_ColorTransform`.
 ///
@@ -6639,6 +6777,8 @@ pub type ColorTransformContent = ColorTransformContentWith<()>;
 
 impl Eq for ColorTransformContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColorTransformContentWith);
+
 /// The `a:comp` element, Complement (ECMA-376 Part 1, section 20.1.2.3.7). Its schema type is
 /// `CT_ComplementTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6656,6 +6796,8 @@ pub struct ComplementWith<X: UserData> {
 pub type Complement = ComplementWith<()>;
 
 impl Eq for ComplementWith<()> {}
+
+officekit_markup_base::unwind_safe!(ComplementWith);
 
 /// The `a:cs` element, Complex Script Font (ECMA-376 Part 1, section 21.1.2.3.1). Its schema type
 /// is `CT_TextFont`.
@@ -6682,6 +6824,8 @@ pub struct ComplexScriptFontWith<X: UserData> {
 pub type ComplexScriptFont = ComplexScriptFontWith<()>;
 
 impl Eq for ComplexScriptFontWith<()> {}
+
+officekit_markup_base::unwind_safe!(ComplexScriptFontWith);
 
 /// Compound Line Type, the simple type `ST_CompoundLine` (ECMA-376 Part 1, section 20.1.10.15),
 /// kept as its member or as the text the file carried.
@@ -6736,6 +6880,8 @@ pub type ConnectionEnd = ConnectionEndWith<()>;
 
 impl Eq for ConnectionEndWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectionEndWith);
+
 /// The `a:cxnSp` element, Connection Shape (ECMA-376 Part 1, section 20.1.2.2.10). Its schema type
 /// is `CT_GvmlConnector`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6761,6 +6907,8 @@ pub struct ConnectionShapeWith<X: UserData> {
 pub type ConnectionShape = ConnectionShapeWith<()>;
 
 impl Eq for ConnectionShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConnectionShapeWith);
 
 /// The `a:cxnSpLocks` element, Connection Shape Locks (ECMA-376 Part 1, section 20.1.2.2.11). Its
 /// schema type is `CT_ConnectorLocking`.
@@ -6802,6 +6950,8 @@ pub type ConnectionShapeLocks = ConnectionShapeLocksWith<()>;
 
 impl Eq for ConnectionShapeLocksWith<()> {}
 
+officekit_markup_base::unwind_safe!(ConnectionShapeLocksWith);
+
 /// The `a:stCxn` element, Connection Start (ECMA-376 Part 1, section 20.1.2.2.36). Its schema type
 /// is `CT_Connection`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6823,6 +6973,8 @@ pub struct ConnectionStartWith<X: UserData> {
 pub type ConnectionStart = ConnectionStartWith<()>;
 
 impl Eq for ConnectionStartWith<()> {}
+
+officekit_markup_base::unwind_safe!(ConnectionStartWith);
 
 /// The `a:cpLocks` element, Content Part Locks (ECMA-376 Part 1, section 20.1.2.2.43). Its schema
 /// type is `CT_ContentPartLocking`.
@@ -6864,6 +7016,8 @@ pub type ContentPartLocks = ContentPartLocksWith<()>;
 
 impl Eq for ContentPartLocksWith<()> {}
 
+officekit_markup_base::unwind_safe!(ContentPartLocksWith);
+
 /// The `a:contourClr` element, Contour Color (ECMA-376 Part 1, section 20.1.5.6). Its schema type
 /// is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6883,6 +7037,8 @@ pub struct ContourColorWith<X: UserData> {
 pub type ContourColor = ContourColorWith<()>;
 
 impl Eq for ContourColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(ContourColorWith);
 
 /// Coordinate, the simple type `ST_Coordinate` (ECMA-376 Part 1, section 20.1.10.16), kept as its
 /// member or as the text the file carried.
@@ -6931,6 +7087,8 @@ pub type CustomColor = CustomColorWith<()>;
 
 impl Eq for CustomColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomColorWith);
+
 /// The `a:custClrLst` element, Custom Color List (ECMA-376 Part 1, section 20.1.6.3). Its schema
 /// type is `CT_CustomColorList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6951,6 +7109,8 @@ pub type CustomColorList = CustomColorListWith<()>;
 
 impl Eq for CustomColorListWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomColorListWith);
+
 /// The `a:custDash` element, Custom Dash (ECMA-376 Part 1, section 20.1.8.21). Its schema type is
 /// `CT_DashStopList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -6970,6 +7130,8 @@ pub struct CustomDashWith<X: UserData> {
 pub type CustomDash = CustomDashWith<()>;
 
 impl Eq for CustomDashWith<()> {}
+
+officekit_markup_base::unwind_safe!(CustomDashWith);
 
 /// The `a:custGeom` element, Custom Geometry (ECMA-376 Part 1, section 20.1.9.8). Its schema type
 /// is `CT_CustomGeometry2D`.
@@ -7001,6 +7163,8 @@ pub type CustomGeometry = CustomGeometryWith<()>;
 
 impl Eq for CustomGeometryWith<()> {}
 
+officekit_markup_base::unwind_safe!(CustomGeometryWith);
+
 /// The `a:dk1` element, Dark 1 (ECMA-376 Part 1, section 20.1.4.1.9). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7020,6 +7184,8 @@ pub type Dark1 = Dark1With<()>;
 
 impl Eq for Dark1With<()> {}
 
+officekit_markup_base::unwind_safe!(Dark1With);
+
 /// The `a:dk2` element, Dark 2 (ECMA-376 Part 1, section 20.1.4.1.10). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7038,6 +7204,8 @@ pub struct Dark2With<X: UserData> {
 pub type Dark2 = Dark2With<()>;
 
 impl Eq for Dark2With<()> {}
+
+officekit_markup_base::unwind_safe!(Dark2With);
 
 /// The `a:ds` element, Dash Stop (ECMA-376 Part 1, section 20.1.8.22). Its schema type is
 /// `CT_DashStop`.
@@ -7059,6 +7227,8 @@ pub struct DashStopWith<X: UserData> {
 pub type DashStop = DashStopWith<()>;
 
 impl Eq for DashStopWith<()> {}
+
+officekit_markup_base::unwind_safe!(DashStopWith);
 
 /// The `a:defPPr` element, Default Paragraph Style (ECMA-376 Part 1, section 21.1.2.2.2). Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -7119,6 +7289,8 @@ pub struct DefaultParagraphStyleWith<X: UserData> {
 pub type DefaultParagraphStyle = DefaultParagraphStyleWith<()>;
 
 impl Eq for DefaultParagraphStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(DefaultParagraphStyleWith);
 
 /// The `a:defRPr` element, Default Text Run Properties (ECMA-376 Part 1, section 21.1.2.3.2). Its
 /// schema type is `CT_TextCharacterProperties`.
@@ -7203,6 +7375,8 @@ pub struct DefaultTextRunPropertiesWith<X: UserData> {
 pub type DefaultTextRunProperties = DefaultTextRunPropertiesWith<()>;
 
 impl Eq for DefaultTextRunPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(DefaultTextRunPropertiesWith);
 
 /// Diagram Animation Build Steps, the simple type `ST_DgmBuildStep` (ECMA-376 Part 1, section
 /// 20.1.10.20), kept as its member or as the text the file carried.
@@ -7303,6 +7477,8 @@ pub type DiagramToAnimate = DiagramToAnimateWith<()>;
 
 impl Eq for DiagramToAnimateWith<()> {}
 
+officekit_markup_base::unwind_safe!(DiagramToAnimateWith);
+
 /// The `a:arcTo` element, Draw Arc To (ECMA-376 Part 1, section 20.1.9.4). Its schema type is
 /// `CT_Path2DArcTo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7329,6 +7505,8 @@ pub type DrawArcTo = DrawArcToWith<()>;
 
 impl Eq for DrawArcToWith<()> {}
 
+officekit_markup_base::unwind_safe!(DrawArcToWith);
+
 /// The `a:cubicBezTo` element, Draw Cubic Bezier Curve To (ECMA-376 Part 1, section 20.1.9.7). Its
 /// schema type is `CT_Path2DCubicBezierTo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7348,6 +7526,8 @@ pub struct DrawCubicBezierCurveToWith<X: UserData> {
 pub type DrawCubicBezierCurveTo = DrawCubicBezierCurveToWith<()>;
 
 impl Eq for DrawCubicBezierCurveToWith<()> {}
+
+officekit_markup_base::unwind_safe!(DrawCubicBezierCurveToWith);
 
 /// The `a:lnTo` element, Draw Line To (ECMA-376 Part 1, section 20.1.9.13). Its schema type is
 /// `CT_Path2DLineTo`.
@@ -7369,6 +7549,8 @@ pub type DrawLineTo = DrawLineToWith<()>;
 
 impl Eq for DrawLineToWith<()> {}
 
+officekit_markup_base::unwind_safe!(DrawLineToWith);
+
 /// The `a:quadBezTo` element, Draw Quadratic Bezier Curve To (ECMA-376 Part 1, section 20.1.9.21).
 /// Its schema type is `CT_Path2DQuadBezierTo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7388,6 +7570,8 @@ pub struct DrawQuadraticBezierCurveToWith<X: UserData> {
 pub type DrawQuadraticBezierCurveTo = DrawQuadraticBezierCurveToWith<()>;
 
 impl Eq for DrawQuadraticBezierCurveToWith<()> {}
+
+officekit_markup_base::unwind_safe!(DrawQuadraticBezierCurveToWith);
 
 /// Drawing Element ID, the simple type `ST_DrawingElementId` (ECMA-376 Part 1, section 20.1.10.21),
 /// kept as the text the file carried.
@@ -7423,6 +7607,8 @@ pub type DuotoneEffect = DuotoneEffectWith<()>;
 
 impl Eq for DuotoneEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(DuotoneEffectWith);
+
 /// The `a:ea` element, East Asian Font (ECMA-376 Part 1, section 21.1.2.3.3). Its schema type is
 /// `CT_TextFont`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7449,6 +7635,8 @@ pub type EastAsianFont = EastAsianFontWith<()>;
 
 impl Eq for EastAsianFontWith<()> {}
 
+officekit_markup_base::unwind_safe!(EastAsianFontWith);
+
 /// The `a:effect` element, Effect (ECMA-376 Part 1, section 20.1.4.2.7). Its schema type is
 /// `CT_EffectProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7467,6 +7655,8 @@ pub struct EffectWith<X: UserData> {
 pub type Effect = EffectWith<()>;
 
 impl Eq for EffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectWith);
 
 /// The `a:cont` element, Effect Container (ECMA-376 Part 1, section 20.1.8.20). Its schema type is
 /// `CT_EffectContainer`.
@@ -7491,6 +7681,8 @@ pub struct EffectContainerContWith<X: UserData> {
 pub type EffectContainerCont = EffectContainerContWith<()>;
 
 impl Eq for EffectContainerContWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectContainerContWith);
 
 /// One child element of a choice: `EG_Effect`.
 ///
@@ -7570,6 +7762,8 @@ pub type EffectContainerContent = EffectContainerContentWith<()>;
 
 impl Eq for EffectContainerContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(EffectContainerContentWith);
+
 /// The `a:effectDag` element, Effect Container (ECMA-376 Part 1, section 20.1.8.25). Its schema
 /// type is `CT_EffectContainer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7593,6 +7787,8 @@ pub struct EffectContainerEffectDagWith<X: UserData> {
 pub type EffectContainerEffectDag = EffectContainerEffectDagWith<()>;
 
 impl Eq for EffectContainerEffectDagWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectContainerEffectDagWith);
 
 /// The `a:effectLst` element, Effect Container (ECMA-376 Part 1, section 20.1.8.26). Its schema
 /// type is `CT_EffectList`.
@@ -7627,6 +7823,8 @@ pub struct EffectContainerEffectLstWith<X: UserData> {
 pub type EffectContainerEffectLst = EffectContainerEffectLstWith<()>;
 
 impl Eq for EffectContainerEffectLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectContainerEffectLstWith);
 
 /// Effect Container Type, the simple type `ST_EffectContainerType` (ECMA-376 Part 1, section
 /// 20.1.10.22), kept as its member or as the text the file carried.
@@ -7673,6 +7871,8 @@ pub type EffectEffectReference = EffectEffectReferenceWith<()>;
 
 impl Eq for EffectEffectReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(EffectEffectReferenceWith);
+
 /// One child element of a choice: `EG_EffectProperties`.
 ///
 /// The schema types that hold it: `CT_BackgroundFormatting`, `p:CT_BackgroundProperties`,
@@ -7697,6 +7897,8 @@ pub type EffectPropertiesContent = EffectPropertiesContentWith<()>;
 
 impl Eq for EffectPropertiesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(EffectPropertiesContentWith);
+
 /// The `a:effectRef` element, Effect Reference (ECMA-376 Part 1, section 20.1.4.2.8). Its schema
 /// type is `CT_StyleMatrixReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7718,6 +7920,8 @@ pub struct EffectReferenceWith<X: UserData> {
 pub type EffectReference = EffectReferenceWith<()>;
 
 impl Eq for EffectReferenceWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectReferenceWith);
 
 /// The `a:effectStyle` element, Effect Style (ECMA-376 Part 1, section 20.1.4.1.11). Its schema
 /// type is `CT_EffectStyleItem`.
@@ -7743,6 +7947,8 @@ pub type EffectStyle = EffectStyleWith<()>;
 
 impl Eq for EffectStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(EffectStyleWith);
+
 /// The `a:effectStyleLst` element, Effect Style List (ECMA-376 Part 1, section 20.1.4.1.12). Its
 /// schema type is `CT_EffectStyleList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7762,6 +7968,8 @@ pub struct EffectStyleListWith<X: UserData> {
 pub type EffectStyleList = EffectStyleListWith<()>;
 
 impl Eq for EffectStyleListWith<()> {}
+
+officekit_markup_base::unwind_safe!(EffectStyleListWith);
 
 /// End Line Cap, the simple type `ST_LineCap` (ECMA-376 Part 1, section 20.1.10.31), kept as its
 /// member or as the text the file carried.
@@ -7874,6 +8082,8 @@ pub type EndParagraphRunProperties = EndParagraphRunPropertiesWith<()>;
 
 impl Eq for EndParagraphRunPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(EndParagraphRunPropertiesWith);
+
 /// The `a:ext` element, Extension (ECMA-376 Part 1, section 20.1.2.2.14). Its schema type is
 /// `CT_OfficeArtExtension`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7895,6 +8105,8 @@ pub type Extension = ExtensionWith<()>;
 
 impl Eq for ExtensionWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtensionWith);
+
 /// The `a:extLst` element, Extension List (ECMA-376 Part 1, section 20.1.2.2.15). Its schema type
 /// is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7914,6 +8126,8 @@ pub struct ExtensionListWith<X: UserData> {
 pub type ExtensionList = ExtensionListWith<()>;
 
 impl Eq for ExtensionListWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtensionListWith);
 
 /// The `a:ext` element, Extents (ECMA-376 Part 1, section 20.1.7.3). Its schema type is
 /// `CT_PositiveSize2D`.
@@ -7935,6 +8149,8 @@ pub struct ExtentsWith<X: UserData> {
 pub type Extents = ExtentsWith<()>;
 
 impl Eq for ExtentsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtentsWith);
 
 /// The `a:extraClrScheme` element, Extra Color Scheme (ECMA-376 Part 1, section 20.1.6.4). Its
 /// schema type is `CT_ColorSchemeAndMapping`.
@@ -7958,6 +8174,8 @@ pub type ExtraColorScheme = ExtraColorSchemeWith<()>;
 
 impl Eq for ExtraColorSchemeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtraColorSchemeWith);
+
 /// The `a:extraClrSchemeLst` element, Extra Color Scheme List (ECMA-376 Part 1, section 20.1.6.5).
 /// Its schema type is `CT_ColorSchemeList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7978,6 +8196,8 @@ pub type ExtraColorSchemeList = ExtraColorSchemeListWith<()>;
 
 impl Eq for ExtraColorSchemeListWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtraColorSchemeListWith);
+
 /// The `a:extrusionClr` element, Extrusion Color (ECMA-376 Part 1, section 20.1.5.7). Its schema
 /// type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -7997,6 +8217,8 @@ pub struct ExtrusionColorWith<X: UserData> {
 pub type ExtrusionColor = ExtrusionColorWith<()>;
 
 impl Eq for ExtrusionColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtrusionColorWith);
 
 /// Field of View Angle, the simple type `ST_FOVAngle` (ECMA-376 Part 1, section 20.1.10.26), kept
 /// as the text the file carried.
@@ -8031,6 +8253,8 @@ pub type Fill = FillWith<()>;
 
 impl Eq for FillWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillWith);
+
 /// The `a:fill` element, Fill (ECMA-376 Part 1, section 20.1.8.28). Its schema type is
 /// `CT_FillEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8050,6 +8274,8 @@ pub struct FillFillEffectWith<X: UserData> {
 pub type FillFillEffect = FillFillEffectWith<()>;
 
 impl Eq for FillFillEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillFillEffectWith);
 
 /// One child element of a choice: `EG_FillModeProperties`.
 ///
@@ -8072,6 +8298,8 @@ pub type FillModeContent = FillModeContentWith<()>;
 
 impl Eq for FillModeContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillModeContentWith);
+
 /// The `a:fillOverlay` element, Fill Overlay Effect (ECMA-376 Part 1, section 20.1.8.29). Its
 /// schema type is `CT_FillOverlayEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8093,6 +8321,8 @@ pub struct FillOverlayEffectWith<X: UserData> {
 pub type FillOverlayEffect = FillOverlayEffectWith<()>;
 
 impl Eq for FillOverlayEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillOverlayEffectWith);
 
 /// One child element of a choice: `EG_FillProperties`.
 ///
@@ -8127,6 +8357,8 @@ pub type FillPropertiesContent = FillPropertiesContentWith<()>;
 
 impl Eq for FillPropertiesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillPropertiesContentWith);
+
 /// The `a:fillRect` element, Fill Rectangle (ECMA-376 Part 1, section 20.1.8.30). Its schema type
 /// is `CT_RelativeRect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8153,6 +8385,8 @@ pub type FillRectangle = FillRectangleWith<()>;
 
 impl Eq for FillRectangleWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillRectangleWith);
+
 /// The `a:fillRef` element, Fill Reference (ECMA-376 Part 1, section 20.1.4.2.10). Its schema type
 /// is `CT_StyleMatrixReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8175,6 +8409,8 @@ pub type FillReference = FillReferenceWith<()>;
 
 impl Eq for FillReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillReferenceWith);
+
 /// The `a:fillStyleLst` element, Fill Style List (ECMA-376 Part 1, section 20.1.4.1.13). Its schema
 /// type is `CT_FillStyleList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8194,6 +8430,8 @@ pub struct FillStyleListWith<X: UserData> {
 pub type FillStyleList = FillStyleListWith<()>;
 
 impl Eq for FillStyleListWith<()> {}
+
+officekit_markup_base::unwind_safe!(FillStyleListWith);
 
 /// The `a:fillToRect` element, Fill To Rectangle (ECMA-376 Part 1, section 20.1.8.31). Its schema
 /// type is `CT_RelativeRect`.
@@ -8221,6 +8459,8 @@ pub type FillToRectangle = FillToRectangleWith<()>;
 
 impl Eq for FillToRectangleWith<()> {}
 
+officekit_markup_base::unwind_safe!(FillToRectangleWith);
+
 /// The `a:firstCol` element, First Column (ECMA-376 Part 1, section 20.1.4.2.11). Its schema type
 /// is `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8243,6 +8483,8 @@ pub type FirstColumn = FirstColumnWith<()>;
 
 impl Eq for FirstColumnWith<()> {}
 
+officekit_markup_base::unwind_safe!(FirstColumnWith);
+
 /// The `a:firstRow` element, First Row (ECMA-376 Part 1, section 20.1.4.2.12). Its schema type is
 /// `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8264,6 +8506,8 @@ pub struct FirstRowWith<X: UserData> {
 pub type FirstRow = FirstRowWith<()>;
 
 impl Eq for FirstRowWith<()> {}
+
+officekit_markup_base::unwind_safe!(FirstRowWith);
 
 /// Fixed Angle, the simple type `ST_FixedAngle` (ECMA-376 Part 1, section 20.1.10.23), kept as the
 /// text the file carried.
@@ -8322,6 +8566,8 @@ pub type FollowTextBuClrTx = FollowTextBuClrTxWith<()>;
 
 impl Eq for FollowTextBuClrTxWith<()> {}
 
+officekit_markup_base::unwind_safe!(FollowTextBuClrTxWith);
+
 /// The `a:buFontTx` element, Follow text (ECMA-376 Part 1, section 21.1.2.4.7). Its schema type is
 /// `CT_TextBulletTypefaceFollowText`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8339,6 +8585,8 @@ pub struct FollowTextBuFontTxWith<X: UserData> {
 pub type FollowTextBuFontTx = FollowTextBuFontTxWith<()>;
 
 impl Eq for FollowTextBuFontTxWith<()> {}
+
+officekit_markup_base::unwind_safe!(FollowTextBuFontTxWith);
 
 /// The `a:folHlink` element, Followed Hyperlink (ECMA-376 Part 1, section 20.1.4.1.15). Its schema
 /// type is `CT_Color`.
@@ -8360,6 +8608,8 @@ pub type FollowedHyperlink = FollowedHyperlinkWith<()>;
 
 impl Eq for FollowedHyperlinkWith<()> {}
 
+officekit_markup_base::unwind_safe!(FollowedHyperlinkWith);
+
 /// The `a:font` element, Font (ECMA-376 Part 1, section 20.1.4.1.16). Its schema type is
 /// `CT_SupplementalFont`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8380,6 +8630,8 @@ pub struct FontWith<X: UserData> {
 pub type Font = FontWith<()>;
 
 impl Eq for FontWith<()> {}
+
+officekit_markup_base::unwind_safe!(FontWith);
 
 /// Font Alignment Types, the simple type `ST_TextFontAlignType` (ECMA-376 Part 1, section
 /// 20.1.10.66), kept as its member or as the text the file carried.
@@ -8467,6 +8719,8 @@ pub type FontFontCollection = FontFontCollectionWith<()>;
 
 impl Eq for FontFontCollectionWith<()> {}
 
+officekit_markup_base::unwind_safe!(FontFontCollectionWith);
+
 /// The `a:fontRef` element, Font Reference (ECMA-376 Part 1, section 20.1.4.1.17). Its schema type
 /// is `CT_FontReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8488,6 +8742,8 @@ pub struct FontReferenceWith<X: UserData> {
 pub type FontReference = FontReferenceWith<()>;
 
 impl Eq for FontReferenceWith<()> {}
+
+officekit_markup_base::unwind_safe!(FontReferenceWith);
 
 /// The `a:fontScheme` element, Font Scheme (ECMA-376 Part 1, section 20.1.4.1.18). Its schema type
 /// is `CT_FontScheme`.
@@ -8515,6 +8771,8 @@ pub type FontScheme = FontSchemeWith<()>;
 
 impl Eq for FontSchemeWith<()> {}
 
+officekit_markup_base::unwind_safe!(FontSchemeWith);
+
 /// The `a:fgClr` element, Foreground color (ECMA-376 Part 1, section 20.1.8.27). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8534,6 +8792,8 @@ pub struct ForegroundColorWith<X: UserData> {
 pub type ForegroundColor = ForegroundColorWith<()>;
 
 impl Eq for ForegroundColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(ForegroundColorWith);
 
 /// The `a:fmtScheme` element, Format Scheme (ECMA-376 Part 1, section 20.1.4.1.14). Its schema type
 /// is `CT_StyleMatrix`.
@@ -8563,6 +8823,8 @@ pub type FormatScheme = FormatSchemeWith<()>;
 
 impl Eq for FormatSchemeWith<()> {}
 
+officekit_markup_base::unwind_safe!(FormatSchemeWith);
+
 /// The `a:gamma` element, Gamma (ECMA-376 Part 1, section 20.1.2.3.8). Its schema type is
 /// `CT_GammaTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8579,6 +8841,8 @@ pub struct GammaWith<X: UserData> {
 pub type Gamma = GammaWith<()>;
 
 impl Eq for GammaWith<()> {}
+
+officekit_markup_base::unwind_safe!(GammaWith);
 
 /// One child element of a choice: `EG_Geometry`.
 ///
@@ -8601,6 +8865,8 @@ pub type GeometryContent = GeometryContentWith<()>;
 
 impl Eq for GeometryContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(GeometryContentWith);
+
 /// The `a:glow` element, Glow Effect (ECMA-376 Part 1, section 20.1.8.32). Its schema type is
 /// `CT_GlowEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8622,6 +8888,8 @@ pub struct GlowEffectWith<X: UserData> {
 pub type GlowEffect = GlowEffectWith<()>;
 
 impl Eq for GlowEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(GlowEffectWith);
 
 /// The `a:gradFill` element, Gradient Fill (ECMA-376 Part 1, section 20.1.8.33). Its schema type is
 /// `CT_GradientFillProperties`.
@@ -8651,6 +8919,8 @@ pub type GradientFill = GradientFillWith<()>;
 
 impl Eq for GradientFillWith<()> {}
 
+officekit_markup_base::unwind_safe!(GradientFillWith);
+
 /// One child element of a choice: `EG_ShadeProperties`.
 ///
 /// The schema types that hold it: `CT_GradientFillProperties`.
@@ -8673,6 +8943,8 @@ pub type GradientFillContent = GradientFillContentWith<()>;
 
 impl Eq for GradientFillContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(GradientFillContentWith);
+
 /// The `a:gsLst` element, Gradient Stop List (ECMA-376 Part 1, section 20.1.8.37). Its schema type
 /// is `CT_GradientStopList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8692,6 +8964,8 @@ pub struct GradientStopListWith<X: UserData> {
 pub type GradientStopList = GradientStopListWith<()>;
 
 impl Eq for GradientStopListWith<()> {}
+
+officekit_markup_base::unwind_safe!(GradientStopListWith);
 
 /// The `a:gs` element, Gradient stops (ECMA-376 Part 1, section 20.1.8.36). Its schema type is
 /// `CT_GradientStop`.
@@ -8715,6 +8989,8 @@ pub type GradientStops = GradientStopsWith<()>;
 
 impl Eq for GradientStopsWith<()> {}
 
+officekit_markup_base::unwind_safe!(GradientStopsWith);
+
 /// One child element of a choice: local choice in `CT_AnimationElementChoice`.
 ///
 /// The schema types that hold it: `CT_AnimationElementChoice`.
@@ -8736,6 +9012,8 @@ pub enum GraphicElementContentWith<X: UserData> {
 pub type GraphicElementContent = GraphicElementContentWith<()>;
 
 impl Eq for GraphicElementContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GraphicElementContentWith);
 
 /// The `a:graphicFrame` element, Graphic Frame (ECMA-376 Part 1, section 20.1.2.2.18). Its schema
 /// type is `CT_GvmlGraphicalObjectFrame`.
@@ -8762,6 +9040,8 @@ pub struct GraphicFrameWith<X: UserData> {
 pub type GraphicFrame = GraphicFrameWith<()>;
 
 impl Eq for GraphicFrameWith<()> {}
+
+officekit_markup_base::unwind_safe!(GraphicFrameWith);
 
 /// The `a:graphicFrameLocks` element, Graphic Frame Locks (ECMA-376 Part 1, section 20.1.2.2.19).
 /// Its schema type is `CT_GraphicalObjectFrameLocking`.
@@ -8795,6 +9075,8 @@ pub type GraphicFrameLocks = GraphicFrameLocksWith<()>;
 
 impl Eq for GraphicFrameLocksWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicFrameLocksWith);
+
 /// The `a:graphic` element, Graphic Object (ECMA-376 Part 1, section 20.1.2.2.16). Its schema type
 /// is `CT_GraphicalObject`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8814,6 +9096,8 @@ pub struct GraphicObjectWith<X: UserData> {
 pub type GraphicObject = GraphicObjectWith<()>;
 
 impl Eq for GraphicObjectWith<()> {}
+
+officekit_markup_base::unwind_safe!(GraphicObjectWith);
 
 /// The `a:graphicData` element, Graphic Object Data (ECMA-376 Part 1, section 20.1.2.2.17). Its
 /// schema type is `CT_GraphicalObjectData`.
@@ -8837,6 +9121,8 @@ pub type GraphicObjectData = GraphicObjectDataWith<()>;
 
 impl Eq for GraphicObjectDataWith<()> {}
 
+officekit_markup_base::unwind_safe!(GraphicObjectDataWith);
+
 /// The `a:gray` element, Gray (ECMA-376 Part 1, section 20.1.2.3.9). Its schema type is
 /// `CT_GrayscaleTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8853,6 +9139,8 @@ pub struct GrayWith<X: UserData> {
 pub type Gray = GrayWith<()>;
 
 impl Eq for GrayWith<()> {}
+
+officekit_markup_base::unwind_safe!(GrayWith);
 
 /// The `a:grayscl` element, Gray Scale Effect (ECMA-376 Part 1, section 20.1.8.34). Its schema type
 /// is `CT_GrayscaleEffect`.
@@ -8872,6 +9160,8 @@ pub type GrayScaleEffect = GrayScaleEffectWith<()>;
 
 impl Eq for GrayScaleEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(GrayScaleEffectWith);
+
 /// The `a:green` element, Green (ECMA-376 Part 1, section 20.1.2.3.10). Its schema type is
 /// `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8890,6 +9180,8 @@ pub struct GreenWith<X: UserData> {
 pub type Green = GreenWith<()>;
 
 impl Eq for GreenWith<()> {}
+
+officekit_markup_base::unwind_safe!(GreenWith);
 
 /// The `a:greenMod` element, Green Modulation (ECMA-376 Part 1, section 20.1.2.3.11). Its schema
 /// type is `CT_Percentage`.
@@ -8911,6 +9203,8 @@ pub type GreenModulation = GreenModulationWith<()>;
 
 impl Eq for GreenModulationWith<()> {}
 
+officekit_markup_base::unwind_safe!(GreenModulationWith);
+
 /// The `a:greenOff` element, Green Offset (ECMA-376 Part 1, section 20.1.2.3.12). Its schema type
 /// is `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8931,6 +9225,8 @@ pub type GreenOffset = GreenOffsetWith<()>;
 
 impl Eq for GreenOffsetWith<()> {}
 
+officekit_markup_base::unwind_safe!(GreenOffsetWith);
+
 /// The `a:grpFill` element, Group Fill (ECMA-376 Part 1, section 20.1.8.35). Its schema type is
 /// `CT_GroupFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8948,6 +9244,8 @@ pub struct GroupFillWith<X: UserData> {
 pub type GroupFill = GroupFillWith<()>;
 
 impl Eq for GroupFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupFillWith);
 
 /// The `a:grpSp` element, Group shape (ECMA-376 Part 1, section 20.1.2.2.20). Its schema type is
 /// `CT_GvmlGroupShape`.
@@ -8974,6 +9272,8 @@ pub struct GroupShapeWith<X: UserData> {
 pub type GroupShape = GroupShapeWith<()>;
 
 impl Eq for GroupShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeWith);
 
 /// One child element of a choice: local choice in `CT_GvmlGroupShape`.
 ///
@@ -9005,6 +9305,8 @@ pub enum GroupShapeContentWith<X: UserData> {
 pub type GroupShapeContent = GroupShapeContentWith<()>;
 
 impl Eq for GroupShapeContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(GroupShapeContentWith);
 
 /// The `a:grpSpLocks` element, Group Shape Locks (ECMA-376 Part 1, section 20.1.2.2.21). Its schema
 /// type is `CT_GroupLocking`.
@@ -9040,6 +9342,8 @@ pub type GroupShapeLocks = GroupShapeLocksWith<()>;
 
 impl Eq for GroupShapeLocksWith<()> {}
 
+officekit_markup_base::unwind_safe!(GroupShapeLocksWith);
+
 /// The `a:header` element, Header Cell Reference (ECMA-376 Part 1, section 21.1.3.3). Its schema
 /// type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9059,6 +9363,8 @@ pub struct HeaderCellReferenceWith<X: UserData> {
 pub type HeaderCellReference = HeaderCellReferenceWith<()>;
 
 impl Eq for HeaderCellReferenceWith<()> {}
+
+officekit_markup_base::unwind_safe!(HeaderCellReferenceWith);
 
 /// The `a:headers` element, Header Cells Associated With Table Cell (ECMA-376 Part 1, section
 /// 21.1.3.4). Its schema type is `CT_Headers`.
@@ -9080,6 +9386,8 @@ pub type HeaderCellsAssociatedWithTableCell = HeaderCellsAssociatedWithTableCell
 
 impl Eq for HeaderCellsAssociatedWithTableCellWith<()> {}
 
+officekit_markup_base::unwind_safe!(HeaderCellsAssociatedWithTableCellWith);
+
 /// The `a:highlight` element, Highlight Color (ECMA-376 Part 1, section 21.1.2.3.4). Its schema
 /// type is `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9099,6 +9407,8 @@ pub struct HighlightColorWith<X: UserData> {
 pub type HighlightColor = HighlightColorWith<()>;
 
 impl Eq for HighlightColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(HighlightColorWith);
 
 /// The `a:sx` element, Horizontal Ratio (ECMA-376 Part 1, section 20.1.2.2.38). Its schema type is
 /// `CT_Ratio`.
@@ -9122,6 +9432,8 @@ pub type HorizontalRatio = HorizontalRatioWith<()>;
 
 impl Eq for HorizontalRatioWith<()> {}
 
+officekit_markup_base::unwind_safe!(HorizontalRatioWith);
+
 /// The `a:hue` element, Hue (ECMA-376 Part 1, section 20.1.2.3.14). Its schema type is
 /// `CT_PositiveFixedAngle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9140,6 +9452,8 @@ pub struct HueWith<X: UserData> {
 pub type Hue = HueWith<()>;
 
 impl Eq for HueWith<()> {}
+
+officekit_markup_base::unwind_safe!(HueWith);
 
 /// The `a:hueMod` element, Hue Modulate (ECMA-376 Part 1, section 20.1.2.3.15). Its schema type is
 /// `CT_PositivePercentage`.
@@ -9161,6 +9475,8 @@ pub type HueModulate = HueModulateWith<()>;
 
 impl Eq for HueModulateWith<()> {}
 
+officekit_markup_base::unwind_safe!(HueModulateWith);
+
 /// The `a:hueOff` element, Hue Offset (ECMA-376 Part 1, section 20.1.2.3.16). Its schema type is
 /// `CT_Angle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9180,6 +9496,8 @@ pub struct HueOffsetWith<X: UserData> {
 pub type HueOffset = HueOffsetWith<()>;
 
 impl Eq for HueOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(HueOffsetWith);
 
 /// The `a:hslClr` element, Hue, Saturation, Luminance Color Model (ECMA-376 Part 1, section
 /// 20.1.2.3.13). Its schema type is `CT_HslColor`.
@@ -9207,6 +9525,8 @@ pub type HueSaturationLuminanceColorModel = HueSaturationLuminanceColorModelWith
 
 impl Eq for HueSaturationLuminanceColorModelWith<()> {}
 
+officekit_markup_base::unwind_safe!(HueSaturationLuminanceColorModelWith);
+
 /// The `a:hsl` element, Hue Saturation Luminance Effect (ECMA-376 Part 1, section 20.1.8.39). Its
 /// schema type is `CT_HSLEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9231,6 +9551,8 @@ pub type HueSaturationLuminanceEffect = HueSaturationLuminanceEffectWith<()>;
 
 impl Eq for HueSaturationLuminanceEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(HueSaturationLuminanceEffectWith);
+
 /// The `a:hlink` element, Hyperlink (ECMA-376 Part 1, section 20.1.4.1.19). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9250,6 +9572,8 @@ pub struct HyperlinkWith<X: UserData> {
 pub type Hyperlink = HyperlinkWith<()>;
 
 impl Eq for HyperlinkWith<()> {}
+
+officekit_markup_base::unwind_safe!(HyperlinkWith);
 
 /// The `a:hlinkHover` element, Hyperlink for Hover (ECMA-376 Part 1, section 20.1.2.2.23). Its
 /// schema type is `CT_Hyperlink`.
@@ -9289,6 +9613,8 @@ pub type HyperlinkForHover = HyperlinkForHoverWith<()>;
 
 impl Eq for HyperlinkForHoverWith<()> {}
 
+officekit_markup_base::unwind_safe!(HyperlinkForHoverWith);
+
 /// The `a:snd` element, Hyperlink Sound (ECMA-376 Part 1, section 20.1.2.2.32). Its schema type is
 /// `CT_EmbeddedWAVAudioFile`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9310,6 +9636,8 @@ pub struct HyperlinkSoundWith<X: UserData> {
 pub type HyperlinkSound = HyperlinkSoundWith<()>;
 
 impl Eq for HyperlinkSoundWith<()> {}
+
+officekit_markup_base::unwind_safe!(HyperlinkSoundWith);
 
 /// The `a:innerShdw` element, Inner Shadow Effect (ECMA-376 Part 1, section 20.1.8.40). Its schema
 /// type is `CT_InnerShadowEffect`.
@@ -9337,6 +9665,8 @@ pub type InnerShadowEffect = InnerShadowEffectWith<()>;
 
 impl Eq for InnerShadowEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(InnerShadowEffectWith);
+
 /// The `a:insideH` element, Inside Horizontal Border (ECMA-376 Part 1, section 20.1.4.2.14). Its
 /// schema type is `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9356,6 +9686,8 @@ pub struct InsideHorizontalBorderWith<X: UserData> {
 pub type InsideHorizontalBorder = InsideHorizontalBorderWith<()>;
 
 impl Eq for InsideHorizontalBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(InsideHorizontalBorderWith);
 
 /// The `a:insideV` element, Inside Vertical Border (ECMA-376 Part 1, section 20.1.4.2.15). Its
 /// schema type is `CT_ThemeableLineStyle`.
@@ -9377,6 +9709,8 @@ pub type InsideVerticalBorder = InsideVerticalBorderWith<()>;
 
 impl Eq for InsideVerticalBorderWith<()> {}
 
+officekit_markup_base::unwind_safe!(InsideVerticalBorderWith);
+
 /// The `a:inv` element, Inverse (ECMA-376 Part 1, section 20.1.2.3.17). Its schema type is
 /// `CT_InverseTransform`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9393,6 +9727,8 @@ pub struct InverseWith<X: UserData> {
 pub type Inverse = InverseWith<()>;
 
 impl Eq for InverseWith<()> {}
+
+officekit_markup_base::unwind_safe!(InverseWith);
 
 /// The `a:invGamma` element, Inverse Gamma (ECMA-376 Part 1, section 20.1.2.3.18). Its schema type
 /// is `CT_InverseGammaTransform`.
@@ -9411,6 +9747,8 @@ pub struct InverseGammaWith<X: UserData> {
 pub type InverseGamma = InverseGammaWith<()>;
 
 impl Eq for InverseGammaWith<()> {}
+
+officekit_markup_base::unwind_safe!(InverseGammaWith);
 
 /// The `a:lastCol` element, Last Column (ECMA-376 Part 1, section 20.1.4.2.16). Its schema type is
 /// `CT_TablePartStyle`.
@@ -9434,6 +9772,8 @@ pub type LastColumn = LastColumnWith<()>;
 
 impl Eq for LastColumnWith<()> {}
 
+officekit_markup_base::unwind_safe!(LastColumnWith);
+
 /// The `a:lastRow` element, Last Row (ECMA-376 Part 1, section 20.1.4.2.17). Its schema type is
 /// `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9455,6 +9795,8 @@ pub struct LastRowWith<X: UserData> {
 pub type LastRow = LastRowWith<()>;
 
 impl Eq for LastRowWith<()> {}
+
+officekit_markup_base::unwind_safe!(LastRowWith);
 
 /// The `a:latin` element, Latin Font (ECMA-376 Part 1, section 21.1.2.3.7). Its schema type is
 /// `CT_TextFont`.
@@ -9482,6 +9824,8 @@ pub type LatinFont = LatinFontWith<()>;
 
 impl Eq for LatinFontWith<()> {}
 
+officekit_markup_base::unwind_safe!(LatinFontWith);
+
 /// The `a:left` element, Left Border (ECMA-376 Part 1, section 20.1.4.2.18). Its schema type is
 /// `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9501,6 +9845,8 @@ pub struct LeftBorderWith<X: UserData> {
 pub type LeftBorder = LeftBorderWith<()>;
 
 impl Eq for LeftBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(LeftBorderWith);
 
 /// The `a:lnL` element, Left Border Line Properties (ECMA-376 Part 1, section 21.1.3.7). Its schema
 /// type is `CT_LineProperties`.
@@ -9540,6 +9886,8 @@ pub type LeftBorderLineProperties = LeftBorderLinePropertiesWith<()>;
 
 impl Eq for LeftBorderLinePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(LeftBorderLinePropertiesWith);
+
 /// The `a:lt1` element, Light 1 (ECMA-376 Part 1, section 20.1.4.1.22). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9559,6 +9907,8 @@ pub type Light1 = Light1With<()>;
 
 impl Eq for Light1With<()> {}
 
+officekit_markup_base::unwind_safe!(Light1With);
+
 /// The `a:lt2` element, Light 2 (ECMA-376 Part 1, section 20.1.4.1.23). Its schema type is
 /// `CT_Color`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9577,6 +9927,8 @@ pub struct Light2With<X: UserData> {
 pub type Light2 = Light2With<()>;
 
 impl Eq for Light2With<()> {}
+
+officekit_markup_base::unwind_safe!(Light2With);
 
 /// The `a:lightRig` element, Light Rig (ECMA-376 Part 1, section 20.1.5.9). Its schema type is
 /// `CT_LightRig`.
@@ -9601,6 +9953,8 @@ pub struct LightRigWith<X: UserData> {
 pub type LightRig = LightRigWith<()>;
 
 impl Eq for LightRigWith<()> {}
+
+officekit_markup_base::unwind_safe!(LightRigWith);
 
 /// Light Rig Direction, the simple type `ST_LightRigDirection` (ECMA-376 Part 1, section
 /// 20.1.10.29), kept as its member or as the text the file carried.
@@ -9735,6 +10089,8 @@ pub type LineDashContent = LineDashContentWith<()>;
 
 impl Eq for LineDashContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineDashContentWith);
+
 /// The `a:lnDef` element, Line Default (ECMA-376 Part 1, section 20.1.4.1.20). Its schema type is
 /// `CT_DefaultShapeDefinition`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9762,6 +10118,8 @@ pub struct LineDefaultWith<X: UserData> {
 pub type LineDefault = LineDefaultWith<()>;
 
 impl Eq for LineDefaultWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineDefaultWith);
 
 /// Line End Length, the simple type `ST_LineEndLength` (ECMA-376 Part 1, section 20.1.10.32), kept
 /// as its member or as the text the file carried.
@@ -9875,6 +10233,8 @@ pub type LineFillContent = LineFillContentWith<()>;
 
 impl Eq for LineFillContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineFillContentWith);
+
 /// The `a:headEnd` element, Line Head/End Style (ECMA-376 Part 1, section 20.1.8.38). Its schema
 /// type is `CT_LineEndProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9899,6 +10259,8 @@ pub type LineHeadEndStyle = LineHeadEndStyleWith<()>;
 
 impl Eq for LineHeadEndStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineHeadEndStyleWith);
+
 /// The `a:bevel` element, Line Join Bevel (ECMA-376 Part 1, section 20.1.8.9). Its schema type is
 /// `CT_LineJoinBevel`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9916,6 +10278,8 @@ pub struct LineJoinBevelWith<X: UserData> {
 pub type LineJoinBevel = LineJoinBevelWith<()>;
 
 impl Eq for LineJoinBevelWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineJoinBevelWith);
 
 /// One child element of a choice: `EG_LineJoinProperties`.
 ///
@@ -9940,6 +10304,8 @@ pub type LineJoinContent = LineJoinContentWith<()>;
 
 impl Eq for LineJoinContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineJoinContentWith);
+
 /// The `a:lnRef` element, Line Reference (ECMA-376 Part 1, section 20.1.4.2.19). Its schema type is
 /// `CT_StyleMatrixReference`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9962,6 +10328,8 @@ pub type LineReference = LineReferenceWith<()>;
 
 impl Eq for LineReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineReferenceWith);
+
 /// The `a:lnSpc` element, Line Spacing (ECMA-376 Part 1, section 21.1.2.2.5). Its schema type is
 /// `CT_TextSpacing`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -9982,6 +10350,8 @@ pub type LineSpacing = LineSpacingWith<()>;
 
 impl Eq for LineSpacingWith<()> {}
 
+officekit_markup_base::unwind_safe!(LineSpacingWith);
+
 /// The `a:lnStyleLst` element, Line Style List (ECMA-376 Part 1, section 20.1.4.1.21). Its schema
 /// type is `CT_LineStyleList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10001,6 +10371,8 @@ pub struct LineStyleListWith<X: UserData> {
 pub type LineStyleList = LineStyleListWith<()>;
 
 impl Eq for LineStyleListWith<()> {}
+
+officekit_markup_base::unwind_safe!(LineStyleListWith);
 
 /// Line Width, the simple type `ST_LineWidth` (ECMA-376 Part 1, section 20.1.10.35), kept as the
 /// text the file carried.
@@ -10037,6 +10409,8 @@ pub struct LinearGradientFillWith<X: UserData> {
 pub type LinearGradientFill = LinearGradientFillWith<()>;
 
 impl Eq for LinearGradientFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(LinearGradientFillWith);
 
 /// The `a:lvl1pPr` element, List Level 1 Text Style (ECMA-376 Part 1, section 21.1.2.4.13). Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -10098,6 +10472,8 @@ pub type ListLevel1TextStyle = ListLevel1TextStyleWith<()>;
 
 impl Eq for ListLevel1TextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListLevel1TextStyleWith);
+
 /// The `a:lvl2pPr` element, List Level 2 Text Style (ECMA-376 Part 1, section 21.1.2.4.14). Its
 /// schema type is `CT_TextParagraphProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10157,6 +10533,8 @@ pub struct ListLevel2TextStyleWith<X: UserData> {
 pub type ListLevel2TextStyle = ListLevel2TextStyleWith<()>;
 
 impl Eq for ListLevel2TextStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListLevel2TextStyleWith);
 
 /// The `a:lvl3pPr` element, List Level 3 Text Style (ECMA-376 Part 1, section 21.1.2.4.15). Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -10218,6 +10596,8 @@ pub type ListLevel3TextStyle = ListLevel3TextStyleWith<()>;
 
 impl Eq for ListLevel3TextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListLevel3TextStyleWith);
+
 /// The `a:lvl4pPr` element, List Level 4 Text Style (ECMA-376 Part 1, section 21.1.2.4.16). Its
 /// schema type is `CT_TextParagraphProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10277,6 +10657,8 @@ pub struct ListLevel4TextStyleWith<X: UserData> {
 pub type ListLevel4TextStyle = ListLevel4TextStyleWith<()>;
 
 impl Eq for ListLevel4TextStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListLevel4TextStyleWith);
 
 /// The `a:lvl5pPr` element, List Level 5 Text Style (ECMA-376 Part 1, section 21.1.2.4.17). Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -10338,6 +10720,8 @@ pub type ListLevel5TextStyle = ListLevel5TextStyleWith<()>;
 
 impl Eq for ListLevel5TextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListLevel5TextStyleWith);
+
 /// The `a:lvl6pPr` element, List Level 6 Text Style (ECMA-376 Part 1, section 21.1.2.4.18). Its
 /// schema type is `CT_TextParagraphProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10397,6 +10781,8 @@ pub struct ListLevel6TextStyleWith<X: UserData> {
 pub type ListLevel6TextStyle = ListLevel6TextStyleWith<()>;
 
 impl Eq for ListLevel6TextStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListLevel6TextStyleWith);
 
 /// The `a:lvl7pPr` element, List Level 7 Text Style (ECMA-376 Part 1, section 21.1.2.4.19). Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -10458,6 +10844,8 @@ pub type ListLevel7TextStyle = ListLevel7TextStyleWith<()>;
 
 impl Eq for ListLevel7TextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListLevel7TextStyleWith);
+
 /// The `a:lvl8pPr` element, List Level 8 Text Style (ECMA-376 Part 1, section 21.1.2.4.20). Its
 /// schema type is `CT_TextParagraphProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10517,6 +10905,8 @@ pub struct ListLevel8TextStyleWith<X: UserData> {
 pub type ListLevel8TextStyle = ListLevel8TextStyleWith<()>;
 
 impl Eq for ListLevel8TextStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListLevel8TextStyleWith);
 
 /// The `a:lvl9pPr` element, List Level 9 Text Style (ECMA-376 Part 1, section 21.1.2.4.21). Its
 /// schema type is `CT_TextParagraphProperties`.
@@ -10578,6 +10968,8 @@ pub type ListLevel9TextStyle = ListLevel9TextStyleWith<()>;
 
 impl Eq for ListLevel9TextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListLevel9TextStyleWith);
+
 /// The `a:ahLst` element, List of Shape Adjust Handles (ECMA-376 Part 1, section 20.1.9.1). Its
 /// schema type is `CT_AdjustHandleList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10597,6 +10989,8 @@ pub struct ListOfShapeAdjustHandlesWith<X: UserData> {
 pub type ListOfShapeAdjustHandles = ListOfShapeAdjustHandlesWith<()>;
 
 impl Eq for ListOfShapeAdjustHandlesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfShapeAdjustHandlesWith);
 
 /// The `a:avLst` element, List of Shape Adjust Values (ECMA-376 Part 1, section 20.1.9.5). Its
 /// schema type is `CT_GeomGuideList`.
@@ -10618,6 +11012,8 @@ pub type ListOfShapeAdjustValues = ListOfShapeAdjustValuesWith<()>;
 
 impl Eq for ListOfShapeAdjustValuesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfShapeAdjustValuesWith);
+
 /// The `a:cxnLst` element, List of Shape Connection Sites (ECMA-376 Part 1, section 20.1.9.10). Its
 /// schema type is `CT_ConnectionSiteList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10637,6 +11033,8 @@ pub struct ListOfShapeConnectionSitesWith<X: UserData> {
 pub type ListOfShapeConnectionSites = ListOfShapeConnectionSitesWith<()>;
 
 impl Eq for ListOfShapeConnectionSitesWith<()> {}
+
+officekit_markup_base::unwind_safe!(ListOfShapeConnectionSitesWith);
 
 /// The `a:gdLst` element, List of Shape Guides (ECMA-376 Part 1, section 20.1.9.12). Its schema
 /// type is `CT_GeomGuideList`.
@@ -10658,6 +11056,8 @@ pub type ListOfShapeGuides = ListOfShapeGuidesWith<()>;
 
 impl Eq for ListOfShapeGuidesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfShapeGuidesWith);
+
 /// The `a:pathLst` element, List of Shape Paths (ECMA-376 Part 1, section 20.1.9.16). Its schema
 /// type is `CT_Path2DList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10678,6 +11078,8 @@ pub type ListOfShapePaths = ListOfShapePathsWith<()>;
 
 impl Eq for ListOfShapePathsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ListOfShapePathsWith);
+
 /// The `a:lum` element, Luminance (ECMA-376 Part 1, section 20.1.2.3.19). Its schema type is
 /// `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10696,6 +11098,8 @@ pub struct LuminanceWith<X: UserData> {
 pub type Luminance = LuminanceWith<()>;
 
 impl Eq for LuminanceWith<()> {}
+
+officekit_markup_base::unwind_safe!(LuminanceWith);
 
 /// The `a:lum` element, Luminance Effect (ECMA-376 Part 1, section 20.1.8.42). Its schema type is
 /// `CT_LuminanceEffect`.
@@ -10719,6 +11123,8 @@ pub type LuminanceEffect = LuminanceEffectWith<()>;
 
 impl Eq for LuminanceEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(LuminanceEffectWith);
+
 /// The `a:lumMod` element, Luminance Modulation (ECMA-376 Part 1, section 20.1.2.3.20). Its schema
 /// type is `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10739,6 +11145,8 @@ pub type LuminanceModulation = LuminanceModulationWith<()>;
 
 impl Eq for LuminanceModulationWith<()> {}
 
+officekit_markup_base::unwind_safe!(LuminanceModulationWith);
+
 /// The `a:lumOff` element, Luminance Offset (ECMA-376 Part 1, section 20.1.2.3.21). Its schema type
 /// is `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10758,6 +11166,8 @@ pub struct LuminanceOffsetWith<X: UserData> {
 pub type LuminanceOffset = LuminanceOffsetWith<()>;
 
 impl Eq for LuminanceOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(LuminanceOffsetWith);
 
 /// The `a:majorFont` element, Major Font (ECMA-376 Part 1, section 20.1.4.1.24). Its schema type is
 /// `CT_FontCollection`.
@@ -10787,6 +11197,8 @@ pub type MajorFont = MajorFontWith<()>;
 
 impl Eq for MajorFontWith<()> {}
 
+officekit_markup_base::unwind_safe!(MajorFontWith);
+
 /// The `a:masterClrMapping` element, Master Color Mapping (ECMA-376 Part 1, section 20.1.6.6). Its
 /// schema type is `CT_EmptyElement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10804,6 +11216,8 @@ pub struct MasterColorMappingWith<X: UserData> {
 pub type MasterColorMapping = MasterColorMappingWith<()>;
 
 impl Eq for MasterColorMappingWith<()> {}
+
+officekit_markup_base::unwind_safe!(MasterColorMappingWith);
 
 /// The `a:minorFont` element, Minor fonts (ECMA-376 Part 1, section 20.1.4.1.25). Its schema type
 /// is `CT_FontCollection`.
@@ -10833,6 +11247,8 @@ pub type MinorFonts = MinorFontsWith<()>;
 
 impl Eq for MinorFontsWith<()> {}
 
+officekit_markup_base::unwind_safe!(MinorFontsWith);
+
 /// The `a:miter` element, Miter Line Join (ECMA-376 Part 1, section 20.1.8.43). Its schema type is
 /// `CT_LineJoinMiterProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10852,6 +11268,8 @@ pub struct MiterLineJoinWith<X: UserData> {
 pub type MiterLineJoin = MiterLineJoinWith<()>;
 
 impl Eq for MiterLineJoinWith<()> {}
+
+officekit_markup_base::unwind_safe!(MiterLineJoinWith);
 
 /// The `a:hlinkMouseOver` element, Mouse-Over Hyperlink (ECMA-376 Part 1, section 21.1.2.3.6). Its
 /// schema type is `CT_Hyperlink`.
@@ -10891,6 +11309,8 @@ pub type MouseOverHyperlink = MouseOverHyperlinkWith<()>;
 
 impl Eq for MouseOverHyperlinkWith<()> {}
 
+officekit_markup_base::unwind_safe!(MouseOverHyperlinkWith);
+
 /// The `a:moveTo` element, Move Path To (ECMA-376 Part 1, section 20.1.9.14). Its schema type is
 /// `CT_Path2DMoveTo`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10911,6 +11331,8 @@ pub type MovePathTo = MovePathToWith<()>;
 
 impl Eq for MovePathToWith<()> {}
 
+officekit_markup_base::unwind_safe!(MovePathToWith);
+
 /// The `a:noAutofit` element, No `AutoFit` (ECMA-376 Part 1, section 21.1.2.1.2). Its schema type
 /// is `CT_TextNoAutofit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10928,6 +11350,8 @@ pub struct NoAutoFitWith<X: UserData> {
 pub type NoAutoFit = NoAutoFitWith<()>;
 
 impl Eq for NoAutoFitWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoAutoFitWith);
 
 /// The `a:buNone` element, No Bullet (ECMA-376 Part 1, section 21.1.2.4.8). Its schema type is
 /// `CT_TextNoBullet`.
@@ -10947,6 +11371,8 @@ pub type NoBullet = NoBulletWith<()>;
 
 impl Eq for NoBulletWith<()> {}
 
+officekit_markup_base::unwind_safe!(NoBulletWith);
+
 /// The `a:noFill` element, No Fill (ECMA-376 Part 1, section 20.1.8.44). Its schema type is
 /// `CT_NoFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -10963,6 +11389,8 @@ pub struct NoFillWith<X: UserData> {
 pub type NoFill = NoFillWith<()>;
 
 impl Eq for NoFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoFillWith);
 
 /// The `a:flatTx` element, No text in 3D scene (ECMA-376 Part 1, section 20.1.5.8). Its schema type
 /// is `CT_FlatText`.
@@ -10983,6 +11411,8 @@ pub struct NoTextIn3DSceneWith<X: UserData> {
 pub type NoTextIn3DScene = NoTextIn3DSceneWith<()>;
 
 impl Eq for NoTextIn3DSceneWith<()> {}
+
+officekit_markup_base::unwind_safe!(NoTextIn3DSceneWith);
 
 /// The `a:cNvCxnSpPr` element, Non-Visual Connector Shape Drawing Properties (ECMA-376 Part 1,
 /// section 20.1.2.2.4). Its schema type is `CT_NonVisualConnectorProperties`.
@@ -11010,6 +11440,8 @@ pub type NonVisualConnectorShapeDrawingProperties =
     NonVisualConnectorShapeDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualConnectorShapeDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualConnectorShapeDrawingPropertiesWith);
 
 /// The `a:cNvPr` element, Non-Visual Drawing Properties (ECMA-376 Part 1, section 20.1.2.2.8). Its
 /// schema type is `CT_NonVisualDrawingProps`.
@@ -11045,6 +11477,8 @@ pub type NonVisualDrawingProperties = NonVisualDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualDrawingPropertiesWith);
+
 /// The `a:cNvGraphicFramePr` element, Non-Visual Graphic Frame Drawing Properties (ECMA-376 Part 1,
 /// section 20.1.2.2.5). Its schema type is `CT_NonVisualGraphicFrameProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11067,6 +11501,8 @@ pub type NonVisualGraphicFrameDrawingProperties = NonVisualGraphicFrameDrawingPr
 
 impl Eq for NonVisualGraphicFrameDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualGraphicFrameDrawingPropertiesWith);
+
 /// The `a:cNvGrpSpPr` element, Non-Visual Group Shape Drawing Properties (ECMA-376 Part 1, section
 /// 20.1.2.2.6). Its schema type is `CT_NonVisualGroupDrawingShapeProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11088,6 +11524,8 @@ pub struct NonVisualGroupShapeDrawingPropertiesWith<X: UserData> {
 pub type NonVisualGroupShapeDrawingProperties = NonVisualGroupShapeDrawingPropertiesWith<()>;
 
 impl Eq for NonVisualGroupShapeDrawingPropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualGroupShapeDrawingPropertiesWith);
 
 /// The `a:cNvPicPr` element, Non-Visual Picture Drawing Properties (ECMA-376 Part 1, section
 /// 20.1.2.2.7). Its schema type is `CT_NonVisualPictureProperties`.
@@ -11113,6 +11551,8 @@ pub type NonVisualPictureDrawingProperties = NonVisualPictureDrawingPropertiesWi
 
 impl Eq for NonVisualPictureDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPictureDrawingPropertiesWith);
+
 /// The `a:nvCxnSpPr` element, Non-Visual Properties for a Connection Shape (ECMA-376 Part 1,
 /// section 20.1.2.2.25). Its schema type is `CT_GvmlConnectorNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11135,6 +11575,8 @@ pub struct NonVisualPropertiesForAConnectionShapeWith<X: UserData> {
 pub type NonVisualPropertiesForAConnectionShape = NonVisualPropertiesForAConnectionShapeWith<()>;
 
 impl Eq for NonVisualPropertiesForAConnectionShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAConnectionShapeWith);
 
 /// The `a:nvGraphicFramePr` element, Non-Visual Properties for a Graphic Frame (ECMA-376 Part 1,
 /// section 20.1.2.2.26). Its schema type is `CT_GvmlGraphicFrameNonVisual`.
@@ -11159,6 +11601,8 @@ pub type NonVisualPropertiesForAGraphicFrame = NonVisualPropertiesForAGraphicFra
 
 impl Eq for NonVisualPropertiesForAGraphicFrameWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAGraphicFrameWith);
+
 /// The `a:nvGrpSpPr` element, Non-Visual Properties for a Group Shape (ECMA-376 Part 1, section
 /// 20.1.2.2.27). Its schema type is `CT_GvmlGroupShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11180,6 +11624,8 @@ pub struct NonVisualPropertiesForAGroupShapeWith<X: UserData> {
 pub type NonVisualPropertiesForAGroupShape = NonVisualPropertiesForAGroupShapeWith<()>;
 
 impl Eq for NonVisualPropertiesForAGroupShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAGroupShapeWith);
 
 /// The `a:nvPicPr` element, Non-Visual Properties for a Picture (ECMA-376 Part 1, section
 /// 20.1.2.2.28). Its schema type is `CT_GvmlPictureNonVisual`.
@@ -11203,6 +11649,8 @@ pub type NonVisualPropertiesForAPicture = NonVisualPropertiesForAPictureWith<()>
 
 impl Eq for NonVisualPropertiesForAPictureWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAPictureWith);
+
 /// The `a:nvSpPr` element, Non-Visual Properties for a Shape (ECMA-376 Part 1, section
 /// 20.1.2.2.29). Its schema type is `CT_GvmlShapeNonVisual`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11224,6 +11672,8 @@ pub struct NonVisualPropertiesForAShapeWith<X: UserData> {
 pub type NonVisualPropertiesForAShape = NonVisualPropertiesForAShapeWith<()>;
 
 impl Eq for NonVisualPropertiesForAShapeWith<()> {}
+
+officekit_markup_base::unwind_safe!(NonVisualPropertiesForAShapeWith);
 
 /// The `a:cNvSpPr` element, Non-Visual Shape Drawing Properties (ECMA-376 Part 1, section
 /// 20.1.2.2.9). Its schema type is `CT_NonVisualDrawingShapeProps`.
@@ -11249,6 +11699,8 @@ pub type NonVisualShapeDrawingProperties = NonVisualShapeDrawingPropertiesWith<(
 
 impl Eq for NonVisualShapeDrawingPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(NonVisualShapeDrawingPropertiesWith);
+
 /// The `a:norm` element, Normal (ECMA-376 Part 1, section 20.1.5.10). Its schema type is
 /// `CT_Vector3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11272,6 +11724,8 @@ pub type Normal = NormalWith<()>;
 
 impl Eq for NormalWith<()> {}
 
+officekit_markup_base::unwind_safe!(NormalWith);
+
 /// The `a:normAutofit` element, Normal `AutoFit` (ECMA-376 Part 1, section 21.1.2.1.3). Its schema
 /// type is `CT_TextNormalAutofit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11293,6 +11747,8 @@ pub struct NormalAutoFitWith<X: UserData> {
 pub type NormalAutoFit = NormalAutoFitWith<()>;
 
 impl Eq for NormalAutoFitWith<()> {}
+
+officekit_markup_base::unwind_safe!(NormalAutoFitWith);
 
 /// The `a:neCell` element, Northeast Cell (ECMA-376 Part 1, section 20.1.4.2.20). Its schema type
 /// is `CT_TablePartStyle`.
@@ -11316,6 +11772,8 @@ pub type NortheastCell = NortheastCellWith<()>;
 
 impl Eq for NortheastCellWith<()> {}
 
+officekit_markup_base::unwind_safe!(NortheastCellWith);
+
 /// The `a:nwCell` element, Northwest Cell (ECMA-376 Part 1, section 20.1.4.2.21). Its schema type
 /// is `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11337,6 +11795,8 @@ pub struct NorthwestCellWith<X: UserData> {
 pub type NorthwestCell = NorthwestCellWith<()>;
 
 impl Eq for NorthwestCellWith<()> {}
+
+officekit_markup_base::unwind_safe!(NorthwestCellWith);
 
 /// The `a:objectDefaults` element, Object Defaults (ECMA-376 Part 1, section 20.1.6.7). Its schema
 /// type is `CT_ObjectStyleDefaults`.
@@ -11364,6 +11824,8 @@ pub type ObjectDefaults = ObjectDefaultsWith<()>;
 
 impl Eq for ObjectDefaultsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ObjectDefaultsWith);
+
 /// The `a:off` element, Offset (ECMA-376 Part 1, section 20.1.7.4). Its schema type is
 /// `CT_Point2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11384,6 +11846,8 @@ pub struct OffsetWith<X: UserData> {
 pub type Offset = OffsetWith<()>;
 
 impl Eq for OffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(OffsetWith);
 
 /// On/Off Style Type, the simple type `ST_OnOffStyleType` (ECMA-376 Part 1, section 20.1.10.36),
 /// kept as its member or as the text the file carried.
@@ -11450,6 +11914,8 @@ pub type OuterShadowEffect = OuterShadowEffectWith<()>;
 
 impl Eq for OuterShadowEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(OuterShadowEffectWith);
+
 /// The `a:ln` element, Outline (ECMA-376 Part 1, section 20.1.2.2.24). Its schema type is
 /// `CT_LineProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11486,6 +11952,8 @@ pub struct OutlineWith<X: UserData> {
 pub type Outline = OutlineWith<()>;
 
 impl Eq for OutlineWith<()> {}
+
+officekit_markup_base::unwind_safe!(OutlineWith);
 
 /// The `a:overrideClrMapping` element, Override Color Mapping (ECMA-376 Part 1, section 20.1.6.8).
 /// Its schema type is `CT_ColorMapping`.
@@ -11530,6 +11998,8 @@ pub struct OverrideColorMappingWith<X: UserData> {
 pub type OverrideColorMapping = OverrideColorMappingWith<()>;
 
 impl Eq for OverrideColorMappingWith<()> {}
+
+officekit_markup_base::unwind_safe!(OverrideColorMappingWith);
 
 /// Path Fill Mode, the simple type `ST_PathFillMode` (ECMA-376 Part 1, section 20.1.10.37), kept as
 /// its member or as the text the file carried.
@@ -11586,6 +12056,8 @@ pub type PathGradient = PathGradientWith<()>;
 
 impl Eq for PathGradientWith<()> {}
 
+officekit_markup_base::unwind_safe!(PathGradientWith);
+
 /// Path Shade Type, the simple type `ST_PathShadeType` (ECMA-376 Part 1, section 20.1.10.38), kept
 /// as its member or as the text the file carried.
 ///
@@ -11636,6 +12108,8 @@ pub struct PatternFillWith<X: UserData> {
 pub type PatternFill = PatternFillWith<()>;
 
 impl Eq for PatternFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(PatternFillWith);
 
 /// Percentage, the simple type `ST_Percentage` (ECMA-376 Part 1, section 20.1.10.40), kept as its
 /// member or as the text the file carried.
@@ -11703,6 +12177,8 @@ pub type Picture = PictureWith<()>;
 
 impl Eq for PictureWith<()> {}
 
+officekit_markup_base::unwind_safe!(PictureWith);
+
 /// The `a:buBlip` element, Picture Bullet (ECMA-376 Part 1, section 21.1.2.4.2). Its schema type is
 /// `CT_TextBlipBullet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -11722,6 +12198,8 @@ pub struct PictureBulletWith<X: UserData> {
 pub type PictureBullet = PictureBulletWith<()>;
 
 impl Eq for PictureBulletWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureBulletWith);
 
 /// The `a:blipFill` element, Picture Fill (ECMA-376 Part 1, section 20.1.8.14). Its schema type is
 /// `CT_BlipFillProperties`.
@@ -11750,6 +12228,8 @@ pub struct PictureFillWith<X: UserData> {
 pub type PictureFill = PictureFillWith<()>;
 
 impl Eq for PictureFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureFillWith);
 
 /// The `a:picLocks` element, Picture Locks (ECMA-376 Part 1, section 20.1.2.2.31). Its schema type
 /// is `CT_PictureLocking`.
@@ -11792,6 +12272,8 @@ pub struct PictureLocksWith<X: UserData> {
 pub type PictureLocks = PictureLocksWith<()>;
 
 impl Eq for PictureLocksWith<()> {}
+
+officekit_markup_base::unwind_safe!(PictureLocksWith);
 
 /// Pitch Family, the simple type `ST_PitchFamily` (ECMA-376 Part 1, section 20.1.10.41), kept as
 /// the text the file carried.
@@ -11838,6 +12320,8 @@ pub struct PolarAdjustHandleWith<X: UserData> {
 pub type PolarAdjustHandle = PolarAdjustHandleWith<()>;
 
 impl Eq for PolarAdjustHandleWith<()> {}
+
+officekit_markup_base::unwind_safe!(PolarAdjustHandleWith);
 
 /// Positive Coordinate, the simple type `ST_PositiveCoordinate` (ECMA-376 Part 1, section
 /// 20.1.10.42), kept as the text the file carried.
@@ -12111,6 +12595,8 @@ pub struct PresetColorWith<X: UserData> {
 pub type PresetColor = PresetColorWith<()>;
 
 impl Eq for PresetColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresetColorWith);
 
 /// Preset Color Value, the simple type `ST_PresetColorVal` (ECMA-376 Part 1, section 20.1.10.48),
 /// kept as its member or as the text the file carried.
@@ -12533,6 +13019,8 @@ pub type PresetDash = PresetDashWith<()>;
 
 impl Eq for PresetDashWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresetDashWith);
+
 /// The `a:prstGeom` element, Preset geometry (ECMA-376 Part 1, section 20.1.9.18). Its schema type
 /// is `CT_PresetGeometry2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -12554,6 +13042,8 @@ pub struct PresetGeometryWith<X: UserData> {
 pub type PresetGeometry = PresetGeometryWith<()>;
 
 impl Eq for PresetGeometryWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresetGeometryWith);
 
 /// Preset Line Dash Value, the simple type `ST_PresetLineDashVal` (ECMA-376 Part 1, section
 /// 20.1.10.49), kept as its member or as the text the file carried.
@@ -12803,6 +13293,8 @@ pub struct PresetShadowWith<X: UserData> {
 pub type PresetShadow = PresetShadowWith<()>;
 
 impl Eq for PresetShadowWith<()> {}
+
+officekit_markup_base::unwind_safe!(PresetShadowWith);
 
 /// Preset Shadow Type, the simple type `ST_PresetShadowVal` (ECMA-376 Part 1, section 20.1.10.52),
 /// kept as its member or as the text the file carried.
@@ -13385,6 +13877,8 @@ pub type PresetTextWarp = PresetTextWarpWith<()>;
 
 impl Eq for PresetTextWarpWith<()> {}
 
+officekit_markup_base::unwind_safe!(PresetTextWarpWith);
+
 /// The `a:quickTimeFile` element, `QuickTime` from File (ECMA-376 Part 1, section 20.1.3.4). Its
 /// schema type is `CT_QuickTimeFile`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13406,6 +13900,8 @@ pub struct QuickTimeFromFileWith<X: UserData> {
 pub type QuickTimeFromFile = QuickTimeFromFileWith<()>;
 
 impl Eq for QuickTimeFromFileWith<()> {}
+
+officekit_markup_base::unwind_safe!(QuickTimeFromFileWith);
 
 /// The `a:srgbClr` element, RGB Color Model - Hex Variant (ECMA-376 Part 1, section 20.1.2.3.32).
 /// Its schema type is `CT_SRgbColor`.
@@ -13430,6 +13926,8 @@ pub struct RGBColorModelHexVariantWith<X: UserData> {
 pub type RGBColorModelHexVariant = RGBColorModelHexVariantWith<()>;
 
 impl Eq for RGBColorModelHexVariantWith<()> {}
+
+officekit_markup_base::unwind_safe!(RGBColorModelHexVariantWith);
 
 /// The `a:scrgbClr` element, RGB Color Model - Percentage Variant (ECMA-376 Part 1, section
 /// 20.1.2.3.30). Its schema type is `CT_ScRgbColor`.
@@ -13456,6 +13954,8 @@ pub struct RGBColorModelPercentageVariantWith<X: UserData> {
 pub type RGBColorModelPercentageVariant = RGBColorModelPercentageVariantWith<()>;
 
 impl Eq for RGBColorModelPercentageVariantWith<()> {}
+
+officekit_markup_base::unwind_safe!(RGBColorModelPercentageVariantWith);
 
 /// Rectangle Alignments, the simple type `ST_RectAlignment` (ECMA-376 Part 1, section 20.1.10.53),
 /// kept as its member or as the text the file carried.
@@ -13515,6 +14015,8 @@ pub type Red = RedWith<()>;
 
 impl Eq for RedWith<()> {}
 
+officekit_markup_base::unwind_safe!(RedWith);
+
 /// The `a:redMod` element, Red Modulation (ECMA-376 Part 1, section 20.1.2.3.24). Its schema type
 /// is `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13535,6 +14037,8 @@ pub type RedModulation = RedModulationWith<()>;
 
 impl Eq for RedModulationWith<()> {}
 
+officekit_markup_base::unwind_safe!(RedModulationWith);
+
 /// The `a:redOff` element, Red Offset (ECMA-376 Part 1, section 20.1.2.3.25). Its schema type is
 /// `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13554,6 +14058,8 @@ pub struct RedOffsetWith<X: UserData> {
 pub type RedOffset = RedOffsetWith<()>;
 
 impl Eq for RedOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(RedOffsetWith);
 
 /// The `a:reflection` element, Reflection Effect (ECMA-376 Part 1, section 20.1.8.50). Its schema
 /// type is `CT_ReflectionEffect`.
@@ -13601,6 +14107,8 @@ pub type ReflectionEffect = ReflectionEffectWith<()>;
 
 impl Eq for ReflectionEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(ReflectionEffectWith);
+
 /// The `a:relOff` element, Relative Offset Effect (ECMA-376 Part 1, section 20.1.8.51). Its schema
 /// type is `CT_RelativeOffsetEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13623,6 +14131,8 @@ pub type RelativeOffsetEffect = RelativeOffsetEffectWith<()>;
 
 impl Eq for RelativeOffsetEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(RelativeOffsetEffectWith);
+
 /// The `a:right` element, Right Border (ECMA-376 Part 1, section 20.1.4.2.22). Its schema type is
 /// `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13642,6 +14152,8 @@ pub struct RightBorderWith<X: UserData> {
 pub type RightBorder = RightBorderWith<()>;
 
 impl Eq for RightBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(RightBorderWith);
 
 /// The `a:lnR` element, Right Border Line Properties (ECMA-376 Part 1, section 21.1.3.8). Its
 /// schema type is `CT_LineProperties`.
@@ -13681,6 +14193,8 @@ pub type RightBorderLineProperties = RightBorderLinePropertiesWith<()>;
 
 impl Eq for RightBorderLinePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(RightBorderLinePropertiesWith);
+
 /// The `a:rtl` element, Right to Left Run (ECMA-376 Part 1, section 21.1.2.2.8). Its schema type is
 /// `CT_Boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13700,6 +14214,8 @@ pub struct RightToLeftRunWith<X: UserData> {
 pub type RightToLeftRun = RightToLeftRunWith<()>;
 
 impl Eq for RightToLeftRunWith<()> {}
+
+officekit_markup_base::unwind_safe!(RightToLeftRunWith);
 
 /// The `a:rot` element, Rotation (ECMA-376 Part 1, section 20.1.5.11). Its schema type is
 /// `CT_SphereCoords`.
@@ -13724,6 +14240,8 @@ pub type Rotation = RotationWith<()>;
 
 impl Eq for RotationWith<()> {}
 
+officekit_markup_base::unwind_safe!(RotationWith);
+
 /// The `a:round` element, Round Line Join (ECMA-376 Part 1, section 20.1.8.52). Its schema type is
 /// `CT_LineJoinRound`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13741,6 +14259,8 @@ pub struct RoundLineJoinWith<X: UserData> {
 pub type RoundLineJoin = RoundLineJoinWith<()>;
 
 impl Eq for RoundLineJoinWith<()> {}
+
+officekit_markup_base::unwind_safe!(RoundLineJoinWith);
 
 /// The `a:sat` element, Saturation (ECMA-376 Part 1, section 20.1.2.3.26). Its schema type is
 /// `CT_Percentage`.
@@ -13760,6 +14280,8 @@ pub struct SaturationWith<X: UserData> {
 pub type Saturation = SaturationWith<()>;
 
 impl Eq for SaturationWith<()> {}
+
+officekit_markup_base::unwind_safe!(SaturationWith);
 
 /// The `a:satMod` element, Saturation Modulation (ECMA-376 Part 1, section 20.1.2.3.27). Its schema
 /// type is `CT_Percentage`.
@@ -13781,6 +14303,8 @@ pub type SaturationModulation = SaturationModulationWith<()>;
 
 impl Eq for SaturationModulationWith<()> {}
 
+officekit_markup_base::unwind_safe!(SaturationModulationWith);
+
 /// The `a:satOff` element, Saturation Offset (ECMA-376 Part 1, section 20.1.2.3.28). Its schema
 /// type is `CT_Percentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13800,6 +14324,8 @@ pub struct SaturationOffsetWith<X: UserData> {
 pub type SaturationOffset = SaturationOffsetWith<()>;
 
 impl Eq for SaturationOffsetWith<()> {}
+
+officekit_markup_base::unwind_safe!(SaturationOffsetWith);
 
 /// The `a:scene3d` element. Its schema type is `CT_Scene3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13826,6 +14352,8 @@ pub type Scene3d = Scene3dWith<()>;
 
 impl Eq for Scene3dWith<()> {}
 
+officekit_markup_base::unwind_safe!(Scene3dWith);
+
 /// The `a:schemeClr` element, Scheme Color (ECMA-376 Part 1, section 20.1.2.3.29). Its schema type
 /// is `CT_SchemeColor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13848,6 +14376,8 @@ pub type SchemeColor = SchemeColorWith<()>;
 
 impl Eq for SchemeColorWith<()> {}
 
+officekit_markup_base::unwind_safe!(SchemeColorWith);
+
 /// The `a:shade` element, Shade (ECMA-376 Part 1, section 20.1.2.3.31). Its schema type is
 /// `CT_PositiveFixedPercentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13866,6 +14396,8 @@ pub struct ShadeWith<X: UserData> {
 pub type Shade = ShadeWith<()>;
 
 impl Eq for ShadeWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShadeWith);
 
 /// The `a:sp` element, Shape (ECMA-376 Part 1, section 20.1.2.2.33). Its schema type is
 /// `CT_GvmlShape`.
@@ -13894,6 +14426,8 @@ pub type Shape = ShapeWith<()>;
 
 impl Eq for ShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeWith);
+
 /// One child element of a choice: local choice in `CT_AdjustHandleList`.
 ///
 /// The schema types that hold it: `CT_AdjustHandleList`.
@@ -13916,6 +14450,8 @@ pub type ShapeAdjustHandlesContent = ShapeAdjustHandlesContentWith<()>;
 
 impl Eq for ShapeAdjustHandlesContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeAdjustHandlesContentWith);
+
 /// The `a:spAutoFit` element, Shape `AutoFit` (ECMA-376 Part 1, section 21.1.2.1.4). Its schema
 /// type is `CT_TextShapeAutofit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13933,6 +14469,8 @@ pub struct ShapeAutoFitWith<X: UserData> {
 pub type ShapeAutoFit = ShapeAutoFitWith<()>;
 
 impl Eq for ShapeAutoFitWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeAutoFitWith);
 
 /// The `a:cxn` element, Shape Connection Site (ECMA-376 Part 1, section 20.1.9.9). Its schema type
 /// is `CT_ConnectionSite`.
@@ -13955,6 +14493,8 @@ pub struct ShapeConnectionSiteWith<X: UserData> {
 pub type ShapeConnectionSite = ShapeConnectionSiteWith<()>;
 
 impl Eq for ShapeConnectionSiteWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeConnectionSiteWith);
 
 /// The `a:spDef` element, Shape Default (ECMA-376 Part 1, section 20.1.4.1.27). Its schema type is
 /// `CT_DefaultShapeDefinition`.
@@ -13984,6 +14524,8 @@ pub type ShapeDefault = ShapeDefaultWith<()>;
 
 impl Eq for ShapeDefaultWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeDefaultWith);
+
 /// The `a:gd` element, Shape Guide (ECMA-376 Part 1, section 20.1.9.11). Its schema type is
 /// `CT_GeomGuide`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14004,6 +14546,8 @@ pub struct ShapeGuideWith<X: UserData> {
 pub type ShapeGuide = ShapeGuideWith<()>;
 
 impl Eq for ShapeGuideWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeGuideWith);
 
 /// The `a:spLocks` element, Shape Locks (ECMA-376 Part 1, section 20.1.2.2.34). Its schema type is
 /// `CT_ShapeLocking`.
@@ -14047,6 +14591,8 @@ pub type ShapeLocks = ShapeLocksWith<()>;
 
 impl Eq for ShapeLocksWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeLocksWith);
+
 /// The `a:path` element, Shape Path (ECMA-376 Part 1, section 20.1.9.15). Its schema type is
 /// `CT_Path2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14075,6 +14621,8 @@ pub struct ShapePathWith<X: UserData> {
 pub type ShapePath = ShapePathWith<()>;
 
 impl Eq for ShapePathWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapePathWith);
 
 /// One child element of a choice: local choice in `CT_Path2D`.
 ///
@@ -14105,6 +14653,8 @@ pub type ShapePathContent = ShapePathContentWith<()>;
 
 impl Eq for ShapePathContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePathContentWith);
+
 /// The `a:pt` element, Shape Path Point (ECMA-376 Part 1, section 20.1.9.20). Its schema type is
 /// `CT_AdjPoint2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14127,6 +14677,8 @@ pub type ShapePathPoint = ShapePathPointWith<()>;
 
 impl Eq for ShapePathPointWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePathPointWith);
+
 /// The `a:pos` element, Shape Position Coordinate (ECMA-376 Part 1, section 20.1.9.17). Its schema
 /// type is `CT_AdjPoint2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14148,6 +14700,8 @@ pub struct ShapePositionCoordinateWith<X: UserData> {
 pub type ShapePositionCoordinate = ShapePositionCoordinateWith<()>;
 
 impl Eq for ShapePositionCoordinateWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapePositionCoordinateWith);
 
 /// The `a:spPr` element, Shape Properties (ECMA-376 Part 1, section 20.1.2.2.35). Its schema type
 /// is `CT_ShapeProperties`.
@@ -14185,6 +14739,8 @@ pub type ShapeProperties = ShapePropertiesWith<()>;
 
 impl Eq for ShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapePropertiesWith);
+
 /// The `a:style` element, Shape Style (ECMA-376 Part 1, section 20.1.2.2.37). Its schema type is
 /// `CT_ShapeStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14211,6 +14767,8 @@ pub type ShapeStyle = ShapeStyleWith<()>;
 
 impl Eq for ShapeStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeStyleWith);
+
 /// The `a:txBody` element, Shape Text Body (ECMA-376 Part 1, section 20.1.2.2.40). Its schema type
 /// is `CT_TextBody`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14234,6 +14792,8 @@ pub struct ShapeTextBodyWith<X: UserData> {
 pub type ShapeTextBody = ShapeTextBodyWith<()>;
 
 impl Eq for ShapeTextBodyWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShapeTextBodyWith);
 
 /// The `a:rect` element, Shape Text Rectangle (ECMA-376 Part 1, section 20.1.9.22). Its schema type
 /// is `CT_GeomRect`.
@@ -14261,6 +14821,8 @@ pub type ShapeTextRectangle = ShapeTextRectangleWith<()>;
 
 impl Eq for ShapeTextRectangleWith<()> {}
 
+officekit_markup_base::unwind_safe!(ShapeTextRectangleWith);
+
 /// The `a:softEdge` element, Soft Edge Effect (ECMA-376 Part 1, section 20.1.8.53). Its schema type
 /// is `CT_SoftEdgesEffect`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14280,6 +14842,8 @@ pub struct SoftEdgeEffectWith<X: UserData> {
 pub type SoftEdgeEffect = SoftEdgeEffectWith<()>;
 
 impl Eq for SoftEdgeEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(SoftEdgeEffectWith);
 
 /// The `a:clrRepl` element, Solid Color Replacement (ECMA-376 Part 1, section 20.1.8.18). Its
 /// schema type is `CT_ColorReplaceEffect`.
@@ -14301,6 +14865,8 @@ pub type SolidColorReplacement = SolidColorReplacementWith<()>;
 
 impl Eq for SolidColorReplacementWith<()> {}
 
+officekit_markup_base::unwind_safe!(SolidColorReplacementWith);
+
 /// The `a:solidFill` element, Solid Fill (ECMA-376 Part 1, section 20.1.8.54). Its schema type is
 /// `CT_SolidColorFillProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14320,6 +14886,8 @@ pub struct SolidFillWith<X: UserData> {
 pub type SolidFill = SolidFillWith<()>;
 
 impl Eq for SolidFillWith<()> {}
+
+officekit_markup_base::unwind_safe!(SolidFillWith);
 
 /// The `a:srcRect` element, Source Rectangle (ECMA-376 Part 1, section 20.1.8.55). Its schema type
 /// is `CT_RelativeRect`.
@@ -14347,6 +14915,8 @@ pub type SourceRectangle = SourceRectangleWith<()>;
 
 impl Eq for SourceRectangleWith<()> {}
 
+officekit_markup_base::unwind_safe!(SourceRectangleWith);
+
 /// The `a:seCell` element, Southeast Cell (ECMA-376 Part 1, section 20.1.4.2.23). Its schema type
 /// is `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14368,6 +14938,8 @@ pub struct SoutheastCellWith<X: UserData> {
 pub type SoutheastCell = SoutheastCellWith<()>;
 
 impl Eq for SoutheastCellWith<()> {}
+
+officekit_markup_base::unwind_safe!(SoutheastCellWith);
 
 /// The `a:swCell` element, Southwest Cell (ECMA-376 Part 1, section 20.1.4.2.24). Its schema type
 /// is `CT_TablePartStyle`.
@@ -14391,6 +14963,8 @@ pub type SouthwestCell = SouthwestCellWith<()>;
 
 impl Eq for SouthwestCellWith<()> {}
 
+officekit_markup_base::unwind_safe!(SouthwestCellWith);
+
 /// The `a:spcAft` element, Space After (ECMA-376 Part 1, section 21.1.2.2.9). Its schema type is
 /// `CT_TextSpacing`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14410,6 +14984,8 @@ pub struct SpaceAfterWith<X: UserData> {
 pub type SpaceAfter = SpaceAfterWith<()>;
 
 impl Eq for SpaceAfterWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpaceAfterWith);
 
 /// The `a:spcBef` element, Space Before (ECMA-376 Part 1, section 21.1.2.2.10). Its schema type is
 /// `CT_TextSpacing`.
@@ -14431,6 +15007,8 @@ pub type SpaceBefore = SpaceBeforeWith<()>;
 
 impl Eq for SpaceBeforeWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpaceBeforeWith);
+
 /// The `a:spcPct` element, Spacing Percent (ECMA-376 Part 1, section 21.1.2.2.11). Its schema type
 /// is `CT_TextSpacingPercent`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14451,6 +15029,8 @@ pub type SpacingPercent = SpacingPercentWith<()>;
 
 impl Eq for SpacingPercentWith<()> {}
 
+officekit_markup_base::unwind_safe!(SpacingPercentWith);
+
 /// The `a:spcPts` element, Spacing Points (ECMA-376 Part 1, section 21.1.2.2.12). Its schema type
 /// is `CT_TextSpacingPoint`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14470,6 +15050,8 @@ pub struct SpacingPointsWith<X: UserData> {
 pub type SpacingPoints = SpacingPointsWith<()>;
 
 impl Eq for SpacingPointsWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpacingPointsWith);
 
 /// The `a:buFont` element, Specified (ECMA-376 Part 1, section 21.1.2.4.6). Its schema type is
 /// `CT_TextFont`.
@@ -14496,6 +15078,8 @@ pub struct SpecifiedWith<X: UserData> {
 pub type Specified = SpecifiedWith<()>;
 
 impl Eq for SpecifiedWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpecifiedWith);
 
 /// Coordinate Point, the simple type `ST_Coordinate32` (ECMA-376 Part 1, section 20.1.10.17), kept
 /// as its member or as the text the file carried.
@@ -14759,6 +15343,8 @@ pub type Stretch = StretchWith<()>;
 
 impl Eq for StretchWith<()> {}
 
+officekit_markup_base::unwind_safe!(StretchWith);
+
 /// Style Matrix Column Index, the simple type `ST_StyleMatrixColumnIndex` (ECMA-376 Part 1, section
 /// 20.1.10.57), kept as the text the file carried.
 ///
@@ -14798,6 +15384,8 @@ pub type SymbolFont = SymbolFontWith<()>;
 
 impl Eq for SymbolFontWith<()> {}
 
+officekit_markup_base::unwind_safe!(SymbolFontWith);
+
 /// The `a:sysClr` element, System Color (ECMA-376 Part 1, section 20.1.2.3.33). Its schema type is
 /// `CT_SystemColor`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14821,6 +15409,8 @@ pub struct SystemColorWith<X: UserData> {
 pub type SystemColor = SystemColorWith<()>;
 
 impl Eq for SystemColorWith<()> {}
+
+officekit_markup_base::unwind_safe!(SystemColorWith);
 
 /// System Color Value, the simple type `ST_SystemColorVal` (ECMA-376 Part 1, section 20.1.10.58),
 /// kept as its member or as the text the file carried.
@@ -14922,6 +15512,8 @@ pub type TabList = TabListWith<()>;
 
 impl Eq for TabListWith<()> {}
 
+officekit_markup_base::unwind_safe!(TabListWith);
+
 /// The `a:tab` element, Tab Stop (ECMA-376 Part 1, section 21.1.2.2.13). Its schema type is
 /// `CT_TextTabStop`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14942,6 +15534,8 @@ pub struct TabStopWith<X: UserData> {
 pub type TabStop = TabStopWith<()>;
 
 impl Eq for TabStopWith<()> {}
+
+officekit_markup_base::unwind_safe!(TabStopWith);
 
 /// The `a:tbl` element, Table (ECMA-376 Part 1, section 21.1.3.13). Its schema type is `CT_Table`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14965,6 +15559,8 @@ pub type Table = TableWith<()>;
 
 impl Eq for TableWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableWith);
+
 /// The `a:tblBg` element, Table Background (ECMA-376 Part 1, section 20.1.4.2.25). Its schema type
 /// is `CT_TableBackgroundStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -14987,6 +15583,8 @@ pub type TableBackground = TableBackgroundWith<()>;
 
 impl Eq for TableBackgroundWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableBackgroundWith);
+
 /// One child element of a choice: `EG_ThemeableEffectStyle`.
 ///
 /// The schema types that hold it: `CT_TableBackgroundStyle`.
@@ -15008,6 +15606,8 @@ pub enum TableBackgroundEffectContentWith<X: UserData> {
 pub type TableBackgroundEffectContent = TableBackgroundEffectContentWith<()>;
 
 impl Eq for TableBackgroundEffectContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableBackgroundEffectContentWith);
 
 /// The `a:tc` element, Table Cell (ECMA-376 Part 1, section 21.1.3.16). Its schema type is
 /// `CT_TableCell`.
@@ -15041,6 +15641,8 @@ pub struct TableCellWith<X: UserData> {
 pub type TableCell = TableCellWith<()>;
 
 impl Eq for TableCellWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableCellWith);
 
 /// The `a:tcBdr` element, Table Cell Borders (ECMA-376 Part 1, section 20.1.4.2.28). Its schema
 /// type is `CT_TableCellBorderStyle`.
@@ -15077,6 +15679,8 @@ pub struct TableCellBordersWith<X: UserData> {
 pub type TableCellBorders = TableCellBordersWith<()>;
 
 impl Eq for TableCellBordersWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableCellBordersWith);
 
 /// The `a:tcPr` element, Table Cell Properties (ECMA-376 Part 1, section 21.1.3.17). Its schema
 /// type is `CT_TableCellProperties`.
@@ -15135,6 +15739,8 @@ pub type TableCellProperties = TableCellPropertiesWith<()>;
 
 impl Eq for TableCellPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableCellPropertiesWith);
+
 /// The `a:tcStyle` element, Table Cell Style (ECMA-376 Part 1, section 20.1.4.2.29). Its schema
 /// type is `CT_TableStyleCellStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -15158,6 +15764,8 @@ pub struct TableCellStyleWith<X: UserData> {
 pub type TableCellStyle = TableCellStyleWith<()>;
 
 impl Eq for TableCellStyleWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableCellStyleWith);
 
 /// The `a:tcTxStyle` element, Table Cell Text Style (ECMA-376 Part 1, section 20.1.4.2.30). Its
 /// schema type is `CT_TableStyleTextStyle`.
@@ -15187,6 +15795,8 @@ pub type TableCellTextStyle = TableCellTextStyleWith<()>;
 
 impl Eq for TableCellTextStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableCellTextStyleWith);
+
 /// One child element of a choice: `EG_ThemeableFontStyles`.
 ///
 /// The schema types that hold it: `CT_TableStyleTextStyle`.
@@ -15209,6 +15819,8 @@ pub type TableCellTextStyleFontContent = TableCellTextStyleFontContentWith<()>;
 
 impl Eq for TableCellTextStyleFontContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableCellTextStyleFontContentWith);
+
 /// The `a:tblGrid` element, Table Grid (ECMA-376 Part 1, section 21.1.3.14). Its schema type is
 /// `CT_TableGrid`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -15228,6 +15840,8 @@ pub struct TableGridWith<X: UserData> {
 pub type TableGrid = TableGridWith<()>;
 
 impl Eq for TableGridWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableGridWith);
 
 /// The `a:gridCol` element, Table Grid Column (ECMA-376 Part 1, section 21.1.3.2). Its schema type
 /// is `CT_TableCol`.
@@ -15250,6 +15864,8 @@ pub struct TableGridColumnWith<X: UserData> {
 pub type TableGridColumn = TableGridColumnWith<()>;
 
 impl Eq for TableGridColumnWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableGridColumnWith);
 
 /// The `a:tblPr` element, Table Properties (ECMA-376 Part 1, section 21.1.3.15). Its schema type is
 /// `CT_TableProperties`.
@@ -15291,6 +15907,8 @@ pub type TableProperties = TablePropertiesWith<()>;
 
 impl Eq for TablePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TablePropertiesWith);
+
 /// One child element of a choice: local choice in `CT_TableProperties`.
 ///
 /// The schema types that hold it: `CT_TableProperties`.
@@ -15312,6 +15930,8 @@ pub enum TablePropertiesStyleContentWith<X: UserData> {
 pub type TablePropertiesStyleContent = TablePropertiesStyleContentWith<()>;
 
 impl Eq for TablePropertiesStyleContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TablePropertiesStyleContentWith);
 
 /// The `a:tr` element, Table Row (ECMA-376 Part 1, section 21.1.3.18). Its schema type is
 /// `CT_TableRow`.
@@ -15335,6 +15955,8 @@ pub struct TableRowWith<X: UserData> {
 pub type TableRow = TableRowWith<()>;
 
 impl Eq for TableRowWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableRowWith);
 
 /// The `a:tableStyle` element, Table Style (ECMA-376 Part 1, section 21.1.3.11). Its schema type is
 /// `CT_TableStyle`.
@@ -15388,6 +16010,8 @@ pub type TableStyle = TableStyleWith<()>;
 
 impl Eq for TableStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableStyleWith);
+
 /// The `a:tableStyleId` element, Table Style ID (ECMA-376 Part 1, section 21.1.3.12). Its schema
 /// type is `ST_Guid`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -15407,6 +16031,8 @@ pub struct TableStyleIDWith<X: UserData> {
 pub type TableStyleID = TableStyleIDWith<()>;
 
 impl Eq for TableStyleIDWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableStyleIDWith);
 
 /// The `a:tblStyleLst` element, Table Style List (ECMA-376 Part 1, section 20.1.4.2.27). Its schema
 /// type is `CT_TableStyleList`.
@@ -15429,6 +16055,8 @@ pub struct TableStyleListWith<X: UserData> {
 pub type TableStyleList = TableStyleListWith<()>;
 
 impl Eq for TableStyleListWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableStyleListWith);
 
 /// The `a:tblStyle` element, Table Style (ECMA-376 Part 1, section 20.1.4.2.26). Its schema type is
 /// `CT_TableStyle`.
@@ -15482,6 +16110,8 @@ pub type TableStyleTblStyle = TableStyleTblStyleWith<()>;
 
 impl Eq for TableStyleTblStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TableStyleTblStyleWith);
+
 /// The `a:tailEnd` element, Tail line end style (ECMA-376 Part 1, section 20.1.8.57). Its schema
 /// type is `CT_LineEndProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -15506,6 +16136,8 @@ pub type TailLineEndStyle = TailLineEndStyleWith<()>;
 
 impl Eq for TailLineEndStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TailLineEndStyleWith);
+
 /// One child element of a choice: `EG_Text3D`.
 ///
 /// The schema types that hold it: `CT_TextBodyProperties`, `dgm:CT_TextProps`.
@@ -15526,6 +16158,8 @@ pub enum Text3DContentWith<X: UserData> {
 pub type Text3DContent = Text3DContentWith<()>;
 
 impl Eq for Text3DContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(Text3DContentWith);
 
 /// Text Alignment Types, the simple type `ST_TextAlignType` (ECMA-376 Part 1, section 20.1.10.59),
 /// kept as its member or as the text the file carried.
@@ -15720,6 +16354,8 @@ pub type TextAutofitContent = TextAutofitContentWith<()>;
 
 impl Eq for TextAutofitContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextAutofitContentWith);
+
 /// One child element of a choice: `EG_TextBulletColor`.
 ///
 /// The schema types that hold it: `CT_TextParagraphProperties`.
@@ -15741,6 +16377,8 @@ pub enum TextBulletColorContentWith<X: UserData> {
 pub type TextBulletColorContent = TextBulletColorContentWith<()>;
 
 impl Eq for TextBulletColorContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextBulletColorContentWith);
 
 /// One child element of a choice: `EG_TextBullet`.
 ///
@@ -15767,6 +16405,8 @@ pub type TextBulletContent = TextBulletContentWith<()>;
 
 impl Eq for TextBulletContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBulletContentWith);
+
 /// One child element of a choice: `EG_TextBulletSize`.
 ///
 /// The schema types that hold it: `CT_TextParagraphProperties`.
@@ -15791,6 +16431,8 @@ pub type TextBulletSizeContent = TextBulletSizeContentWith<()>;
 
 impl Eq for TextBulletSizeContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextBulletSizeContentWith);
+
 /// One child element of a choice: `EG_TextBulletTypeface`.
 ///
 /// The schema types that hold it: `CT_TextParagraphProperties`.
@@ -15812,6 +16454,8 @@ pub enum TextBulletTypefaceContentWith<X: UserData> {
 pub type TextBulletTypefaceContent = TextBulletTypefaceContentWith<()>;
 
 impl Eq for TextBulletTypefaceContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextBulletTypefaceContentWith);
 
 /// Text Cap Types, the simple type `ST_TextCapsType` (ECMA-376 Part 1, section 20.1.10.64), kept as
 /// its member or as the text the file carried.
@@ -15882,6 +16526,8 @@ pub type TextDefault = TextDefaultWith<()>;
 
 impl Eq for TextDefaultWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextDefaultWith);
+
 /// The `a:fld` element, Text Field (ECMA-376 Part 1, section 21.1.2.2.4). Its schema type is
 /// `CT_TextField`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -15908,6 +16554,8 @@ pub struct TextFieldWith<X: UserData> {
 pub type TextField = TextFieldWith<()>;
 
 impl Eq for TextFieldWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextFieldWith);
 
 /// Text Font Size, the simple type `ST_TextFontSize` (ECMA-376 Part 1, section 20.1.10.68), kept as
 /// the text the file carried.
@@ -15996,6 +16644,8 @@ pub type TextLineBreak = TextLineBreakWith<()>;
 
 impl Eq for TextLineBreakWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextLineBreakWith);
+
 /// The `a:lstStyle` element, Text List Styles (ECMA-376 Part 1, section 21.1.2.4.12). Its schema
 /// type is `CT_TextListStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -16035,6 +16685,8 @@ pub struct TextListStylesWith<X: UserData> {
 pub type TextListStyles = TextListStylesWith<()>;
 
 impl Eq for TextListStylesWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextListStylesWith);
 
 /// Text Margin, the simple type `ST_TextMargin` (ECMA-376 Part 1, section 20.1.10.72), kept as the
 /// text the file carried.
@@ -16124,6 +16776,8 @@ pub type TextParagraphProperties = TextParagraphPropertiesWith<()>;
 
 impl Eq for TextParagraphPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextParagraphPropertiesWith);
+
 /// The `a:p` element, Text Paragraphs (ECMA-376 Part 1, section 21.1.2.2.6). Its schema type is
 /// `CT_TextParagraph`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -16147,6 +16801,8 @@ pub struct TextParagraphsWith<X: UserData> {
 pub type TextParagraphs = TextParagraphsWith<()>;
 
 impl Eq for TextParagraphsWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextParagraphsWith);
 
 /// One child element of a choice: `EG_TextRun`.
 ///
@@ -16173,6 +16829,8 @@ pub enum TextParagraphsContentWith<X: UserData> {
 pub type TextParagraphsContent = TextParagraphsContentWith<()>;
 
 impl Eq for TextParagraphsContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextParagraphsContentWith);
 
 /// Text Point, the simple type `ST_TextPoint` (ECMA-376 Part 1, section 20.1.10.74), kept as its
 /// member or as the text the file carried.
@@ -16219,6 +16877,8 @@ pub struct TextRunWith<X: UserData> {
 pub type TextRun = TextRunWith<()>;
 
 impl Eq for TextRunWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextRunWith);
 
 /// The `a:rPr` element, Text Run Properties (ECMA-376 Part 1, section 21.1.2.3.9). Its schema type
 /// is `CT_TextCharacterProperties`.
@@ -16304,6 +16964,8 @@ pub type TextRunProperties = TextRunPropertiesWith<()>;
 
 impl Eq for TextRunPropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextRunPropertiesWith);
+
 /// The `a:txSp` element, Text Shape (ECMA-376 Part 1, section 20.1.2.2.41). Its schema type is
 /// `CT_GvmlTextShape`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -16327,6 +16989,8 @@ pub type TextShape = TextShapeWith<()>;
 
 impl Eq for TextShapeWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextShapeWith);
+
 /// One child element of a choice: local choice in `CT_GvmlTextShape`.
 ///
 /// The schema types that hold it: `CT_GvmlTextShape`.
@@ -16347,6 +17011,8 @@ pub enum TextShapeContentWith<X: UserData> {
 pub type TextShapeContent = TextShapeContentWith<()>;
 
 impl Eq for TextShapeContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextShapeContentWith);
 
 /// One child element of a choice: local choice in `CT_TextSpacing`.
 ///
@@ -16369,6 +17035,8 @@ pub enum TextSpacingContentWith<X: UserData> {
 pub type TextSpacingContent = TextSpacingContentWith<()>;
 
 impl Eq for TextSpacingContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextSpacingContentWith);
 
 /// Text Spacing Percent, the simple type `ST_TextSpacingPercent` (ECMA-376 Part 4, section
 /// 17.2.2.11), kept as the text the file carried.
@@ -16444,6 +17112,8 @@ pub type TextString = TextStringWith<()>;
 
 impl Eq for TextStringWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextStringWith);
+
 /// Text Tab Alignment Types, the simple type `ST_TextTabAlignType` (ECMA-376 Part 1, section
 /// 20.1.10.80), kept as its member or as the text the file carried.
 ///
@@ -16495,6 +17165,8 @@ pub type TextUnderlineFillContent = TextUnderlineFillContentWith<()>;
 
 impl Eq for TextUnderlineFillContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(TextUnderlineFillContentWith);
+
 /// One child element of a choice: `EG_TextUnderlineLine`.
 ///
 /// The schema types that hold it: `CT_TextCharacterProperties`.
@@ -16516,6 +17188,8 @@ pub enum TextUnderlineLineContentWith<X: UserData> {
 pub type TextUnderlineLineContent = TextUnderlineLineContentWith<()>;
 
 impl Eq for TextUnderlineLineContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(TextUnderlineLineContentWith);
 
 /// Text Underline Types, the simple type `ST_TextUnderlineType` (ECMA-376 Part 1, section
 /// 20.1.10.82), kept as its member or as the text the file carried.
@@ -16657,6 +17331,8 @@ pub type Theme = ThemeWith<()>;
 
 impl Eq for ThemeWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThemeWith);
+
 /// Theme Color Reference, the simple type `ST_ColorSchemeIndex` (ECMA-376 Part 1, section
 /// 20.1.10.14), kept as its member or as the text the file carried.
 ///
@@ -16728,6 +17404,8 @@ pub type ThemeElements = ThemeElementsWith<()>;
 
 impl Eq for ThemeElementsWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThemeElementsWith);
+
 /// The `a:themeManager` element, Theme Manager (ECMA-376 Part 1, section 20.1.6.11). Its schema
 /// type is `CT_EmptyElement`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -16745,6 +17423,8 @@ pub struct ThemeManagerWith<X: UserData> {
 pub type ThemeManager = ThemeManagerWith<()>;
 
 impl Eq for ThemeManagerWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThemeManagerWith);
 
 /// The `a:themeOverride` element, Theme Override (ECMA-376 Part 1, section 20.1.6.12). Its schema
 /// type is `CT_BaseStylesOverride`.
@@ -16770,6 +17450,8 @@ pub type ThemeOverride = ThemeOverrideWith<()>;
 
 impl Eq for ThemeOverrideWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThemeOverrideWith);
+
 /// One child element of a choice: `EG_ThemeableFillStyle`.
 ///
 /// The schema types that hold it: `CT_TableBackgroundStyle`, `CT_TableStyleCellStyle`.
@@ -16792,6 +17474,8 @@ pub type ThemeableFillStyleContent = ThemeableFillStyleContentWith<()>;
 
 impl Eq for ThemeableFillStyleContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ThemeableFillStyleContentWith);
+
 /// One child element of a choice: local choice in `CT_ThemeableLineStyle`.
 ///
 /// The schema types that hold it: `CT_ThemeableLineStyle`.
@@ -16813,6 +17497,8 @@ pub enum ThemeableLineStyleContentWith<X: UserData> {
 pub type ThemeableLineStyleContent = ThemeableLineStyleContentWith<()>;
 
 impl Eq for ThemeableLineStyleContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(ThemeableLineStyleContentWith);
 
 /// The `a:tile` element, Tile (ECMA-376 Part 1, section 20.1.8.58). Its schema type is
 /// `CT_TileInfoProperties`.
@@ -16842,6 +17528,8 @@ pub struct TileWith<X: UserData> {
 pub type Tile = TileWith<()>;
 
 impl Eq for TileWith<()> {}
+
+officekit_markup_base::unwind_safe!(TileWith);
 
 /// Tile Flip Mode, the simple type `ST_TileFlipMode` (ECMA-376 Part 1, section 20.1.10.86), kept as
 /// its member or as the text the file carried.
@@ -16898,6 +17586,8 @@ pub type TileRectangle = TileRectangleWith<()>;
 
 impl Eq for TileRectangleWith<()> {}
 
+officekit_markup_base::unwind_safe!(TileRectangleWith);
+
 /// The `a:tint` element, Tint (ECMA-376 Part 1, section 20.1.2.3.34). Its schema type is
 /// `CT_PositiveFixedPercentage`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -16916,6 +17606,8 @@ pub struct TintWith<X: UserData> {
 pub type Tint = TintWith<()>;
 
 impl Eq for TintWith<()> {}
+
+officekit_markup_base::unwind_safe!(TintWith);
 
 /// The `a:tint` element, Tint Effect (ECMA-376 Part 1, section 20.1.8.60). Its schema type is
 /// `CT_TintEffect`.
@@ -16938,6 +17630,8 @@ pub struct TintEffectWith<X: UserData> {
 pub type TintEffect = TintEffectWith<()>;
 
 impl Eq for TintEffectWith<()> {}
+
+officekit_markup_base::unwind_safe!(TintEffectWith);
 
 /// The `a:bevelT` element, Top Bevel (ECMA-376 Part 1, section 20.1.5.4). Its schema type is
 /// `CT_Bevel`.
@@ -16963,6 +17657,8 @@ pub type TopBevel = TopBevelWith<()>;
 
 impl Eq for TopBevelWith<()> {}
 
+officekit_markup_base::unwind_safe!(TopBevelWith);
+
 /// The `a:top` element, Top Border (ECMA-376 Part 1, section 20.1.4.2.32). Its schema type is
 /// `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -16981,6 +17677,8 @@ pub struct TopBorderWith<X: UserData> {
 pub type TopBorder = TopBorderWith<()>;
 
 impl Eq for TopBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopBorderWith);
 
 /// The `a:lnT` element, Top Border Line Properties (ECMA-376 Part 1, section 21.1.3.9). Its schema
 /// type is `CT_LineProperties`.
@@ -17020,6 +17718,8 @@ pub type TopBorderLineProperties = TopBorderLinePropertiesWith<()>;
 
 impl Eq for TopBorderLinePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TopBorderLinePropertiesWith);
+
 /// The `a:tl2br` element, Top Left to Bottom Right Border (ECMA-376 Part 1, section 20.1.4.2.31).
 /// Its schema type is `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17039,6 +17739,8 @@ pub struct TopLeftToBottomRightBorderWith<X: UserData> {
 pub type TopLeftToBottomRightBorder = TopLeftToBottomRightBorderWith<()>;
 
 impl Eq for TopLeftToBottomRightBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopLeftToBottomRightBorderWith);
 
 /// The `a:lnTlToBr` element, Top-Left to Bottom-Right Border Line Properties (ECMA-376 Part 1,
 /// section 21.1.3.10). Its schema type is `CT_LineProperties`.
@@ -17079,6 +17781,8 @@ pub type TopLeftToBottomRightBorderLineProperties =
 
 impl Eq for TopLeftToBottomRightBorderLinePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(TopLeftToBottomRightBorderLinePropertiesWith);
+
 /// The `a:tr2bl` element, Top Right to Bottom Left Border (ECMA-376 Part 1, section 20.1.4.2.33).
 /// Its schema type is `CT_ThemeableLineStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17098,6 +17802,8 @@ pub struct TopRightToBottomLeftBorderWith<X: UserData> {
 pub type TopRightToBottomLeftBorder = TopRightToBottomLeftBorderWith<()>;
 
 impl Eq for TopRightToBottomLeftBorderWith<()> {}
+
+officekit_markup_base::unwind_safe!(TopRightToBottomLeftBorderWith);
 
 /// The `a:xfrm` element, Transform Effect (ECMA-376 Part 1, section 20.1.8.61). Its schema type is
 /// `CT_TransformEffect`.
@@ -17129,6 +17835,8 @@ pub type TransformEffect = TransformEffectWith<()>;
 
 impl Eq for TransformEffectWith<()> {}
 
+officekit_markup_base::unwind_safe!(TransformEffectWith);
+
 /// The `a:uFill` element, Underline Fill (ECMA-376 Part 1, section 21.1.2.3.12). Its schema type is
 /// `CT_TextUnderlineFillGroupWrapper`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17149,6 +17857,8 @@ pub type UnderlineFill = UnderlineFillWith<()>;
 
 impl Eq for UnderlineFillWith<()> {}
 
+officekit_markup_base::unwind_safe!(UnderlineFillWith);
+
 /// The `a:uFillTx` element, Underline Fill Properties Follow Text (ECMA-376 Part 1, section
 /// 21.1.2.3.13). Its schema type is `CT_TextUnderlineFillFollowText`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17167,6 +17877,8 @@ pub type UnderlineFillPropertiesFollowText = UnderlineFillPropertiesFollowTextWi
 
 impl Eq for UnderlineFillPropertiesFollowTextWith<()> {}
 
+officekit_markup_base::unwind_safe!(UnderlineFillPropertiesFollowTextWith);
+
 /// The `a:uLnTx` element, Underline Follows Text (ECMA-376 Part 1, section 21.1.2.3.15). Its schema
 /// type is `CT_TextUnderlineLineFollowText`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17184,6 +17896,8 @@ pub struct UnderlineFollowsTextWith<X: UserData> {
 pub type UnderlineFollowsText = UnderlineFollowsTextWith<()>;
 
 impl Eq for UnderlineFollowsTextWith<()> {}
+
+officekit_markup_base::unwind_safe!(UnderlineFollowsTextWith);
 
 /// The `a:uLn` element, Underline Stroke (ECMA-376 Part 1, section 21.1.2.3.14). Its schema type is
 /// `CT_LineProperties`.
@@ -17223,6 +17937,8 @@ pub type UnderlineStroke = UnderlineStrokeWith<()>;
 
 impl Eq for UnderlineStrokeWith<()> {}
 
+officekit_markup_base::unwind_safe!(UnderlineStrokeWith);
+
 /// The `a:up` element, Up Vector (ECMA-376 Part 1, section 20.1.5.13). Its schema type is
 /// `CT_Vector3D`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17246,6 +17962,8 @@ pub type UpVector = UpVectorWith<()>;
 
 impl Eq for UpVectorWith<()> {}
 
+officekit_markup_base::unwind_safe!(UpVectorWith);
+
 /// The `a:useSpRect` element, Use Shape Text Rectangle (ECMA-376 Part 1, section 20.1.2.2.42). Its
 /// schema type is `CT_GvmlUseShapeRectangle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17263,6 +17981,8 @@ pub struct UseShapeTextRectangleWith<X: UserData> {
 pub type UseShapeTextRectangle = UseShapeTextRectangleWith<()>;
 
 impl Eq for UseShapeTextRectangleWith<()> {}
+
+officekit_markup_base::unwind_safe!(UseShapeTextRectangleWith);
 
 /// The `a:sy` element, Vertical Ratio (ECMA-376 Part 1, section 20.1.2.2.39). Its schema type is
 /// `CT_Ratio`.
@@ -17285,6 +18005,8 @@ pub struct VerticalRatioWith<X: UserData> {
 pub type VerticalRatio = VerticalRatioWith<()>;
 
 impl Eq for VerticalRatioWith<()> {}
+
+officekit_markup_base::unwind_safe!(VerticalRatioWith);
 
 /// Vertical Text Types, the simple type `ST_TextVerticalType` (ECMA-376 Part 1, section
 /// 20.1.10.83), kept as its member or as the text the file carried.
@@ -17345,6 +18067,8 @@ pub type VideoFromFile = VideoFromFileWith<()>;
 
 impl Eq for VideoFromFileWith<()> {}
 
+officekit_markup_base::unwind_safe!(VideoFromFileWith);
+
 /// The `a:grpSpPr` element, Visual Group Shape Properties (ECMA-376 Part 1, section 20.1.2.2.22).
 /// Its schema type is `CT_GroupShapeProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17375,6 +18099,8 @@ pub type VisualGroupShapeProperties = VisualGroupShapePropertiesWith<()>;
 
 impl Eq for VisualGroupShapePropertiesWith<()> {}
 
+officekit_markup_base::unwind_safe!(VisualGroupShapePropertiesWith);
+
 /// The `a:wholeTbl` element, Whole Table (ECMA-376 Part 1, section 20.1.4.2.34). Its schema type is
 /// `CT_TablePartStyle`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17396,6 +18122,8 @@ pub struct WholeTableWith<X: UserData> {
 pub type WholeTable = WholeTableWith<()>;
 
 impl Eq for WholeTableWith<()> {}
+
+officekit_markup_base::unwind_safe!(WholeTableWith);
 
 /// The `a:ahXY` element, XY Adjust Handle (ECMA-376 Part 1, section 20.1.9.3). Its schema type is
 /// `CT_XYAdjustHandle`.
@@ -17429,6 +18157,8 @@ pub type XYAdjustHandle = XYAdjustHandleWith<()>;
 
 impl Eq for XYAdjustHandleWith<()> {}
 
+officekit_markup_base::unwind_safe!(XYAdjustHandleWith);
+
 /// The `a:xfrm` element. Its schema type is `CT_GroupTransform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -17460,6 +18190,8 @@ pub type XfrmGroupTransform2D = XfrmGroupTransform2DWith<()>;
 
 impl Eq for XfrmGroupTransform2DWith<()> {}
 
+officekit_markup_base::unwind_safe!(XfrmGroupTransform2DWith);
+
 /// The `a:xfrm` element. Its schema type is `CT_Transform2D`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
@@ -17486,6 +18218,8 @@ pub struct XfrmTransform2DWith<X: UserData> {
 pub type XfrmTransform2D = XfrmTransform2DWith<()>;
 
 impl Eq for XfrmTransform2DWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmTransform2DWith);
 
 impl<X: UserData> Accent1With<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

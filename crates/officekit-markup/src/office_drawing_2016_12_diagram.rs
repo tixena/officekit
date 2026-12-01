@@ -354,6 +354,8 @@ pub type LstStyle = LstStyleWith<()>;
 
 impl Eq for LstStyleWith<()> {}
 
+officekit_markup_base::unwind_safe!(LstStyleWith);
+
 /// The `dgm1612:spPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ShapeProperties`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -389,6 +391,8 @@ pub struct SpPrWith<X: UserData> {
 pub type SpPr = SpPrWith<()>;
 
 impl Eq for SpPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(SpPrWith);
 
 /// The hooks of a visitor for the `dgm1612` namespace.
 ///

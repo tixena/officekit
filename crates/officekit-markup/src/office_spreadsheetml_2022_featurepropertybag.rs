@@ -566,6 +566,8 @@ pub type A = AWith<()>;
 
 impl Eq for AWith<()> {}
 
+officekit_markup_base::unwind_safe!(AWith);
+
 /// One child element of a choice: choice in `CT_ArrayFeatureProperty`.
 ///
 /// The schema types that hold it: `CT_ArrayFeatureProperty`.
@@ -596,6 +598,8 @@ pub type ArrayFeaturePropertyContent = ArrayFeaturePropertyContentWith<()>;
 
 impl Eq for ArrayFeaturePropertyContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ArrayFeaturePropertyContentWith);
+
 /// The `xfpb:b` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_BoolFeatureProperty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -618,6 +622,8 @@ pub type BBoolFeatureProperty = BBoolFeaturePropertyWith<()>;
 
 impl Eq for BBoolFeaturePropertyWith<()> {}
 
+officekit_markup_base::unwind_safe!(BBoolFeaturePropertyWith);
+
 /// The `xfpb:b` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `boolean`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -636,6 +642,8 @@ pub struct BBooleanWith<X: UserData> {
 pub type BBoolean = BBooleanWith<()>;
 
 impl Eq for BBooleanWith<()> {}
+
+officekit_markup_base::unwind_safe!(BBooleanWith);
 
 /// The `xfpb:bag` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_FeaturePropertyBag`.
@@ -664,6 +672,8 @@ pub type Bag = BagWith<()>;
 
 impl Eq for BagWith<()> {}
 
+officekit_markup_base::unwind_safe!(BagWith);
+
 /// The `xfpb:bagExt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BagExtensions`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -683,6 +693,8 @@ pub struct BagExtWith<X: UserData> {
 pub type BagExt = BagExtWith<()>;
 
 impl Eq for BagExtWith<()> {}
+
+officekit_markup_base::unwind_safe!(BagExtWith);
 
 /// The `xfpb:bagId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_BagFeatureProperty`.
@@ -706,6 +718,8 @@ pub type BagIdBagFeatureProperty = BagIdBagFeaturePropertyWith<()>;
 
 impl Eq for BagIdBagFeaturePropertyWith<()> {}
 
+officekit_markup_base::unwind_safe!(BagIdBagFeaturePropertyWith);
+
 /// The `xfpb:bagId` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `unsignedInt`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -725,6 +739,8 @@ pub struct BagIdUnsignedIntWith<X: UserData> {
 pub type BagIdUnsignedInt = BagIdUnsignedIntWith<()>;
 
 impl Eq for BagIdUnsignedIntWith<()> {}
+
+officekit_markup_base::unwind_safe!(BagIdUnsignedIntWith);
 
 /// The `xfpb:columnBodyRevDxf` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableRevDxf`.
@@ -748,6 +764,8 @@ pub type ColumnBodyRevDxf = ColumnBodyRevDxfWith<()>;
 
 impl Eq for ColumnBodyRevDxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColumnBodyRevDxfWith);
+
 /// The `xfpb:columnHeaderRevDxf` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableRevDxf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -770,6 +788,8 @@ pub type ColumnHeaderRevDxf = ColumnHeaderRevDxfWith<()>;
 
 impl Eq for ColumnHeaderRevDxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(ColumnHeaderRevDxfWith);
+
 /// The `xfpb:columnTotalsRevDxf` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableRevDxf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -791,6 +811,8 @@ pub struct ColumnTotalsRevDxfWith<X: UserData> {
 pub type ColumnTotalsRevDxf = ColumnTotalsRevDxfWith<()>;
 
 impl Eq for ColumnTotalsRevDxfWith<()> {}
+
+officekit_markup_base::unwind_safe!(ColumnTotalsRevDxfWith);
 
 /// The hooks of a context for the `xfpb` namespace.
 ///
@@ -1536,6 +1558,8 @@ pub type DDecimalFeatureProperty = DDecimalFeaturePropertyWith<()>;
 
 impl Eq for DDecimalFeaturePropertyWith<()> {}
 
+officekit_markup_base::unwind_safe!(DDecimalFeaturePropertyWith);
+
 /// The `xfpb:d` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `double`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1554,6 +1578,8 @@ pub struct DDoubleWith<X: UserData> {
 pub type DDouble = DDoubleWith<()>;
 
 impl Eq for DDoubleWith<()> {}
+
+officekit_markup_base::unwind_safe!(DDoubleWith);
 
 /// The `xfpb:DXFComplement` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_DXFComplement`.
@@ -1574,6 +1600,8 @@ pub struct DXFComplementWith<X: UserData> {
 pub type DXFComplement = DXFComplementWith<()>;
 
 impl Eq for DXFComplementWith<()> {}
+
+officekit_markup_base::unwind_safe!(DXFComplementWith);
 
 /// The `xfpb:dataRevDxf` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_TableRevDxf`.
@@ -1596,6 +1624,8 @@ pub struct DataRevDxfWith<X: UserData> {
 pub type DataRevDxf = DataRevDxfWith<()>;
 
 impl Eq for DataRevDxfWith<()> {}
+
+officekit_markup_base::unwind_safe!(DataRevDxfWith);
 
 /// The `xfpb:dxf` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Dxf`.
@@ -1629,6 +1659,8 @@ pub type Dxf = DxfWith<()>;
 
 impl Eq for DxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(DxfWith);
+
 /// The `xfpb:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1648,6 +1680,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// One child element of a choice: choice in `CT_FeaturePropertyBag`.
 ///
@@ -1681,6 +1715,8 @@ pub type FeaturePropertyBagContent = FeaturePropertyBagContentWith<()>;
 
 impl Eq for FeaturePropertyBagContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(FeaturePropertyBagContentWith);
+
 /// The `xfpb:FeaturePropertyBags` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_FeaturePropertyBags`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1707,6 +1743,8 @@ pub type FeaturePropertyBags = FeaturePropertyBagsWith<()>;
 
 impl Eq for FeaturePropertyBagsWith<()> {}
 
+officekit_markup_base::unwind_safe!(FeaturePropertyBagsWith);
+
 /// The `xfpb:fpbs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_FeaturePropertyBags`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1730,6 +1768,8 @@ pub type Fpbs = FpbsWith<()>;
 
 impl Eq for FpbsWith<()> {}
 
+officekit_markup_base::unwind_safe!(FpbsWith);
+
 /// The `xfpb:headerRowBorderRevDxf` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_TableRevDxf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1751,6 +1791,8 @@ pub struct HeaderRowBorderRevDxfWith<X: UserData> {
 pub type HeaderRowBorderRevDxf = HeaderRowBorderRevDxfWith<()>;
 
 impl Eq for HeaderRowBorderRevDxfWith<()> {}
+
+officekit_markup_base::unwind_safe!(HeaderRowBorderRevDxfWith);
 
 /// The `xfpb:headerRowRevDxf` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableRevDxf`.
@@ -1774,6 +1816,8 @@ pub type HeaderRowRevDxf = HeaderRowRevDxfWith<()>;
 
 impl Eq for HeaderRowRevDxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(HeaderRowRevDxfWith);
+
 /// The `xfpb:i` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_IntFeatureProperty`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1796,6 +1840,8 @@ pub type IIntFeatureProperty = IIntFeaturePropertyWith<()>;
 
 impl Eq for IIntFeaturePropertyWith<()> {}
 
+officekit_markup_base::unwind_safe!(IIntFeaturePropertyWith);
+
 /// The `xfpb:i` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `integer`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1814,6 +1860,8 @@ pub struct IIntegerWith<X: UserData> {
 pub type IInteger = IIntegerWith<()>;
 
 impl Eq for IIntegerWith<()> {}
+
+officekit_markup_base::unwind_safe!(IIntegerWith);
 
 /// The `xfpb:rel` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RelFeatureProperty`.
@@ -1837,6 +1885,8 @@ pub type RelRelFeatureProperty = RelRelFeaturePropertyWith<()>;
 
 impl Eq for RelRelFeaturePropertyWith<()> {}
 
+officekit_markup_base::unwind_safe!(RelRelFeaturePropertyWith);
+
 /// The `xfpb:rel` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1856,6 +1906,8 @@ pub struct RelStringWith<X: UserData> {
 pub type RelString = RelStringWith<()>;
 
 impl Eq for RelStringWith<()> {}
+
+officekit_markup_base::unwind_safe!(RelStringWith);
 
 /// The `xfpb:revdxf` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevDxf`.
@@ -1879,6 +1931,8 @@ pub type Revdxf = RevdxfWith<()>;
 
 impl Eq for RevdxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(RevdxfWith);
+
 /// The `xfpb:s` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `string`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1897,6 +1951,8 @@ pub struct SStringWith<X: UserData> {
 pub type SString = SStringWith<()>;
 
 impl Eq for SStringWith<()> {}
+
+officekit_markup_base::unwind_safe!(SStringWith);
 
 /// The `xfpb:s` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_StringFeatureProperty`.
@@ -1920,6 +1976,8 @@ pub type SStringFeatureProperty = SStringFeaturePropertyWith<()>;
 
 impl Eq for SStringFeaturePropertyWith<()> {}
 
+officekit_markup_base::unwind_safe!(SStringFeaturePropertyWith);
+
 /// The `xfpb:tableBorderRevDxf` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableRevDxf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1941,6 +1999,8 @@ pub struct TableBorderRevDxfWith<X: UserData> {
 pub type TableBorderRevDxf = TableBorderRevDxfWith<()>;
 
 impl Eq for TableBorderRevDxfWith<()> {}
+
+officekit_markup_base::unwind_safe!(TableBorderRevDxfWith);
 
 /// The `xfpb:totalsRowBorderRevDxf` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `CT_TableRevDxf`.
@@ -1964,6 +2024,8 @@ pub type TotalsRowBorderRevDxf = TotalsRowBorderRevDxfWith<()>;
 
 impl Eq for TotalsRowBorderRevDxfWith<()> {}
 
+officekit_markup_base::unwind_safe!(TotalsRowBorderRevDxfWith);
+
 /// The `xfpb:totalsRowRevDxf` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_TableRevDxf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1985,6 +2047,8 @@ pub struct TotalsRowRevDxfWith<X: UserData> {
 pub type TotalsRowRevDxf = TotalsRowRevDxfWith<()>;
 
 impl Eq for TotalsRowRevDxfWith<()> {}
+
+officekit_markup_base::unwind_safe!(TotalsRowRevDxfWith);
 
 /// The hooks of a visitor for the `xfpb` namespace.
 ///
@@ -2241,6 +2305,8 @@ pub struct XfComplementWith<X: UserData> {
 pub type XfComplement = XfComplementWith<()>;
 
 impl Eq for XfComplementWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfComplementWith);
 
 impl<X: UserData> AWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

@@ -327,6 +327,8 @@ pub type CNvContentPartPr = CNvContentPartPrWith<()>;
 
 impl Eq for CNvContentPartPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvContentPartPrWith);
+
 /// The `xdr14:cNvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_NonVisualDrawingProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -361,6 +363,8 @@ pub type CNvPr = CNvPrWith<()>;
 
 impl Eq for CNvPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(CNvPrWith);
+
 /// The `xdr14:contentPart` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_ContentPart`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -391,6 +395,8 @@ pub type ContentPart = ContentPartWith<()>;
 
 impl Eq for ContentPartWith<()> {}
 
+officekit_markup_base::unwind_safe!(ContentPartWith);
+
 /// The `xdr14:extLst` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OfficeArtExtensionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -410,6 +416,8 @@ pub struct ExtLstWith<X: UserData> {
 pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
+
+officekit_markup_base::unwind_safe!(ExtLstWith);
 
 /// The `xdr14:nvContentPartPr` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ContentPartNonVisual`.
@@ -433,6 +441,8 @@ pub type NvContentPartPr = NvContentPartPrWith<()>;
 
 impl Eq for NvContentPartPrWith<()> {}
 
+officekit_markup_base::unwind_safe!(NvContentPartPrWith);
+
 /// The `xdr14:nvPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ApplicationNonVisualDrawingProps`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -453,6 +463,8 @@ pub struct NvPrWith<X: UserData> {
 pub type NvPr = NvPrWith<()>;
 
 impl Eq for NvPrWith<()> {}
+
+officekit_markup_base::unwind_safe!(NvPrWith);
 
 /// The `xdr14:xfrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Transform2D`.
@@ -480,6 +492,8 @@ pub struct XfrmWith<X: UserData> {
 pub type Xfrm = XfrmWith<()>;
 
 impl Eq for XfrmWith<()> {}
+
+officekit_markup_base::unwind_safe!(XfrmWith);
 
 impl<X: UserData> CNvContentPartPrWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field

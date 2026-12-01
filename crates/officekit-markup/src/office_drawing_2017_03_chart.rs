@@ -322,6 +322,8 @@ pub type DataDisplayOptions16 = DataDisplayOptions16With<()>;
 
 impl Eq for DataDisplayOptions16With<()> {}
 
+officekit_markup_base::unwind_safe!(DataDisplayOptions16With);
+
 /// The `c16r3:dispNaAsBlank` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_BooleanFalse`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -341,6 +343,8 @@ pub struct DispNaAsBlankWith<X: UserData> {
 pub type DispNaAsBlank = DispNaAsBlankWith<()>;
 
 impl Eq for DispNaAsBlankWith<()> {}
+
+officekit_markup_base::unwind_safe!(DispNaAsBlankWith);
 
 /// The hooks of a visitor for the `c16r3` namespace.
 ///

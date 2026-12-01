@@ -252,6 +252,8 @@ pub type List = ListWith<()>;
 
 impl Eq for ListWith<()> {}
 
+crate::unwind_safe!(ListWith);
+
 impl<X: UserData> ListWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.

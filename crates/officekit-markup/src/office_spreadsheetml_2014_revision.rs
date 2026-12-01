@@ -1141,6 +1141,8 @@ pub type AutoFilter = AutoFilterWith<()>;
 
 impl Eq for AutoFilterWith<()> {}
 
+officekit_markup_base::unwind_safe!(AutoFilterWith);
+
 /// The `xr:body` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevisionState`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1159,6 +1161,8 @@ pub struct BodyWith<X: UserData> {
 pub type Body = BodyWith<()>;
 
 impl Eq for BodyWith<()> {}
+
+officekit_markup_base::unwind_safe!(BodyWith);
 
 /// The `xr:c` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_RevCell`.
@@ -1191,6 +1195,8 @@ pub type C = CWith<()>;
 
 impl Eq for CWith<()> {}
 
+officekit_markup_base::unwind_safe!(CWith);
+
 /// The `xr:ccse` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_ChangeCellSubEdit`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1218,6 +1224,8 @@ pub type Ccse = CcseWith<()>;
 
 impl Eq for CcseWith<()> {}
 
+officekit_markup_base::unwind_safe!(CcseWith);
+
 /// The `xr:comments` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Comments`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1242,6 +1250,8 @@ pub struct CommentsWith<X: UserData> {
 pub type Comments = CommentsWith<()>;
 
 impl Eq for CommentsWith<()> {}
+
+officekit_markup_base::unwind_safe!(CommentsWith);
 
 /// The hooks of a context for the `xr` namespace.
 ///
@@ -2391,6 +2401,8 @@ pub type DataValidation = DataValidationWith<()>;
 
 impl Eq for DataValidationWith<()> {}
 
+officekit_markup_base::unwind_safe!(DataValidationWith);
+
 /// The `xr:dxf` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Dxf`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2422,6 +2434,8 @@ pub struct DxfWith<X: UserData> {
 pub type Dxf = DxfWith<()>;
 
 impl Eq for DxfWith<()> {}
+
+officekit_markup_base::unwind_safe!(DxfWith);
 
 /// The simple type `ST_ExtFeatureType`, kept as its member or as the text the file carried.
 ///
@@ -2464,6 +2478,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The simple type `ST_ExtSubFeatureType`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -2504,6 +2520,8 @@ pub struct FWith<X: UserData> {
 pub type F = FWith<()>;
 
 impl Eq for FWith<()> {}
+
+officekit_markup_base::unwind_safe!(FWith);
 
 /// The simple type `ST_FeatureType`, kept as its member or as the text the file carried.
 ///
@@ -2619,6 +2637,8 @@ pub type Formula = FormulaWith<()>;
 
 impl Eq for FormulaWith<()> {}
 
+officekit_markup_base::unwind_safe!(FormulaWith);
+
 /// The `xr:freezePanes` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_FreezePanes`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2639,6 +2659,8 @@ pub type FreezePanes = FreezePanesWith<()>;
 
 impl Eq for FreezePanesWith<()> {}
 
+officekit_markup_base::unwind_safe!(FreezePanesWith);
+
 /// The `xr:future` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RefFuture`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2655,6 +2677,8 @@ pub struct FutureWith<X: UserData> {
 pub type Future = FutureWith<()>;
 
 impl Eq for FutureWith<()> {}
+
+officekit_markup_base::unwind_safe!(FutureWith);
 
 /// The `xr:hdr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_RevExHeader`.
@@ -2681,6 +2705,8 @@ pub struct HdrRevExHeaderWith<X: UserData> {
 pub type HdrRevExHeader = HdrRevExHeaderWith<()>;
 
 impl Eq for HdrRevExHeaderWith<()> {}
+
+officekit_markup_base::unwind_safe!(HdrRevExHeaderWith);
 
 /// The `xr:hdr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_StateBasedHeader`.
@@ -2712,6 +2738,8 @@ pub type HdrStateBasedHeader = HdrStateBasedHeaderWith<()>;
 
 impl Eq for HdrStateBasedHeaderWith<()> {}
 
+officekit_markup_base::unwind_safe!(HdrStateBasedHeaderWith);
+
 /// The `xr:hideUnhideSheet` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_HideUnhideSheet`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2731,6 +2759,8 @@ pub struct HideUnhideSheetWith<X: UserData> {
 pub type HideUnhideSheet = HideUnhideSheetWith<()>;
 
 impl Eq for HideUnhideSheetWith<()> {}
+
+officekit_markup_base::unwind_safe!(HideUnhideSheetWith);
 
 /// The `xr:hyperlink` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Hyperlink`.
@@ -2760,6 +2790,8 @@ pub type Hyperlink = HyperlinkWith<()>;
 
 impl Eq for HyperlinkWith<()> {}
 
+officekit_markup_base::unwind_safe!(HyperlinkWith);
+
 /// The `xr:is` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_Rst`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2785,6 +2817,8 @@ pub type Is = IsWith<()>;
 
 impl Eq for IsWith<()> {}
 
+officekit_markup_base::unwind_safe!(IsWith);
+
 /// The `xr:link` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevisionStateLink`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2803,6 +2837,8 @@ pub struct LinkWith<X: UserData> {
 pub type Link = LinkWith<()>;
 
 impl Eq for LinkWith<()> {}
+
+officekit_markup_base::unwind_safe!(LinkWith);
 
 /// The `xr:oartAnchor` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RefOartAnchor`.
@@ -2850,6 +2886,8 @@ pub type OartAnchor = OartAnchorWith<()>;
 
 impl Eq for OartAnchorWith<()> {}
 
+officekit_markup_base::unwind_safe!(OartAnchorWith);
+
 /// The simple type `ST_OartAnchorType`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -2896,6 +2934,8 @@ pub type ObjectState = ObjectStateWith<()>;
 
 impl Eq for ObjectStateWith<()> {}
 
+officekit_markup_base::unwind_safe!(ObjectStateWith);
+
 /// The `xr:outline` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Outline`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2918,6 +2958,8 @@ pub type Outline = OutlineWith<()>;
 
 impl Eq for OutlineWith<()> {}
 
+officekit_markup_base::unwind_safe!(OutlineWith);
+
 /// The `xr:outlines` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Outlines`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2939,6 +2981,8 @@ pub struct OutlinesWith<X: UserData> {
 pub type Outlines = OutlinesWith<()>;
 
 impl Eq for OutlinesWith<()> {}
+
+officekit_markup_base::unwind_safe!(OutlinesWith);
 
 /// The `xr:pivotTableDefinition` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_pivotTableDefinition`.
@@ -3130,6 +3174,8 @@ pub type PivotTableDefinition = PivotTableDefinitionWith<()>;
 
 impl Eq for PivotTableDefinitionWith<()> {}
 
+officekit_markup_base::unwind_safe!(PivotTableDefinitionWith);
+
 /// The `xr:ref` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `CT_RefCell`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3161,6 +3207,8 @@ pub type Ref = RefWith<()>;
 
 impl Eq for RefWith<()> {}
 
+officekit_markup_base::unwind_safe!(RefWith);
+
 /// One child element of a choice: choice in `CT_RefMap`.
 ///
 /// The schema types that hold it: `CT_RefMap`.
@@ -3189,6 +3237,8 @@ pub type ReferenceMapContent = ReferenceMapContentWith<()>;
 
 impl Eq for ReferenceMapContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(ReferenceMapContentWith);
+
 /// The `xr:refmap` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RefMap`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3207,6 +3257,8 @@ pub struct RefmapWith<X: UserData> {
 pub type Refmap = RefmapWith<()>;
 
 impl Eq for RefmapWith<()> {}
+
+officekit_markup_base::unwind_safe!(RefmapWith);
 
 /// The `xr:revHdrs` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExHeaders`.
@@ -3236,6 +3288,8 @@ pub type RevHdrs = RevHdrsWith<()>;
 
 impl Eq for RevHdrsWith<()> {}
 
+officekit_markup_base::unwind_safe!(RevHdrsWith);
+
 /// The `xr:revStream` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExStream`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3255,6 +3309,8 @@ pub struct RevStreamWith<X: UserData> {
 pub type RevStream = RevStreamWith<()>;
 
 impl Eq for RevStreamWith<()> {}
+
+officekit_markup_base::unwind_safe!(RevStreamWith);
 
 /// One child element of a choice: choice in `CT_RevExChgObj`.
 ///
@@ -3277,6 +3333,8 @@ pub enum RevisionChangeObjectContentWith<X: UserData> {
 pub type RevisionChangeObjectContent = RevisionChangeObjectContentWith<()>;
 
 impl Eq for RevisionChangeObjectContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(RevisionChangeObjectContentWith);
 
 /// The simple type `ST_RevisionContext`, kept as its member or as the text the file carried.
 ///
@@ -3350,6 +3408,8 @@ pub type RevisionGroupContent = RevisionGroupContentWith<()>;
 
 impl Eq for RevisionGroupContentWith<()> {}
 
+officekit_markup_base::unwind_safe!(RevisionGroupContentWith);
+
 /// The `xr:revisionPtr` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RevisionPtr`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3371,6 +3431,8 @@ pub struct RevisionPtrWith<X: UserData> {
 pub type RevisionPtr = RevisionPtrWith<()>;
 
 impl Eq for RevisionPtrWith<()> {}
+
+officekit_markup_base::unwind_safe!(RevisionPtrWith);
 
 /// One child element of a choice: choice in `CT_RevisionState`.
 ///
@@ -3399,6 +3461,8 @@ pub enum RevisionStateContentWith<X: UserData> {
 pub type RevisionStateContent = RevisionStateContentWith<()>;
 
 impl Eq for RevisionStateContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(RevisionStateContentWith);
 
 /// One child element of a choice: choice in `CT_RevExStream`.
 ///
@@ -3445,6 +3509,8 @@ pub enum RevisionStreamContentWith<X: UserData> {
 pub type RevisionStreamContent = RevisionStreamContentWith<()>;
 
 impl Eq for RevisionStreamContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(RevisionStreamContentWith);
 
 /// The simple type `ST_RowColVisualOp`, kept as its member or as the text the file carried.
 ///
@@ -3499,6 +3565,8 @@ pub struct RowColVisualOpsWith<X: UserData> {
 pub type RowColVisualOps = RowColVisualOpsWith<()>;
 
 impl Eq for RowColVisualOpsWith<()> {}
+
+officekit_markup_base::unwind_safe!(RowColVisualOpsWith);
 
 /// The simple type `ST_RwColAction`, kept as its member or as the text the file carried.
 ///
@@ -3584,6 +3652,8 @@ pub type SheetUid = SheetUidWith<()>;
 
 impl Eq for SheetUidWith<()> {}
 
+officekit_markup_base::unwind_safe!(SheetUidWith);
+
 /// The `xr:showGridlinesHeadings` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_ShowGridlinesHeadings`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3605,6 +3675,8 @@ pub struct ShowGridlinesHeadingsWith<X: UserData> {
 pub type ShowGridlinesHeadings = ShowGridlinesHeadingsWith<()>;
 
 impl Eq for ShowGridlinesHeadingsWith<()> {}
+
+officekit_markup_base::unwind_safe!(ShowGridlinesHeadingsWith);
 
 /// The `xr:sparklineGroup` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_SparklineGroup`.
@@ -3678,6 +3750,8 @@ pub type SparklineGroup = SparklineGroupWith<()>;
 
 impl Eq for SparklineGroupWith<()> {}
 
+officekit_markup_base::unwind_safe!(SparklineGroupWith);
+
 /// One child element of a choice: choice in `CT_StateBasedObject`.
 ///
 /// The schema types that hold it: `CT_StateBasedObject`.
@@ -3707,6 +3781,8 @@ pub enum StateBasedObjectContentWith<X: UserData> {
 pub type StateBasedObjectContent = StateBasedObjectContentWith<()>;
 
 impl Eq for StateBasedObjectContentWith<()> {}
+
+officekit_markup_base::unwind_safe!(StateBasedObjectContentWith);
 
 /// The simple type `ST_SubFeatureType`, kept as its member or as the text the file carried.
 ///
@@ -3757,6 +3833,8 @@ pub type Test = TestWith<()>;
 
 impl Eq for TestWith<()> {}
 
+officekit_markup_base::unwind_safe!(TestWith);
+
 /// The `xr:v` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its schema
 /// type is `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -3775,6 +3853,8 @@ pub struct VWith<X: UserData> {
 pub type V = VWith<()>;
 
 impl Eq for VWith<()> {}
+
+officekit_markup_base::unwind_safe!(VWith);
 
 /// The hooks of a visitor for the `xr` namespace.
 ///
@@ -4150,6 +4230,8 @@ pub type XrrDefName = XrrDefNameWith<()>;
 
 impl Eq for XrrDefNameWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrDefNameWith);
+
 /// The `xr:xrrList` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevisionList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4194,6 +4276,8 @@ pub type XrrList = XrrListWith<()>;
 
 impl Eq for XrrListWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrListWith);
+
 /// The `xr:xrrListExpR` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_RevListAutoExpandRw`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4225,6 +4309,8 @@ pub struct XrrListExpRWith<X: UserData> {
 pub type XrrListExpR = XrrListExpRWith<()>;
 
 impl Eq for XrrListExpRWith<()> {}
+
+officekit_markup_base::unwind_safe!(XrrListExpRWith);
 
 /// The `xr:xrrSheet` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExSheetOp`.
@@ -4262,6 +4348,8 @@ pub type XrrSheet = XrrSheetWith<()>;
 
 impl Eq for XrrSheetWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrSheetWith);
+
 /// The `xr:xrrTrim` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExTrimmed`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4290,6 +4378,8 @@ pub type XrrTrim = XrrTrimWith<()>;
 
 impl Eq for XrrTrimWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrTrimWith);
+
 /// The `xr:xrrUspt` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExUnsupported`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4317,6 +4407,8 @@ pub struct XrrUsptWith<X: UserData> {
 pub type XrrUspt = XrrUsptWith<()>;
 
 impl Eq for XrrUsptWith<()> {}
+
+officekit_markup_base::unwind_safe!(XrrUsptWith);
 
 /// The `xr:xrrc` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExChangeCell`.
@@ -4359,6 +4451,8 @@ pub type Xrrc = XrrcWith<()>;
 
 impl Eq for XrrcWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrcWith);
+
 /// The `xr:xrrco` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExChgObj`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4390,6 +4484,8 @@ pub type Xrrco = XrrcoWith<()>;
 
 impl Eq for XrrcoWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrcoWith);
+
 /// The `xr:xrrdo` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExDelObj`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4418,6 +4514,8 @@ pub struct XrrdoWith<X: UserData> {
 pub type Xrrdo = XrrdoWith<()>;
 
 impl Eq for XrrdoWith<()> {}
+
+officekit_markup_base::unwind_safe!(XrrdoWith);
 
 /// The `xr:xrrf` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExFormatting`.
@@ -4478,6 +4576,8 @@ pub type Xrrf = XrrfWith<()>;
 
 impl Eq for XrrfWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrfWith);
+
 /// The `xr:xrrftr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExFuture`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4509,6 +4609,8 @@ pub type Xrrftr = XrrftrWith<()>;
 
 impl Eq for XrrftrWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrftrWith);
+
 /// The `xr:xrrg` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevGroup`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4537,6 +4639,8 @@ pub struct XrrgWith<X: UserData> {
 pub type Xrrg = XrrgWith<()>;
 
 impl Eq for XrrgWith<()> {}
+
+officekit_markup_base::unwind_safe!(XrrgWith);
 
 /// The `xr:xrrm` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExMove`.
@@ -4571,6 +4675,8 @@ pub type Xrrm = XrrmWith<()>;
 
 impl Eq for XrrmWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrmWith);
+
 /// The `xr:xrrrc` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExRowColumn`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4604,6 +4710,8 @@ pub type Xrrrc = XrrrcWith<()>;
 
 impl Eq for XrrrcWith<()> {}
 
+officekit_markup_base::unwind_safe!(XrrrcWith);
+
 /// The `xr:xrrtest` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RevExTest`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -4621,6 +4729,8 @@ pub struct XrrtestWith<X: UserData> {
 pub type Xrrtest = XrrtestWith<()>;
 
 impl Eq for XrrtestWith<()> {}
+
+officekit_markup_base::unwind_safe!(XrrtestWith);
 
 #[cfg(feature = "binary-format")]
 officekit_markup_base::archive_as_spelling!(AdjustType);

@@ -340,6 +340,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `xlrvrel:rel` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_RichValueRelRelationship`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -358,6 +360,8 @@ pub struct RelWith<X: UserData> {
 pub type Rel = RelWith<()>;
 
 impl Eq for RelWith<()> {}
+
+officekit_markup_base::unwind_safe!(RelWith);
 
 /// The `xlrvrel:richValueRels` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_RichValueRels`.
@@ -380,6 +384,8 @@ pub struct RichValueRelsWith<X: UserData> {
 pub type RichValueRels = RichValueRelsWith<()>;
 
 impl Eq for RichValueRelsWith<()> {}
+
+officekit_markup_base::unwind_safe!(RichValueRelsWith);
 
 /// The hooks of a visitor for the `xlrvrel` namespace.
 ///

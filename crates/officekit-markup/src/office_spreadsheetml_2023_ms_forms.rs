@@ -374,6 +374,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `xlmsforms:msForm` element, declared by the schema data of the Open XML SDK, version 3.5.1.
 /// Its schema type is `CT_MsForm`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -404,6 +406,8 @@ pub type MsForm = MsFormWith<()>;
 
 impl Eq for MsFormWith<()> {}
 
+officekit_markup_base::unwind_safe!(MsFormWith);
+
 /// The `xlmsforms:question` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_Question`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -426,6 +430,8 @@ pub type Question = QuestionWith<()>;
 
 impl Eq for QuestionWith<()> {}
 
+officekit_markup_base::unwind_safe!(QuestionWith);
+
 /// The `xlmsforms:syncedQuestionId` element, declared by the schema data of the Open XML SDK,
 /// version 3.5.1. Its schema type is `ST_Xstring`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -445,6 +451,8 @@ pub struct SyncedQuestionIdWith<X: UserData> {
 pub type SyncedQuestionId = SyncedQuestionIdWith<()>;
 
 impl Eq for SyncedQuestionIdWith<()> {}
+
+officekit_markup_base::unwind_safe!(SyncedQuestionIdWith);
 
 /// The hooks of a visitor for the `xlmsforms` namespace.
 ///

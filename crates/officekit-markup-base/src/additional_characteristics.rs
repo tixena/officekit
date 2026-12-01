@@ -301,6 +301,8 @@ pub type SetOfAdditionalCharacteristics = SetOfAdditionalCharacteristicsWith<()>
 
 impl Eq for SetOfAdditionalCharacteristicsWith<()> {}
 
+crate::unwind_safe!(SetOfAdditionalCharacteristicsWith);
+
 /// The `ac:characteristic` element, Single Characteristic (ECMA-376 Part 1, section 22.7.2.2). Its
 /// schema type is `CT_Characteristic`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -326,6 +328,8 @@ pub struct SingleCharacteristicWith<X: UserData> {
 pub type SingleCharacteristic = SingleCharacteristicWith<()>;
 
 impl Eq for SingleCharacteristicWith<()> {}
+
+crate::unwind_safe!(SingleCharacteristicWith);
 
 #[cfg(feature = "binary-format")]
 crate::archive_as_spelling!(CharacteristicRelationshipTypes);

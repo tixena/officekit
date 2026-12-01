@@ -340,6 +340,8 @@ pub type AlternateReferences = AlternateReferencesWith<()>;
 
 impl Eq for AlternateReferencesWith<()> {}
 
+officekit_markup_base::unwind_safe!(AlternateReferencesWith);
+
 /// The `we:binding` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfWebExtensionBinding`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -366,6 +368,8 @@ pub type Binding = BindingWith<()>;
 
 impl Eq for BindingWith<()> {}
 
+officekit_markup_base::unwind_safe!(BindingWith);
+
 /// The `we:bindings` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfWebExtensionBindingList`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -385,6 +389,8 @@ pub struct BindingsWith<X: UserData> {
 pub type Bindings = BindingsWith<()>;
 
 impl Eq for BindingsWith<()> {}
+
+officekit_markup_base::unwind_safe!(BindingsWith);
 
 /// The hooks of a context for the `we` namespace.
 ///
@@ -608,6 +614,8 @@ pub type ExtLst = ExtLstWith<()>;
 
 impl Eq for ExtLstWith<()> {}
 
+officekit_markup_base::unwind_safe!(ExtLstWith);
+
 /// The `we:properties` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfWebExtensionPropertyBag`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -627,6 +635,8 @@ pub struct PropertiesWith<X: UserData> {
 pub type Properties = PropertiesWith<()>;
 
 impl Eq for PropertiesWith<()> {}
+
+officekit_markup_base::unwind_safe!(PropertiesWith);
 
 /// The `we:property` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfWebExtensionProperty`.
@@ -649,6 +659,8 @@ pub struct PropertyWith<X: UserData> {
 pub type Property = PropertyWith<()>;
 
 impl Eq for PropertyWith<()> {}
+
+officekit_markup_base::unwind_safe!(PropertyWith);
 
 /// The `we:reference` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_OsfWebExtensionReference`.
@@ -678,6 +690,8 @@ pub type Reference = ReferenceWith<()>;
 
 impl Eq for ReferenceWith<()> {}
 
+officekit_markup_base::unwind_safe!(ReferenceWith);
+
 /// The `we:snapshot` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Blip`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -705,6 +719,8 @@ pub struct SnapshotWith<X: UserData> {
 pub type Snapshot = SnapshotWith<()>;
 
 impl Eq for SnapshotWith<()> {}
+
+officekit_markup_base::unwind_safe!(SnapshotWith);
 
 /// The hooks of a visitor for the `we` namespace.
 ///
@@ -805,6 +821,8 @@ pub type Webextension = WebextensionWith<()>;
 
 impl Eq for WebextensionWith<()> {}
 
+officekit_markup_base::unwind_safe!(WebextensionWith);
+
 /// The `we:webextensionref` element, declared by the schema data of the Open XML SDK, version
 /// 3.5.1. Its schema type is `CT_WebExtensionPartRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -824,6 +842,8 @@ pub struct WebextensionrefWith<X: UserData> {
 pub type Webextensionref = WebextensionrefWith<()>;
 
 impl Eq for WebextensionrefWith<()> {}
+
+officekit_markup_base::unwind_safe!(WebextensionrefWith);
 
 impl<X: UserData> AlternateReferencesWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
