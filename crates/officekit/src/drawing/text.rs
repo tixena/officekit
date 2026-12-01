@@ -1,8 +1,8 @@
 //! The properties of a level of `DrawingML` text, from any node that holds them, one set of levels
-//! laid over another, and the label of an auto-numbered bullet.
+//! laid over another, the label of an auto-numbered bullet, and the kind of a text field.
 //!
-//! ECMA-376 Part 1, sections 21.1.2.2.2, 21.1.2.2.7, 21.1.2.3.9, 21.1.2.4.1, 21.1.2.4.12 to
-//! 21.1.2.4.21 and 20.1.10.61.
+//! ECMA-376 Part 1, sections 21.1.2.2.2, 21.1.2.2.4, 21.1.2.2.7, 21.1.2.3.9, 21.1.2.4.1,
+//! 21.1.2.4.12 to 21.1.2.4.21 and 20.1.10.61.
 
 #[cfg(test)]
 mod tests;
@@ -163,6 +163,22 @@ pub trait StyleList {
     /// The list's `a:lvl1pPr` for `index` 0, to its `a:lvl9pPr` for `index` 8; `None` above 8.
     #[must_use = "this only builds the value"]
     fn level(&self, index: usize) -> Option<TextParagraphProperties>;
+}
+
+/// What a text field of the type `kind` shows, by the reserved values of `a:fld`'s `type`
+/// (ECMA-376 Part 1, section 21.1.2.2.4).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FieldKind {
+    /// `datetime`, "default date time format for the rendering application", and `datetime1` to
+    /// `datetime7`, dates such as "MM/DD/YYYY".
+    Date,
+    /// `datetime8` and `datetime9`: "MM/DD/YYYY hh:mm AM/PM" and "MM/DD/YYYY hh:mm:ss AM/PM".
+    DateAndTime,
+    /// `slidenum`: "presentation slide number".
+    SlideNumber,
+    /// `datetime10` to `datetime13`: "hh:mm", "hh:mm:ss", "hh:mm AM/PM" and "hh:mm:ss: AM/PM".
+    Time,
 }
 
 /// The nine levels of text, level 0 to level 8 (section 21.1.2.4.13).
@@ -363,6 +379,19 @@ pub fn auto_number_label(scheme: TextAutoNumberSchemesMember, number: u32) -> Op
         Sequence::Wingdings(_) => format_number(value, StNumberFormatMember::Decimal),
     }?;
     Some(format!("{before}{digits}{after}"))
+}
+
+/// The kind of the field type `kind`; `None` for a value the section does not reserve.
+#[must_use = "this only returns the value"]
+pub fn field_kind(kind: &str) -> Option<FieldKind> {
+    match kind {
+        "slidenum" => Some(FieldKind::SlideNumber),
+        "datetime" | "datetime1" | "datetime2" | "datetime3" | "datetime4" | "datetime5"
+        | "datetime6" | "datetime7" => Some(FieldKind::Date),
+        "datetime8" | "datetime9" => Some(FieldKind::DateAndTime),
+        "datetime10" | "datetime11" | "datetime12" | "datetime13" => Some(FieldKind::Time),
+        _ => None,
+    }
 }
 
 /// `over` laid on `base`, two elements of `shape`, as [`paragraph_over`] says; a child named as

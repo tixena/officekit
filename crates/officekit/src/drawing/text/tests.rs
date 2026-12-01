@@ -16,8 +16,8 @@ use officekit_markup::presentation::{
 use officekit_xml::write::Scope;
 
 use super::{
-    ParagraphLevel as _, RunLevel, StyleList as _, TextLevels, auto_number_font, auto_number_label,
-    auto_number_label_font, paragraph_over, run_over,
+    FieldKind, ParagraphLevel as _, RunLevel, StyleList as _, TextLevels, auto_number_font,
+    auto_number_label, auto_number_label_font, field_kind, paragraph_over, run_over,
 };
 
 /// A node of `$node`'s type stating `marL="457200"`, `algn="ctr"` and an `a:buChar`.
@@ -775,4 +775,35 @@ fn a_wingdings_label_names_its_font_only_to_the_last_circled_number() {
         assert_eq!(auto_number_label_font(scheme, 0), None);
     }
     assert_eq!(auto_number_label_font(S::ArabicPeriod, 1), None);
+}
+
+#[test]
+fn a_reserved_field_type_has_its_kind() {
+    let cases = [
+        ("slidenum", FieldKind::SlideNumber),
+        ("datetime", FieldKind::Date),
+        ("datetime1", FieldKind::Date),
+        ("datetime2", FieldKind::Date),
+        ("datetime3", FieldKind::Date),
+        ("datetime4", FieldKind::Date),
+        ("datetime5", FieldKind::Date),
+        ("datetime6", FieldKind::Date),
+        ("datetime7", FieldKind::Date),
+        ("datetime8", FieldKind::DateAndTime),
+        ("datetime9", FieldKind::DateAndTime),
+        ("datetime10", FieldKind::Time),
+        ("datetime11", FieldKind::Time),
+        ("datetime12", FieldKind::Time),
+        ("datetime13", FieldKind::Time),
+    ];
+    for (kind, expected) in cases {
+        assert_eq!(field_kind(kind), Some(expected), "{kind}");
+    }
+}
+
+#[test]
+fn a_field_type_the_section_does_not_reserve_has_no_kind() {
+    for kind in ["datetime14", "Datetime1", "", "foo"] {
+        assert_eq!(field_kind(kind), None);
+    }
 }
