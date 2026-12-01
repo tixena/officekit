@@ -14,7 +14,7 @@ use core::ops::RangeInclusive;
 use super::book::{Book, References};
 use super::evaluate::Why;
 use super::parse::Expression;
-use super::value::{self, ErrorValue, Operand, Value};
+use super::value::{self, ErrorValue, Operand, Reading, Value};
 use super::{dates, logic, lookups, sums, text};
 use crate::xlsx::reference::CellReference;
 
@@ -455,6 +455,8 @@ pub(super) trait Work {
     /// `argument` worked out, a reference kept; a blank for one left empty. An argument that
     /// allows a range is worked out with no implicit intersection.
     fn operand(&mut self, argument: &Argument<'_>) -> Result<Operand, Why>;
+    /// How a text is read as a number.
+    fn reading(&self) -> &Reading<'_>;
     /// `argument` worked out to one value; a blank for one left empty.
     fn value(&mut self, argument: &Argument<'_>) -> Result<Value, Why>;
 }
@@ -587,13 +589,15 @@ impl<'work> Context<'work> {
         Self { work }
     }
 
-    /// `argument` worked out to one value, then read as a number by [`value::number`].
+    /// `argument` worked out to one value, then read as a number by [`value::number`], and a
+    /// text by the caller's [`Locale`](value::Locale) too when it gives one.
     ///
     /// # Errors
     ///
     /// A [`Why`] to pass on; the inner `Err` is the error value the conversion gives.
     pub fn number(&mut self, argument: &Argument<'_>) -> Result<Result<f64, ErrorValue>, Why> {
-        Ok(value::number(&self.value(argument)?))
+        let found = self.value(argument)?;
+        Ok(self.reading().number(&found))
     }
 
     /// `argument` worked out, a reference kept as a reference so that a function can read its
@@ -612,6 +616,13 @@ impl<'work> Context<'work> {
     /// A [`Why`] to pass on.
     pub fn operand(&mut self, argument: &Argument<'_>) -> Result<Operand, Why> {
         self.work.operand(argument)
+    }
+
+    /// How the calculation reads a text as a number: by [`value::number`], and by the caller's
+    /// [`Locale`](value::Locale) too when it gives one. A day and a month alone read with no
+    /// moment given leave the formula as [`Why::NoMoment`] once it is worked out.
+    pub(super) fn reading(&self) -> &Reading<'_> {
+        self.work.reading()
     }
 
     /// `argument` worked out, then read as text by [`value::text`].

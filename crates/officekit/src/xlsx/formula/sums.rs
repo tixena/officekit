@@ -17,7 +17,7 @@ use super::criteria::Criterion;
 use super::evaluate::Why;
 use super::functions::{Argument, Context};
 use super::helpers::{count, operand, whole, zip};
-use super::value::{self, ErrorValue, Operand, Value};
+use super::value::{self, ErrorValue, Operand, Reading, Value};
 use crate::xlsx::reference::{Absolute, Area, CellReference, LAST_COLUMN, LAST_ROW};
 
 /// What a blank cell stands for where a grid has no cell.
@@ -62,10 +62,11 @@ struct Tests {
     rows: u32,
 }
 
-/// What a function of an argument list does with a value.
+/// What a function of an argument list does with a value: one of a cell or an array, and one
+/// written in the formula, whose text is read as a number by the calculation's reading.
 struct Rule {
     held: fn(&Value) -> Take,
-    written: fn(&Value) -> Take,
+    written: fn(&Value, &Reading<'_>) -> Take,
 }
 
 /// The conditions of one row of a criteria range, each a column of the database and its criterion;
@@ -248,8 +249,13 @@ pub(super) fn daverage(
     let database_grid = read(context, &database_place, database_place.reference.area)?;
     let criteria_grid = read(context, &criteria_place, criteria_place.reference.area)?;
     Ok(Operand::Value(
-        database_average(&database_grid, &field_value, &criteria_grid)
-            .map_or_else(Value::Error, Value::Number),
+        database_average(
+            &database_grid,
+            &field_value,
+            &criteria_grid,
+            context.reading(),
+        )
+        .map_or_else(Value::Error, Value::Number),
     ))
 }
 
@@ -296,11 +302,12 @@ pub(super) fn modulo(
         return Err(Why::UnreadFormula);
     };
     let operands = [operand(context, *dividend)?, operand(context, *divisor)?];
+    let reading = context.reading();
     Ok(zip(&operands, |values| {
         let [first, second] = values else {
             return Value::Error(ErrorValue::Value);
         };
-        match (value::number(first), value::number(second)) {
+        match (reading.number(first), reading.number(second)) {
             (Ok(_), Ok(0.0_f64)) => Value::Error(ErrorValue::DivideByZero),
             (Ok(numerator), Ok(denominator)) => {
                 let remainder = numerator.rem_euclid(denominator.abs());
@@ -339,11 +346,12 @@ pub(super) fn round(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Re
         return Err(Why::UnreadFormula);
     };
     let operands = [operand(context, *number)?, operand(context, *digits)?];
+    let reading = context.reading();
     Ok(zip(&operands, |values| {
         let [first, second] = values else {
             return Value::Error(ErrorValue::Value);
         };
-        match (value::number(first), value::number(second)) {
+        match (reading.number(first), reading.number(second)) {
             (Ok(figure), Ok(places)) => whole(places.trunc())
                 .map_or(Value::Error(ErrorValue::Number), |kept| {
                     Value::Number(rounded(figure, kept))
@@ -520,10 +528,16 @@ fn aggregate(
 }
 
 /// The average of the numbers of the field `field` of the records of `database` that meet the
-/// criteria of `criteria`; the error that is the result otherwise.
-fn database_average(database: &Grid, field: &Value, criteria: &Grid) -> Result<f64, ErrorValue> {
+/// criteria of `criteria`, a criterion's text read as a number by `reading`; the error that is the
+/// result otherwise.
+fn database_average(
+    database: &Grid,
+    field: &Value,
+    criteria: &Grid,
+    reading: &Reading<'_>,
+) -> Result<f64, ErrorValue> {
     let column = field_column(database, field)?;
-    let rows = conditions(database, criteria)?;
+    let rows = conditions(database, criteria, reading)?;
     let records: BTreeSet<u32> = database
         .cells
         .keys()
@@ -583,26 +597,31 @@ fn big(total: u64) -> f64 {
 }
 
 /// The criterion a cell of a criteria range of `DAVERAGE` states: text that starts with no
-/// comparison operator and reads as no number, logical value or error is a prefix to match.
-fn condition(value: &Value) -> Criterion {
+/// comparison operator and reads as no number by `reading`, logical value or error is a prefix to
+/// match.
+fn condition(value: &Value, reading: &Reading<'_>) -> Criterion {
     if let Value::Text(text) = value {
         let plain = OPERATORS.iter().any(|operator| text.starts_with(operator))
-            || value::number(value).is_ok()
+            || reading.number(value).is_ok()
             || text.eq_ignore_ascii_case("TRUE")
             || text.eq_ignore_ascii_case("FALSE")
             || ErrorValue::parse(text).is_some();
         if !plain {
-            return Criterion::of(&Value::Text(format!("{text}*")));
+            return Criterion::of_with(&Value::Text(format!("{text}*")), Some(reading));
         }
     }
-    Criterion::of(value)
+    Criterion::of_with(value, Some(reading))
 }
 
 /// The conditions of each row of `criteria` under the labels of its first row: the column of
 /// `database` each cell that holds a condition names, and its criterion; `None` for a row with a
 /// condition on a label that names no column, which no record meets. A row with no condition
 /// holds every record. `#VALUE!` when `criteria` is a label row alone.
-fn conditions(database: &Grid, criteria: &Grid) -> Result<Vec<Conditions>, ErrorValue> {
+fn conditions(
+    database: &Grid,
+    criteria: &Grid,
+    reading: &Reading<'_>,
+) -> Result<Vec<Conditions>, ErrorValue> {
     let area = criteria.area;
     if area.last_row <= area.first_row {
         return Err(ErrorValue::Value);
@@ -618,7 +637,7 @@ fn conditions(database: &Grid, criteria: &Grid) -> Result<Vec<Conditions>, Error
             let named = label.and_then(|found| column_named(database, found));
             tests = match (tests, named) {
                 (Some(mut list), Some(held)) => {
-                    list.push((held, condition(cell)));
+                    list.push((held, condition(cell, reading)));
                     Some(list)
                 }
                 (Some(_) | None, None) | (None, Some(_)) => None,
@@ -683,24 +702,23 @@ fn gather(
     mut take: impl FnMut(f64),
 ) -> Result<Option<ErrorValue>, Why> {
     let mut error = None;
-    let mut add =
-        |value: &Value, held: bool| match (if held { rule.held } else { rule.written })(value) {
-            Take::Error(found) => {
-                error.get_or_insert(found);
-            }
-            Take::Number(number) => take(number),
-            Take::Skip => {}
-        };
+    let mut add = |taken: Take| match taken {
+        Take::Error(found) => {
+            error.get_or_insert(found);
+        }
+        Take::Number(number) => take(number),
+        Take::Skip => {}
+    };
     for argument in arguments {
         match context.operand(argument)? {
-            Operand::Value(written) => add(&written, false),
+            Operand::Value(written) => add((rule.written)(&written, context.reading())),
             Operand::References(references) if skip.is_some() => {
                 for found in held_cells(context, &references, skip)? {
-                    add(&found, true);
+                    add((rule.held)(&found));
                 }
             }
             reached @ (Operand::Array(_) | Operand::References(_)) => {
-                context.each(&reached, |found, _source| add(found, true))?;
+                context.each(&reached, |found, _source| add((rule.held)(found)))?;
             }
         }
     }
@@ -777,7 +795,7 @@ fn rule(kind: Kind) -> Rule {
                 Value::Number(number) => Take::Number(*number),
                 Value::Blank | Value::Boolean(_) | Value::Text(_) => Take::Skip,
             },
-            written: |found| match value::number(found) {
+            written: |found, reading| match reading.number(found) {
                 Ok(number) => Take::Number(number),
                 Err(error) => Take::Error(error),
             },
@@ -787,7 +805,7 @@ fn rule(kind: Kind) -> Rule {
                 Value::Number(number) => Take::Number(*number),
                 Value::Blank | Value::Boolean(_) | Value::Error(_) | Value::Text(_) => Take::Skip,
             },
-            written: |found| match value::number(found) {
+            written: |found, reading| match reading.number(found) {
                 Ok(number) => Take::Number(number),
                 Err(_error) => Take::Skip,
             },
@@ -799,7 +817,7 @@ fn rule(kind: Kind) -> Rule {
                     Take::Number(0.0)
                 }
             },
-            written: |_found| Take::Number(0.0),
+            written: |_found, _reading| Take::Number(0.0),
         },
     }
 }
@@ -982,7 +1000,7 @@ fn tests(
             Value::Blank if blank_as_zero => Criterion::of(&Value::Number(0.0)),
             Value::Blank => Criterion::nothing(),
             Value::Boolean(_) | Value::Error(_) | Value::Number(_) | Value::Text(_) => {
-                Criterion::of(&read_criterion)
+                Criterion::of_with(&read_criterion, Some(context.reading()))
             }
         };
         let Some(origin) = place(context, &reached) else {

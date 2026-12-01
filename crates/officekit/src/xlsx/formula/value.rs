@@ -20,13 +20,16 @@
 #[cfg(test)]
 mod tests;
 
+use core::cell::Cell;
 use core::cmp::Ordering;
 use core::fmt;
 
 use super::book::References;
+use super::helpers::whole;
 use super::parse::{Infix, Postfix, Prefix};
 use super::sums::rounded;
 use super::write::written;
+use crate::xlsx::number_format::{DateSystem, date_serial, serial_date};
 use crate::xlsx::reference::{Area, CellReference};
 
 /// What an unread reference stands for where a value is needed.
@@ -85,6 +88,18 @@ impl Array {
     pub fn values(&self) -> &[Value] {
         &self.values
     }
+}
+
+/// The order in which a date written as text gives its day, its month and its year.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum DateOrder {
+    /// The day, the month, then the year, as `26/08/2024`.
+    DayMonthYear,
+    /// The month, the day, then the year, as `08/26/2024`.
+    MonthDayYear,
+    /// The year, the month, then the day, as `2024/08/26`.
+    YearMonthDay,
 }
 
 /// An error value (section 18.17.3), each of the production's `error-constant`s of section
@@ -159,6 +174,64 @@ impl fmt::Display for ErrorValue {
     }
 }
 
+/// The locale a calculation reads a text as a number in, where the caller gives one
+/// ([`Given::locale`](super::Given::locale)).
+///
+/// Section 18.17.2.6: "An implementation is permitted to provide an implicit conversion from
+/// string-constant to number. However, the rules by which such conversions take place are
+/// implementation-defined. ... Such conversions might be locale-specific". Excel reads a text as
+/// the number it shows in the locale the file was saved in, and the file does not record that
+/// locale. Beside the lexical form of section 18.17.5.3, which [`number`] reads, a locale reads
+/// these forms, around which white space may stand:
+///
+/// - A date: its day, its month and its year in the order of [`Locale::date_order`], separated by
+///   `/`, `-` or `.`, the same one each time, the day and the month of one or two digits. It is
+///   its serial date-time in the workbook's date system. A year of two digits is read as Excel
+///   reads it, 00 to 29 as 2000 to 2029 and 30 to 99 as 1930 to 1999; a year of four digits is
+///   itself. A day and a month alone, in the order of the date without its year, are of the year
+///   of the caller's moment ([`Given::now`](super::Given::now)); with no moment the formula is
+///   left as [`Why::NoMoment`](super::Why::NoMoment). A day its month does not have, and a date
+///   the date system has no serial date-time for, is not read.
+/// - A currency amount: a symbol of [`Locale::currencies`] before or after the amount, with white
+///   space between them or none. The amount is digits, with [`Locale::group`] between groups of
+///   three digits of its whole part and [`Locale::decimal`] before its fraction. A minus sign
+///   before the amount, or before the symbol that stands before it, or parentheses around the
+///   whole, make it negative.
+///
+/// A time of day is not read. Any other text is not read as a number, as with no locale.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Locale {
+    /// The currency symbols, such as `£` or `kr`.
+    pub currencies: Vec<String>,
+    /// The order of a date's day, month and year.
+    pub date_order: DateOrder,
+    /// The character before an amount's fraction.
+    pub decimal: char,
+    /// The character between the groups of three digits of an amount's whole part.
+    pub group: char,
+}
+
+impl Locale {
+    /// The locale whose dates are in `date_order`, whose amounts write `decimal` before their
+    /// fraction and `group` between their groups of digits, and whose currency symbols are
+    /// `currencies`.
+    #[must_use = "this only builds the value"]
+    pub const fn new(
+        date_order: DateOrder,
+        decimal: char,
+        group: char,
+        currencies: Vec<String>,
+    ) -> Self {
+        Self {
+            currencies,
+            date_order,
+            decimal,
+            group,
+        }
+    }
+}
+
 /// What an expression gives: a value, an array of values, or references, which stay references
 /// until a function or an operator reads them.
 #[derive(Clone, Debug, PartialEq)]
@@ -170,6 +243,106 @@ pub enum Operand {
     References(References),
     /// One value.
     Value(Value),
+}
+
+/// How a calculation reads a text as a number: by [`number`]'s form, and by the caller's
+/// [`Locale`] when it gives one, a date in the workbook's date system.
+#[derive(Debug)]
+pub(super) struct Reading<'locale> {
+    locale: Option<&'locale Locale>,
+    /// Whether a day and a month alone were read with no moment to give their year.
+    missed: Cell<bool>,
+    moment: Option<f64>,
+    system: DateSystem,
+}
+
+impl<'locale> Reading<'locale> {
+    /// The serial date-time of the date `text` writes in `order`, as [`Locale`] says.
+    fn date(&self, order: DateOrder, text: &str) -> Option<f64> {
+        let separator = text
+            .chars()
+            .find(|character| matches!(character, '/' | '-' | '.'))?;
+        let parts: Vec<&str> = text.split(separator).collect();
+        let digits =
+            |part: &&str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit());
+        if !parts.iter().all(digits) {
+            return None;
+        }
+        let (written_year, month_text, day_text) = match (order, parts.as_slice()) {
+            (DateOrder::DayMonthYear, [day, month, year])
+            | (DateOrder::MonthDayYear, [month, day, year])
+            | (DateOrder::YearMonthDay, [year, month, day]) => (Some(*year), *month, *day),
+            (DateOrder::DayMonthYear, [day, month])
+            | (DateOrder::MonthDayYear | DateOrder::YearMonthDay, [month, day]) => {
+                (None, *month, *day)
+            }
+            _ => return None,
+        };
+        if month_text.len() > 2 || day_text.len() > 2 {
+            return None;
+        }
+        let month: i64 = month_text.parse().ok()?;
+        let day: i64 = day_text.parse().ok()?;
+        if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+            return None;
+        }
+        let year = match written_year {
+            Some(year_text) => full_year(year_text)?,
+            None => self.moment_year()?,
+        };
+        let serial = date_serial(year, month, day, self.system)?;
+        let (found_year, found_month, found_day) = serial_date(serial, self.system)?;
+        let same = i64::from(found_year) == year
+            && i64::from(found_month) == month
+            && i64::from(found_day) == day;
+        if !same {
+            return None;
+        }
+        i32::try_from(serial).ok().map(f64::from)
+    }
+
+    /// The number `text` reads as by the forms of the locale, when one is given.
+    fn local(&self, text: &str) -> Option<f64> {
+        let locale = self.locale?;
+        let trimmed = text.trim();
+        self.date(locale.date_order, trimmed)
+            .or_else(|| amount(locale, trimmed))
+    }
+
+    /// Whether a day and a month alone were read with no moment to give their year.
+    pub(super) const fn missed(&self) -> bool {
+        self.missed.get()
+    }
+
+    /// The year of the caller's moment; `None` for a moment the date system has no date for, and
+    /// for none given, which the reading records.
+    fn moment_year(&self) -> Option<i64> {
+        let Some(moment) = self.moment else {
+            self.missed.set(true);
+            return None;
+        };
+        serial_date(whole(moment.floor())?, self.system).map(|(year, _month, _day)| i64::from(year))
+    }
+
+    /// The reading by `locale`, when one is given, in the date system `system`, with the moment
+    /// `moment` when one is given.
+    pub(super) const fn new(
+        locale: Option<&'locale Locale>,
+        moment: Option<f64>,
+        system: DateSystem,
+    ) -> Self {
+        Self {
+            locale,
+            missed: Cell::new(false),
+            moment,
+            system,
+        }
+    }
+
+    /// `value` as a number, as [`number_with`] reads it with this reading.
+    pub(super) fn number(&self, value: &Value) -> Result<f64, ErrorValue> {
+        number_with(value, Some(self))
+    }
 }
 
 /// How an operand gives its values: an array, or one value.
@@ -230,19 +403,25 @@ pub fn text(value: &Value) -> Result<String, ErrorValue> {
 /// optionally, by the character "E" or "e", followed by a base 10 exponent"), with a sign and
 /// with white space around it, and an error is that error. Any other text, the empty text too,
 /// and a number beyond the largest double, is `#VALUE!`. Text in a form that depends on a place
-/// (a date, a currency sign, a comma as the decimal mark, a percent sign) is not read as a
-/// number: officekit has no locale.
+/// (a date, a currency sign, a comma as the decimal mark, a percent sign) is not read as a number
+/// here; a calculation reads a date and a currency amount by the [`Locale`] its caller gives.
 ///
 /// # Errors
 ///
 /// The error, when `value` is an error, and `#VALUE!` for text that is no number.
 pub fn number(value: &Value) -> Result<f64, ErrorValue> {
+    number_with(value, None)
+}
+
+/// `value` as a number as [`number`] reads it, and a text by the forms of `reading`'s locale too
+/// when one is given.
+pub(super) fn number_with(value: &Value, reading: Option<&Reading<'_>>) -> Result<f64, ErrorValue> {
     match value {
         Value::Blank => Ok(0.0),
         Value::Boolean(logical) => Ok(f64::from(u8::from(*logical))),
         Value::Error(error) => Err(*error),
         Value::Number(number) => Ok(*number),
-        Value::Text(text) => read_number(text).ok_or(ErrorValue::Value),
+        Value::Text(text) => read_number(text, reading).ok_or(ErrorValue::Value),
     }
 }
 
@@ -295,12 +474,22 @@ pub fn first(operand: &Operand) -> Value {
 /// #VALUE!": they give `#VALUE!`.
 #[must_use = "this only returns the value"]
 pub fn infix(operator: Infix, left: &Value, right: &Value) -> Value {
+    infix_with(operator, left, right, None)
+}
+
+/// [`infix`], a text read as a number by `reading` too when one is given.
+fn infix_with(
+    operator: Infix,
+    left: &Value,
+    right: &Value,
+    reading: Option<&Reading<'_>>,
+) -> Value {
     if let Some(error) = first_error(left, right) {
         return Value::Error(error);
     }
     match operator {
         Infix::Add | Infix::Divide | Infix::Multiply | Infix::Power | Infix::Subtract => {
-            arithmetic(operator, left, right)
+            arithmetic(operator, left, right, reading)
         }
         Infix::Concatenate => match (text(left), text(right)) {
             (Ok(mut joined), Ok(second_text)) => {
@@ -330,15 +519,25 @@ pub fn infix(operator: Infix, left: &Value, right: &Value) -> Value {
 /// into a value or an array first, and one left in gives `#VALUE!`.
 #[must_use = "this only returns the value"]
 pub fn infix_operands(operator: Infix, left: &Operand, right: &Operand) -> Operand {
+    infix_operands_with(operator, left, right, None)
+}
+
+/// [`infix_operands`], a text read as a number by `reading` too when one is given.
+pub(super) fn infix_operands_with(
+    operator: Infix,
+    left: &Operand,
+    right: &Operand,
+    reading: Option<&Reading<'_>>,
+) -> Operand {
     match (shape(left), shape(right)) {
         (Shape::Value(first_value), Shape::Value(second_value)) => {
-            Operand::Value(infix(operator, first_value, second_value))
+            Operand::Value(infix_with(operator, first_value, second_value, reading))
         }
         (Shape::Array(array), Shape::Value(value)) => {
-            Operand::Array(array.mapped(|element| infix(operator, element, value)))
+            Operand::Array(array.mapped(|element| infix_with(operator, element, value, reading)))
         }
         (Shape::Value(value), Shape::Array(array)) => {
-            Operand::Array(array.mapped(|element| infix(operator, value, element)))
+            Operand::Array(array.mapped(|element| infix_with(operator, value, element, reading)))
         }
         (Shape::Array(first_array), Shape::Array(second_array)) => {
             let columns = first_array.columns.max(second_array.columns);
@@ -352,7 +551,7 @@ pub fn infix_operands(operator: Infix, left: &Operand, right: &Operand) -> Opera
                             repeated(second_array, row, column),
                         ) {
                             (Some(first_value), Some(second_value)) => {
-                                infix(operator, first_value, second_value)
+                                infix_with(operator, first_value, second_value, reading)
                             }
                             _ => Value::Error(ErrorValue::NotAvailable),
                         },
@@ -376,11 +575,16 @@ pub(super) fn repeated(array: &Array, row: usize, column: usize) -> Option<&Valu
 /// `value` under the postfix operator `operator`: `%` divides by 100, after [`number`].
 #[must_use = "this only returns the value"]
 pub fn postfix(operator: Postfix, value: &Value) -> Value {
+    postfix_with(operator, value, None)
+}
+
+/// [`postfix`], a text read as a number by `reading` too when one is given.
+fn postfix_with(operator: Postfix, value: &Value, reading: Option<&Reading<'_>>) -> Value {
     if let Value::Error(error) = value {
         return Value::Error(*error);
     }
     match operator {
-        Postfix::Percent => match number(value) {
+        Postfix::Percent => match number_with(value, reading) {
             Ok(number) => finite(number / 100.0),
             Err(error) => Value::Error(error),
         },
@@ -391,9 +595,20 @@ pub fn postfix(operator: Postfix, value: &Value) -> Value {
 /// `#VALUE!`, as [`infix_operands`] says.
 #[must_use = "this only returns the value"]
 pub fn postfix_operand(operator: Postfix, operand: &Operand) -> Operand {
+    postfix_operand_with(operator, operand, None)
+}
+
+/// [`postfix_operand`], a text read as a number by `reading` too when one is given.
+pub(super) fn postfix_operand_with(
+    operator: Postfix,
+    operand: &Operand,
+    reading: Option<&Reading<'_>>,
+) -> Operand {
     match shape(operand) {
-        Shape::Array(array) => Operand::Array(array.mapped(|element| postfix(operator, element))),
-        Shape::Value(value) => Operand::Value(postfix(operator, value)),
+        Shape::Array(array) => {
+            Operand::Array(array.mapped(|element| postfix_with(operator, element, reading)))
+        }
+        Shape::Value(value) => Operand::Value(postfix_with(operator, value, reading)),
     }
 }
 
@@ -401,11 +616,16 @@ pub fn postfix_operand(operator: Postfix, operand: &Operand) -> Operand {
 /// its operand unchanged, text too.
 #[must_use = "this only returns the value"]
 pub fn prefix(operator: Prefix, value: &Value) -> Value {
+    prefix_with(operator, value, None)
+}
+
+/// [`prefix`], a text read as a number by `reading` too when one is given.
+fn prefix_with(operator: Prefix, value: &Value, reading: Option<&Reading<'_>>) -> Value {
     if let Value::Error(error) = value {
         return Value::Error(*error);
     }
     match operator {
-        Prefix::Minus => match number(value) {
+        Prefix::Minus => match number_with(value, reading) {
             Ok(number) => finite(-number),
             Err(error) => Value::Error(error),
         },
@@ -417,9 +637,20 @@ pub fn prefix(operator: Prefix, value: &Value) -> Value {
 /// `#VALUE!`, as [`infix_operands`] says.
 #[must_use = "this only returns the value"]
 pub fn prefix_operand(operator: Prefix, operand: &Operand) -> Operand {
+    prefix_operand_with(operator, operand, None)
+}
+
+/// [`prefix_operand`], a text read as a number by `reading` too when one is given.
+pub(super) fn prefix_operand_with(
+    operator: Prefix,
+    operand: &Operand,
+    reading: Option<&Reading<'_>>,
+) -> Operand {
     match shape(operand) {
-        Shape::Array(array) => Operand::Array(array.mapped(|element| prefix(operator, element))),
-        Shape::Value(value) => Operand::Value(prefix(operator, value)),
+        Shape::Array(array) => {
+            Operand::Array(array.mapped(|element| prefix_with(operator, element, reading)))
+        }
+        Shape::Value(value) => Operand::Value(prefix_with(operator, value, reading)),
     }
 }
 
@@ -468,11 +699,17 @@ pub fn single(references: &References, at: CellReference) -> Result<CellReferenc
 /// or 1, m is an integer greater than or equal to 0 and less than 2^53, and n is an integer
 /// between -1074 and 971, inclusive", and a sum or a difference is the exact result in that
 /// space, where Excel shows 0 for the residue of a formula's last operation.
-fn arithmetic(operator: Infix, left: &Value, right: &Value) -> Value {
-    let (first_number, second_number) = match (number(left), number(right)) {
-        (Ok(first_number), Ok(second_number)) => (first_number, second_number),
-        (Err(error), _) | (_, Err(error)) => return Value::Error(error),
-    };
+fn arithmetic(
+    operator: Infix,
+    left: &Value,
+    right: &Value,
+    reading: Option<&Reading<'_>>,
+) -> Value {
+    let (first_number, second_number) =
+        match (number_with(left, reading), number_with(right, reading)) {
+            (Ok(first_number), Ok(second_number)) => (first_number, second_number),
+            (Err(error), _) | (_, Err(error)) => return Value::Error(error),
+        };
     match operator {
         Infix::Add => finite(first_number + second_number),
         Infix::Divide => {
@@ -631,11 +868,95 @@ const fn rank(value: &Value) -> u8 {
     }
 }
 
+/// The number `text` reads as where a number is needed: by section 18.17.5.3's lexical form
+/// ([`lexical`]), else by the forms of `reading`'s locale when one is given ([`Locale`]). Every
+/// reading of a text as a number is this one.
+fn read_number(text: &str, reading: Option<&Reading<'_>>) -> Option<f64> {
+    lexical(text).or_else(|| reading?.local(text))
+}
+
+/// The number the currency amount `text` writes in `locale`, as [`Locale`] says.
+fn amount(locale: &Locale, text: &str) -> Option<f64> {
+    let (bracketed, inner) = text
+        .strip_prefix('(')
+        .and_then(|rest| rest.strip_suffix(')'))
+        .map_or((false, text), |rest| (true, rest.trim()));
+    let (leading, body) = inner
+        .strip_prefix('-')
+        .map_or((false, inner), |rest| (true, rest.trim_start()));
+    locale
+        .currencies
+        .iter()
+        .filter(|symbol| !symbol.is_empty())
+        .find_map(|symbol| {
+            let (after_symbol, written) = body
+                .strip_prefix(symbol.as_str())
+                .map(|rest| {
+                    let figures = rest.trim_start();
+                    figures
+                        .strip_prefix('-')
+                        .map_or((false, figures), |unsigned| (true, unsigned))
+                })
+                .or_else(|| {
+                    body.strip_suffix(symbol.as_str())
+                        .map(|rest| (false, rest.trim_end()))
+                })?;
+            let magnitude = figure(locale, written)?;
+            match [bracketed, leading, after_symbol]
+                .into_iter()
+                .filter(|sign| *sign)
+                .count()
+            {
+                0 => Some(magnitude),
+                1 => Some(-magnitude),
+                _ => None,
+            }
+        })
+}
+
+/// The number `text` writes in `locale`'s digits: ASCII digits, the group character between
+/// groups of three digits of the whole part, the first group of one to three, and the decimal
+/// character before the fraction. `None` for any other text.
+fn figure(locale: &Locale, text: &str) -> Option<f64> {
+    let (whole_part, fraction) = text.split_once(locale.decimal).unwrap_or((text, ""));
+    let groups: Vec<&str> = whole_part.split(locale.group).collect();
+    let grouped = match groups.as_slice() {
+        [first, rest @ ..] if !rest.is_empty() => {
+            (1..=3).contains(&first.len()) && rest.iter().all(|group| group.len() == 3)
+        }
+        _ => true,
+    };
+    let digits = |run: &str| run.bytes().all(|byte| byte.is_ascii_digit());
+    if !grouped
+        || !groups.iter().all(|group| digits(group))
+        || !digits(fraction)
+        || whole_part.is_empty() && fraction.is_empty()
+    {
+        return None;
+    }
+    format!("{}.{fraction}", groups.concat())
+        .parse::<f64>()
+        .ok()
+        .filter(|number| number.is_finite())
+}
+
+/// The year a date's text writes: two digits as Excel reads them, 00 to 29 as 2000 to 2029 and
+/// 30 to 99 as 1930 to 1999, and four digits as themselves. `None` for any other count of digits.
+fn full_year(text: &str) -> Option<i64> {
+    let written: i64 = text.parse().ok()?;
+    match text.len() {
+        2 if written < 30 => Some(2000 + written),
+        2 => Some(1900 + written),
+        4 => Some(written),
+        _ => None,
+    }
+}
+
 /// The number `text` reads as by section 18.17.5.3's lexical form, around which white space may
 /// stand: an optional sign, a mantissa of digits with an optional full stop, and an optional `E`
 /// or `e` with an optional sign and digits. `None` for other text and for a number beyond the
 /// largest double.
-fn read_number(text: &str) -> Option<f64> {
+fn lexical(text: &str) -> Option<f64> {
     let trimmed = text.trim();
     let body = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
     let (mantissa, exponent) = match body.split_once(['e', 'E']) {

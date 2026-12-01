@@ -58,6 +58,6 @@ pub use parse::{
     parse, parse_defined_name, written,
 };
 pub use shared::{Array, Held, Reason, Record, moved, wrapped};
-pub use value::{ErrorValue, Operand, Value};
+pub use value::{DateOrder, ErrorValue, Locale, Operand, Value};
 pub use write::Recalculated;
 pub(in crate::xlsx) use write::{apply, work};

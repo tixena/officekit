@@ -12,7 +12,7 @@
 #[cfg(test)]
 mod tests;
 
-use super::value::{ErrorValue, Value, compare, fold, number};
+use super::value::{ErrorValue, Reading, Value, compare, fold, number_with};
 
 /// The comparison a criterion makes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -35,12 +35,13 @@ enum Comparison {
 /// by equality.
 ///
 /// The sections leave the rest open, and these are officekit's own choices. The operand after an
-/// operator is a number when it reads as one by [`number`], a logical value for `TRUE` or `FALSE`
-/// in any case, an error value for an error's text, and text otherwise. A value of a kind other
-/// than the operand's never equals it and is never in order with it; `<>` holds whenever `=` does
-/// not. Text equals by [`wildcard`]; text is put in order by [`compare`], without regard to case
-/// and without wildcards. A blank equals only a text operand of no characters, and a blank
-/// criterion is that operand.
+/// operator is a number when it reads as one by [`number`](super::value::number), and in a
+/// calculation by the caller's [`Locale`](super::Locale) too when it gives one; a logical value
+/// for `TRUE` or `FALSE` in any case, an error value for an error's text, and text otherwise. A
+/// value of a kind other than the operand's never equals it and is never in order with it; `<>`
+/// holds whenever `=` does not. Text equals by [`wildcard`]; text is put in order by [`compare`],
+/// without regard to case and without wildcards. A blank equals only a text operand of no
+/// characters, and a blank criterion is that operand.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Criterion {
@@ -98,11 +99,16 @@ impl Criterion {
     /// with one, else equality with the value.
     #[must_use = "this only builds the value"]
     pub fn of(value: &Value) -> Self {
+        Self::of_with(value, None)
+    }
+
+    /// [`Criterion::of`], the operand's text read as a number by `reading` too when one is given.
+    pub(super) fn of_with(value: &Value, reading: Option<&Reading<'_>>) -> Self {
         match value {
             Value::Text(text) => {
                 let (operator, rest) = operator_of(text);
                 Self {
-                    operand: operand_of(rest),
+                    operand: operand_of(rest, reading),
                     operator,
                 }
             }
@@ -179,9 +185,10 @@ pub fn wildcard(pattern: &str, text: &str) -> bool {
     wanted[piece..].iter().all(|left| *left == Piece::Any)
 }
 
-/// The operand `text` states after a criterion's operator.
-fn operand_of(text: &str) -> Value {
-    number(&Value::Text(text.to_owned()))
+/// The operand `text` states after a criterion's operator, read as a number by `reading` too when
+/// one is given.
+fn operand_of(text: &str, reading: Option<&Reading<'_>>) -> Value {
+    number_with(&Value::Text(text.to_owned()), reading)
         .ok()
         .map(Value::Number)
         .or_else(|| {

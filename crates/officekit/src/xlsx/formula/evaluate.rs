@@ -49,7 +49,7 @@ use super::book::{
 use super::functions::{Argument, Context, FUNCTIONS, Function, Source, Work, find};
 use super::parse::{Expression, Infix, MAX_DEPTH, Postfix, Prefix, parse};
 use super::shared::{Held, moved, wrapped};
-use super::value::{self, Array, ErrorValue, Operand, Value};
+use super::value::{self, Array, ErrorValue, Locale, Operand, Reading, Value};
 use crate::xlsx::number_format::{DateSystem, cell_date, in_transitional_1900, serial_date_time};
 use crate::xlsx::reference::{Area, CellReference};
 use crate::xlsx::value::{CellContent, content};
@@ -96,12 +96,12 @@ struct KeptArgument {
 
 /// A calculation while a call works: [`Calculation`] with what it kept in hand.
 #[derive(Debug)]
-struct Working<'book> {
-    book: &'book Book<'book>,
-    given: Given,
+struct Working<'work> {
+    book: &'work Book<'work>,
+    given: &'work Given,
     root: Option<Root>,
     state: State,
-    table: &'book [Function],
+    table: &'work [Function],
 }
 
 /// What a walk of a tree gave: an array formula's array, or one value, which fills an array
@@ -124,10 +124,15 @@ struct Frame {
     next: usize,
 }
 
-/// What a caller gives that no file holds: the moment `NOW` and `TODAY` answer with.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// What a caller gives that no file holds: the moment `NOW` and `TODAY` answer with, and the
+/// locale a text is read as a number in.
+#[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct Given {
+    /// The locale a text in a date or a currency form is read as a number in, as [`Locale`]
+    /// says; `None` when the caller gives none, and then only section 18.17.5.3's lexical form
+    /// of a number is read.
+    pub locale: Option<Locale>,
     /// The moment, a serial date-time in the workbook's date system (section 18.17.4); `None`
     /// when the caller gives none.
     pub now: Option<f64>,
@@ -245,7 +250,7 @@ struct Walk<'work> {
     /// Whether a cell not worked out yet is read as unknown, `#GETTING_DATA`, rather than
     /// stopping the walk: the formula is in a cycle, and the walk only finds what it reads.
     discover: bool,
-    given: Given,
+    given: &'work Given,
     here: (usize, CellReference),
     /// The defined names this walk is working out (`None`) or has worked out, each with
     /// [`Walk::whole`] as it was, which the name's operators read references by.
@@ -255,6 +260,8 @@ struct Walk<'work> {
     /// The cycle the walk read a cell of, which leaves the formula with it unless the workbook
     /// iterates.
     read_cycle: Option<Why>,
+    /// How the walk reads a text as a number.
+    reading: Reading<'work>,
     root: Option<&'work Root>,
     state: &'work mut State,
     /// Whether the walk stopped at a cell not worked out yet.
@@ -300,8 +307,9 @@ pub enum Why {
     /// The formula reads another workbook, which officekit does not read.
     #[error("the formula reads another workbook")]
     ExternalWorkbook,
-    /// The formula reaches a function that answers with the moment, and the caller gave none
-    /// ([`Given::now`]). officekit reads no clock.
+    /// The formula reaches a function that answers with the moment, or reads as a number a text
+    /// of a day and a month alone, which the caller's [`Locale`] puts in the moment's year, and
+    /// the caller gave no moment ([`Given::now`]). officekit reads no clock.
     #[error("the formula needs the moment, and the caller gave none")]
     NoMoment,
     /// The workbook calculates with the values its cells show (section 18.2.2, `calcPr`,
@@ -323,8 +331,9 @@ pub enum Why {
     #[error("the formula calls a function officekit does not work out: {0}")]
     UnknownFunction(String),
     /// The formula gives a date as text, in a form officekit does not read. Section 18.17.7.78 and
-    /// its like allow "any date and/or time format", which depends on a place officekit does not
-    /// know; only the ISO 8601 forms of section 18.17.4 are read. No date is guessed.
+    /// its like allow "any date and/or time format", which depends on a place: only the ISO 8601
+    /// forms of section 18.17.4 are read, and the date forms of the caller's [`Locale`] when it
+    /// gives one. No date is guessed.
     #[error("the formula gives a date as text in a form officekit does not read")]
     UnreadDate,
     /// The formula cannot be read or cannot be worked out as written: a text the reader refused,
@@ -433,7 +442,7 @@ impl<'book> Calculation<'book> {
     fn with_table(book: &'book Book<'_>, given: &Given, table: &'book [Function]) -> Self {
         Self {
             book,
-            given: *given,
+            given: given.clone(),
             kept: RefCell::new(Kept::default()),
             table,
         }
@@ -462,11 +471,11 @@ impl<'book> Calculation<'book> {
     }
 
     /// Run `work` over what the calculation kept, and keep what it leaves.
-    fn working<T>(&self, work: impl FnOnce(&mut Working<'book>) -> T) -> T {
+    fn working<T>(&self, work: impl FnOnce(&mut Working<'_>) -> T) -> T {
         let kept = self.kept.take();
         let mut working = Working {
             book: self.book,
-            given: self.given,
+            given: &self.given,
             root: kept.root,
             state: kept.state,
             table: self.table,
@@ -650,7 +659,8 @@ impl Working<'_> {
     }
 
     /// Walk the formula of `key` once, a cell not worked out yet read as unknown when
-    /// `discover`.
+    /// `discover`. A formula that read a day and a month alone as a number with no moment given
+    /// is left as [`Why::NoMoment`].
     fn walk(&mut self, key: Key, discover: bool) -> Walked {
         let book = self.book;
         let given = self.given;
@@ -678,6 +688,7 @@ impl Working<'_> {
             names: Vec::new(),
             range,
             read_cycle: None,
+            reading: Reading::new(given.locale.as_ref(), given.now, book.date_system()),
             root: root.as_ref(),
             state,
             stopped: false,
@@ -687,6 +698,7 @@ impl Working<'_> {
         };
         let result = match walk.work(tree) {
             Ok(_done) if walk.read_cycle.is_some() => Err(Why::Cycle),
+            _ if walk.reading.missed() => Err(Why::NoMoment),
             Ok(Done::Array(array)) if overflows(book, key, &array) => {
                 Ok(Done::Value(Value::Error(ErrorValue::Value)))
             }
@@ -848,16 +860,31 @@ impl Check<'_> {
 }
 
 impl Given {
-    /// What a caller gives when it gives nothing: no moment.
+    /// What a caller gives when it gives nothing: no locale and no moment.
     #[must_use = "this only builds the value"]
     pub const fn new() -> Self {
-        Self { now: None }
+        Self {
+            locale: None,
+            now: None,
+        }
+    }
+
+    /// `self` with the locale `locale`, which a text is read as a number in.
+    #[must_use = "this only builds the value"]
+    pub fn with_locale(self, locale: Locale) -> Self {
+        Self {
+            locale: Some(locale),
+            ..self
+        }
     }
 
     /// `self` with the moment `serial`, a serial date-time in the workbook's date system.
     #[must_use = "this only builds the value"]
-    pub const fn with_now(self, serial: f64) -> Self {
-        Self { now: Some(serial) }
+    pub fn with_now(self, serial: f64) -> Self {
+        Self {
+            now: Some(serial),
+            ..self
+        }
     }
 }
 
@@ -1080,7 +1107,12 @@ impl Walk<'_> {
         }
         let first_read = self.values(first)?;
         let second_read = self.values(second)?;
-        Ok(value::infix_operands(operator, &first_read, &second_read))
+        Ok(value::infix_operands_with(
+            operator,
+            &first_read,
+            &second_read,
+            Some(&self.reading),
+        ))
     }
 
     /// A call of `function` with `arguments` in an array formula, its arguments kept at index
@@ -1290,11 +1322,13 @@ impl Walk<'_> {
             Expression::Number(number) => Operand::Value(Value::Number(*number)),
             Expression::Postfix { operand, operator } => {
                 let found = self.tree(operand)?;
-                value::postfix_operand(*operator, &self.values(found)?)
+                let read = self.values(found)?;
+                value::postfix_operand_with(*operator, &read, Some(&self.reading))
             }
             Expression::Prefix { operand, operator } => {
                 let found = self.tree(operand)?;
-                value::prefix_operand(*operator, &self.values(found)?)
+                let read = self.values(found)?;
+                value::prefix_operand_with(*operator, &read, Some(&self.reading))
             }
             Expression::Reference(text) => match resolve(text, self.book) {
                 Ok(reference) if reference.sheets == Sheets::External => {
@@ -1547,6 +1581,10 @@ impl Work for Walk<'_> {
             *slot = Some(found);
         }
         Ok(operand)
+    }
+
+    fn reading(&self) -> &Reading<'_> {
+        &self.reading
     }
 
     fn value(&mut self, argument: &Argument<'_>) -> Result<Value, Why> {

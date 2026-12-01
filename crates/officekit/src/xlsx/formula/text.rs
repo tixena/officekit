@@ -130,6 +130,7 @@ fn extracted(
         Some(wanted) => operand(context, *wanted)?,
         None => Operand::Value(Value::Number(1.0)),
     };
+    let reading = context.reading();
     Ok(zip(&[first, second], |values| {
         let [string_value, count_value] = values else {
             return Value::Error(ErrorValue::Value);
@@ -138,7 +139,7 @@ fn extracted(
             Ok(found) => found,
             Err(error) => return Value::Error(error),
         };
-        match value::number(count_value) {
+        match reading.number(count_value) {
             Err(error) => Value::Error(error),
             Ok(wanted) if wanted < 0.0_f64 => Value::Error(ErrorValue::Value),
             Ok(wanted) => {

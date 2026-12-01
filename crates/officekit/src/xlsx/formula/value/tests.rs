@@ -4,7 +4,9 @@ use super::{
     Array, ErrorValue, Operand, Value, compare, first, infix, infix_operands, logical, number,
     postfix, postfix_operand, prefix, prefix_operand, single, text,
 };
+use super::{DateOrder, Locale, Reading};
 use crate::xlsx::formula::{Infix, Postfix, Prefix, Reference, References, Sheets};
+use crate::xlsx::number_format::DateSystem;
 use crate::xlsx::reference::{Absolute, Area, CellReference};
 
 fn refs(areas: Vec<Area>) -> References {
@@ -673,4 +675,147 @@ fn an_error_value_is_its_text() {
     assert_eq!(ErrorValue::parse("#n/a"), None);
     assert_eq!(ErrorValue::parse(""), None);
     assert_eq!(text(&error(ErrorValue::Null)), Err(ErrorValue::Null));
+}
+
+/// A locale of a day before its month, `.` before a fraction, `,` between groups of digits, and
+/// the pound and the krona.
+fn day_first() -> Locale {
+    Locale::new(
+        DateOrder::DayMonthYear,
+        '.',
+        ',',
+        vec!["\u{a3}".to_owned(), "kr".to_owned()],
+    )
+}
+
+#[test]
+fn a_locale_reads_a_year_of_two_digits_as_excel_does() {
+    let locale = day_first();
+    let reading = Reading::new(Some(&locale), None, DateSystem::V1900Transitional);
+    // 2029-01-01 and 1930-01-01 are Excel's serials 47119 and 10959.
+    assert_eq!(reading.number(&words("01/01/29")), Ok(47_119.0_f64));
+    assert_eq!(reading.number(&words("01-01-30")), Ok(10_959.0_f64));
+    assert_eq!(reading.number(&words("1.1.2029")), Ok(47_119.0_f64));
+    // A year of three digits, or of one, is no year the locale writes.
+    assert_eq!(reading.number(&words("01/01/029")), Err(ErrorValue::Value));
+    assert_eq!(reading.number(&words("01/01/9")), Err(ErrorValue::Value));
+    assert!(!reading.missed());
+}
+
+#[test]
+fn a_locale_reads_only_a_day_its_month_has_and_one_separator() {
+    let locale = day_first();
+    let reading = Reading::new(Some(&locale), None, DateSystem::V1900Transitional);
+    // 2024-02-29 is serial 45351: 2024-01-01 is 45292, and 31 and 28 days come before it.
+    assert_eq!(reading.number(&words(" 29/02/2024 ")), Ok(45_351.0_f64));
+    for text in [
+        "31/04/2024",
+        "29/02/2023",
+        "26/13/2024",
+        "26/08-2024",
+        "26/08/2024 10:00",
+        "26//2024",
+    ] {
+        assert_eq!(
+            reading.number(&words(text)),
+            Err(ErrorValue::Value),
+            "{text}"
+        );
+    }
+    // The lexical form of a number comes first: 1.5 is a number, not a day and a month.
+    assert_eq!(reading.number(&words("1.5")), Ok(1.5_f64));
+    assert!(!reading.missed());
+}
+
+#[test]
+fn a_locale_of_the_year_first_reads_the_month_before_the_day() {
+    let locale = Locale::new(DateOrder::YearMonthDay, '.', ',', Vec::new());
+    let reading = Reading::new(
+        Some(&locale),
+        Some(45_658.5_f64),
+        DateSystem::V1900Transitional,
+    );
+    // 2024-08-26 is serial 45530; with the moment in 2025, 08/26 is 2025-08-26, serial 45895.
+    assert_eq!(reading.number(&words("2024/08/26")), Ok(45_530.0_f64));
+    assert_eq!(reading.number(&words("08/26")), Ok(45_895.0_f64));
+    assert_eq!(reading.number(&words("26/08/2024")), Err(ErrorValue::Value));
+}
+
+#[test]
+fn a_day_and_a_month_alone_with_no_moment_are_read_as_missing_one() {
+    let locale = day_first();
+    let reading = Reading::new(Some(&locale), None, DateSystem::V1900Transitional);
+    assert_eq!(reading.number(&words("26/08")), Err(ErrorValue::Value));
+    assert!(reading.missed());
+}
+
+#[test]
+fn a_locale_reads_a_currency_amount_on_either_side_of_its_symbol() {
+    let locale = day_first();
+    let reading = Reading::new(Some(&locale), None, DateSystem::V1900Transitional);
+    let cases = [
+        ("\u{a3}0", 0.0_f64),
+        (" \u{a3}1,234.50 ", 1_234.5_f64),
+        ("\u{a3}12,345,678.9", 12_345_678.9_f64),
+        ("\u{a3}1234", 1_234.0_f64),
+        ("\u{a3}.5", 0.5_f64),
+        ("5 kr", 5.0_f64),
+        ("kr 5", 5.0_f64),
+        ("-\u{a3}5", -5.0_f64),
+        ("\u{a3}-5", -5.0_f64),
+        ("-5kr", -5.0_f64),
+        ("(\u{a3}5)", -5.0_f64),
+        ("(5 kr)", -5.0_f64),
+    ];
+    for (written, expected) in cases {
+        assert_eq!(reading.number(&words(written)), Ok(expected), "{written}");
+    }
+    for written in [
+        "\u{a3}",
+        "\u{a3}1,23",
+        "\u{a3},123",
+        "\u{a3}1,2345",
+        "(-\u{a3}5)",
+        "-\u{a3}-5",
+        "\u{a3}5\u{a3}",
+        "$5",
+        "\u{a3}1e3",
+        "+\u{a3}5",
+    ] {
+        assert_eq!(
+            reading.number(&words(written)),
+            Err(ErrorValue::Value),
+            "{written}"
+        );
+    }
+}
+
+#[test]
+fn a_locale_reads_an_amount_by_its_own_separators() {
+    let locale = Locale::new(
+        DateOrder::DayMonthYear,
+        ',',
+        '.',
+        vec!["\u{20ac}".to_owned()],
+    );
+    let reading = Reading::new(Some(&locale), None, DateSystem::V1900Transitional);
+    assert_eq!(reading.number(&words("1.234,5 \u{20ac}")), Ok(1_234.5_f64));
+    assert_eq!(
+        reading.number(&words("\u{20ac}1,234.5")),
+        Err(ErrorValue::Value)
+    );
+}
+
+#[test]
+fn with_no_locale_only_the_lexical_form_is_read() {
+    let reading = Reading::new(None, Some(45_658.5_f64), DateSystem::V1900Transitional);
+    for written in ["01/03/1900", "26/08", "\u{a3}0", "(\u{a3}5)"] {
+        assert_eq!(
+            reading.number(&words(written)),
+            Err(ErrorValue::Value),
+            "{written}"
+        );
+        assert_eq!(number(&words(written)), Err(ErrorValue::Value), "{written}");
+    }
+    assert_eq!(reading.number(&words(" 12 ")), Ok(12.0_f64));
 }

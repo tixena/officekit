@@ -9,7 +9,8 @@ use crate::parts::{shared_string_table, table_definition, worksheet};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::fixture::text;
 use crate::xlsx::formula::{
-    Argument, Book, Context, ErrorValue, FUNCTIONS, Function, Operand, Ranges, Source, Value,
+    Argument, Book, Context, DateOrder, ErrorValue, FUNCTIONS, Function, Locale, Operand, Ranges,
+    Source, Value,
 };
 use crate::xlsx::reference::{CellReference, cell, column_name};
 use officekit_markup::spreadsheet::{
@@ -1861,6 +1862,7 @@ fn a_rule_that_reads_the_moment_uses_the_one_given() {
     let book = Book::of(&xlsx).unwrap();
     let given = Given {
         now: Some(45_000.5_f64),
+        ..Given::new()
     };
     assert_eq!(
         holds("TODAY()=45000", 0, at("A1"), at("A1"), &book, &given),
@@ -2283,5 +2285,148 @@ fn the_value_of_a_formula_cell_that_gives_an_empty_cell_is_the_number_zero() {
     assert_eq!(
         calculation(&book).value(0, at("B1")),
         Ok(Value::Number(0.0))
+    );
+}
+
+/// A locale of a day before its month, `.` before a fraction, `,` between groups of digits, and
+/// the pound.
+fn pounds() -> Locale {
+    Locale::new(DateOrder::DayMonthYear, '.', ',', vec!["\u{a3}".to_owned()])
+}
+
+/// The values of `formulas`, each worked out in C1 of a sheet whose A1 and B1 hold 5 and 59,
+/// `given` given.
+fn under(formulas: &[&str], given: &Given) -> Vec<Result<Value, Why>> {
+    let xlsx = one_sheet(vec![number("A1", "5"), number("B1", "59")]);
+    let book = Book::of(&xlsx).unwrap();
+    formulas
+        .iter()
+        .map(|formula| evaluate(formula, 0, at("C1"), &book, given))
+        .collect()
+}
+
+#[test]
+fn a_date_in_the_locale_s_form_is_its_serial_in_the_workbook_s_date_system() {
+    let given = Given::new().with_locale(pounds());
+    // In a Transitional workbook's 1900 system Office counts a February 29th, 1900 at 60, so
+    // 1900-03-01 is 61.
+    assert_eq!(
+        under(&["MAX(A1:B1,\"01/03/1900\")"], &given),
+        [Ok(Value::Number(61.0_f64))]
+    );
+}
+
+#[test]
+fn count_counts_a_day_and_a_month_alone_in_the_year_of_the_moment() {
+    // The moment is 2025-01-01, serial 45658, and 26/08 is 2025-08-26, 237 days later. COUNT
+    // counts A1, B1, the written TRUE and the written date.
+    let given = Given::new().with_locale(pounds()).with_now(45_658.5_f64);
+    assert_eq!(
+        under(&["COUNT(A1:B1,TRUE,\"26/08\")", "\"26/08\"+0"], &given),
+        [Ok(Value::Number(4.0_f64)), Ok(Value::Number(45_895.0_f64))]
+    );
+}
+
+#[test]
+fn a_currency_amount_is_its_number() {
+    let given = Given::new().with_locale(pounds());
+    assert_eq!(
+        under(
+            &[
+                "A1+\"\u{a3}0\"",
+                "\"\u{a3}1,234.50\"+0",
+                "\"(\u{a3}5)\"+0",
+                "-\"\u{a3}5\"",
+                "\"\u{a3}50\"%",
+            ],
+            &given
+        ),
+        [
+            Ok(Value::Number(5.0_f64)),
+            Ok(Value::Number(1_234.5_f64)),
+            Ok(Value::Number(-5.0_f64)),
+            Ok(Value::Number(-5.0_f64)),
+            Ok(Value::Number(0.5_f64)),
+        ]
+    );
+}
+
+#[test]
+fn with_no_locale_a_date_or_a_currency_amount_is_no_number() {
+    let given = Given::new().with_now(45_658.5_f64);
+    assert_eq!(
+        under(
+            &[
+                "MAX(A1:B1,\"01/03/1900\")",
+                "COUNT(A1:B1,TRUE,\"26/08\")",
+                "A1+\"\u{a3}0\"",
+            ],
+            &given
+        ),
+        [
+            Ok(Value::Error(ErrorValue::Value)),
+            Ok(Value::Number(3.0_f64)),
+            Ok(Value::Error(ErrorValue::Value)),
+        ]
+    );
+}
+
+#[test]
+fn a_locale_of_the_month_first_reads_the_month_before_the_day() {
+    let given = Given::new().with_locale(Locale::new(
+        DateOrder::MonthDayYear,
+        '.',
+        ',',
+        vec!["$".to_owned()],
+    ));
+    // 2024-08-26 is serial 45530: 2024-01-01 is 45292, and 238 days come before it.
+    assert_eq!(
+        under(&["\"08/26/2024\"+0"], &given),
+        [Ok(Value::Number(45_530.0_f64))]
+    );
+}
+
+#[test]
+fn a_day_and_a_month_alone_with_no_moment_leave_the_formula() {
+    let given = Given::new().with_locale(pounds());
+    assert_eq!(
+        under(
+            &[
+                "\"26/08\"+0",
+                "COUNT(A1:B1,TRUE,\"26/08\")",
+                "IFERROR(MOD(\"26/08\",7),0)",
+            ],
+            &given
+        ),
+        [Err(Why::NoMoment), Err(Why::NoMoment), Err(Why::NoMoment)]
+    );
+}
+
+#[test]
+fn every_reading_of_a_text_as_a_number_takes_the_locale() {
+    let given = Given::new().with_locale(pounds());
+    // COUNTIF: A1 and B1, 5 and 59, are both under 01/03/1900, serial 61.
+    assert_eq!(
+        under(
+            &[
+                "ROUND(\"\u{a3}2.675\",2)",
+                "MOD(\"\u{a3}7\",4)",
+                "LEFT(\"abc\",\"\u{a3}2\")",
+                "DATE(\"\u{a3}2024\",8,26)",
+                "YEAR(\"26/08/2024\")",
+                "COUNTIF(A1:B1,\"<01/03/1900\")",
+                "SUMIF(A1:B1,\">\u{a3}10\")",
+            ],
+            &given
+        ),
+        [
+            Ok(Value::Number(2.68_f64)),
+            Ok(Value::Number(3.0_f64)),
+            Ok(Value::Text("ab".to_owned())),
+            Ok(Value::Number(45_530.0_f64)),
+            Ok(Value::Number(2_024.0_f64)),
+            Ok(Value::Number(2.0_f64)),
+            Ok(Value::Number(59.0_f64)),
+        ]
     );
 }

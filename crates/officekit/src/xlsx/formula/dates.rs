@@ -27,7 +27,7 @@ mod tests;
 use super::evaluate::Why;
 use super::functions::{Argument, Context};
 use super::helpers::whole;
-use super::value::{self, ErrorValue, Operand, Value};
+use super::value::{self, ErrorValue, Operand, Reading, Value};
 use crate::xlsx::number_format::{DateSystem, cell_date, date_serial, serial_date};
 
 /// The serial date-time of a date.
@@ -135,10 +135,10 @@ pub(super) fn today(
 /// A number, a logical value and a blank are read as a serial date-time, by [`value::number`]; its
 /// fractional part is ignored by taking the day the serial date-time is in, the greatest whole
 /// number that does not exceed it (section 18.17.4.2). A text that reads as a number is that
-/// number. Any other text may be in any date format, which depends on a place officekit does not
-/// know: a text in the ISO 8601 forms of section 18.17.4 is read (a date, a date and a time of
-/// day, or a time of day alone, which is serial 0), and for any other text the formula is left as
-/// [`Why::UnreadDate`], and no date is guessed.
+/// number, a date in the caller's [`Locale`](super::Locale) too when it gives one. Any other text
+/// may be in any date format, which depends on a place: a text in the ISO 8601 forms of section
+/// 18.17.4 is read (a date, a date and a time of day, or a time of day alone, which is serial 0),
+/// and for any other text the formula is left as [`Why::UnreadDate`], and no date is guessed.
 pub(super) fn year(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
     part(arguments, context, |(year, _month, _day)| {
         year.unsigned_abs()
@@ -175,7 +175,7 @@ fn part(
     };
     let found = context.value(argument)?;
     let system = context.book().date_system();
-    let serial = match serial_of(&found, system)? {
+    let serial = match serial_of(&found, system, context.reading())? {
         Ok(serial) => serial,
         Err(error) => return Ok(Operand::Value(Value::Error(error))),
     };
@@ -189,13 +189,18 @@ fn part(
     ))
 }
 
-/// The serial date-time `found` stands for: a number as itself, a text in an ISO 8601 form as its
-/// date; the formula is left for any other text.
-fn serial_of(found: &Value, system: DateSystem) -> Result<Result<f64, ErrorValue>, Why> {
+/// The serial date-time `found` stands for: a number as itself, a text that `reading` reads as a
+/// number as that number, a text in an ISO 8601 form as its date; the formula is left for any
+/// other text.
+fn serial_of(
+    found: &Value,
+    system: DateSystem,
+    reading: &Reading<'_>,
+) -> Result<Result<f64, ErrorValue>, Why> {
     let Value::Text(text) = found else {
         return Ok(value::number(found));
     };
-    if let Ok(number) = value::number(found) {
+    if let Ok(number) = reading.number(found) {
         return Ok(Ok(number));
     }
     let date = cell_date(text, matches!(system, DateSystem::V1904)).ok_or(Why::UnreadDate)?;
