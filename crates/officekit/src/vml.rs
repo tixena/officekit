@@ -11,8 +11,9 @@
 //! Also the VML shape of a slide's or a sheet's legacy drawing that an embedded object or a control
 //! names by its legacy shape id (Part 4, section 16.4.1; Part 1, section 18.3.1.59).
 //!
-//! Also, of a sheet's VML shape, the anchor and the print toggle its `x:ClientData` states (Part 4,
-//! sections 19.4.2.3 and 19.4.2.48), and the text of a form control, which Excel writes as HTML.
+//! Also, of a sheet's VML shape, the anchor, the checked state and the print toggle its
+//! `x:ClientData` states (Part 4, sections 19.4.2.3, 19.4.2.11 and 19.4.2.48), and the text
+//! of a form control, which Excel writes as HTML.
 
 #[cfg(test)]
 mod tests;
@@ -335,6 +336,19 @@ pub enum ControlAlignment {
     Left,
     /// `right`.
     Right,
+}
+
+/// Whether a check box is checked or an option button selected, as `x:Checked` states it (Part 4,
+/// section 19.4.2.11).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ControlState {
+    /// `1`, checked or selected.
+    Checked,
+    /// `2`, a mixed selection.
+    Mixed,
+    /// `0`, unchecked or unselected.
+    Unchecked,
 }
 
 /// The `color` of a run of a form control's text.
@@ -1758,6 +1772,40 @@ where
         to_row,
         to_row_offset,
     })
+}
+
+/// The state the first `x:Checked` of a sheet's VML shape states (Part 4, section 19.4.2.11).
+///
+/// "This element specifies that the checkbox is checked or the radio button is selected. This
+/// element is used for checkboxes and radio buttons. Permitted values are: 0 Unchecked /
+/// unselected, 1 Checked / selected, 2 Mixed selection", and "The possible values for this element
+/// are defined by the W3C XML Schema integer datatype."
+///
+/// It is read from the first `x:ClientData`. `None` when there is no such element, since the
+/// section states no default, and for a text that is no `xsd:integer` or is an integer other than
+/// 0, 1 and 2. The shape's kind is not looked at.
+#[must_use = "this only returns the value"]
+pub fn control_state<X>(shape: &ShapeDefinitionWith<X>) -> Option<ControlState>
+where
+    X: UserData,
+{
+    let text = client_data(shape)?.content.iter().find_map(|item| {
+        if let AttachedObjectDataContentWith::Checked(checked) = item {
+            Some(&checked.value)
+        } else {
+            None
+        }
+    })?;
+    match text
+        .trim_matches([' ', '\t', '\r', '\n'])
+        .parse::<i64>()
+        .ok()?
+    {
+        0 => Some(ControlState::Unchecked),
+        1 => Some(ControlState::Checked),
+        2 => Some(ControlState::Mixed),
+        _ => None,
+    }
 }
 
 /// The first `x:ClientData` of a `v:shape`.

@@ -23,11 +23,11 @@ use officekit_xml::parse::parse;
 
 use super::{
     ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
-    ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle, TypedShape,
-    VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc, arrow,
-    client_anchor, color, control_text, curve, dash_stops, filled, formulas, gradient,
-    legacy_shape, legacy_shape_of, line, matches, miter_limit, opacity, outline, oval, path_steps,
-    polyline, prints, round_rectangle, shapetype, stroked, without_conditional_markers,
+    ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
+    TypedShape, VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc,
+    arrow, client_anchor, color, control_state, control_text, curve, dash_stops, filled, formulas,
+    gradient, legacy_shape, legacy_shape_of, line, matches, miter_limit, opacity, outline, oval,
+    path_steps, polyline, prints, round_rectangle, shapetype, stroked, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -2740,6 +2740,72 @@ fn a_shape_with_no_client_data_or_no_anchor_has_no_anchor() {
         client_anchor(&client_data("<x:PrintObject>False</x:PrintObject>")),
         None
     );
+}
+
+fn state_of(text: &str) -> Option<ControlState> {
+    control_state(&checkbox(&format!("<x:Checked>{text}</x:Checked>")))
+}
+
+fn checkbox(inner: &str) -> ShapeDefinition {
+    shape_holding(&format!(
+        "<x:ClientData ObjectType=\"Checkbox\">{inner}</x:ClientData>"
+    ))
+}
+
+#[test]
+fn each_permitted_checked_value_gives_its_state() {
+    assert_eq!(state_of("0"), Some(ControlState::Unchecked));
+    assert_eq!(state_of("1"), Some(ControlState::Checked));
+    assert_eq!(state_of("2"), Some(ControlState::Mixed));
+}
+
+#[test]
+fn a_checked_value_is_read_as_an_xsd_integer() {
+    for (text, state) in [
+        ("+1", ControlState::Checked),
+        ("01", ControlState::Checked),
+        ("-0", ControlState::Unchecked),
+        ("+000", ControlState::Unchecked),
+        (" 2\n", ControlState::Mixed),
+    ] {
+        assert_eq!(state_of(text), Some(state), "{text:?}");
+    }
+}
+
+#[test]
+fn a_checked_value_that_is_not_permitted_is_none() {
+    for text in [
+        "3",
+        "-1",
+        "one",
+        "",
+        "1.0",
+        "1 2",
+        "+-1",
+        "99999999999999999999999999",
+        "-99999999999999999999999999",
+        "\u{a0}1",
+    ] {
+        assert_eq!(state_of(text), None, "{text:?}");
+    }
+}
+
+#[test]
+fn a_shape_with_no_checked_has_no_state() {
+    assert_eq!(control_state(&shape_holding("")), None);
+    assert_eq!(control_state(&checkbox("")), None);
+    assert_eq!(
+        control_state(&client_data("<x:PrintObject>False</x:PrintObject>")),
+        None
+    );
+}
+
+#[test]
+fn the_first_checked_is_read_whatever_the_object_type() {
+    let two = checkbox("<x:Checked>1</x:Checked><x:Checked>2</x:Checked>");
+    assert_eq!(control_state(&two), Some(ControlState::Checked));
+    let button = client_data("<x:Checked>2</x:Checked>");
+    assert_eq!(control_state(&button), Some(ControlState::Mixed));
 }
 
 #[test]
