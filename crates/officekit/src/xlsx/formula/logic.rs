@@ -24,9 +24,13 @@ use super::value::{self, ErrorValue, Operand, Value};
 /// or is empty shall be ignored." Return type: "TRUE if all arguments in argument-list are TRUE;
 /// otherwise, FALSE. However, if no logical values are found, #VALUE! is returned." Every argument
 /// is worked out, and an error in any of them is the result, the first in order. A value written
-/// in the formula is converted by [`value::logical`] (a number is true when it is not zero), a
-/// text that is no logical value is `#VALUE!`; a number of an array or a cell is converted the
-/// same way, and its text and empty cells are ignored.
+/// in the formula is converted by [`value::logical`] (a number is true when it is not zero); a
+/// number of an array or a cell is converted the same way, and its text and empty cells are
+/// ignored. The section says nothing of a text written directly as an argument, so the value
+/// Excel stores rules: a text that is `TRUE` or `FALSE` is that logical value, and any other
+/// text is left out, as a text cell of a reference is, so `AND(TRUE,"0")` is `TRUE` and
+/// `AND(TRUE,"0",#REF!)` is `#REF!`. `#VALUE!` is the result only when no logical value is found,
+/// as the section states.
 pub(super) fn and(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
     tested(arguments, context, true)
 }
@@ -72,6 +76,9 @@ pub(super) fn conditional(
 }
 
 /// `value` unless it is an error value, and then `value-if-error`.
+///
+/// An empty cell as `value` or as `value-if-error` is the empty text, as the section states,
+/// where Excel stores 0.
 ///
 /// Section 18.17.7.148: "Provides a simpler and more efficient way of trapping and handling
 /// errors. It allows the generation of user-defined error text for a function call that can
@@ -186,8 +193,9 @@ pub(super) fn not(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Resu
 /// arguments in argument-list designate the values to be tested. For an array or cell reference,
 /// a cell that contains text or is empty shall be ignored." Return type: "TRUE if any one or more
 /// arguments in argument-list are TRUE; otherwise, FALSE. However, if no logical values are found,
-/// the return value is unspecified." Every argument is worked out and read as [`and`] reads them.
-/// With no logical value found the result is `#VALUE!`, which the section leaves open and
+/// the return value is unspecified." Every argument is worked out and read as [`and`] reads them,
+/// a text written directly that is neither `TRUE` nor `FALSE` being left out as the value Excel
+/// stores. With no logical value found the result is `#VALUE!`, which the section leaves open and
 /// Excel stores.
 pub(super) fn or(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
     tested(arguments, context, false)
@@ -244,7 +252,9 @@ fn tested(
             Operand::Value(written) => match value::logical(&written) {
                 Ok(logical) => found.push(logical),
                 Err(wrong) => {
-                    error.get_or_insert(wrong);
+                    if matches!(written, Value::Error(_)) {
+                        error.get_or_insert(wrong);
+                    }
                 }
             },
             reached @ (Operand::Array(_) | Operand::References(_)) => {

@@ -1436,13 +1436,20 @@ impl Walk<'_> {
     }
 
     /// The formula's tree worked out to its result: one value, or an array formula's array.
+    ///
+    /// Section 18.17.2.6 says "Each expression has a type. `SpreadsheetML` formulas support the
+    /// following types: array, error, logical, number, and text.", so a result has no blank:
+    /// an empty cell's value as a result, and each such element of an array, is the number 0.
+    /// Inside the formula a reference to an empty cell stays a blank.
     fn work(&mut self, tree: &Expression) -> Result<Done, Why> {
         let worked = self.tree(tree)?;
         let read = self.values(worked)?;
         Ok(match read {
-            Operand::Array(array) if self.range.is_some() => Done::Array(array),
-            Operand::Value(found) => Done::Value(found),
-            Operand::Array(_) | Operand::References(_) => Done::Value(value::first(&read)),
+            Operand::Array(array) if self.range.is_some() => Done::Array(array.mapped(unblanked)),
+            Operand::Value(found) => Done::Value(unblanked(&found)),
+            Operand::Array(_) | Operand::References(_) => {
+                Done::Value(unblanked(&value::first(&read)))
+            }
         })
     }
 
@@ -1808,6 +1815,14 @@ fn stored(book: &Book<'_>, cell: &Cell) -> Value {
             .filter(|number| number.is_finite())
             .map_or(Value::Blank, Value::Number),
         CellContent::Text(runs) => Value::Text(runs.iter().map(|run| &*run.text).collect()),
+    }
+}
+
+/// `found`, with a blank as the number 0 (section 18.17.2.6 gives a formula's value no blank).
+fn unblanked(found: &Value) -> Value {
+    match found {
+        Value::Blank => Value::Number(0.0_f64),
+        Value::Boolean(_) | Value::Error(_) | Value::Number(_) | Value::Text(_) => found.clone(),
     }
 }
 

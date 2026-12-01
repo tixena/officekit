@@ -164,6 +164,19 @@ fn an_empty_cell_is_an_empty_string_to_a_trap() {
 }
 
 #[test]
+fn a_trap_over_an_empty_cell_gives_the_empty_text_where_excel_stores_zero() {
+    assert_eq!(worked(vec![blank("A1")], "IFERROR(A1,1)"), t(""));
+    assert_eq!(
+        worked(
+            vec![text("B1", "x"), blank("C1")],
+            "IFERROR(VLOOKUP(\"x\",B1:C2,2,FALSE),0)*5"
+        ),
+        e(ErrorValue::Value)
+    );
+    assert_eq!(worked(vec![blank("A1")], "IFERROR(1/0,A1)"), t(""));
+}
+
+#[test]
 fn an_unknown_function_inside_a_trap_leaves_the_whole_formula() {
     assert_eq!(
         left(Vec::new(), "IFERROR(XIRR(A1),0)"),
@@ -223,7 +236,23 @@ fn a_value_written_in_and_or_or_is_converted_and_a_text_that_is_no_logical_value
     assert_eq!(worked(Vec::new(), "AND(\"true\")"), b(true));
     assert_eq!(worked(Vec::new(), "OR(\"FALSE\")"), b(false));
     assert_eq!(worked(Vec::new(), "AND(\"x\")"), e(ErrorValue::Value));
-    assert_eq!(worked(Vec::new(), "OR(\"x\",TRUE)"), e(ErrorValue::Value));
+    assert_eq!(worked(Vec::new(), "OR(\"x\",TRUE)"), b(true));
+}
+
+#[test]
+fn a_text_written_in_and_or_or_that_is_no_logical_value_is_left_out() {
+    assert_eq!(worked(Vec::new(), "AND(TRUE,\"0\")"), b(true));
+    assert_eq!(
+        worked(Vec::new(), "AND(TRUE,\"0\",#REF!)"),
+        e(ErrorValue::Reference)
+    );
+    assert_eq!(
+        worked(Vec::new(), "OR(TRUE,\"0\",#REF!)"),
+        e(ErrorValue::Reference)
+    );
+    assert_eq!(worked(Vec::new(), "AND(\"0\")"), e(ErrorValue::Value));
+    assert_eq!(worked(Vec::new(), "OR(\"x\")"), e(ErrorValue::Value));
+    assert_eq!(worked(Vec::new(), "AND(\"TRUE\",1)"), b(true));
 }
 
 #[test]
@@ -304,7 +333,7 @@ fn only_a_reference_to_a_cell_that_holds_nothing_is_blank() {
 fn a_formula_that_reads_a_blank_and_one_that_reads_an_empty_text_differ() {
     let cells = vec![formula("A1", "\"\"", None), formula("A2", "B9", None)];
     let found = cells_of(cells, &["A1", "A2"]);
-    assert_eq!(found, [t(""), Value::Blank]);
+    assert_eq!(found, [t(""), n(0.0)]);
 }
 
 #[test]
@@ -461,4 +490,35 @@ fn a_negation_reads_the_cells_of_a_reference_as_an_array() {
     ];
     let found = cells_of(cells, &["B1", "B2", "B3"]);
     assert_eq!(found, [b(false), b(true), b(true)]);
+}
+
+#[test]
+fn a_formula_whose_result_is_an_empty_cell_is_zero_to_the_formulas_that_read_it() {
+    let cells = |formula_text: &str| {
+        cells_of(
+            vec![
+                formula("B1", "A1", None),
+                number("C1", "2"),
+                formula("D1", formula_text, None),
+            ],
+            &["D1"],
+        )
+    };
+    assert_eq!(cells("AVERAGE(B1,C1)"), [n(1.0)]);
+    assert_eq!(cells("LEN(B1)"), [n(1.0)]);
+    assert_eq!(cells("AVERAGE(B1)"), [n(0.0)]);
+}
+
+#[test]
+fn an_if_and_an_index_that_reach_an_empty_cell_give_zero() {
+    let found = cells_of(
+        vec![
+            formula("B1", "IF(TRUE,A1)", None),
+            formula("C1", "INDEX(A1:A2,1)", None),
+            number("D1", "4"),
+            formula("E1", "AVERAGE(B1,C1,D1)", None),
+        ],
+        &["E1"],
+    );
+    assert_eq!(found, [n(4.0 / 3.0)]);
 }

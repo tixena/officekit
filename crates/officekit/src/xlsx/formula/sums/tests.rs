@@ -894,3 +894,29 @@ fn the_table_holds_the_functions_of_sums_and_counts_with_the_arguments_their_sec
         assert!(FUNCTIONS.iter().any(|line| line.name == name));
     }
 }
+
+#[test]
+fn an_empty_cell_given_as_the_criterion_of_countif_sumif_and_sumifs_meets_no_cell() {
+    let cells = vec![number("A1", "5"), blank("B1")];
+    assert_eq!(worked(cells.clone(), "COUNTIF(A1:B1,B1)"), n(0.0));
+    assert_eq!(worked(cells.clone(), "SUMIF(A1:B1,B1)"), n(0.0));
+    assert_eq!(worked(cells.clone(), "SUMIFS(A1:B1,A1:B1,B1)"), n(0.0));
+    assert_eq!(worked(cells, "COUNTIF(A1:B1,\"\")"), n(1.0));
+}
+
+#[test]
+fn an_empty_cell_given_as_a_criterion_of_countifs_is_zero_as_the_section_states() {
+    let pair = vec![number("A1", "5"), blank("B1")];
+    assert_eq!(worked(pair, "COUNTIFS(A1:B1,B1)"), n(1.0));
+    let columns = vec![
+        text("C1", "x"),
+        text("C2", "x"),
+        blank("D1"),
+        number("D2", "5"),
+    ];
+    assert_eq!(
+        worked(columns.clone(), "COUNTIFS(C1:C2,\"x\",D1:D2,\"<1\")"),
+        n(1.0)
+    );
+    assert_eq!(worked(columns, "COUNTIFS(C1:C2,\"x\",D1:D2,D1)"), n(1.0));
+}

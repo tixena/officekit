@@ -85,6 +85,15 @@ impl Criterion {
         }
     }
 
+    /// The criterion an empty cell given as the criterion states: no value meets it.
+    #[must_use = "this only builds the value"]
+    pub const fn nothing() -> Self {
+        Self {
+            operand: Value::Blank,
+            operator: Comparison::Equal,
+        }
+    }
+
     /// The criterion `value` states: an operator before its operand when it is text that starts
     /// with one, else equality with the value.
     #[must_use = "this only builds the value"]

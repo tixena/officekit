@@ -1267,7 +1267,7 @@ fn hyperlink_shows_the_friendly_name_or_else_the_location() {
     );
     assert_eq!(
         found("HYPERLINK(\"http://example.org\",)"),
-        Ok(Value::Blank)
+        Ok(numeric(0.0))
     );
     assert_eq!(
         found("HYPERLINK(\"http://example.org\",1/0)"),
@@ -1470,7 +1470,7 @@ fn an_exact_search_reads_an_empty_value_looked_for_as_0_and_not_as_an_empty_cell
     // H6 is empty.
     let found = |formula_text: &str| worked(formula_text, "M3", &book);
     // The value of R5, an empty cell, which the formula's cell stores as 0.
-    assert_eq!(found("VLOOKUP($H$6,Q:R,2,0)"), Ok(Value::Blank));
+    assert_eq!(found("VLOOKUP($H$6,Q:R,2,0)"), Ok(numeric(0.0)));
     assert_eq!(found("MATCH($H$6,Q:Q,0)"), Ok(numeric(5.0)));
     assert_eq!(
         found("VLOOKUP($H$6,T:U,2,0)"),

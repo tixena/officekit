@@ -1181,9 +1181,9 @@ fn each_stored_value_is_read_by_its_type() {
     assert_eq!(read("A4"), Ok(Value::Boolean(true)));
     assert_eq!(read("A5"), Ok(Value::Error(ErrorValue::DivideByZero)));
     assert_eq!(read("A6"), Ok(Value::Text("inline".to_owned())));
-    assert_eq!(read("A7"), Ok(Value::Blank));
-    assert_eq!(read("A8"), Ok(Value::Blank));
-    assert_eq!(read("A9"), Ok(Value::Blank));
+    assert_eq!(read("A7"), Ok(Value::Number(0.0)));
+    assert_eq!(read("A8"), Ok(Value::Number(0.0)));
+    assert_eq!(read("A9"), Ok(Value::Number(0.0)));
 }
 
 #[test]
@@ -1217,7 +1217,7 @@ fn a_date_cell_is_its_serial_date_time() {
         worked("A3", "B1", &book),
         Ok(Value::Error(ErrorValue::Number))
     );
-    assert_eq!(worked("A4", "B1", &book), Ok(Value::Blank));
+    assert_eq!(worked("A4", "B1", &book), Ok(Value::Number(0.0)));
     assert_eq!(worked("A1+1", "B1", &book), Ok(Value::Number(45_293.5)));
 }
 
@@ -1841,6 +1841,19 @@ fn a_function_of_one_value_over_a_row_of_cells_is_worked_out_for_each_cell() {
 }
 
 #[test]
+fn a_formula_whose_result_is_an_empty_cell_is_zero_when_joined() {
+    let xlsx = one_sheet(vec![
+        own("B1", "A1", None),
+        own("C1", r#"B1&" to "&B1"#, None),
+    ]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        calculation(&book).value(0, at("C1")),
+        Ok(Value::Text("0 to 0".to_owned()))
+    );
+}
+
+#[test]
 fn a_defined_name_over_a_row_of_texts_is_read_text_by_text_through_nested_calls() {
     let xlsx = Built::default()
         .sheet(
@@ -2115,5 +2128,24 @@ fn a_branch_of_several_cells_is_read_element_by_element_with_a_test_of_several_v
     assert_eq!(
         values_of(&xlsx, &["C1", "D1"]),
         numbers(&[3.0_f64, 10.0_f64])
+    );
+}
+
+#[test]
+fn a_reference_to_an_empty_cell_stays_a_blank_inside_a_formula() {
+    let xlsx = one_sheet(vec![own("B1", r#"A1&"x""#, None), own("C1", "A1+1", None)]);
+    let book = Book::of(&xlsx).unwrap();
+    let mut work = calculation(&book);
+    assert_eq!(work.value(0, at("B1")), Ok(Value::Text("x".to_owned())));
+    assert_eq!(work.value(0, at("C1")), Ok(Value::Number(1.0)));
+}
+
+#[test]
+fn the_value_of_a_formula_cell_that_gives_an_empty_cell_is_the_number_zero() {
+    let xlsx = one_sheet(vec![own("B1", "A1", None)]);
+    let book = Book::of(&xlsx).unwrap();
+    assert_eq!(
+        calculation(&book).value(0, at("B1")),
+        Ok(Value::Number(0.0))
     );
 }

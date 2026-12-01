@@ -56,7 +56,7 @@ impl Array {
     }
 
     /// An array of the size of `self` whose values are `map` of each of its values.
-    fn mapped(&self, map: impl Fn(&Value) -> Value) -> Self {
+    pub(super) fn mapped(&self, map: impl Fn(&Value) -> Value) -> Self {
         Self {
             columns: self.columns,
             values: self.values.iter().map(map).collect(),

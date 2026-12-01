@@ -167,7 +167,10 @@ pub(super) fn counta(
 /// [`Criterion`] reads. Return type: "The number of cells in the range specified that meet the
 /// criteria." The range must be one area of one sheet; anything else is `#VALUE!`, which the
 /// section leaves open, and Excel stores. A cell the sheet does not hold is a blank, and a
-/// blank meets a criterion as [`Criterion::holds`] says.
+/// blank meets a criterion as [`Criterion::holds`] says. The section states nothing of an empty
+/// cell given as `selection-criteria`, so the value Excel stores rules: it meets no cell, where
+/// the criterion written as the empty text `""` keeps its meaning, an empty cell and an empty
+/// text.
 pub(super) fn countif(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -190,8 +193,9 @@ pub(super) fn countif(
 /// specified are true for that cell." The ranges are of one size; the section names no error for a
 /// range of another size, and `#VALUE!` is the one Excel stores. "If a cell in any argument is an
 /// empty cell, it is treated as if it had the value 0.": a blank cell, and a blank criterion, is
-/// the number 0, so that a criterion of `"=0"` meets it and `""` does not. Return type: "The count
-/// of the cells corresponding to those selected."
+/// the number 0, so that a criterion of `"=0"` meets it and `""` does not. This covers an empty
+/// criterion cell and an empty cell of a criteria range, and it is the rule followed where Excel
+/// stores other counts. Return type: "The count of the cells corresponding to those selected."
 pub(super) fn countifs(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -428,7 +432,8 @@ pub(super) fn sum(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Resu
 /// correspond in size and shape to cell-range. If omitted, cell-range also designates the cells
 /// whose values are summed." Return type: "The sum of the cells corresponding to those
 /// selected." Only a number of a cell that is summed is added, and an error value in one is the
-/// result; the section says no more.
+/// result; the section says no more. Its sections state nothing of an empty cell given as the
+/// criterion, so the value Excel stores rules, as [`countif`] reads it: it meets no cell.
 pub(super) fn sumif(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
     let (Some(head), sum_range) = (arguments.get(..2), arguments.get(2)) else {
         return Err(Why::UnreadFormula);
@@ -450,7 +455,9 @@ pub(super) fn sumif(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Re
 /// the number of tables and chairs" and its example `SUMIFS(B2:D5,A2:A5,"<>Emilio")` (768) do not
 /// follow its own rule, and the rule is the one followed. The ranges of the pairs must be of one
 /// size, else `#VALUE!` (the section names no error, and Excel stores that one). Return type:
-/// "The sum of the cells corresponding to those selected."
+/// "The sum of the cells corresponding to those selected." The section states nothing of an
+/// empty cell given as a criterion, so the value Excel stores rules, as [`countif`] reads it: it
+/// meets no cell.
 pub(super) fn sumifs(
     arguments: &[Argument<'_>],
     context: &mut Context<'_>,
@@ -941,7 +948,7 @@ fn summed(
 }
 
 /// The pairs of a range and a criterion that `arguments` give, in order, each range read once, a
-/// blank criterion the number 0 when `blank_as_zero`;
+/// blank criterion the number 0 when `blank_as_zero` and else one that no cell meets;
 /// `#VALUE!` when a range is not one area of one sheet or the ranges differ in size.
 fn tests(
     context: &mut Context<'_>,
@@ -949,22 +956,21 @@ fn tests(
     blank_as_zero: bool,
 ) -> Result<Result<Tests, ErrorValue>, Why> {
     let mut pairs: Vec<Pair> = Vec::new();
-    for [range, criterion] in arguments.as_chunks::<2>().0 {
+    for [range, criterion_argument] in arguments.as_chunks::<2>().0 {
         let reached = context.operand(range)?;
-        let read_criterion = context.value(criterion)?;
-        let wanted = if blank_as_zero && read_criterion == Value::Blank {
-            Value::Number(0.0)
-        } else {
-            read_criterion
+        let read_criterion = context.value(criterion_argument)?;
+        let criterion = match read_criterion {
+            Value::Blank if blank_as_zero => Criterion::of(&Value::Number(0.0)),
+            Value::Blank => Criterion::nothing(),
+            Value::Boolean(_) | Value::Error(_) | Value::Number(_) | Value::Text(_) => {
+                Criterion::of(&read_criterion)
+            }
         };
         let Some(origin) = place(context, &reached) else {
             return Ok(Err(ErrorValue::Value));
         };
         let grid = read(context, &origin, origin.reference.area)?;
-        pairs.push(Pair {
-            criterion: Criterion::of(&wanted),
-            grid,
-        });
+        pairs.push(Pair { criterion, grid });
     }
     let Some(first) = pairs.first() else {
         return Err(Why::UnreadFormula);
