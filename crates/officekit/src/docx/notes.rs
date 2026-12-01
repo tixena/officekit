@@ -8,8 +8,8 @@
 mod tests;
 
 use officekit_markup::wordprocessing::{
-    DocumentWideEndnoteProperties, DocumentWideFootnoteProperties, EndnotePlacement,
-    EndnotePositioningLocationMember, FootnoteAndEndnoteNumberingRestartLocation,
+    DocumentFinalSectionProperties, DocumentWideEndnoteProperties, DocumentWideFootnoteProperties,
+    EndnotePlacement, EndnotePositioningLocationMember, FootnoteAndEndnoteNumberingRestartLocation,
     FootnoteAndEndnoteNumberingStartingValue, FootnoteEndnoteNumberingRestartLocationsMember,
     FootnotePlacement, FootnotePositioningLocationMember, NumberingFormat,
     SectionWideEndnoteProperties, SectionWideFootnoteProperties, StNumberFormatMember,
@@ -170,6 +170,24 @@ pub fn endnote_properties(
         [section.map(Source::from), document.map(Source::from)],
         position,
     )
+}
+
+/// Whether the document whose first section's `w:sectPr` is `first` shows no endnote.
+///
+/// Section 17.11.16: "This element specifies that all endnotes in this document shall not be
+/// displayed or printed. If this element is placed on any section break other than the first
+/// section break in the document, it shall be ignored. If this element is omitted, endnotes shall
+/// not be suppressed in the current document." A `w:noEndnote` of a later section is not read:
+/// the caller passes the first section break's properties, in document order.
+#[must_use = "this only returns the value"]
+pub fn endnotes_suppressed(first: Option<&DocumentFinalSectionProperties>) -> bool {
+    first
+        .and_then(|section| section.suppress_endnotes_in_document.as_deref())
+        .is_some_and(|flag| {
+            flag.val
+                .as_ref()
+                .is_none_or(|text| text.value().unwrap_or(true))
+        })
 }
 
 /// The place a document's endnote `w:pos` states; `None` for a value that is no member.

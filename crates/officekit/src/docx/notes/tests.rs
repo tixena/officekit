@@ -1,16 +1,18 @@
+use officekit_markup::common_simple_types::OnOffValue;
 use officekit_markup::wordprocessing::{
-    DecimalNumberValue, DocumentWideEndnoteProperties, DocumentWideFootnoteProperties,
-    EndnotePlacement, EndnotePositioningLocation, EndnotePositioningLocationMember,
-    FootnoteAndEndnoteNumberingRestartLocation, FootnoteAndEndnoteNumberingStartingValue,
-    FootnoteEndnoteNumberingRestartLocations, FootnoteEndnoteNumberingRestartLocationsMember,
-    FootnotePlacement, FootnotePositioningLocation, FootnotePositioningLocationMember,
-    NumberingFormat, SectionWideEndnoteProperties, SectionWideFootnoteProperties, StNumberFormat,
-    StNumberFormatMember,
+    DecimalNumberValue, DocumentFinalSectionProperties, DocumentWideEndnoteProperties,
+    DocumentWideFootnoteProperties, EndnotePlacement, EndnotePositioningLocation,
+    EndnotePositioningLocationMember, FootnoteAndEndnoteNumberingRestartLocation,
+    FootnoteAndEndnoteNumberingStartingValue, FootnoteEndnoteNumberingRestartLocations,
+    FootnoteEndnoteNumberingRestartLocationsMember, FootnotePlacement, FootnotePositioningLocation,
+    FootnotePositioningLocationMember, NumberingFormat, SectionWideEndnoteProperties,
+    SectionWideFootnoteProperties, StNumberFormat, StNumberFormatMember,
+    SuppressEndnotesInDocument,
 };
 
 use super::{
     NotePosition, NoteProperties, NoteRestart, NumberFormat, endnote_properties,
-    footnote_properties,
+    endnotes_suppressed, footnote_properties,
 };
 
 /// A `w:numFmt` of `value`.
@@ -329,4 +331,35 @@ fn a_custom_format_keeps_its_text() {
             true
         )
     );
+}
+
+/// A `w:sectPr` holding a `w:noEndnote` whose `w:val` is `value`.
+fn section_suppressing(value: Option<&str>) -> DocumentFinalSectionProperties {
+    let mut flag = SuppressEndnotesInDocument::default();
+    flag.val = value.map(|text| OnOffValue::from(text.to_owned()));
+    let mut section = DocumentFinalSectionProperties::default();
+    section.suppress_endnotes_in_document = Some(Box::new(flag));
+    section
+}
+
+#[test]
+fn no_section_suppresses_no_endnote() {
+    assert!(!endnotes_suppressed(None));
+    assert!(!endnotes_suppressed(Some(
+        &DocumentFinalSectionProperties::default()
+    )));
+}
+
+#[test]
+fn a_no_endnote_without_a_value_is_on() {
+    assert!(endnotes_suppressed(Some(&section_suppressing(None))));
+}
+
+#[test]
+fn a_no_endnote_reads_its_value_as_an_on_off() {
+    assert!(!endnotes_suppressed(Some(&section_suppressing(Some("0")))));
+    assert!(endnotes_suppressed(Some(&section_suppressing(Some("1")))));
+    assert!(endnotes_suppressed(Some(&section_suppressing(Some(
+        "true"
+    )))));
 }
