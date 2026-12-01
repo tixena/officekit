@@ -9,7 +9,8 @@ use officekit_markup::drawing::{
     ThemeColorReferenceMember,
 };
 use officekit_markup::presentation::{
-    ColorSchemeMap, ColorSchemeMapOverride, PresentationSlideSlide, SlideLayout, SlideMaster,
+    ColorSchemeMap, ColorSchemeMapOverride, NotesMaster, NotesSlide, PresentationSlideSlide,
+    SlideLayout, SlideMaster,
 };
 #[cfg(feature = "transitional")]
 use officekit_markup::presentation::{ListOfSlideIDs, SlideID};
@@ -22,7 +23,7 @@ use officekit_xml::packaging::relationship::{RelationshipType, Target};
 #[cfg(feature = "transitional")]
 use officekit_xml::write::WriteOptions;
 
-use super::{in_force, theme_colors};
+use super::{in_force, in_force_notes, theme_colors, theme_colors_notes};
 use crate::drawing::scheme::ThemeSlot;
 #[cfg(feature = "transitional")]
 use crate::pptx::Pptx;
@@ -364,4 +365,71 @@ fn slide_colors_of_a_slide_whose_master_has_no_theme_gives_no_colour_under_the_m
     assert_eq!(colors.map(), &expected);
     assert_eq!(colors.map().tx1, ThemeSlot::Light2);
     assert_eq!(colors.map().bg1, ThemeSlot::Dark2);
+}
+
+/// A notes master whose `p:clrMap` states the colours of the names `tx1` and `bg1` and no other.
+fn notes_master_with(
+    tx1: ThemeColorReferenceMember,
+    bg1: ThemeColorReferenceMember,
+) -> NotesMaster {
+    let mut map = ColorSchemeMap::default();
+    map.tx1 = Some(ThemeColorReference::from(tx1));
+    map.bg1 = Some(ThemeColorReference::from(bg1));
+    let mut master = NotesMaster::default();
+    master.color_scheme_map = Box::new(map);
+    master
+}
+
+#[test]
+fn a_notes_slide_with_no_clr_map_ovr_takes_the_notes_master_s_map() {
+    let master = notes_master_with(
+        ThemeColorReferenceMember::Lt2,
+        ThemeColorReferenceMember::Dk2,
+    );
+    let map = in_force_notes(&NotesSlide::default(), &master);
+    assert_eq!(map.tx1, ThemeSlot::Light2);
+    assert_eq!(map.bg1, ThemeSlot::Dark2);
+}
+
+#[test]
+fn a_notes_slide_with_master_clr_mapping_takes_the_notes_master_s_map() {
+    let master = notes_master_with(
+        ThemeColorReferenceMember::Lt2,
+        ThemeColorReferenceMember::Dk2,
+    );
+    let mut notes = NotesSlide::default();
+    notes.color_scheme_map_override = Some(Box::new(master_mapping()));
+    let map = in_force_notes(&notes, &master);
+    assert_eq!(map.tx1, ThemeSlot::Light2);
+    assert_eq!(map.bg1, ThemeSlot::Dark2);
+}
+
+#[test]
+fn a_notes_slide_that_maps_tx1_onto_accent1_gives_the_theme_s_first_accent() {
+    let master = notes_master_with(
+        ThemeColorReferenceMember::Dk1,
+        ThemeColorReferenceMember::Lt1,
+    );
+    let mut notes = NotesSlide::default();
+    notes.color_scheme_map_override =
+        Some(Box::new(overriding_tx1(ThemeColorReferenceMember::Accent1)));
+    assert_eq!(in_force_notes(&notes, &master).tx1, ThemeSlot::Accent1);
+    let found = theme_with_twelve_colours();
+    let colors = theme_colors_notes(&notes, &master, Some(&found));
+    assert_eq!(
+        colors.color(StSchemeColorValMember::Tx1),
+        Some(&*found.elements.color_scheme.accent_1.content)
+    );
+}
+
+#[test]
+fn with_no_theme_a_notes_slide_s_names_have_no_colour() {
+    let master = notes_master_with(
+        ThemeColorReferenceMember::Dk1,
+        ThemeColorReferenceMember::Lt1,
+    );
+    let colors = theme_colors_notes(&NotesSlide::default(), &master, None);
+    for name in NAMES {
+        assert_eq!(colors.color(name), None, "{name:?}");
+    }
 }
