@@ -385,12 +385,16 @@ pub struct Function {
     /// The name, in capitals, as section 18.17.7 writes it.
     pub name: &'static str,
     /// The arguments, each by its place counted from 0, that the function passes through whole:
-    /// of type "any" in its section, an array or a reference is what it gives back, as `IF`'s
-    /// value-if-true and value-if-false (section 18.17.7.147) and `IFERROR`'s value and
-    /// value-if-error (section 18.17.7.148). In an array formula such an argument does not work
-    /// the call out once per element (section 18.17.2.7); when another argument does, it is read
-    /// element by element with it. A place found to pass through is added here; every other
-    /// argument that allows no range is one of a single value.
+    /// it gives the argument back as it is, as `IF`'s value-if-true and value-if-false (section
+    /// 18.17.7.147) and `IFERROR`'s value and value-if-error (section 18.17.7.148). In an array
+    /// formula such an argument does not work the call out once per element; when another
+    /// argument does, it is read element by element with it.
+    ///
+    /// Section 18.17.2.4 lifts where "a function expects a single-valued argument but a
+    /// multi-valued expression is passed", and does not say which places expect one value. The
+    /// line is Excel's: an argument the function only tests, compares or reads one value from
+    /// (`ISNUMBER`'s value, the criteria of `COUNTIF`, a lookup value) is lifted, whatever type
+    /// its section gives it. Every argument that allows no range and is not listed is lifted.
     pub passed: &'static [usize],
     /// The arguments that allow a range, from the list of section 18.17.2.4, which says: "For a
     /// normal (non-array) formula: Implicit intersection (§18.17.2.2) is performed on all
