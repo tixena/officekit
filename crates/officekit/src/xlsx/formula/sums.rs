@@ -328,6 +328,12 @@ pub(super) fn modulo(
 /// is 1.01, where a multiplication by 100, a rounding and a division would give 2.67 and 1. "Round
 /// up" is away from zero, as the example `ROUND(-1.475,2)` results in -1.48 shows. `number-digits`
 /// is cut to its whole part.
+///
+/// Section 18.17.5.2 gives the number its value space, "the values (-1)^s × m × 2^n, where s is 0
+/// or 1, m is an integer greater than or equal to 0 and less than 2^53, and n is an integer
+/// between -1074 and 971, inclusive", so `ROUND` rounds the double given, where Excel first takes
+/// it to 15 significant digits: `ROUND(1*(1E-3+0.5-0.4-0.05-1E-3),1)` is 0 here, the double
+/// 0.049999999999999975 being under the half, and 0.1 in Excel.
 pub(super) fn round(arguments: &[Argument<'_>], context: &mut Context<'_>) -> Result<Operand, Why> {
     let [number, digits] = arguments else {
         return Err(Why::UnreadFormula);
@@ -787,7 +793,7 @@ fn rule(kind: Kind) -> Rule {
 
 /// `number` rounded to `places` decimal places (to the left of the point when negative), half
 /// away from zero, on the decimal digits of the number as written: see [`round`].
-fn rounded(number: f64, places: i64) -> f64 {
+pub(super) fn rounded(number: f64, places: i64) -> f64 {
     if number == 0.0_f64 || !number.is_finite() {
         return number;
     }

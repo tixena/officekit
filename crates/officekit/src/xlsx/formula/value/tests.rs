@@ -250,10 +250,9 @@ fn joining_converts_both_operands_to_text() {
 }
 
 #[test]
-fn a_number_is_its_shortest_text() {
+fn a_number_is_its_text_of_at_most_15_digits() {
     let cases = [
         (0.1_f64, "0.1"),
-        (1.0_f64 / 3.0_f64, "0.3333333333333333"),
         (1e21_f64, "1E+21"),
         (1.5e21_f64, "1.5E+21"),
         (-1e21_f64, "-1E+21"),
@@ -266,11 +265,24 @@ fn a_number_is_its_shortest_text() {
         (1e-7_f64, "1E-07"),
         (1.5e-10_f64, "1.5E-10"),
         (1e-300_f64, "1E-300"),
-        (0.1_f64 + 0.2_f64, "0.30000000000000004"),
     ];
     for (input, expected) in cases {
         assert_eq!(text(&num(input)), Ok(expected.to_owned()), "{input:e}");
         assert_eq!(number(&words(expected)), Ok(input), "{expected}");
+    }
+    let taken = [
+        (1.0_f64 / 3.0_f64, "0.333333333333333"),
+        (0.1_f64 + 0.2_f64, "0.3"),
+        (0.2_f64 - 0.000_000_000_000_000_04_f64, "0.2"),
+        (2.0_f64 / 3.0_f64, "0.666666666666667"),
+        (-2.0_f64 / 3.0_f64, "-0.666666666666667"),
+        (100_000_000_000_000.5_f64, "100000000000001"),
+        (-100_000_000_000_000.5_f64, "-100000000000001"),
+        (1.5e300_f64, "1.5E+300"),
+        (f64::MAX, "1.7976931348623157E+308"),
+    ];
+    for (input, expected) in taken {
+        assert_eq!(text(&num(input)), Ok(expected.to_owned()), "{input:e}");
     }
     assert_eq!(text(&logic(true)), Ok("TRUE".to_owned()));
     assert_eq!(text(&logic(false)), Ok("FALSE".to_owned()));

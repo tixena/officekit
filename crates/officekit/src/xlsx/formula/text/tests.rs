@@ -1,4 +1,6 @@
-use crate::xlsx::formula::fixture::{array, at, blank, error, number, one_sheet, text, value_of};
+use crate::xlsx::formula::fixture::{
+    array, at, blank, error, formula, number, one_sheet, text, value_of,
+};
 use crate::xlsx::formula::{Book, Calculation, ErrorValue, FUNCTIONS, Given, Value, function};
 use officekit_markup::spreadsheet::Cell;
 
@@ -243,4 +245,16 @@ fn the_table_holds_the_functions_of_text_with_the_arguments_their_sections_give(
         assert!(!found.volatile, "{name}");
         assert!(FUNCTIONS.iter().any(|line| line.name == name));
     }
+}
+
+#[test]
+fn a_number_joined_or_measured_is_its_text_of_15_digits() {
+    let cells = || vec![formula("A1", "0.2-0.00000000000000004", None)];
+    assert_eq!(worked(cells(), "100*A1&\"%\""), t("20%"));
+    assert_eq!(worked(Vec::new(), "(0.1+0.2)&\"\""), t("0.3"));
+    assert_eq!(worked(Vec::new(), "(1/3)&\"\""), t("0.333333333333333"));
+    assert_eq!(worked(Vec::new(), "1E21&\"\""), t("1E+21"));
+    assert_eq!(worked(Vec::new(), "1.5E-7&\"\""), t("1.5E-07"));
+    assert_eq!(worked(Vec::new(), "LEN(1/3)"), n(17.0));
+    assert_eq!(worked(Vec::new(), "LEFT(1/3,4)"), t("0.33"));
 }

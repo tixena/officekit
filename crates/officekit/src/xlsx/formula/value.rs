@@ -25,6 +25,7 @@ use core::fmt;
 
 use super::book::References;
 use super::parse::{Infix, Postfix, Prefix};
+use super::sums::rounded;
 use super::write::written;
 use crate::xlsx::reference::{Area, CellReference};
 
@@ -462,6 +463,11 @@ pub fn single(references: &References, at: CellReference) -> Result<CellReferenc
 }
 
 /// How `+`, `-`, `*`, `/` and `^` combine `left` and `right`, neither an error.
+///
+/// Section 18.17.5.2 gives the number its value space, "the values (-1)^s × m × 2^n, where s is 0
+/// or 1, m is an integer greater than or equal to 0 and less than 2^53, and n is an integer
+/// between -1074 and 971, inclusive", and a sum or a difference is the exact result in that
+/// space, where Excel shows 0 for the residue of a formula's last operation.
 fn arithmetic(operator: Infix, left: &Value, right: &Value) -> Value {
     let (first_number, second_number) = match (number(left), number(right)) {
         (Ok(first_number), Ok(second_number)) => (first_number, second_number),
@@ -525,6 +531,11 @@ pub fn compare(left: &Value, right: &Value) -> Ordering {
 }
 
 /// Two numbers in order, zero and negative zero the same.
+///
+/// Section 18.17.5.2 gives the number its value space, "the values (-1)^s × m × 2^n, where s is 0
+/// or 1, m is an integer greater than or equal to 0 and less than 2^53, and n is an integer
+/// between -1074 and 971, inclusive", and two numbers compare as values of it, where Excel
+/// treats two numbers that agree to 15 significant digits as equal.
 fn compare_numbers(left: f64, right: f64) -> Ordering {
     (left + 0.0).total_cmp(&(right + 0.0))
 }
@@ -591,12 +602,23 @@ fn power(base: f64, exponent: f64) -> Value {
 }
 
 /// `number` as text: see [`text`].
+///
+/// The number is taken to 15 significant digits, half away from zero, and written in `written`'s
+/// general form with the zeros of the fraction dropped. The standard states no text form of a
+/// number inside a formula, and 15 digits is the value Excel stores, where `written`, the form of
+/// a cell's `v` (section 18.17.6.6), keeps as many as read back as the same double.
 fn number_text(number: f64) -> String {
     if number == 0.0_f64 {
-        "0".to_owned()
-    } else {
-        written(number)
+        return "0".to_owned();
     }
+    let exponent = format!("{number:e}")
+        .split_once('e')
+        .and_then(|(_mantissa, power)| power.parse::<i64>().ok());
+    let Some(places) = exponent.map(|power| 14 - power) else {
+        return written(number);
+    };
+    let taken = rounded(number, places);
+    written(if taken.is_finite() { taken } else { number })
 }
 
 /// The order of the kinds of value: numbers, then texts, then logical values.

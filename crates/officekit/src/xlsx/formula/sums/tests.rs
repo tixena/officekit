@@ -920,3 +920,66 @@ fn an_empty_cell_given_as_a_criterion_of_countifs_is_zero_as_the_section_states(
     );
     assert_eq!(worked(columns, "COUNTIFS(C1:C2,\"x\",D1:D2,D1)"), n(1.0));
 }
+
+/// The doubles of the standard's value space, read from what the formulas write: A1 holds
+/// 0.1 + 0.2 and B1 holds 0.3.
+fn the_two_that_differ_in_the_last_digit() -> Vec<Cell> {
+    vec![formula("A1", "0.1+0.2", None), number("B1", "0.3")]
+}
+
+#[test]
+fn two_numbers_compare_as_doubles_and_not_as_15_digits() {
+    let sum = 0.1_f64 + 0.2_f64;
+    assert!(sum > 0.3_f64);
+    let cells = the_two_that_differ_in_the_last_digit;
+    assert_eq!(worked(cells(), "A1=B1"), Value::Boolean(false));
+    assert_eq!(
+        worked(cells(), "IF(A1=B1,\"OK\",\"Error\")"),
+        Value::Text("Error".to_owned())
+    );
+    assert_eq!(worked(cells(), "A1>B1"), Value::Boolean(sum > 0.3_f64));
+    assert_eq!(worked(Vec::new(), "0.3=0.3"), Value::Boolean(true));
+}
+
+#[test]
+fn a_sum_and_a_difference_keep_the_exact_double_result() {
+    let first = "0.35849056603773582".parse::<f64>().unwrap();
+    let second = "0.64150943396226412".parse::<f64>().unwrap();
+    let cells = || {
+        vec![
+            number("A1", "0.35849056603773582"),
+            number("B1", "0.64150943396226412"),
+        ]
+    };
+    let residue = 1.0_f64 - first - second;
+    assert_eq!(worked(cells(), "100%-A1-B1"), n(residue));
+    assert_ne!(residue, 0.0_f64);
+    assert_eq!(worked(cells(), "MAX(1-A1-B1)"), n(residue));
+    let excess = first + second - 1.0_f64;
+    assert_eq!(worked(cells(), "MAX(A1+B1-1)"), n(excess));
+}
+
+#[test]
+fn a_round_takes_the_double_given_and_not_its_15_digits() {
+    assert_eq!(
+        worked(Vec::new(), "ROUND(1*(1E-3+0.5-0.4-0.05-1E-3),1)"),
+        n(0.0)
+    );
+    let first = 0.123_456_789_012_345_f64;
+    let second = f64::from_bits(first.to_bits() + 1);
+    assert_ne!(first, second);
+    let cells = || {
+        vec![
+            number("A1", "0.123456789012345"),
+            number("B1", "0.12345678901234501"),
+        ]
+    };
+    let rounded_first = worked(cells(), "ROUND(A1,12)");
+    let rounded_second = worked(cells(), "ROUND(B1,12)");
+    assert_eq!(rounded_first, n(0.123_456_789_012_f64));
+    assert_eq!(rounded_second, n(0.123_456_789_012_f64));
+    assert_eq!(
+        worked(cells(), "ROUND(A1,12)=ROUND(B1,12)"),
+        Value::Boolean(true)
+    );
+}

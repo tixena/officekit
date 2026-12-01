@@ -82,6 +82,14 @@ fn the_sum_of_two_cells_is_written_beside_its_formula() {
 }
 
 #[test]
+fn a_third_is_written_with_every_digit_that_reads_back_in_a_cell() {
+    let mut xlsx = one_sheet(vec![formula("A1", "1/3", None)]);
+    let done = xlsx.recalculate(&Given::new()).unwrap();
+    assert_eq!(done.written, 1);
+    assert_eq!(value_of(&xlsx, "A1").as_deref(), Some("0.3333333333333333"));
+}
+
+#[test]
 fn each_kind_of_value_gets_its_type() {
     let mut xlsx = one_sheet(vec![
         formula("A1", "1+2", None),
