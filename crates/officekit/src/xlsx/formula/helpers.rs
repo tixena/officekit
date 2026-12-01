@@ -7,7 +7,7 @@ mod tests;
 
 use super::evaluate::Why;
 use super::functions::{Argument, Context};
-use super::value::{Array, ErrorValue, Operand, Value};
+use super::value::{Array, ErrorValue, Operand, Value, repeated};
 
 /// What stands for an element a shorter array lacks.
 static MISSING: Value = Value::Error(ErrorValue::NotAvailable);
@@ -43,9 +43,10 @@ pub(super) fn whole(number: f64) -> Option<i64> {
 }
 
 /// `function` of the values `operands` give, element by element where one is an array (section
-/// 18.17.2.7): an array of the larger number of rows and of columns, an element one array lacks
-/// `#N/A`, a value paired with every element. With no array, one value. A reference left in an
-/// operand is `#VALUE!`; [`operand`] makes none.
+/// 18.17.2.7): an array of the larger number of rows and of columns, an array of one row repeated
+/// along the rows and one of one column along the columns as [`repeated`] says, an element one
+/// array still lacks `#N/A`, a value paired with every element. With no array, one value. A
+/// reference left in an operand is `#VALUE!`; [`operand`] makes none.
 pub(super) fn zip(operands: &[Operand], function: impl Fn(&[&Value]) -> Value) -> Operand {
     let shape = operands
         .iter()
@@ -68,7 +69,7 @@ pub(super) fn zip(operands: &[Operand], function: impl Fn(&[&Value]) -> Value) -
                 .map(|each| element(each, row, column))
                 .collect();
             let lacking = operands.iter().any(|each| match each {
-                Operand::Array(array) => array.get(row, column).is_none(),
+                Operand::Array(array) => repeated(array, row, column).is_none(),
                 Operand::References(_) | Operand::Value(_) => false,
             });
             results.push(if lacking {
@@ -84,7 +85,7 @@ pub(super) fn zip(operands: &[Operand], function: impl Fn(&[&Value]) -> Value) -
 /// The value of `operand` at `row` and `column`: an array's element, or the one value.
 fn element(operand: &Operand, row: usize, column: usize) -> &Value {
     match operand {
-        Operand::Array(array) => array.get(row, column).unwrap_or(&MISSING),
+        Operand::Array(array) => repeated(array, row, column).unwrap_or(&MISSING),
         Operand::References(_) => &UNREAD,
         Operand::Value(value) => value,
     }

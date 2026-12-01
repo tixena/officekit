@@ -1876,6 +1876,107 @@ fn index_with_an_array_of_row_numbers_gives_each_row_s_first_value() {
     );
 }
 
+/// A1:D2 holding 1 to 8 by row, with the defined name `N` over `Data!$C$1:$D$2` and the
+/// formula `text` in F1.
+fn grid_with_name(text: &str) -> Xlsx {
+    let mut cells: Vec<Cell> = ["A1", "B1", "C1", "D1", "A2", "B2", "C2", "D2"]
+        .iter()
+        .zip(1_u32..)
+        .map(|(place, held)| number(place, &held.to_string()))
+        .collect();
+    cells.push(own("F1", text, None));
+    Built::default()
+        .sheet("Data", cells)
+        .sheet("Other", Vec::new())
+        .name("N", None, "Data!$C$1:$D$2", false)
+        .xlsx()
+}
+
+#[test]
+fn a_range_between_a_reference_without_a_sheet_and_one_naming_it_is_one_range() {
+    // A1:D2 sums to 1 + 2 + ... + 8 and A1:B2 to 1 + 2 + 5 + 6.
+    for (text, sum) in [
+        ("SUM(A1:B2:N)", 36.0_f64),
+        ("SUM(N:A1)", 36.0_f64),
+        ("SUM((A1):Data!B2)", 14.0_f64),
+    ] {
+        assert_eq!(
+            values_of(&grid_with_name(text), &["F1"]),
+            numbers(&[sum]),
+            "{text}"
+        );
+    }
+    assert_eq!(
+        values_of(&grid_with_name("SUM((A1):Other!B2)"), &["F1"]),
+        vec![Ok(Value::Error(ErrorValue::Value))]
+    );
+}
+
+#[test]
+fn the_range_over_a_union_is_one_rectangle_of_every_area() {
+    let sum = |text: &str| values_of(&grid_with_name(text), &["F1"]);
+    assert_eq!(sum("SUM((A1,A2):B2)"), numbers(&[14.0_f64]));
+    assert_eq!(sum("SUM(A1:(B1,A2))"), numbers(&[14.0_f64]));
+    assert_eq!(
+        sum("SUM((A1,Other!A2):A3)"),
+        vec![Ok(Value::Error(ErrorValue::Value))]
+    );
+}
+
+#[test]
+fn a_union_where_one_value_is_needed_is_not_a_value_outside_an_array_formula() {
+    let xlsx = one_sheet(vec![
+        number("A1", "100"),
+        number("A2", "5"),
+        own("C1", "(A1,A2)%", None),
+        own("D1", "LEN((A1,A2))", None),
+        own("C2", "A1:A3*2", None),
+        own("D2", "(A1)%", None),
+    ]);
+    let missing = Ok(Value::Error(ErrorValue::Value));
+    assert_eq!(
+        values_of(&xlsx, &["C1", "D1", "C2", "D2"]),
+        vec![
+            missing.clone(),
+            missing,
+            Ok(Value::Number(10.0_f64)),
+            Ok(Value::Number(1.0_f64)),
+        ]
+    );
+}
+
+#[test]
+fn an_array_formula_repeats_a_one_cell_array_over_a_column_of_cells() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        number("A2", "2"),
+        number("A3", "3"),
+        number("A4", "4"),
+        number("B1", "5"),
+        array("D1", "D1:D1", "SUM(B1+A1:A4)"),
+    ]);
+    assert_eq!(values_of(&xlsx, &["D1"]), numbers(&[30.0_f64]));
+}
+
+#[test]
+fn iferror_pairs_a_row_of_values_with_a_one_cell_replacement_in_an_array_formula() {
+    let xlsx = one_sheet(vec![
+        number("A1", "1"),
+        own("B1", "1/0", None),
+        number("C1", "3"),
+        own("D1", "1/0", None),
+        number("E1", "9"),
+        array("A2", "A2:D2", "IFERROR(A1:D1,E1)"),
+        number("B2", "0"),
+        number("C2", "0"),
+        number("D2", "0"),
+    ]);
+    assert_eq!(
+        values_of(&xlsx, &["A2", "B2", "C2", "D2"]),
+        numbers(&[1.0_f64, 9.0_f64, 3.0_f64, 9.0_f64])
+    );
+}
+
 #[test]
 fn countif_with_an_array_of_criteria_counts_for_each_criterion() {
     let xlsx = one_sheet(vec![

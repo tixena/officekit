@@ -58,21 +58,42 @@ fn a_value_is_paired_with_every_element_of_an_array() {
 }
 
 #[test]
-fn arrays_of_two_shapes_give_the_larger_shape_with_the_missing_elements_not_available() {
+fn arrays_of_two_shapes_repeat_a_row_and_a_column_and_leave_the_rest_not_available() {
     let operands = [
         array(2, vec![number(1.0), number(2.0)]),
         array(1, vec![number(10.0), number(20.0)]),
     ];
-    let sum = zip(&operands, |values| match values {
-        [Value::Number(first), Value::Number(second)] => number(first + second),
-        _ => Value::Blank,
-    });
-    let missing = Value::Error(ErrorValue::NotAvailable);
+    let sum = |pair: &[Operand]| {
+        zip(pair, |values| match values {
+            [Value::Number(first), Value::Number(second)] => number(first + second),
+            _ => Value::Blank,
+        })
+    };
     assert_eq!(
-        sum,
+        sum(&operands),
         array(
             2,
-            vec![number(11.0), missing.clone(), missing.clone(), missing]
+            vec![number(11.0), number(12.0), number(21.0), number(22.0)]
+        )
+    );
+    let missing = Value::Error(ErrorValue::NotAvailable);
+    let two_by_two = array(2, vec![number(1.0), number(2.0), number(3.0), number(4.0)]);
+    let three_by_three = array(3, vec![number(1.0); 9]);
+    assert_eq!(
+        sum(&[two_by_two, three_by_three]),
+        array(
+            3,
+            vec![
+                number(2.0),
+                number(3.0),
+                missing.clone(),
+                number(4.0),
+                number(5.0),
+                missing.clone(),
+                missing.clone(),
+                missing.clone(),
+                missing,
+            ]
         )
     );
 }

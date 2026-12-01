@@ -42,7 +42,7 @@ type Edge = (u32, bool);
 type Edges = (Option<Edge>, Option<Edge>);
 
 /// What a reference operator does with the areas of its two operands.
-type Operation = fn(&References, &References) -> Result<References, ErrorValue>;
+type Operation = fn(&References, &References, Option<usize>) -> Result<References, ErrorValue>;
 
 /// The cells of a sheet by row, then by column.
 pub(super) type Rows = BTreeMap<u32, BTreeMap<u32, Cell>>;
@@ -668,15 +668,23 @@ pub fn intersection(left: &References, right: &References) -> Result<References,
 ///
 /// # Errors
 ///
-/// `#VALUE!` for two references on different sheets otherwise: "A cell reference designates one
+/// `#VALUE!` for two references on different sheets otherwise. `own` is the index of the sheet of
+/// the formula, when known: a reference with no sheet's prefix on one side stands for it, so it
+/// meets a reference that names that sheet, and the range is on that named sheet. A reference with
+/// no sheet's prefix on both sides stays on [`Sheets::Own`]. "A cell reference designates one
 /// or more cells on the same worksheet" (section 18.17.2.3), and "It the semantics of an operator
 /// having a given operand are not specified by ECMA-376, the result is #VALUE!" (section
 /// 18.17.2.2).
-pub fn range(left: &Reference, right: &Reference) -> Result<Reference, ErrorValue> {
-    let sheets = if left.sheets == right.sheets || right.sheets == Sheets::Own {
-        left.sheets
-    } else {
-        return Err(ErrorValue::Value);
+pub fn range(
+    left: &Reference,
+    right: &Reference,
+    own: Option<usize>,
+) -> Result<Reference, ErrorValue> {
+    let sheets = match (left.sheets, right.sheets) {
+        (one, other) if one == other => one,
+        (one, Sheets::Own) => one,
+        (Sheets::Own, Sheets::One(named)) if own == Some(named) => Sheets::One(named),
+        _ => return Err(ErrorValue::Value),
     };
     let (one, other) = (edges(left), edges(right));
     Ok(from_edges(
@@ -701,8 +709,7 @@ pub fn range(left: &Reference, right: &Reference) -> Result<Reference, ErrorValu
 /// [`references_at`] for a formula whose cell is known.
 ///
 /// The `Err` is the error value of [`resolve`] for a reference, of [`range`] and [`intersection`]
-/// for an operator, and `#VALUE!` for the range operator on a union, whose meaning section
-/// 18.17.2.2 does not give.
+/// for an operator.
 #[must_use = "this only returns the value"]
 pub fn references(
     expression: &Expression,
@@ -732,7 +739,7 @@ pub fn references_at(
             let second = references_at(right, book, at)?;
             Some(first.and_then(|one| {
                 let other = second?;
-                operate(&one, &other)
+                operate(&one, &other, at.map(|(sheet, _cell)| sheet))
             }))
         }
         Expression::StructuredReference { items, table } => {
@@ -1070,9 +1077,9 @@ const fn lower(kept: (u32, bool), other: (u32, bool)) -> (u32, bool) {
 /// What the reference operator `operator` does; `None` for an operator that takes no reference.
 pub(super) fn operation(operator: Infix) -> Option<Operation> {
     match operator {
-        Infix::Intersection => Some(intersection),
+        Infix::Intersection => Some(|left, right, _own| intersection(left, right)),
         Infix::Range => Some(ranged),
-        Infix::Union => Some(|left, right| Ok(union(left, right))),
+        Infix::Union => Some(|left, right, _own| Ok(union(left, right))),
         Infix::Add
         | Infix::Concatenate
         | Infix::Divide
@@ -1187,12 +1194,23 @@ fn r1c1_edges(text: &str, at: CellReference) -> Option<Edges> {
     (rest.is_empty() && (row.is_some() || column.is_some())).then_some((row, column))
 }
 
-/// The range operator on the areas of two operands, each one area.
-fn ranged(left: &References, right: &References) -> Result<References, ErrorValue> {
-    let ([one], [other]) = (left.areas.as_slice(), right.areas.as_slice()) else {
-        return Err(ErrorValue::Value);
-    };
-    range(one, other).map(References::from)
+/// The range operator on the areas of two operands: "Binary range operator, which takes two cell
+/// reference (section 18.17.2.3) operands, and results in one reference to the cells inclusive
+/// of, and between, those references" (section 18.17.2.2).
+///
+/// A union is a cell reference, so the result is the one rectangle that includes every area of
+/// both operands: [`range`] folds over them in order, and areas on two different sheets give
+/// `#VALUE!`.
+fn ranged(
+    left: &References,
+    right: &References,
+    own: Option<usize>,
+) -> Result<References, ErrorValue> {
+    let mut areas = left.areas.iter().chain(&right.areas);
+    let first = *areas.next().ok_or(ErrorValue::Value)?;
+    areas
+        .try_fold(first, |spanned, area| range(&spanned, area, own))
+        .map(References::from)
 }
 
 /// The row whose number is `text`, from 1 to [`LAST_ROW`].

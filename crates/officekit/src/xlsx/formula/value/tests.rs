@@ -405,6 +405,62 @@ fn the_reference_operators_mean_nothing_on_values() {
 }
 
 #[test]
+fn a_one_row_and_a_one_column_array_are_repeated_over_the_other() {
+    let row = Operand::Array(array(3, vec![num(1.0_f64), num(2.0_f64), num(3.0_f64)]));
+    let column = Operand::Array(array(1, vec![num(10.0_f64), num(20.0_f64), num(30.0_f64)]));
+    assert_eq!(
+        infix_operands(Infix::Add, &row, &column),
+        Operand::Array(array(
+            3,
+            vec![
+                num(11.0_f64),
+                num(12.0_f64),
+                num(13.0_f64),
+                num(21.0_f64),
+                num(22.0_f64),
+                num(23.0_f64),
+                num(31.0_f64),
+                num(32.0_f64),
+                num(33.0_f64),
+            ]
+        ))
+    );
+    let one = Operand::Array(array(1, vec![num(5.0_f64)]));
+    let four = Operand::Array(array(1, vec![num(1.0_f64), num(2.0_f64), num(3.0_f64)]));
+    assert_eq!(
+        infix_operands(Infix::Add, &one, &four),
+        Operand::Array(array(1, vec![num(6.0_f64), num(7.0_f64), num(8.0_f64)]))
+    );
+}
+
+#[test]
+fn a_place_beyond_both_arrays_is_not_available() {
+    let two = Operand::Array(array(
+        2,
+        vec![num(1.0_f64), num(2.0_f64), num(3.0_f64), num(4.0_f64)],
+    ));
+    let three = Operand::Array(array(3, vec![num(1.0_f64); 9]));
+    let missing = error(ErrorValue::NotAvailable);
+    assert_eq!(
+        infix_operands(Infix::Add, &two, &three),
+        Operand::Array(array(
+            3,
+            vec![
+                num(2.0_f64),
+                num(3.0_f64),
+                missing.clone(),
+                num(4.0_f64),
+                num(5.0_f64),
+                missing.clone(),
+                missing.clone(),
+                missing.clone(),
+                missing,
+            ]
+        ))
+    );
+}
+
+#[test]
 fn an_operator_works_over_an_array_element_by_element() {
     let two_by_two = Operand::Array(array(
         2,
@@ -437,18 +493,17 @@ fn an_operator_works_over_an_array_element_by_element() {
     );
     let row = Operand::Array(array(3, vec![num(1.0_f64), num(2.0_f64), num(3.0_f64)]));
     let column = Operand::Array(array(1, vec![num(10.0_f64), num(20.0_f64)]));
-    let missing = error(ErrorValue::NotAvailable);
     assert_eq!(
         infix_operands(Infix::Add, &row, &column),
         Operand::Array(array(
             3,
             vec![
                 num(11.0_f64),
-                missing.clone(),
-                missing.clone(),
-                missing.clone(),
-                missing.clone(),
-                missing,
+                num(12.0_f64),
+                num(13.0_f64),
+                num(21.0_f64),
+                num(22.0_f64),
+                num(23.0_f64),
             ]
         ))
     );
@@ -576,7 +631,7 @@ fn one_cell_of_a_reference_is_the_one_in_the_formulas_row_or_column() {
     let apart = refs(vec![Area::new(1, 1, 1, 10), Area::new(3, 1, 3, 2)]);
     assert_eq!(
         single(&apart, CellReference::new(2, 4)),
-        Ok(CellReference::new(1, 4))
+        Err(ErrorValue::Value)
     );
     assert_eq!(
         single(&refs(Vec::new()), CellReference::new(1, 1)),

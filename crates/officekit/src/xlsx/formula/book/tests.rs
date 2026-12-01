@@ -323,7 +323,7 @@ fn the_range_holds_both_the_union_has_both_and_the_intersection_what_is_common()
     let rectangle = resolve("A1:B2", &book).unwrap();
     let corner = resolve("C3", &book).unwrap();
     assert_eq!(
-        range(&rectangle, &corner).map(|reference| reference.area),
+        range(&rectangle, &corner, None).map(|reference| reference.area),
         Ok(Area::new(1, 1, 3, 3))
     );
     assert_eq!(
@@ -378,19 +378,58 @@ fn a_range_stays_on_one_sheet() {
         )]))
     );
     assert_eq!(found("Sheet1!A1:Sheet2!B2"), Some(Err(ErrorValue::Value)));
-    assert_eq!(found("(A1,B2):C3"), Some(Err(ErrorValue::Value)));
     assert_eq!(found("Sheet1!A1 Sheet2!A1"), Some(Err(ErrorValue::Null)));
     assert_eq!(found("Nope!A1:B2"), Some(Err(ErrorValue::Reference)));
     let own = resolve("A1", &book).unwrap();
     let other = resolve("Sheet2!B2", &book).unwrap();
-    assert_eq!(range(&own, &other), Err(ErrorValue::Value));
+    assert_eq!(range(&own, &other, None), Err(ErrorValue::Value));
     // Each edge keeps the mark of the operand it comes from.
     let left = resolve("$A1", &book).unwrap();
     let right = resolve("B$2", &book).unwrap();
     assert_eq!(
-        range(&left, &right).map(|reference| reference.absolute),
+        range(&left, &right, None).map(|reference| reference.absolute),
         Ok(absolute([true, false], [false, true]))
     );
+}
+
+#[test]
+fn the_range_over_a_union_spans_every_area_of_both_operands() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let areas = |text: &str| {
+        references(&parse(text).unwrap(), &book).map(|found| {
+            found.map(|list| list.areas.iter().map(|one| one.area).collect::<Vec<_>>())
+        })
+    };
+    assert_eq!(areas("(A1,A2):A3"), Some(Ok(vec![Area::new(1, 1, 1, 3)])));
+    assert_eq!(areas("A1:(A2,A3)"), Some(Ok(vec![Area::new(1, 1, 1, 3)])));
+    assert_eq!(areas("(A1,C5):B2"), Some(Ok(vec![Area::new(1, 1, 3, 5)])));
+    assert_eq!(areas("(A1,Sheet2!A2):A3"), Some(Err(ErrorValue::Value)));
+}
+
+#[test]
+fn a_range_between_the_formula_s_own_sheet_and_a_reference_naming_it_is_on_that_sheet() {
+    let xlsx = empty_sheets(&SHEETS);
+    let book = Book::of(&xlsx).unwrap();
+    let found = |text: &str, sheet: usize| {
+        references_at(
+            &parse(text).unwrap(),
+            &book,
+            Some((sheet, CellReference::new(9, 9))),
+        )
+        .map(|areas| areas.map(|list| list.areas))
+    };
+    let on = |sheets| {
+        Reference::new(
+            Area::new(1, 1, 2, 2),
+            absolute([false, false], [false, false]),
+            sheets,
+        )
+    };
+    assert_eq!(found("(A1):Jan!B2", 3), Some(Ok(vec![on(Sheets::One(3))])));
+    assert_eq!(found("Jan!A1:B2", 3), Some(Ok(vec![on(Sheets::One(3))])));
+    assert_eq!(found("A1:B2", 3), Some(Ok(vec![on(Sheets::Own)])));
+    assert_eq!(found("(A1):Feb!B2", 3), Some(Err(ErrorValue::Value)));
 }
 
 #[test]

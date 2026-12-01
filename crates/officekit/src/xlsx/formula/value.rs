@@ -320,10 +320,13 @@ pub fn infix(operator: Infix, left: &Value, right: &Value) -> Value {
 
 /// `left` and `right` under `operator`, element by element where one is an array.
 ///
-/// An array and an array give an array of the larger number of rows and of columns, and a place
-/// one has and the other lacks is `#N/A`; a value pairs with every element of an array. Two
-/// values are [`infix`]. A reference is not read here, for reading needs the workbook: the
-/// caller turns it into a value or an array first, and one left in gives `#VALUE!`.
+/// An array and an array give an array of the larger number of rows and of columns. An array of
+/// one row is repeated along every row of the result and one of one column along every column,
+/// so a 1 by 1 array is repeated both ways; a place beyond the repeated extents of either is
+/// `#N/A`. Section 18.17.2.2 states no rule for arrays of different sizes: this is officekit's
+/// own, the value Excel stores. A value pairs with every element of an array. Two values are
+/// [`infix`]. A reference is not read here, for reading needs the workbook: the caller turns it
+/// into a value or an array first, and one left in gives `#VALUE!`.
 #[must_use = "this only returns the value"]
 pub fn infix_operands(operator: Infix, left: &Operand, right: &Operand) -> Operand {
     match (shape(left), shape(right)) {
@@ -343,7 +346,10 @@ pub fn infix_operands(operator: Infix, left: &Operand, right: &Operand) -> Opera
             for row in 0..rows {
                 for column in 0..columns {
                     values.push(
-                        match (first_array.get(row, column), second_array.get(row, column)) {
+                        match (
+                            repeated(first_array, row, column),
+                            repeated(second_array, row, column),
+                        ) {
                             (Some(first_value), Some(second_value)) => {
                                 infix(operator, first_value, second_value)
                             }
@@ -355,6 +361,15 @@ pub fn infix_operands(operator: Infix, left: &Operand, right: &Operand) -> Opera
             Operand::Array(Array { columns, values })
         }
     }
+}
+
+/// The value of `array` at `row` and `column` of a larger result, a one-row array read at its
+/// only row and a one-column array at its only column; `None` beyond what that gives.
+pub(super) fn repeated(array: &Array, row: usize, column: usize) -> Option<&Value> {
+    array.get(
+        if array.rows() == 1 { 0 } else { row },
+        if array.columns == 1 { 0 } else { column },
+    )
 }
 
 /// `value` under the postfix operator `operator`: `%` divides by 100, after [`number`].
@@ -409,16 +424,18 @@ pub fn prefix_operand(operator: Prefix, operand: &Operand) -> Operand {
 
 /// The one cell of `references` a formula in the cell `at` reads where it needs one value.
 ///
-/// This is officekit's own rule, which the standard does not state and which gives the values
-/// Excel stores: references of one cell are that cell; otherwise it is the cell of the one area
-/// that is in the formula's own row or column: an area of one column gives its cell in the row
-/// of `at`, an area of one row its cell in the column of `at`, and a larger area `at` itself,
-/// when `at` is inside it.
+/// References of one cell are that cell; one area is its cell in the row or the column of `at`:
+/// an area of one column gives its cell in the row of `at`, an area of one row its cell in the
+/// column of `at`, and a larger area `at` itself, when `at` is inside it. Section 18.17.2.2
+/// states: "When a range is passed to a function which expects only a single cell, a test is
+/// made to discover whether the calling cell intersects that range at any point horizontally or
+/// vertically." It says nothing of a union, and it states: "It the semantics of an operator
+/// having a given operand are not specified by ECMA-376, the result is #VALUE!".
 ///
 /// # Errors
 ///
-/// `#VALUE!` when the references are of more than one cell and not exactly one area crosses the
-/// row or the column of `at`.
+/// `#VALUE!` for references of more than one area, and for one area of more than one cell that
+/// does not cross the row or the column of `at`.
 pub fn single(references: &References, at: CellReference) -> Result<CellReference, ErrorValue> {
     let cells: u64 = references
         .areas
@@ -438,12 +455,8 @@ pub fn single(references: &References, at: CellReference) -> Result<CellReferenc
             })
             .ok_or(ErrorValue::Value);
     }
-    let mut crossing = references
-        .areas
-        .iter()
-        .filter_map(|reference| cross(&reference.area, at));
-    match (crossing.next(), crossing.next()) {
-        (Some(cell), None) => Ok(cell),
+    match references.areas.as_slice() {
+        [reference] => cross(&reference.area, at).ok_or(ErrorValue::Value),
         _ => Err(ErrorValue::Value),
     }
 }

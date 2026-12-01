@@ -1054,11 +1054,12 @@ impl Walk<'_> {
         let second = self.tree(right)?;
         if let Some(operate) = operation(operator) {
             return Ok(match (&first, &second) {
-                (Operand::References(one), Operand::References(other)) => operate(one, other)
-                    .map_or_else(
+                (Operand::References(one), Operand::References(other)) => {
+                    operate(one, other, Some(self.here.0)).map_or_else(
                         |error| Operand::Value(Value::Error(error)),
                         Operand::References,
-                    ),
+                    )
+                }
                 _ => value::infix_operands(operator, &first, &second),
             });
         }
