@@ -354,7 +354,7 @@ fn own_widths(definitions: &[SingleColumnDefinition]) -> Vec<Column> {
 }
 
 /// An `ST_TwipsMeasure` in twentieths of a point; `None` for a text that is no value.
-fn twentieths(measure: &MeasurementInTwentiethsOfAPoint) -> Option<u64> {
+pub(super) fn twentieths(measure: &MeasurementInTwentiethsOfAPoint) -> Option<u64> {
     let number = match measure.value().ok()? {
         MeasurementInTwentiethsOfAPointMember::UnsignedDecimalNumberValue(number) => number,
         MeasurementInTwentiethsOfAPointMember::PositiveUniversalMeasurement(found) => {

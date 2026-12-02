@@ -6,6 +6,7 @@ pub mod effective;
 pub mod field;
 pub mod fonts;
 mod header_footer;
+pub mod hyphenation;
 pub mod image;
 pub mod lines;
 pub mod math;
