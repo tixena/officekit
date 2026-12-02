@@ -25,15 +25,15 @@ use officekit_xml::parse::parse;
 
 use super::{
     ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
-    ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
-    TypedShape, Visibility, VmlCoordinate, VmlFillKind, VmlFillLength, VmlFillPlacement,
-    VmlFillSize, VmlFocusRectangle, VmlGradient, VmlImageAspect, VmlOutline, VmlPoint, VmlPoints,
-    VmlShadowDistance, VmlShadowKind, VmlShadowOffset, VmlSharePair, VmlStep, VmlUnit, arc, arc_of,
-    arrow, client_anchor, color, control_state, control_text, curve, dash_stops, fill_image,
-    fill_placement, filled, focus_rectangle, formulas, gradient, legacy_shape, legacy_shape_of,
-    legacy_shapes_of, line, line_style, matches, miter_limit, opacity, outline, oval, path_steps,
-    polyline, prints, round_rectangle, shadow, shapetype, stroke_fill, stroked, visibility,
-    without_conditional_markers,
+    ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, ShadowSource, Stated, Step,
+    StrokeSource, Toggle, TypedShape, Visibility, VmlCoordinate, VmlFillKind, VmlFillLength,
+    VmlFillPlacement, VmlFillSize, VmlFocusRectangle, VmlGradient, VmlImageAspect, VmlImageFill,
+    VmlOutline, VmlPoint, VmlPoints, VmlShadow, VmlShadowDistance, VmlShadowKind, VmlShadowOffset,
+    VmlSharePair, VmlStep, VmlUnit, arc, arc_of, arrow, client_anchor, color, control_state,
+    control_text, curve, dash_stops, fill_image, fill_placement, filled, focus_rectangle, formulas,
+    gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line, line_style, matches,
+    miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle, shadow,
+    shapetype, stroke_fill, stroked, visibility, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -3539,7 +3539,7 @@ fn a_fill_reads_what_it_cannot_as_omitted_and_takes_the_shapes_fillcolor() {
     assert_eq!(kind, VmlFillKind::GradientRadial);
 }
 
-fn shadow_of(shadow_element: Option<ShadowEffect>) -> Option<super::VmlShadow> {
+fn shadow_of(shadow_element: Option<ShadowEffect>) -> Option<VmlShadow> {
     let mut shape = ShapeDefinition::default();
     shape.content = shadow_element
         .map(ShapeDefinitionContent::from)
@@ -3715,6 +3715,170 @@ fn a_shadow_is_the_shapes_else_the_shapetypes() {
     let found = shadow(&TypedShape::new(&shape, &types)).unwrap();
     assert_eq!(found.color, Rgba::new(0xFF, 0, 0, 100_000));
 }
+
+#[test]
+fn a_rectangle_reads_its_own_shadow() {
+    let mut own = ShadowEffect::default();
+    own.color = Some(Box::from("red"));
+    own.offset = Some(Box::from("3pt,4pt"));
+    let mut element = Rectangle::default();
+    element.content = vec![ShapeElementContent::from(own)];
+    let found = shadow(&element).unwrap();
+    assert_eq!(found.color, Rgba::new(0xFF, 0, 0, 100_000));
+    assert_eq!(
+        found.offset,
+        VmlShadowOffset {
+            x: pt(3_000),
+            y: pt(4_000)
+        }
+    );
+    assert_eq!(shadow(&Rectangle::default()), None);
+}
+
+#[test]
+fn a_rectangles_stroke_fill_takes_its_strokecolor_unless_the_stroke_states_a_color() {
+    let mut own = LineStrokeSettings::default();
+    own.filltype = Some(ShapeFillType::from(ShapeFillTypeMember::Tile));
+    own.src = Some(Box::from("line.gif"));
+    let mut element = Rectangle::default();
+    element.strokecolor = Some(Box::from("lime"));
+    element.content = vec![ShapeElementContent::from(own.clone())];
+    let found = stroke_fill(&element).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Tile);
+    assert_eq!(found.source.as_deref(), Some("line.gif"));
+    assert_eq!(found.color, Rgba::new(0, 0xFF, 0, 100_000));
+
+    own.color = Some(Box::from("blue"));
+    element.content = vec![ShapeElementContent::from(own)];
+    let stated = stroke_fill(&element).unwrap();
+    assert_eq!(stated.color, Rgba::new(0, 0, 0xFF, 100_000));
+    assert_eq!(stroke_fill(&Rectangle::default()), None);
+}
+
+#[test]
+fn a_shapes_stroke_colour_is_its_own_strokecolor_else_its_shapetypes() {
+    let mut types = [template(
+        "t",
+        [None; 2],
+        None,
+        Some(LineStrokeSettings::default()),
+    )];
+    types[0].strokecolor = Some(Box::from("navy"));
+    let mut shape = typed(Some("t"), [None; 2], None, None);
+    let from_type = stroke_fill(&TypedShape::new(&shape, &types)).unwrap();
+    assert_eq!(from_type.color, Rgba::new(0, 0, 0x80, 100_000));
+
+    shape.strokecolor = Some(Box::from("teal"));
+    let own = stroke_fill(&TypedShape::new(&shape, &types)).unwrap();
+    assert_eq!(own.color, Rgba::new(0, 0x80, 0x80, 100_000));
+}
+
+/// The stroke fill and the shadow of `element`.
+fn stroke_and_shadow<S>(element: &S) -> (Option<VmlImageFill>, Option<VmlShadow>)
+where
+    S: StrokeSource + ShadowSource + ?Sized,
+{
+    (stroke_fill(element), shadow(element))
+}
+
+#[test]
+fn every_element_with_a_stroke_and_a_shadow_gives_them() {
+    let mut own_stroke = LineStrokeSettings::default();
+    own_stroke.filltype = Some(ShapeFillType::from(ShapeFillTypeMember::Pattern));
+    let mut own_shadow = ShadowEffect::default();
+    own_shadow.color = Some(Box::from("green"));
+    let children = [
+        ShapeElementContent::from(own_stroke.clone()),
+        ShapeElementContent::from(own_shadow.clone()),
+    ];
+    let red = Some(Box::from("red"));
+    let found = [
+        {
+            let mut element = Rectangle::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = Oval::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = RoundedRectangle::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = Line::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = ArcSegment::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = BezierCurve::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = ImageFile::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = ShapeTemplate::default();
+            element.strokecolor.clone_from(&red);
+            element.content = children.to_vec();
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = MultiplePathLine::default();
+            element.strokecolor.clone_from(&red);
+            element.content = vec![
+                MultiplePathLineContent::from(own_stroke.clone()),
+                MultiplePathLineContent::from(own_shadow.clone()),
+            ];
+            stroke_and_shadow(&element)
+        },
+        {
+            let mut element = ShapeDefinition::default();
+            element.strokecolor.clone_from(&red);
+            element.content = vec![
+                ShapeDefinitionContent::from(own_stroke.clone()),
+                ShapeDefinitionContent::from(own_shadow.clone()),
+            ];
+            stroke_and_shadow(&element)
+        },
+    ];
+    for (each_stroke, each_shadow) in found {
+        let stroke_found = each_stroke.unwrap();
+        assert_eq!(stroke_found.kind, VmlFillKind::Pattern);
+        assert_eq!(stroke_found.color, Rgba::new(0xFF, 0, 0, 100_000));
+        assert_eq!(each_shadow.unwrap().color, Rgba::new(0, 0x80, 0, 100_000));
+    }
+
+    let mut group = ShapeGroup::default();
+    group.content = vec![
+        ShapeGroupContent::from(own_stroke),
+        ShapeGroupContent::from(own_shadow),
+    ];
+    let (group_stroke, group_shadow) = stroke_and_shadow(&group);
+    let group_found = group_stroke.unwrap();
+    assert_eq!(group_found.kind, VmlFillKind::Pattern);
+    assert_eq!(group_found.color, black());
+    assert_eq!(group_shadow.unwrap().color, Rgba::new(0, 0x80, 0, 100_000));
+}
+
 /// A `v:fill` of the `type` given, with `set` applied.
 fn fill_with(
     kind: ShapeFillTypeMember,

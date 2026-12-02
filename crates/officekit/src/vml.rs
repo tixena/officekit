@@ -1,7 +1,8 @@
 //! What a VML opacity, miter limit, colour, dash style, line style, arrow and gradient fill state,
 //! each in the terms officekit uses for the `DrawingML` one.
 //!
-//! Also what a stroke's own fill and a fill's picture state, and what a shadow states.
+//! Also what a stroke's own fill and a fill's picture state, and what a shadow states, of any VML
+//! element.
 //!
 //! Also whether a VML shape is filled and stroked, what a shape takes from its shapetype, the
 //! outline its path draws, and the outline or the points of each element that draws one of its
@@ -112,6 +113,51 @@ macro_rules! stroke_toggles {
                     }
                 });
                 toggle(true_false(self.stroked.as_ref()), child.unwrap_or(Child::Absent))
+            }
+        }
+    )+};
+}
+
+/// `ShadowSource` for elements whose `v:shadow` children are items of `$content`.
+macro_rules! shadow_sources {
+    ($($kind:ident => $content:ident),+ $(,)?) => {$(
+        impl<X: UserData> ShadowSource for $kind<X> {
+            type User = X;
+
+            fn shadow_layers(&self) -> [Option<&ShadowEffectWith<X>>; 2] {
+                let own = self.content.iter().find_map(|item| {
+                    if let $content::ShadowEffect(shadow) = item {
+                        Some::<&ShadowEffectWith<X>>(shadow)
+                    } else {
+                        None
+                    }
+                });
+                [own, None]
+            }
+        }
+    )+};
+}
+
+/// `StrokeSource` for elements with a `strokecolor` whose `v:stroke` children are items of
+/// `$content`.
+macro_rules! stroke_sources {
+    ($($kind:ident => $content:ident),+ $(,)?) => {$(
+        impl<X: UserData> StrokeSource for $kind<X> {
+            type User = X;
+
+            fn stroke_colors(&self) -> [Option<&str>; 2] {
+                [self.strokecolor.as_deref(), None]
+            }
+
+            fn stroke_layers(&self) -> [Option<&LineStrokeSettingsWith<X>>; 2] {
+                let own = self.content.iter().find_map(|item| {
+                    if let $content::LineStrokeSettings(stroke) = item {
+                        Some::<&LineStrokeSettingsWith<X>>(stroke)
+                    } else {
+                        None
+                    }
+                });
+                [own, None]
             }
         }
     )+};
@@ -911,6 +957,29 @@ pub trait FillSource {
     fn fill_layers(&self) -> [Option<&ShapeFillPropertiesWith<Self::User>>; 2];
 }
 
+/// A VML element with `v:shadow` children; the first `v:shadow` is the one read. A `v:shape` also
+/// has its shapetype's, read where it has none of its own.
+pub trait ShadowSource {
+    /// What the `v:shadow` nodes hold in `user_data`.
+    type User: UserData;
+
+    /// The element's own `v:shadow`, then its shapetype's, each if there is one.
+    fn shadow_layers(&self) -> [Option<&ShadowEffectWith<Self::User>>; 2];
+}
+
+/// A VML element with a `strokecolor` and `v:stroke` children; the first `v:stroke` is the one
+/// read. A `v:shape` also has its shapetype's, read where its own states nothing.
+pub trait StrokeSource {
+    /// What the `v:stroke` nodes hold in `user_data`.
+    type User: UserData;
+
+    /// The element's own `strokecolor`, then its shapetype's, each if stated.
+    fn stroke_colors(&self) -> [Option<&str>; 2];
+
+    /// The element's own `v:stroke`, then its shapetype's, each if there is one.
+    fn stroke_layers(&self) -> [Option<&LineStrokeSettingsWith<Self::User>>; 2];
+}
+
 /// A VML shape with `stroked` and `v:stroke` children; the first `v:stroke` is the one read.
 pub trait StrokeToggle {
     /// Whether the shape is stroked: its `stroked` and its `v:stroke` child's `on` together.
@@ -926,6 +995,26 @@ impl<X: UserData> FillToggle for DocumentBackgroundWith<X> {
                 Child::On(true_false(fill.on.as_ref()))
             });
         toggle(true_false(self.filled.as_ref()), child)
+    }
+}
+
+/// A `v:group` has no `strokecolor`, so its stroke's colour is the `v:stroke`'s own or the default.
+impl<X: UserData> StrokeSource for ShapeGroupWith<X> {
+    type User = X;
+
+    fn stroke_colors(&self) -> [Option<&str>; 2] {
+        [None, None]
+    }
+
+    fn stroke_layers(&self) -> [Option<&LineStrokeSettingsWith<X>>; 2] {
+        let own = self.content.iter().find_map(|item| {
+            if let ShapeGroupContentWith::LineStrokeSettings(stroke) = item {
+                Some::<&LineStrokeSettingsWith<X>>(stroke)
+            } else {
+                None
+            }
+        });
+        [own, None]
     }
 }
 
@@ -1193,6 +1282,49 @@ impl<X: UserData> FillSource for TypedShape<'_, X> {
         [
             shape_fill(self.shape),
             self.shapetype.and_then(shapetype_fill),
+        ]
+    }
+}
+
+impl<X: UserData> ShadowSource for TypedShape<'_, X> {
+    type User = X;
+
+    fn shadow_layers(&self) -> [Option<&ShadowEffectWith<X>>; 2] {
+        [
+            shape_child(self.shape, |item| {
+                if let ShapeDefinitionContentWith::ShadowEffect(found) = item {
+                    Some::<&ShadowEffectWith<X>>(found)
+                } else {
+                    None
+                }
+            }),
+            self.shapetype.and_then(|kind| {
+                shapetype_child(kind, |item| {
+                    if let ShapeElementContentWith::ShadowEffect(found) = item {
+                        Some::<&ShadowEffectWith<X>>(found)
+                    } else {
+                        None
+                    }
+                })
+            }),
+        ]
+    }
+}
+
+impl<X: UserData> StrokeSource for TypedShape<'_, X> {
+    type User = X;
+
+    fn stroke_colors(&self) -> [Option<&str>; 2] {
+        [
+            self.shape.strokecolor.as_deref(),
+            self.shapetype.and_then(|kind| kind.strokecolor.as_deref()),
+        ]
+    }
+
+    fn stroke_layers(&self) -> [Option<&LineStrokeSettingsWith<X>>; 2] {
+        [
+            shape_stroke(self.shape),
+            self.shapetype.and_then(shapetype_stroke),
         ]
     }
 }
@@ -1619,6 +1751,33 @@ fill_toggles!(
 );
 
 stroke_toggles!(
+    ArcSegmentWith => ShapeElementContentWith,
+    BezierCurveWith => ShapeElementContentWith,
+    ImageFileWith => ShapeElementContentWith,
+    LineWith => ShapeElementContentWith,
+    MultiplePathLineWith => MultiplePathLineContentWith,
+    OvalWith => ShapeElementContentWith,
+    RectangleWith => ShapeElementContentWith,
+    RoundedRectangleWith => ShapeElementContentWith,
+    ShapeDefinitionWith => ShapeDefinitionContentWith,
+    ShapeTemplateWith => ShapeElementContentWith,
+);
+
+shadow_sources!(
+    ArcSegmentWith => ShapeElementContentWith,
+    BezierCurveWith => ShapeElementContentWith,
+    ImageFileWith => ShapeElementContentWith,
+    LineWith => ShapeElementContentWith,
+    MultiplePathLineWith => MultiplePathLineContentWith,
+    OvalWith => ShapeElementContentWith,
+    RectangleWith => ShapeElementContentWith,
+    RoundedRectangleWith => ShapeElementContentWith,
+    ShapeDefinitionWith => ShapeDefinitionContentWith,
+    ShapeGroupWith => ShapeGroupContentWith,
+    ShapeTemplateWith => ShapeElementContentWith,
+);
+
+stroke_sources!(
     ArcSegmentWith => ShapeElementContentWith,
     BezierCurveWith => ShapeElementContentWith,
     ImageFileWith => ShapeElementContentWith,
@@ -3312,19 +3471,19 @@ fn series_stops(text: &str) -> Option<Vec<DashStop>> {
     )
 }
 
-/// What the shape's first `v:shadow`, else its shapetype's, states (Part 4, section 19.1.2.18);
-/// `None` when the shape has no `v:shadow`.
+/// What the element's first `v:shadow`, else its shapetype's, states, whole and never merged
+/// (Part 4, section 19.1.2.18); `None` when the element has no `v:shadow`.
 ///
 /// Each attribute is read as its field says, and one that is absent, outside its type's list or
 /// cannot be read is the default Part 4 gives. `opacity` ("Default is 1", also in 65536ths with
 /// a trailing "f") is the opacity of both colours. The standard's `on` default is true although a
 /// reader may draw no shadow where `on` is absent.
 #[must_use = "this only returns the value"]
-pub fn shadow<X>(shape: &TypedShape<'_, X>) -> Option<VmlShadow>
+pub fn shadow<S>(source: &S) -> Option<VmlShadow>
 where
-    X: UserData,
+    S: ShadowSource + ?Sized,
 {
-    let found = shape.shadow()?;
+    let found = source.shadow_layers().into_iter().flatten().next()?;
     let alpha = match opacity(found.opacity.as_deref()) {
         Stated::Value(value) => value,
         Stated::Unstated => OPAQUE,
@@ -3618,31 +3777,30 @@ fn stated<T>(value: Option<T>) -> Stated<T> {
     value.map_or(Stated::Unstated, Stated::Value)
 }
 
-/// The picture a shape's `v:stroke` fills the stroke with, and the colours of a pattern (Part 4,
-/// section 19.1.2.21); `None` when the shape has no `v:stroke`.
+/// The picture an element's `v:stroke` fills the stroke with, and the colours of a pattern (Part 4,
+/// section 19.1.2.21); `None` when the element has no `v:stroke`.
 ///
-/// `filltype` is "Default is solid" and states `solid`, `tile`, `pattern` or `frame`;
+/// Each attribute is the element's own, else its shapetype's (section 19.1.2.20). `filltype` is "Default is solid" and states `solid`, `tile`, `pattern` or `frame`;
 /// `imagealignshape` "Default is true"; `imageaspect` "Default is ignore"; `imagesize` "Default is
 /// the size of the image". `color` "Default is black" and "Overrides the strokecolor attribute of a
-/// shape"; "color2 ... used when filltype is pattern. Default is no value." A value outside its
-/// type's list or one that cannot be read reads as omitted.
+/// shape", else the element's `strokecolor`; "color2 ... used when filltype is pattern. Default is
+/// no value." A value outside its type's list or one that cannot be read reads as omitted.
 #[must_use = "this only returns the value"]
-pub fn stroke_fill<X>(shape: &TypedShape<'_, X>) -> Option<VmlImageFill>
+pub fn stroke_fill<S>(source: &S) -> Option<VmlImageFill>
 where
-    X: UserData,
+    S: StrokeSource + ?Sized,
 {
-    shape.stroke()?;
+    source.stroke_layers().into_iter().flatten().next()?;
     let primary = [
-        shape.stroke_attribute(|stroke| stroke.color.as_deref()),
-        shape.stroke_color(),
+        stroke_value(source, |stroke| stroke.color.as_deref()),
+        source.stroke_colors().into_iter().flatten().next(),
     ];
     Some(VmlImageFill {
-        aligned_with_shape: true_false(
-            shape.stroke_attribute(|stroke| stroke.imagealignshape.as_ref()),
-        )
+        aligned_with_shape: true_false(stroke_value(source, |stroke| {
+            stroke.imagealignshape.as_ref()
+        }))
         .unwrap_or(true),
-        aspect: shape
-            .stroke_attribute(|stroke| stroke.imageaspect.as_ref())
+        aspect: stroke_value(source, |stroke| stroke.imageaspect.as_ref())
             .and_then(|found| {
                 named(
                     &IMAGE_ASPECTS,
@@ -3655,25 +3813,29 @@ where
             .flatten()
             .find_map(color)
             .unwrap_or_else(|| Rgba::new(0, 0, 0, OPAQUE)),
-        color2: shape
-            .stroke_attribute(|stroke| stroke.color2.as_deref())
-            .and_then(color),
-        kind: shape
-            .stroke_attribute(|stroke| stroke.filltype.as_ref())
+        color2: stroke_value(source, |stroke| stroke.color2.as_deref()).and_then(color),
+        kind: stroke_value(source, |stroke| stroke.filltype.as_ref())
             .and_then(|found| named(&FILL_KINDS, &found.spelling(ConformanceClass::Transitional)))
             .filter(|kind| !matches!(kind, VmlFillKind::Gradient | VmlFillKind::GradientRadial))
             .unwrap_or(VmlFillKind::Solid),
-        original: written(shape.stroke_attribute(|stroke| stroke.href.as_deref())),
+        original: written(stroke_value(source, |stroke| stroke.href.as_deref())),
         relationship: written(
-            shape
-                .stroke_attribute(|stroke| stroke.r_id.as_deref())
-                .or_else(|| shape.stroke_attribute(|stroke| stroke.relid.as_deref())),
+            stroke_value(source, |stroke| stroke.r_id.as_deref())
+                .or_else(|| stroke_value(source, |stroke| stroke.relid.as_deref())),
         ),
-        size: shape
-            .stroke_attribute(|stroke| stroke.imagesize.as_deref())
-            .and_then(single_point),
-        source: written(shape.stroke_attribute(|stroke| stroke.src.as_deref())),
+        size: stroke_value(source, |stroke| stroke.imagesize.as_deref()).and_then(single_point),
+        source: written(stroke_value(source, |stroke| stroke.src.as_deref())),
     })
+}
+
+/// The first `pick` finds among the `v:stroke` layers of `source`, its own before its shapetype's.
+fn stroke_value<'source, S, T, F>(source: &'source S, pick: F) -> Option<&'source T>
+where
+    S: StrokeSource + ?Sized,
+    T: ?Sized,
+    F: Fn(&'source LineStrokeSettingsWith<S::User>) -> Option<&'source T>,
+{
+    source.stroke_layers().into_iter().flatten().find_map(pick)
 }
 
 /// Whether `shape` is stroked: `stroked` is overridden by "The on attribute of the stroke element",
