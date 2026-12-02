@@ -13,6 +13,7 @@
 //! A shape's style label joins the style part and the colours part: [`look`] gives the label's
 //! look for one of its shapes, with the colour [`spread`] gives that shape from each list.
 
+mod constraint;
 mod select;
 #[cfg(test)]
 mod tests;
@@ -23,6 +24,7 @@ use crate::parts::{
     diagram_colors, diagram_data, diagram_layout_definition, diagram_persist_layout, diagram_style,
 };
 use alloc::collections::BTreeMap;
+pub use constraint::{ConstraintAttributes, RuleAttributes};
 use officekit_markup::common_simple_types::HexadecimalColorValue;
 use officekit_markup::diagram::{
     ColorApplicationMethodType, ColorApplicationMethodTypeMember, ColorTransformDefinitions,
