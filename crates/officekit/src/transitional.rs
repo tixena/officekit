@@ -763,20 +763,26 @@ fn strict_drawing(element: &Element) -> Option<WordNamespace> {
         })
 }
 
+/// A text box's content under `w`, the name Word writes it with, declared on the element.
+fn write_text_box_content(element: &mut Element) {
+    element.name = QName::prefixed("w", "txbxContent", WORDPROCESSING);
+    element.namespace_declarations.retain(|found| {
+        let uri = Namespace::from_uri(&found.uri);
+        uri != Namespace::from_uri(WORD_ML) && uri != Namespace::from_uri(WORDPROCESSING)
+    });
+    element
+        .namespace_declarations
+        .push(NamespaceDeclaration::new(
+            "w".to_owned(),
+            WORDPROCESSING.to_owned(),
+        ));
+}
+
 /// Word's drawings in Strict's form written as Word writes them in Transitional. `in_branch` says
 /// `element` sits in an `mc:Choice` or `mc:Fallback`. A drawing in Word's Transitional form stays.
 fn word_drawings(element: &mut Element, in_branch: bool) {
     if named(element, WORD_ML, "txbxContent") {
-        element.name = QName::prefixed("w", "txbxContent", WORDPROCESSING);
-        element
-            .namespace_declarations
-            .retain(|found| Namespace::from_uri(&found.uri) != Namespace::from_uri(WORD_ML));
-        element
-            .namespace_declarations
-            .push(NamespaceDeclaration::new(
-                "w".to_owned(),
-                WORDPROCESSING.to_owned(),
-            ));
+        write_text_box_content(element);
     }
     word_payload(element);
     let inside = in_branch
@@ -802,6 +808,10 @@ fn word_names(element: &mut Element, inherited: WordNamespace, used: &mut Vec<Wo
         return;
     }
     let local = Arc::clone(&element.name.local);
+    if &*local == "txbxContent" {
+        write_text_box_content(element);
+        return;
+    }
     let namespace = match &*local {
         "contentPart" => CONTENT_PART,
         "grpSp" | "wgp" => GROUP,

@@ -6,10 +6,10 @@ use officekit_markup::wordprocessing::{
     ParagraphContent, TextRun, TextRunContent,
 };
 use officekit_markup::wordprocessing_drawing::{
-    DrawingCanvasContent, DrawingObjectNonVisualProperties, DrawingObjectSize,
+    DrawingCanvasContent, DrawingObjectNonVisualProperties, DrawingObjectSize, GroupShapeContent,
     InlineDrawingMLObject, NonVisualDrawingPropertiesForAShape, ShapeNonVisualPropertiesContent,
     ShapeTextContent, TextualContentsOfShapeTxbx, WordprocessingMLDrawingCanvas,
-    WordprocessingMLShape,
+    WordprocessingMLShape, WordprocessingMLShapeGroup,
 };
 use officekit_xml::element::{Attribute, Element, NamespaceDeclaration, Node};
 use officekit_xml::mc::MarkupCompatibility;
@@ -19,7 +19,7 @@ use officekit_xml::packaging::package::OpenOptions;
 use crate::docx::Docx;
 use crate::parts::kinds::WordprocessingKind;
 
-use super::{MC, Transitional as _, W, WPC, WPS};
+use super::{MC, Transitional as _, W, WPC, WPG, WPS};
 
 /// A shape with no names of its own, holding a text box with one paragraph when `text_box`.
 fn shape(text_box: bool) -> WordprocessingMLShape {
@@ -227,5 +227,67 @@ fn a_drawing_read_from_the_alternate_content_word_writes_reads_the_same_after_a_
     ];
     for mode in modes() {
         assert_stable_in(&written_and_read(&word_file, mode), mode);
+    }
+}
+
+/// The shape a read gives for the one drawing of `document`, found alone, in a group or on a
+/// canvas.
+fn read_shape(document: &Document) -> Option<&WordprocessingMLShape> {
+    let BlockContent::Paragraph(block) = document.body.as_deref()?.content.first()? else {
+        return None;
+    };
+    let ParagraphContent::TextRun(run) = block.content.first()? else {
+        return None;
+    };
+    let TextRunContent::DrawingMLObject(drawing) = run.content.first()? else {
+        return None;
+    };
+    let DrawingObjectContent::InlineDrawingMLObject(inline) = drawing.content.first()? else {
+        return None;
+    };
+    let item = inline.graphic_object.data.content.first()?;
+    if let AnyElementContent::WordprocessingMLShape(found) = item {
+        return Some(found);
+    }
+    if let AnyElementContent::WordprocessingMLShapeGroup(group) = item {
+        let GroupShapeContent::WordprocessingMLShape(found) = group.content.first()? else {
+            return None;
+        };
+        return Some(found);
+    }
+    let AnyElementContent::WordprocessingMLDrawingCanvas(held) = item else {
+        return None;
+    };
+    let DrawingCanvasContent::WordprocessingMLShape(found) = held.content.first()? else {
+        return None;
+    };
+    Some(found)
+}
+
+/// The blocks of the text box of `shape`.
+fn blocks_of(shape: &WordprocessingMLShape) -> Option<usize> {
+    let ShapeTextContent::TextualContentsOfShapeTxbx(found) = shape.text_content.as_deref()? else {
+        return None;
+    };
+    Some(found.rich_text_box_content_container.content.len())
+}
+
+#[test]
+fn a_text_box_built_with_no_names_keeps_its_blocks_alone_in_a_group_and_on_a_canvas() {
+    let mut group = WordprocessingMLShapeGroup::default();
+    group.content = vec![GroupShapeContent::from(shape(true))];
+    let places = [
+        (WPS, AnyElementContent::from(shape(true))),
+        (WPG, AnyElementContent::from(group)),
+        (WPC, AnyElementContent::from(canvas(shape(true)))),
+    ];
+    for (uri, item) in places {
+        let read = written_and_read(
+            &document_of(vec![paragraph(uri, item)]),
+            MarkupCompatibility::Process {
+                target: OfficeVersion::Office2016,
+            },
+        );
+        assert_eq!(read_shape(&read).and_then(blocks_of), Some(1), "{uri}");
     }
 }
