@@ -90,6 +90,10 @@ impl FloatingAxis {
         self.anchor
     }
 
+    pub(super) const fn new(anchor: FloatingAnchor, position: FloatingPosition) -> Self {
+        Self { anchor, position }
+    }
+
     /// The position along the axis.
     #[must_use = "this only returns the value"]
     pub const fn position(&self) -> FloatingPosition {
@@ -386,25 +390,27 @@ pub fn floating(
 
 /// A distance from the text in twentieths of a point; 0 when omitted, below zero or no value.
 fn distance_of(distance: Option<&MeasurementInTwentiethsOfAPoint>) -> u32 {
-    let twentieths =
-        distance
-            .and_then(|stated| stated.value().ok())
-            .and_then(|member| match member {
-                MeasurementInTwentiethsOfAPointMember::PositiveUniversalMeasurement(length) => {
-                    length_twentieths(length)
-                }
-                MeasurementInTwentiethsOfAPointMember::UnsignedDecimalNumberValue(number) => {
-                    Some(number)
-                }
-                _ => None,
-            });
-    twentieths
-        .and_then(|value| u32::try_from(value).ok())
-        .unwrap_or(0)
+    twips_of(distance).unwrap_or(0)
+}
+
+/// A length in twentieths of a point; `None` when omitted, below zero or no value.
+pub(super) fn twips_of(length: Option<&MeasurementInTwentiethsOfAPoint>) -> Option<u32> {
+    let value = length
+        .and_then(|stated| stated.value().ok())
+        .and_then(|member| match member {
+            MeasurementInTwentiethsOfAPointMember::PositiveUniversalMeasurement(measure) => {
+                length_twentieths(measure)
+            }
+            MeasurementInTwentiethsOfAPointMember::UnsignedDecimalNumberValue(number) => {
+                Some(number)
+            }
+            _ => None,
+        })?;
+    u32::try_from(value).ok()
 }
 
 /// An absolute offset in twentieths of a point; 0 when omitted or no value.
-fn offset_of(offset: Option<&SignedMeasurementInTwentiethsOfPoint>) -> i32 {
+pub(super) fn offset_of(offset: Option<&SignedMeasurementInTwentiethsOfPoint>) -> i32 {
     offset
         .and_then(|stated| stated.value().ok())
         .and_then(|member| match member {

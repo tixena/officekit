@@ -5,6 +5,7 @@ pub mod chart;
 pub mod effective;
 pub mod field;
 pub mod fonts;
+pub mod frame;
 mod header_footer;
 pub mod hyphenation;
 pub mod image;
