@@ -11,7 +11,8 @@ use officekit_markup::common_simple_types::{
 };
 use officekit_markup::wordprocessing::{
     BlockContent, ContentCellContent, ContentRowContent, MeasurementOrPercentageValueMember,
-    Paragraph, ParagraphContent, PreferredTableWidth, RepeatTableRow, Table, TableCell, TableRow,
+    Paragraph, ParagraphContent, PreferredTableWidth, RepeatTableRow, Table,
+    TableAlignmentException, TableAlignmentTypeMember, TableCell, TableProperties, TableRow,
     TableRowCellSpacing, TableRowProperties, TableRowPropertiesContent, TableWidthUnitsMember,
     Text, TextRun, TextRunContent,
 };
@@ -32,6 +33,19 @@ pub enum PreferredWidth {
     Auto,
     /// A width in twentieths of a point: `dxa` as stated, `pct` as its share of the room.
     Twentieths(u32),
+}
+
+/// A table row's alignment (`ST_JcTable`, section 17.18.45), with the transitional `left` and
+/// `right` read as `start` and `end`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum RowAlignment {
+    /// Centred between the text margins.
+    Center,
+    /// Against the end margin.
+    End,
+    /// Against the start margin.
+    Start,
 }
 
 /// The base object a floating table is positioned from (`ST_HAnchor` and `ST_VAnchor`).
@@ -450,6 +464,39 @@ pub fn cell_spacing(
         .into_iter()
         .find_map(|level| level.and_then(spacing_level))
         .filter(|twentieths| *twentieths > 0)
+}
+
+/// The alignment in force for a row.
+///
+/// `own` is the row's `w:jc` in `w:trPr` (section 17.4.27): "This element specifies the alignment
+/// of a single row in the parent table with respect to the text margins in the current section",
+/// and "If this property is omitted on a table, then the justification shall be determined by the
+/// default set of table properties on the parent table". So `table`, the row's table properties in
+/// force (`table_style::properties_for_row`, with the exception of section 17.4.26 and the table
+/// style folded in), gives the alignment when `own` states none. Section 17.4.28: "If this
+/// property is omitted on a table, then the justification shall be determined by the associated
+/// table style. If this property is not specified in the style hierarchy, then the table shall be
+/// left justified", so with neither the row is `Start`.
+///
+/// A value outside `ST_JcTable` reads as omitted. Section 17.4.27: "The interpretation of property
+/// is reversed if the parent table is right to left using the bidiVisual element (section
+/// 17.4.1)"; the caller applies that reversal.
+#[must_use = "this only returns the value"]
+pub fn row_alignment(
+    own: Option<&TableAlignmentException>,
+    table: &TableProperties,
+) -> RowAlignment {
+    let stated = |level: Option<&TableAlignmentException>| {
+        let val = level.and_then(|jc| jc.val.as_ref())?;
+        val.value().ok()
+    };
+    match stated(own).or_else(|| stated(table.table_alignment_exception.as_deref())) {
+        Some(TableAlignmentTypeMember::Center) => RowAlignment::Center,
+        Some(TableAlignmentTypeMember::End | TableAlignmentTypeMember::Right) => RowAlignment::End,
+        Some(TableAlignmentTypeMember::Left | TableAlignmentTypeMember::Start | _) | None => {
+            RowAlignment::Start
+        }
+    }
 }
 
 /// What one level states, with `Some(0)` for no spacing; `None` when the level is ignored.

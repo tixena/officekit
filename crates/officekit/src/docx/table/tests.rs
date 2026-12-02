@@ -7,11 +7,14 @@ use officekit_markup::wordprocessing::{
     MeasurementOrPercentageValue, MeasurementOrPercentageValueMember, PreferredTableWidth,
     TableWidthUnits, TableWidthUnitsMember,
 };
+use officekit_markup::wordprocessing::{
+    TableAlignmentException, TableAlignmentType, TableProperties,
+};
 
 use super::{
-    BlockContent, ContentCellContent, ContentRowContent, ParagraphContent, PreferredWidth, Table,
-    TableRow, TableRowPropertiesContent, TableRows as _, TextRunContent, cell_spacing, every_cell,
-    every_row, preferred_width,
+    BlockContent, ContentCellContent, ContentRowContent, ParagraphContent, PreferredWidth,
+    RowAlignment, Table, TableRow, TableRowPropertiesContent, TableRows as _, TextRunContent,
+    cell_spacing, every_cell, every_row, preferred_width, row_alignment,
 };
 use super::{FloatingAlignment, FloatingAnchor, FloatingPosition, floating};
 use alloc::boxed::Box;
@@ -657,4 +660,64 @@ fn an_absent_type_reads_as_dxa_and_no_level_is_no_spacing() {
         Some(40)
     );
     assert_eq!(cell_spacing(None, None, None), None);
+}
+
+fn jc(text: &str) -> TableAlignmentException {
+    let mut element = TableAlignmentException::default();
+    element.val = Some(TableAlignmentType::from(text.to_owned()));
+    element
+}
+
+fn table_jc(text: &str) -> TableProperties {
+    let mut properties = TableProperties::default();
+    properties.table_alignment_exception = Some(Box::new(jc(text)));
+    properties
+}
+
+#[test]
+fn a_row_s_own_alignment_alone_is_in_force() {
+    assert_eq!(
+        row_alignment(Some(&jc("center")), &TableProperties::default()),
+        RowAlignment::Center
+    );
+}
+
+#[test]
+fn the_table_s_alignment_alone_is_in_force() {
+    assert_eq!(row_alignment(None, &table_jc("end")), RowAlignment::End);
+}
+
+#[test]
+fn a_row_s_own_alignment_wins_over_the_table_s() {
+    assert_eq!(
+        row_alignment(Some(&jc("start")), &table_jc("center")),
+        RowAlignment::Start
+    );
+}
+
+#[test]
+fn a_row_with_no_alignment_anywhere_is_at_the_start() {
+    assert_eq!(
+        row_alignment(None, &TableProperties::default()),
+        RowAlignment::Start
+    );
+}
+
+#[test]
+fn the_transitional_values_read_as_start_and_end() {
+    let none = TableProperties::default();
+    assert_eq!(row_alignment(Some(&jc("left")), &none), RowAlignment::Start);
+    assert_eq!(row_alignment(Some(&jc("right")), &none), RowAlignment::End);
+}
+
+#[test]
+fn a_value_outside_the_list_reads_as_omitted() {
+    assert_eq!(
+        row_alignment(Some(&jc("both")), &table_jc("center")),
+        RowAlignment::Center
+    );
+    assert_eq!(
+        row_alignment(Some(&jc("both")), &TableProperties::default()),
+        RowAlignment::Start
+    );
 }
