@@ -25,11 +25,11 @@ use officekit_xml::parse::parse;
 use super::{
     ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
     ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
-    TypedShape, VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc,
-    arc_of, arrow, client_anchor, color, control_state, control_text, curve, dash_stops, filled,
-    formulas, gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line, matches,
-    miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle, shapetype,
-    stroked, without_conditional_markers,
+    TypedShape, Visibility, VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep,
+    VmlUnit, arc, arc_of, arrow, client_anchor, color, control_state, control_text, curve,
+    dash_stops, filled, formulas, gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line,
+    matches, miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle,
+    shapetype, stroked, visibility, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -3280,4 +3280,40 @@ fn a_shape_with_no_shapetype_gives_its_own_alone() {
     assert_eq!(missing.fill_color(), None);
     assert!(missing.fill().is_none());
     assert!(missing.shadow().is_none());
+}
+
+#[test]
+fn a_hidden_visibility_declaration_hides_the_shape() {
+    assert_eq!(
+        visibility(Some("position:absolute;visibility:hidden")),
+        Visibility::Hidden
+    );
+    assert_eq!(
+        visibility(Some(" Visibility : HIDDEN ")),
+        Visibility::Hidden
+    );
+}
+
+#[test]
+fn any_other_visibility_value_is_inherit() {
+    assert_eq!(visibility(Some("visibility:visible")), Visibility::Inherit);
+    assert_eq!(visibility(Some("visibility:inherit")), Visibility::Inherit);
+}
+
+#[test]
+fn the_last_visibility_declaration_wins() {
+    assert_eq!(
+        visibility(Some("visibility:hidden;visibility:inherit")),
+        Visibility::Inherit
+    );
+    assert_eq!(
+        visibility(Some("visibility:inherit;visibility:hidden")),
+        Visibility::Hidden
+    );
+}
+
+#[test]
+fn no_visibility_declaration_or_no_style_is_inherit() {
+    assert_eq!(visibility(Some("width:10pt")), Visibility::Inherit);
+    assert_eq!(visibility(None), Visibility::Inherit);
 }

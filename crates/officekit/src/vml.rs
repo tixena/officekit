@@ -605,6 +605,18 @@ pub enum VmlUnit {
     Px,
 }
 
+/// Whether a shape is displayed, as the `visibility` property of its style states it (Part 4,
+/// section 19.1.2.19): "Only inherit and hidden are used; any other values are mapped to inherit."
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Visibility {
+    /// "The shape is not visible, but is still part of the flow of the objects in the browser."
+    Hidden,
+    /// "The visibility state is inherited from the parent of the shape." The parent's state is
+    /// the caller's to know: [`visibility`] reads one style.
+    Inherit,
+}
+
 /// A VML element with `filled` and `v:fill` children; the first `v:fill` is the one read.
 pub trait FillToggle {
     /// Whether the element is filled: its `filled` and its `v:fill` child's `on` together.
@@ -2325,6 +2337,26 @@ pub fn style_length(style: Option<&str>, property: &str) -> Option<Measure> {
         return measure(&points_of_pixels(pixels)?);
     }
     measure(value)
+}
+
+/// The visibility a VML `style` states.
+///
+/// The last `visibility` declaration counts, name and value compared without regard to case.
+/// `Hidden` for `hidden`; any other value, no declaration and no
+/// style give `Inherit`, which is the default.
+#[must_use = "this only returns the value"]
+pub fn visibility(style: Option<&str>) -> Visibility {
+    let hidden = style
+        .into_iter()
+        .flat_map(|text| text.split(';'))
+        .filter_map(|declaration| declaration.split_once(':'))
+        .rfind(|(name, _)| name.trim().eq_ignore_ascii_case("visibility"))
+        .is_some_and(|(_, value)| value.trim().eq_ignore_ascii_case("hidden"));
+    if hidden {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherit
+    }
 }
 
 /// `pixels`, digits with an optional fraction, at 0.75 points to the pixel, spelled as a measure in
