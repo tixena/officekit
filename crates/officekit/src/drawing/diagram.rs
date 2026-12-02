@@ -30,9 +30,9 @@ use officekit_markup::diagram::{
     ColorApplicationMethodType, ColorApplicationMethodTypeMember, ColorTransformDefinitions,
     ConnectionType, ConnectionTypeMember, DataModel, EffectColorList,
     ExplicitRelationshipsToDiagramParts, FillColorList, LayoutDefinition, LineColorList,
-    ModelIdentifier, Point, PointTypeMember, Scene3d, ShapeStyle, Sp3d, StyleDefinition,
-    StyleLabel, TextBody, TextEffectColorList, TextFillColorList, TextLineColorList,
-    TextProperties,
+    ModelIdentifier, Point, PointTypeMember, PropertySet, PropertySetCustomizedValue,
+    PropertySetCustomizedValueMember, Scene3d, ShapeStyle, Sp3d, StyleDefinition, StyleLabel,
+    TextBody, TextEffectColorList, TextFillColorList, TextLineColorList, TextProperties,
 };
 use officekit_markup::drawing::{
     Alpha, AnyElementContent, ColorContent, ColorTransformContent, PositiveFixedPercentage,
@@ -61,6 +61,10 @@ macro_rules! colors {
         }
     )+};
 }
+
+const EMU_PER_POINT: f64 = 12_700.0;
+const ANGLE_UNITS_PER_DEGREE: f64 = 60_000.0;
+const PERCENT_THOUSANDTHS_PER_UNIT: f64 = 100_000.0;
 
 const DIAGRAM_EXTENSIONS_NAMESPACE: &str =
     "http://schemas.microsoft.com/office/drawing/2008/diagram";
@@ -228,6 +232,118 @@ pub struct Tree<'data> {
     /// that leads back to a point a walk has met. The walks start from the root, then from each
     /// point with no parent, then from each point of a cycle left, in the data's order.
     pub skipped: usize,
+}
+
+/// The values a presentation point's `dgm:prSet` customizes (ECMA-376 Part 1, section 21.4.3.4):
+/// fractions, lengths in points, an angle in degrees and flags.
+///
+/// Each number is `None` when its attribute is absent or no value of its type. The flags are false
+/// when absent or unreadable.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct Customized {
+    angle: Option<f64>,
+    flip_horizontal: bool,
+    flip_vertical: bool,
+    height: Option<f64>,
+    linear_factor_neighbor_x: Option<f64>,
+    linear_factor_neighbor_y: Option<f64>,
+    linear_factor_x: Option<f64>,
+    linear_factor_y: Option<f64>,
+    radial_scale_increment: Option<f64>,
+    radial_scale_radius: Option<f64>,
+    scale_x: Option<f64>,
+    scale_y: Option<f64>,
+    text_changed: bool,
+    width: Option<f64>,
+}
+
+impl Customized {
+    /// `custAng`, the rotation, in degrees. The standard names no unit for this `xsd:int`; the
+    /// unit is `DrawingML`'s angle, 60000ths of a degree (section 20.1.10.3).
+    #[must_use = "this only returns the value"]
+    pub const fn angle(&self) -> Option<f64> {
+        self.angle
+    }
+
+    /// `custFlipHor`, whether the shape is flipped horizontally.
+    #[must_use = "this only returns the value"]
+    pub const fn flip_horizontal(&self) -> bool {
+        self.flip_horizontal
+    }
+
+    /// `custFlipVert`, whether the shape is flipped vertically.
+    #[must_use = "this only returns the value"]
+    pub const fn flip_vertical(&self) -> bool {
+        self.flip_vertical
+    }
+
+    /// `custSzY`, the height override, in points. The standard names no unit for this `xsd:int`;
+    /// the unit is `DrawingML`'s length, the EMU (section 20.1.10.16), 12700 to a point.
+    #[must_use = "this only returns the value"]
+    pub const fn height(&self) -> Option<f64> {
+        self.height
+    }
+
+    /// `custLinFactNeighborX`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn linear_factor_neighbor_x(&self) -> Option<f64> {
+        self.linear_factor_neighbor_x
+    }
+
+    /// `custLinFactNeighborY`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn linear_factor_neighbor_y(&self) -> Option<f64> {
+        self.linear_factor_neighbor_y
+    }
+
+    /// `custLinFactX`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn linear_factor_x(&self) -> Option<f64> {
+        self.linear_factor_x
+    }
+
+    /// `custLinFactY`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn linear_factor_y(&self) -> Option<f64> {
+        self.linear_factor_y
+    }
+
+    /// `custRadScaleInc`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn radial_scale_increment(&self) -> Option<f64> {
+        self.radial_scale_increment
+    }
+
+    /// `custRadScaleRad`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn radial_scale_radius(&self) -> Option<f64> {
+        self.radial_scale_radius
+    }
+
+    /// `custScaleX`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn scale_x(&self) -> Option<f64> {
+        self.scale_x
+    }
+
+    /// `custScaleY`, as a fraction, 1.0 being 100 %.
+    #[must_use = "this only returns the value"]
+    pub const fn scale_y(&self) -> Option<f64> {
+        self.scale_y
+    }
+
+    /// `custT`, whether the shape's text is changed.
+    #[must_use = "this only returns the value"]
+    pub const fn text_changed(&self) -> bool {
+        self.text_changed
+    }
+
+    /// `custSzX`, the width override, in points, in the unit [`Self::height`] states.
+    #[must_use = "this only returns the value"]
+    pub const fn width(&self) -> Option<f64> {
+        self.width
+    }
 }
 
 /// The stored drawing of the diagram whose graphic, in the part `holder`, names `ids`; `None`
@@ -768,4 +884,39 @@ pub fn stated(point: &Point) -> Option<(usize, usize)> {
         number(set.pres_style_idx.as_deref())?,
         number(set.pres_style_cnt.as_deref())?,
     ))
+}
+
+/// The customized values of the property set `set`, each worked out as [`Customized`] states.
+///
+/// A fraction is the transitional whole number over 100000 (1000ths of a percent), or the strict
+/// `N%` as N over 100 (section 22.9.2.9). A whole number outside the range of `i32` is unreadable.
+#[must_use = "this only returns the value"]
+pub fn customized(set: &PropertySet) -> Customized {
+    let fraction = |value: Option<&PropertySetCustomizedValue>| match value?.value().ok()? {
+        PropertySetCustomizedValueMember::Int(whole) => {
+            Some(f64::from(i32::try_from(whole).ok()?) / PERCENT_THOUSANDTHS_PER_UNIT)
+        }
+        PropertySetCustomizedValueMember::PercentageValueWithSign(percent) => {
+            Some(percent / 100.0_f64)
+        }
+        _ => None,
+    };
+    let whole = |text: Option<&str>| text?.trim().parse::<i32>().ok().map(f64::from);
+    let flag = |text: Option<&str>| matches!(text.map(str::trim), Some("true" | "1"));
+    Customized {
+        angle: whole(set.cust_ang.as_deref()).map(|units| units / ANGLE_UNITS_PER_DEGREE),
+        flip_horizontal: flag(set.cust_flip_hor.as_deref()),
+        flip_vertical: flag(set.cust_flip_vert.as_deref()),
+        height: whole(set.cust_sz_y.as_deref()).map(|emu| emu / EMU_PER_POINT),
+        linear_factor_neighbor_x: fraction(set.cust_lin_fact_neighbor_x.as_ref()),
+        linear_factor_neighbor_y: fraction(set.cust_lin_fact_neighbor_y.as_ref()),
+        linear_factor_x: fraction(set.cust_lin_fact_x.as_ref()),
+        linear_factor_y: fraction(set.cust_lin_fact_y.as_ref()),
+        radial_scale_increment: fraction(set.cust_rad_scale_inc.as_ref()),
+        radial_scale_radius: fraction(set.cust_rad_scale_rad.as_ref()),
+        scale_x: fraction(set.cust_scale_x.as_ref()),
+        scale_y: fraction(set.cust_scale_y.as_ref()),
+        text_changed: flag(set.cust_t.as_deref()),
+        width: whole(set.cust_sz_x.as_deref()).map(|emu| emu / EMU_PER_POINT),
+    }
 }

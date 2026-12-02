@@ -1,4 +1,6 @@
-use super::{Kind, Look, look, placeholder, spread, stated, stored, text, tree};
+use super::{
+    Customized, Kind, Look, customized, look, placeholder, spread, stated, stored, text, tree,
+};
 #[cfg(feature = "transitional")]
 use super::{Parts, parts};
 use crate::drawing::color::Rgba;
@@ -13,8 +15,9 @@ use officekit_markup::diagram::{
     ColorApplicationMethodType, ColorApplicationMethodTypeMember, ColorTransformDefinitions,
     Connection, ConnectionList, ConnectionType, ConnectionTypeMember, DataModel, EffectColorList,
     ExplicitRelationshipsToDiagramParts, FillColorList, HueDirection, HueDirectionMember,
-    LineColorList, ModelIdentifier, Point, PointType, PointTypeMember, PropertySet, Scene3d,
-    ShapeProperties, ShapeStyle, Sp3d, StyleDefinition, StyleLabel, StyleLabelStyleLabel, TextBody,
+    LineColorList, ModelIdentifier, Point, PointType, PointTypeMember, PropertySet,
+    PropertySetCustomizedValue, PropertySetCustomizedValueMember, Scene3d, ShapeProperties,
+    ShapeStyle, Sp3d, StyleDefinition, StyleLabel, StyleLabelStyleLabel, TextBody,
     TextEffectColorList, TextFillColorList, TextLineColorList, TextProperties,
 };
 use officekit_markup::drawing::{
@@ -1244,4 +1247,108 @@ fn a_presentation_point_states_its_place_and_count() {
     negative.property_set = Some(Box::new(minus));
     assert_eq!(stated(&negative), None);
     assert_eq!(stated(&point(8, PointTypeMember::Pres)), None);
+}
+
+fn spelled(text: &str) -> PropertySetCustomizedValue {
+    PropertySetCustomizedValue::Spelled(text.into())
+}
+
+#[test]
+fn a_transitional_percentage_is_its_thousandths_over_one_hundred_thousand() {
+    let mut set = PropertySet::default();
+    set.cust_lin_fact_x = Some(spelled("150000"));
+    set.cust_lin_fact_y = Some(PropertySetCustomizedValue::Member(
+        PropertySetCustomizedValueMember::Int(-25000),
+    ));
+    set.cust_lin_fact_neighbor_x = Some(spelled("50000"));
+    set.cust_lin_fact_neighbor_y = Some(spelled("0"));
+    set.cust_scale_x = Some(spelled("80000"));
+    set.cust_scale_y = Some(spelled("120000"));
+    set.cust_rad_scale_rad = Some(spelled("100000"));
+    set.cust_rad_scale_inc = Some(spelled("-50000"));
+    let found = customized(&set);
+    assert_eq!(found.linear_factor_x(), Some(1.5_f64));
+    assert_eq!(found.linear_factor_y(), Some(-0.25_f64));
+    assert_eq!(found.linear_factor_neighbor_x(), Some(0.5_f64));
+    assert_eq!(found.linear_factor_neighbor_y(), Some(0.0_f64));
+    assert_eq!(found.scale_x(), Some(0.8_f64));
+    assert_eq!(found.scale_y(), Some(1.2_f64));
+    assert_eq!(found.radial_scale_radius(), Some(1.0_f64));
+    assert_eq!(found.radial_scale_increment(), Some(-0.5_f64));
+}
+
+#[test]
+fn a_strict_percentage_is_its_number_over_one_hundred() {
+    let mut set = PropertySet::default();
+    set.cust_lin_fact_x = Some(spelled("150%"));
+    set.cust_lin_fact_y = Some(PropertySetCustomizedValue::Member(
+        PropertySetCustomizedValueMember::PercentageValueWithSign(-25.0_f64),
+    ));
+    set.cust_lin_fact_neighbor_x = Some(spelled("50%"));
+    set.cust_lin_fact_neighbor_y = Some(spelled("0%"));
+    set.cust_scale_x = Some(spelled("80%"));
+    set.cust_scale_y = Some(spelled("120%"));
+    set.cust_rad_scale_rad = Some(spelled("100%"));
+    set.cust_rad_scale_inc = Some(spelled("-50%"));
+    let found = customized(&set);
+    assert_eq!(found.linear_factor_x(), Some(1.5_f64));
+    assert_eq!(found.linear_factor_y(), Some(-0.25_f64));
+    assert_eq!(found.linear_factor_neighbor_x(), Some(0.5_f64));
+    assert_eq!(found.linear_factor_neighbor_y(), Some(0.0_f64));
+    assert_eq!(found.scale_x(), Some(0.8_f64));
+    assert_eq!(found.scale_y(), Some(1.2_f64));
+    assert_eq!(found.radial_scale_radius(), Some(1.0_f64));
+    assert_eq!(found.radial_scale_increment(), Some(-0.5_f64));
+}
+
+#[test]
+fn a_size_is_emu_over_twelve_thousand_seven_hundred_and_an_angle_is_sixty_thousandths() {
+    let mut set = PropertySet::default();
+    set.cust_sz_x = Some("254000".into());
+    set.cust_sz_y = Some("-127000".into());
+    set.cust_ang = Some("5400000".into());
+    let found = customized(&set);
+    assert_eq!(found.width(), Some(20.0_f64));
+    assert_eq!(found.height(), Some(-10.0_f64));
+    assert_eq!(found.angle(), Some(90.0_f64));
+}
+
+#[test]
+fn the_flags_read_a_boolean_and_are_false_when_absent_or_unreadable() {
+    let mut set = PropertySet::default();
+    set.cust_flip_hor = Some("true".into());
+    set.cust_flip_vert = Some("1".into());
+    set.cust_t = Some("false".into());
+    let found = customized(&set);
+    assert!(found.flip_horizontal());
+    assert!(found.flip_vertical());
+    assert!(!found.text_changed());
+    let mut other = PropertySet::default();
+    other.cust_flip_hor = Some("yes".into());
+    other.cust_t = Some("0".into());
+    let other_found = customized(&other);
+    assert!(!other_found.flip_horizontal());
+    assert!(!other_found.flip_vertical());
+    assert!(!other_found.text_changed());
+}
+
+#[test]
+fn an_absent_or_unreadable_custom_value_is_none() {
+    let none = customized(&PropertySet::default());
+    assert_eq!(none, Customized::default());
+    assert_eq!(none.scale_x(), None);
+    assert_eq!(none.width(), None);
+    assert_eq!(none.angle(), None);
+    let mut set = PropertySet::default();
+    set.cust_scale_x = Some(spelled("wide"));
+    set.cust_scale_y = Some(spelled("9999999999999"));
+    set.cust_sz_x = Some("1.5".into());
+    set.cust_sz_y = Some("".into());
+    set.cust_ang = Some("turn".into());
+    let found = customized(&set);
+    assert_eq!(found.scale_x(), None);
+    assert_eq!(found.scale_y(), None);
+    assert_eq!(found.width(), None);
+    assert_eq!(found.height(), None);
+    assert_eq!(found.angle(), None);
 }
