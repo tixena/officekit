@@ -11,12 +11,13 @@ use officekit_markup::drawing::{
 };
 use officekit_markup::vml::read::shape_definition;
 use officekit_markup::vml::{
-    DocumentBackground, ImageData, LineStrokeSettings, MultiplePathLine, MultiplePathLineContent,
-    Oval, Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition, ShapeDefinitionContent,
-    ShapeElementContent, ShapeFillProperties, ShapeFillType, ShapeFillTypeMember, ShapeGroup,
-    ShapeGroupContent, ShapePath, ShapeTemplate, SingleFormula, StrokeArrowheadLength,
-    StrokeArrowheadLengthMember, StrokeArrowheadType, StrokeArrowheadTypeMember,
-    StrokeArrowheadWidth, StrokeArrowheadWidthMember, TextBox, TextLayoutPath,
+    ArcSegment, DocumentBackground, ImageData, LineStrokeSettings, MultiplePathLine,
+    MultiplePathLineContent, Oval, Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition,
+    ShapeDefinitionContent, ShapeElementContent, ShapeFillProperties, ShapeFillType,
+    ShapeFillTypeMember, ShapeGroup, ShapeGroupContent, ShapePath, ShapeTemplate, SingleFormula,
+    StrokeArrowheadLength, StrokeArrowheadLengthMember, StrokeArrowheadType,
+    StrokeArrowheadTypeMember, StrokeArrowheadWidth, StrokeArrowheadWidthMember, TextBox,
+    TextLayoutPath,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::parse::parse;
@@ -25,10 +26,10 @@ use super::{
     ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
     ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
     TypedShape, VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep, VmlUnit, arc,
-    arrow, client_anchor, color, control_state, control_text, curve, dash_stops, filled, formulas,
-    gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line, matches, miter_limit, opacity,
-    outline, oval, path_steps, polyline, prints, round_rectangle, shapetype, stroked,
-    without_conditional_markers,
+    arc_of, arrow, client_anchor, color, control_state, control_text, curve, dash_stops, filled,
+    formulas, gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line, matches,
+    miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle, shapetype,
+    stroked, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -2263,6 +2264,42 @@ fn an_arc_runs_clockwise_past_the_top_and_round_the_whole_oval_when_its_angles_m
         ]
     );
     assert_eq!(arc(Some("0"), Some("360"), side, side), whole);
+}
+
+/// The `v:arc` that `attributes` states, read as a part is.
+fn arc_node(attributes: &str) -> ArcSegment {
+    let xml = format!(
+        "<v:arc xmlns:v=\"urn:schemas-microsoft-com:vml\" \
+         style=\"width:100pt;height:100pt\" {attributes}/>"
+    );
+    officekit_markup::read(&parse(xml.as_bytes()).unwrap().root)
+}
+
+#[test]
+fn an_arcs_angles_are_read_in_the_schemas_case_and_in_lower_case() {
+    let side = 200;
+    let lower = arc_node("startangle=\"90\" endangle=\"270\"");
+    assert_eq!(lower.start_angle, None);
+    assert_eq!(
+        arc_of(&lower, side, side),
+        arc(Some("90"), Some("270"), side, side)
+    );
+    let schema = arc_node("startAngle=\"45\"");
+    assert_eq!(
+        arc_of(&schema, side, side),
+        arc(Some("45"), None, side, side)
+    );
+    let only_start = arc_node("startangle=\"45\"");
+    assert_eq!(arc_of(&only_start, side, side), arc_of(&schema, side, side));
+    let both = arc_node("startAngle=\"10\" startangle=\"80\" endangle=\"270\"");
+    assert_eq!(
+        arc_of(&both, side, side),
+        arc(Some("10"), Some("270"), side, side)
+    );
+    assert_eq!(
+        arc_of(&arc_node(""), side, side),
+        arc(None, None, side, side)
+    );
 }
 
 #[test]

@@ -1373,6 +1373,34 @@ pub fn arc(start: Option<&str>, end: Option<&str>, width: i64, height: i64) -> O
     })
 }
 
+/// The outline of the `v:arc` `node` in a box of `width` by `height`, by [`arc`] with its angles.
+///
+/// Each angle is the schema's attribute (`startAngle`, `endAngle`), else the one of the same name
+/// in lower case that the section's examples write, `<v:arc … startangle="90" endangle="270">`
+/// and `<v:arc … startangle="45" … >`. With both spellings the schema's is used.
+#[must_use = "this only returns the value"]
+pub fn arc_of<X>(node: &ArcSegmentWith<X>, width: i64, height: i64) -> OutlinePath
+where
+    X: UserData,
+{
+    let lower = |name: &str| {
+        let unknown = node.unknown.as_deref()?;
+        unknown
+            .attributes
+            .iter()
+            .find(|attribute| {
+                attribute.name.namespace == Namespace::None && &*attribute.name.local == name
+            })
+            .map(|attribute| attribute.value.as_str())
+    };
+    arc(
+        node.start_angle.as_deref().or_else(|| lower("startangle")),
+        node.end_angle.as_deref().or_else(|| lower("endangle")),
+        width,
+        height,
+    )
+}
+
 /// The angle an arc's `text` states, an `xsd:decimal` of degrees, as a guide's value; `default`
 /// thousandths of a degree when absent or no decimal.
 fn arc_angle(text: Option<&str>, default: i64) -> i128 {
