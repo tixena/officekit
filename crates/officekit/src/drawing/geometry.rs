@@ -4,6 +4,7 @@
 //! The guide paths of a preset text warp, and where a warp's steps put a point between two of
 //! them (section 20.1.9.19).
 
+mod adjusts;
 mod presets;
 #[cfg(test)]
 mod tests;
@@ -18,6 +19,7 @@ use officekit_markup::drawing::{
 };
 use officekit_xml::conformance::ConformanceClass;
 
+pub use adjusts::preset_adjusts;
 use presets::PRESETS;
 use text_warps::TEXT_WARPS;
 

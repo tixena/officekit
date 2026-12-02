@@ -9,7 +9,8 @@ use super::presets::PRESETS;
 use super::text_warps::TEXT_WARPS;
 use super::{
     ONE, Outline, OutlinePath, PathCommand, PathFill, Point, SCALE, TURN, TextRectangle, TextWarp,
-    UnknownPreset, angle, between, custom, preset, sine_cosine, square_root, text_warp,
+    UnknownPreset, angle, between, custom, preset, preset_adjusts, sine_cosine, square_root,
+    text_warp,
 };
 
 /// A 60000th of a degree as a guide's value.
@@ -880,5 +881,56 @@ fn between_the_plain_warps_paths_is_the_place_in_the_frame() {
     assert_eq!(
         between(&warp.paths[0], &warp.paths[1], 250_000, 500_000),
         Some(at(WARP_WIDTH / 4, WARP_HEIGHT / 2))
+    );
+}
+
+#[test]
+fn a_fraction_handle_is_a_hundred_thousandths_of_the_adjust() {
+    assert_eq!(
+        preset_adjusts("roundRect", &[(1, ".35")]),
+        Ok(vec![("adj", 35_000)])
+    );
+}
+
+#[test]
+fn an_angle_handle_is_in_degrees() {
+    assert_eq!(
+        preset_adjusts("arc", &[(1, "270"), (2, "90.5")]),
+        Ok(vec![("adj1", 16_200_000), ("adj2", 5_430_000)])
+    );
+    assert_eq!(
+        preset_adjusts("pie", &[(2, "-10")]),
+        Ok(vec![("adj2", -600_000)])
+    );
+}
+
+#[test]
+fn a_handle_picks_the_adjust_by_its_index_from_one() {
+    assert_eq!(
+        preset_adjusts("round2SameRect", &[(2, "0.25")]),
+        Ok(vec![("adj2", 25_000)])
+    );
+    assert_eq!(
+        preset_adjusts("upArrow", &[(1, "0.5")]),
+        preset_adjusts("downArrow", &[(1, "0.5")])
+    );
+}
+
+#[test]
+fn a_handle_past_the_adjusts_or_with_no_number_is_left_out() {
+    assert_eq!(
+        preset_adjusts("roundRect", &[(2, ".35"), (0, ".35")]),
+        Ok(vec![])
+    );
+    assert_eq!(
+        preset_adjusts(
+            "round2SameRect",
+            &[(1, "x"), (2, "NaN"), (1, "INF"), (2, "1")]
+        ),
+        Ok(vec![("adj2", 100_000)])
+    );
+    assert_eq!(
+        preset_adjusts("nothing", &[(1, "1")]),
+        Err(UnknownPreset("nothing".to_owned()))
     );
 }
