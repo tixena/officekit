@@ -11,12 +11,12 @@ use officekit_markup::drawing::{
 };
 use officekit_markup::vml::read::shape_definition;
 use officekit_markup::vml::{
-    DocumentBackground, LineStrokeSettings, MultiplePathLine, MultiplePathLineContent, Oval,
-    Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition, ShapeDefinitionContent,
+    DocumentBackground, ImageData, LineStrokeSettings, MultiplePathLine, MultiplePathLineContent,
+    Oval, Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition, ShapeDefinitionContent,
     ShapeElementContent, ShapeFillProperties, ShapeFillType, ShapeFillTypeMember, ShapeGroup,
     ShapeGroupContent, ShapePath, ShapeTemplate, SingleFormula, StrokeArrowheadLength,
     StrokeArrowheadLengthMember, StrokeArrowheadType, StrokeArrowheadTypeMember,
-    StrokeArrowheadWidth, StrokeArrowheadWidthMember,
+    StrokeArrowheadWidth, StrokeArrowheadWidthMember, TextBox, TextLayoutPath,
 };
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::parse::parse;
@@ -3084,4 +3084,163 @@ fn a_text_box_with_rich_text_or_no_div_has_no_control_text() {
     assert_eq!(text_box("\n  "), None);
     assert_eq!(text_box("<p>loose</p>"), None);
     assert_eq!(control_text(&shape_holding("")), None);
+}
+
+/// A `v:fill` that states `id`.
+fn named_fill(id: &str) -> ShapeFillProperties {
+    let mut fill = ShapeFillProperties::default();
+    fill.id = Some(Box::from(id));
+    fill
+}
+
+/// A `v:shapetype` `id` with the attributes and the `v:fill` of the section's example.
+fn example_type(id: &str) -> ShapeTemplate {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from(id));
+    template.fillcolor = Some(Box::from("silver"));
+    template.strokecolor = Some(Box::from("blue"));
+    template.strokeweight = Some(Box::from("2pt"));
+    template.content = vec![ShapeElementContent::from(named_fill("typefill"))];
+    template
+}
+
+#[test]
+fn a_shape_takes_its_shapetypes_colours_weight_and_fill_unless_it_states_its_own() {
+    let types = [example_type("mytype")];
+    let first_shape = typed(Some("mytype"), [None; 2], None, None);
+    let first = TypedShape::new(&first_shape, &types);
+    assert_eq!(first.fill_color(), Some("silver"));
+    assert_eq!(first.stroke_color(), Some("blue"));
+    assert_eq!(first.stroke_weight(), Some("2pt"));
+    assert_eq!(
+        first.fill().and_then(|fill| fill.id.as_deref()),
+        Some("typefill")
+    );
+
+    let mut second_shape = typed(Some("mytype"), [None; 2], None, None);
+    second_shape.fillcolor = Some(Box::from("teal"));
+    let second = TypedShape::new(&second_shape, &types);
+    assert_eq!(second.fill_color(), Some("teal"));
+    assert_eq!(second.stroke_color(), Some("blue"));
+
+    let mut third_shape = typed(Some("mytype"), [None; 2], Some(named_fill("own")), None);
+    third_shape.strokeweight = Some(Box::from("5pt"));
+    third_shape.strokecolor = Some(Box::from("red"));
+    let third = TypedShape::new(&third_shape, &types);
+    assert_eq!(
+        third.fill().and_then(|fill| fill.id.as_deref()),
+        Some("own")
+    );
+    assert_eq!(third.stroke_weight(), Some("5pt"));
+    assert_eq!(third.stroke_color(), Some("red"));
+}
+
+/// An element of each of the six kinds, each stating `id`.
+fn six_children(id: &str) -> [ShapeElementContent; 6] {
+    let mut image = ImageData::default();
+    image.id = Some(Box::from(id));
+    let mut shadow = ShadowEffect::default();
+    shadow.id = Some(Box::from(id));
+    let mut stroke = LineStrokeSettings::default();
+    stroke.id = Some(Box::from(id));
+    let mut text_box = TextBox::default();
+    text_box.id = Some(Box::from(id));
+    let mut text_path = TextLayoutPath::default();
+    text_path.id = Some(Box::from(id));
+    [
+        ShapeElementContent::from(named_fill(id)),
+        ShapeElementContent::from(image),
+        ShapeElementContent::from(shadow),
+        ShapeElementContent::from(stroke),
+        ShapeElementContent::from(text_box),
+        ShapeElementContent::from(text_path),
+    ]
+}
+
+#[test]
+fn each_child_of_a_shape_is_its_own_else_the_shapetypes_first() {
+    let mut template = ShapeTemplate::default();
+    template.id = Some(Box::from("kind"));
+    template.content = six_children("type-first")
+        .into_iter()
+        .chain(six_children("type-second"))
+        .collect();
+    let types = [template];
+
+    let bare_shape = typed(Some("kind"), [None; 2], None, None);
+    let bare = TypedShape::new(&bare_shape, &types);
+    assert_eq!(
+        bare.fill().and_then(|child| child.id.as_deref()),
+        Some("type-first")
+    );
+    assert_eq!(
+        bare.image_data().and_then(|child| child.id.as_deref()),
+        Some("type-first")
+    );
+    assert_eq!(
+        bare.shadow().and_then(|child| child.id.as_deref()),
+        Some("type-first")
+    );
+    assert_eq!(
+        bare.stroke().and_then(|child| child.id.as_deref()),
+        Some("type-first")
+    );
+    assert_eq!(
+        bare.text_box().and_then(|child| child.id.as_deref()),
+        Some("type-first")
+    );
+    assert_eq!(
+        bare.text_path().and_then(|child| child.id.as_deref()),
+        Some("type-first")
+    );
+
+    let mut own_shape = typed(Some("kind"), [None; 2], None, None);
+    own_shape.content = six_children("own-first")
+        .into_iter()
+        .chain(six_children("own-second"))
+        .map(ShapeDefinitionContent::from)
+        .collect();
+    let own = TypedShape::new(&own_shape, &types);
+    assert_eq!(
+        own.fill().and_then(|child| child.id.as_deref()),
+        Some("own-first")
+    );
+    assert_eq!(
+        own.image_data().and_then(|child| child.id.as_deref()),
+        Some("own-first")
+    );
+    assert_eq!(
+        own.shadow().and_then(|child| child.id.as_deref()),
+        Some("own-first")
+    );
+    assert_eq!(
+        own.stroke().and_then(|child| child.id.as_deref()),
+        Some("own-first")
+    );
+    assert_eq!(
+        own.text_box().and_then(|child| child.id.as_deref()),
+        Some("own-first")
+    );
+    assert_eq!(
+        own.text_path().and_then(|child| child.id.as_deref()),
+        Some("own-first")
+    );
+}
+
+#[test]
+fn a_shape_with_no_shapetype_gives_its_own_alone() {
+    let types = [example_type("mytype")];
+    let mut untyped_shape = typed(None, [None; 2], None, None);
+    untyped_shape.fillcolor = Some(Box::from("teal"));
+    let untyped = TypedShape::new(&untyped_shape, &types);
+    assert_eq!(untyped.fill_color(), Some("teal"));
+    assert_eq!(untyped.stroke_color(), None);
+    assert_eq!(untyped.stroke_weight(), None);
+    assert!(untyped.fill().is_none());
+
+    let missing_shape = typed(Some("other"), [None; 2], None, None);
+    let missing = TypedShape::new(&missing_shape, &types);
+    assert_eq!(missing.fill_color(), None);
+    assert!(missing.fill().is_none());
+    assert!(missing.shadow().is_none());
 }

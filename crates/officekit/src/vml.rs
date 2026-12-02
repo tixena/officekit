@@ -29,12 +29,12 @@ use officekit_markup::drawing::{
 };
 use officekit_markup::vml::read::{shape_definition, shape_template};
 use officekit_markup::vml::{
-    ArcSegmentWith, BezierCurveWith, DocumentBackgroundWith, ImageFileWith, LineStrokeSettingsWith,
-    LineWith, MultiplePathLineContentWith, MultiplePathLineWith, OvalWith, RectangleWith,
-    RoundedRectangleWith, SetOfFormulasWith, ShapeDefinition, ShapeDefinitionContentWith,
-    ShapeDefinitionWith, ShapeElementContentWith, ShapeFillPropertiesWith, ShapeGroupContentWith,
-    ShapeGroupWith, ShapePathWith, ShapeTemplate, ShapeTemplateWith, TextBoxContentWith,
-    TextBoxWith,
+    ArcSegmentWith, BezierCurveWith, DocumentBackgroundWith, ImageDataWith, ImageFileWith,
+    LineStrokeSettingsWith, LineWith, MultiplePathLineContentWith, MultiplePathLineWith, OvalWith,
+    RectangleWith, RoundedRectangleWith, SetOfFormulasWith, ShadowEffectWith, ShapeDefinition,
+    ShapeDefinitionContentWith, ShapeDefinitionWith, ShapeElementContentWith,
+    ShapeFillPropertiesWith, ShapeGroupContentWith, ShapeGroupWith, ShapePathWith, ShapeTemplate,
+    ShapeTemplateWith, TextBoxContentWith, TextBoxWith, TextLayoutPathWith,
 };
 use officekit_markup::vml_spreadsheet_drawing::{
     AttachedObjectDataContentWith, AttachedObjectDataWith,
@@ -630,6 +630,31 @@ impl<X: UserData> FillToggle for DocumentBackgroundWith<X> {
 }
 
 impl<'node, X: UserData> TypedShape<'node, X> {
+    /// The shape's first `v:fill`, else its shapetype's, whole and never merged.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn fill(&self) -> Option<&'node ShapeFillPropertiesWith<X>> {
+        shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::ShapeFillProperties(found) = item {
+                Some::<&ShapeFillPropertiesWith<X>>(found)
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            let kind = self.shapetype?;
+            shapetype_child(kind, |item| {
+                if let ShapeElementContentWith::ShapeFillProperties(found) = item {
+                    Some::<&ShapeFillPropertiesWith<X>>(found)
+                } else {
+                    None
+                }
+            })
+        })
+    }
+
     /// An attribute of the shape's first `v:fill`, else of its shapetype's (Part 4, 19.1.2.20).
     pub fn fill_attribute<T, F>(&self, attribute: F) -> Option<&'node T>
     where
@@ -639,6 +664,43 @@ impl<'node, X: UserData> TypedShape<'node, X> {
         shape_fill(self.shape)
             .and_then(&attribute)
             .or_else(|| self.shapetype.and_then(shapetype_fill).and_then(attribute))
+    }
+
+    /// The shape's `fillcolor`, else its shapetype's.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn fill_color(&self) -> Option<&'node str> {
+        self.shape
+            .fillcolor
+            .as_deref()
+            .or_else(|| self.shapetype?.fillcolor.as_deref())
+    }
+
+    /// The shape's first `v:imagedata`, else its shapetype's, whole and never merged.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn image_data(&self) -> Option<&'node ImageDataWith<X>> {
+        shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::ImageData(found) = item {
+                Some::<&ImageDataWith<X>>(found)
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            let kind = self.shapetype?;
+            shapetype_child(kind, |item| {
+                if let ShapeElementContentWith::ImageData(found) = item {
+                    Some::<&ImageDataWith<X>>(found)
+                } else {
+                    None
+                }
+            })
+        })
     }
 
     /// `shape` with the first of `shapetypes` its `type` names (see `shapetype`).
@@ -653,6 +715,31 @@ impl<'node, X: UserData> TypedShape<'node, X> {
         }
     }
 
+    /// The shape's first `v:shadow`, else its shapetype's, whole and never merged.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn shadow(&self) -> Option<&'node ShadowEffectWith<X>> {
+        shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::ShadowEffect(found) = item {
+                Some::<&ShadowEffectWith<X>>(found)
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            let kind = self.shapetype?;
+            shapetype_child(kind, |item| {
+                if let ShapeElementContentWith::ShadowEffect(found) = item {
+                    Some::<&ShadowEffectWith<X>>(found)
+                } else {
+                    None
+                }
+            })
+        })
+    }
+
     /// The `v:shape`.
     #[must_use = "this only returns the value"]
     pub const fn shape(&self) -> &'node ShapeDefinitionWith<X> {
@@ -665,6 +752,31 @@ impl<'node, X: UserData> TypedShape<'node, X> {
         self.shapetype
     }
 
+    /// The shape's first `v:stroke`, else its shapetype's, whole and never merged.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn stroke(&self) -> Option<&'node LineStrokeSettingsWith<X>> {
+        shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::LineStrokeSettings(found) = item {
+                Some::<&LineStrokeSettingsWith<X>>(found)
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            let kind = self.shapetype?;
+            shapetype_child(kind, |item| {
+                if let ShapeElementContentWith::LineStrokeSettings(found) = item {
+                    Some::<&LineStrokeSettingsWith<X>>(found)
+                } else {
+                    None
+                }
+            })
+        })
+    }
+
     /// An attribute of the shape's first `v:stroke`, else of its shapetype's (Part 4, 19.1.2.20).
     pub fn stroke_attribute<T, F>(&self, attribute: F) -> Option<&'node T>
     where
@@ -675,6 +787,80 @@ impl<'node, X: UserData> TypedShape<'node, X> {
             self.shapetype
                 .and_then(shapetype_stroke)
                 .and_then(attribute)
+        })
+    }
+
+    /// The shape's `strokecolor`, else its shapetype's.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn stroke_color(&self) -> Option<&'node str> {
+        self.shape
+            .strokecolor
+            .as_deref()
+            .or_else(|| self.shapetype?.strokecolor.as_deref())
+    }
+
+    /// The shape's `strokeweight`, else its shapetype's.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn stroke_weight(&self) -> Option<&'node str> {
+        self.shape
+            .strokeweight
+            .as_deref()
+            .or_else(|| self.shapetype?.strokeweight.as_deref())
+    }
+
+    /// The shape's first `v:textbox`, else its shapetype's, whole and never merged.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn text_box(&self) -> Option<&'node TextBoxWith<X>> {
+        shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::TextBox(found) = item {
+                Some::<&TextBoxWith<X>>(found)
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            let kind = self.shapetype?;
+            shapetype_child(kind, |item| {
+                if let ShapeElementContentWith::TextBox(found) = item {
+                    Some::<&TextBoxWith<X>>(found)
+                } else {
+                    None
+                }
+            })
+        })
+    }
+
+    /// The shape's first `v:textpath`, else its shapetype's, whole and never merged.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn text_path(&self) -> Option<&'node TextLayoutPathWith<X>> {
+        shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::TextLayoutPath(found) = item {
+                Some::<&TextLayoutPathWith<X>>(found)
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            let kind = self.shapetype?;
+            shapetype_child(kind, |item| {
+                if let ShapeElementContentWith::TextLayoutPath(found) = item {
+                    Some::<&TextLayoutPathWith<X>>(found)
+                } else {
+                    None
+                }
+            })
         })
     }
 }
@@ -2683,6 +2869,29 @@ where
             None
         }
     })
+}
+
+/// The first child of `shape` that `pick` takes.
+fn shape_child<'node, X, T, F>(shape: &'node ShapeDefinitionWith<X>, pick: F) -> Option<&'node T>
+where
+    X: UserData,
+    T: ?Sized,
+    F: Fn(&'node ShapeDefinitionContentWith<X>) -> Option<&'node T>,
+{
+    shape.content.iter().find_map(pick)
+}
+
+/// The first child of `template` that `pick` takes.
+fn shapetype_child<'node, X, T, F>(
+    template: &'node ShapeTemplateWith<X>,
+    pick: F,
+) -> Option<&'node T>
+where
+    X: UserData,
+    T: ?Sized,
+    F: Fn(&'node ShapeElementContentWith<X>) -> Option<&'node T>,
+{
+    template.content.iter().find_map(pick)
 }
 
 /// The first `v:fill` of a `v:shapetype`.
