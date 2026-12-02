@@ -9,8 +9,8 @@ use officekit_markup::drawing::{
     ThemeColorReferenceMember,
 };
 use officekit_markup::presentation::{
-    ColorSchemeMap, ColorSchemeMapOverride, NotesMaster, NotesSlide, PresentationSlideSlide,
-    SlideLayout, SlideMaster,
+    ColorSchemeMap, ColorSchemeMapOverride, HandoutMaster, NotesMaster, NotesSlide,
+    PresentationSlideSlide, SlideLayout, SlideMaster,
 };
 #[cfg(feature = "transitional")]
 use officekit_markup::presentation::{ListOfSlideIDs, SlideID};
@@ -23,7 +23,10 @@ use officekit_xml::packaging::relationship::{RelationshipType, Target};
 #[cfg(feature = "transitional")]
 use officekit_xml::write::WriteOptions;
 
-use super::{in_force, in_force_notes, theme_colors, theme_colors_notes};
+use super::{
+    in_force, in_force_handout, in_force_notes, theme_colors, theme_colors_handout,
+    theme_colors_notes,
+};
 use crate::drawing::scheme::ThemeSlot;
 #[cfg(feature = "transitional")]
 use crate::pptx::Pptx;
@@ -432,4 +435,31 @@ fn with_no_theme_a_notes_slide_s_names_have_no_colour() {
     for name in NAMES {
         assert_eq!(colors.color(name), None, "{name:?}");
     }
+}
+
+#[test]
+fn a_handout_master_that_maps_tx1_onto_accent1_gives_the_theme_s_first_accent() {
+    let mut master = HandoutMaster::default();
+    master.color_scheme_map.tx1 = Some(ThemeColorReference::from(
+        ThemeColorReferenceMember::Accent1,
+    ));
+    assert_eq!(in_force_handout(&master).tx1, ThemeSlot::Accent1);
+    let found = theme_with_twelve_colours();
+    let colors = theme_colors_handout(&master, Some(&found));
+    assert_eq!(
+        colors.color(StSchemeColorValMember::Tx1),
+        Some(&*found.elements.color_scheme.accent_1.content)
+    );
+}
+
+#[test]
+fn the_default_handout_master_map_gives_the_theme_s_first_dark_colour_for_tx1() {
+    let master = HandoutMaster::default();
+    assert_eq!(in_force_handout(&master).tx1, ThemeSlot::Dark1);
+    let found = theme_with_twelve_colours();
+    let colors = theme_colors_handout(&master, Some(&found));
+    assert_eq!(
+        colors.color(StSchemeColorValMember::Tx1),
+        Some(&*found.elements.color_scheme.dark_1.content)
+    );
 }

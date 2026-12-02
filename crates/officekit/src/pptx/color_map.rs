@@ -6,8 +6,8 @@ mod tests;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
 use officekit_markup::drawing::{ColorSchemeMapOverrideContent, Theme};
 use officekit_markup::presentation::{
-    ColorSchemeMapOverride, NotesMaster, NotesSlide, PresentationSlideSlide, SlideLayout,
-    SlideMaster,
+    ColorSchemeMapOverride, HandoutMaster, NotesMaster, NotesSlide, PresentationSlideSlide,
+    SlideLayout, SlideMaster,
 };
 
 /// The colour map in force for `slide` (section 19.3.1.7 and annex L.3.2.5).
@@ -69,5 +69,23 @@ pub fn theme_colors_notes(
     ThemeColors::new(
         theme.map(|root| &*root.elements.color_scheme),
         in_force_notes(notes, master),
+    )
+}
+
+/// The colour map in force for the handout master `master`: its `p:clrMap` (section 19.3.1.24).
+///
+/// A handout master has no override.
+#[must_use = "this only returns the value"]
+pub fn in_force_handout(master: &HandoutMaster) -> SchemeMap {
+    SchemeMap::from_master(&master.color_scheme_map)
+}
+
+/// The colours of `theme` under the map in force for the handout master `master` (as
+/// [`theme_colors`]).
+#[must_use = "this only returns the value"]
+pub fn theme_colors_handout(master: &HandoutMaster, theme: Option<&Theme>) -> ThemeColors {
+    ThemeColors::new(
+        theme.map(|root| &*root.elements.color_scheme),
+        in_force_handout(master),
     )
 }
