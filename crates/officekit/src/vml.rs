@@ -1,12 +1,14 @@
-//! What a VML opacity, miter limit, colour, dash style, arrow and gradient fill state, each in the
-//! terms officekit uses for the `DrawingML` one.
+//! What a VML opacity, miter limit, colour, dash style, line style, arrow and gradient fill state,
+//! each in the terms officekit uses for the `DrawingML` one.
+//!
+//! Also what a stroke's own fill and a fill's picture state, and what a shadow states.
 //!
 //! Also whether a VML shape is filled and stroked, what a shape takes from its shapetype, the
 //! outline its path draws, and the outline or the points of each element that draws one of its
 //! own: an oval, a rounded rectangle, an arc, a line, a polyline and a curve.
 //!
 //! ECMA-376 Part 4, sections 19.1.2.1, 19.1.2.3 to 19.1.2.6, 19.1.2.12 to 19.1.2.15, 19.1.2.17,
-//! 19.1.2.19 to 19.1.2.21 and 20.1.2.3.
+//! 19.1.2.18 to 19.1.2.21 and 20.1.2.3.
 //!
 //! Also the VML shape of a slide's or a sheet's legacy drawing that an embedded object or a control
 //! names by its legacy shape id (Part 4, section 16.4.1; Part 1, section 18.3.1.59).
@@ -24,8 +26,8 @@ use officekit_markup::common_simple_types::{
     BooleanValue, BooleanValueMember, BooleanValueWithBlankFalseStateMember,
 };
 use officekit_markup::drawing::{
-    LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
-    LineEndWidthMember,
+    CompoundLineTypeMember, LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember,
+    LineEndWidth, LineEndWidthMember,
 };
 use officekit_markup::vml::read::{shape_definition, shape_template};
 use officekit_markup::vml::{
@@ -140,6 +142,40 @@ const ARROW_WIDTHS: [(&str, LineEndWidthMember); 3] = [
     ("wide", LineEndWidthMember::Lg),
 ];
 
+/// Each name of `ST_FillType` with its kind.
+const FILL_KINDS: [(&str, VmlFillKind); 6] = [
+    ("frame", VmlFillKind::Frame),
+    ("gradient", VmlFillKind::Gradient),
+    ("gradientRadial", VmlFillKind::GradientRadial),
+    ("pattern", VmlFillKind::Pattern),
+    ("solid", VmlFillKind::Solid),
+    ("tile", VmlFillKind::Tile),
+];
+
+/// Each name of `ST_ImageAspect` with its aspect.
+const IMAGE_ASPECTS: [(&str, VmlImageAspect); 3] = [
+    ("atLeast", VmlImageAspect::AtLeast),
+    ("atMost", VmlImageAspect::AtMost),
+    ("ignore", VmlImageAspect::Ignore),
+];
+
+/// Each name of `ST_StrokeLineStyle` with the `ST_CompoundLine` member it is drawn as.
+const LINE_STYLES: [(&str, CompoundLineTypeMember); 5] = [
+    ("single", CompoundLineTypeMember::Sng),
+    ("thickBetweenThin", CompoundLineTypeMember::Tri),
+    ("thickThin", CompoundLineTypeMember::ThickThin),
+    ("thinThick", CompoundLineTypeMember::ThinThick),
+    ("thinThin", CompoundLineTypeMember::Dbl),
+];
+
+/// Each name of `ST_ShadowType` with its kind.
+const SHADOW_KINDS: [(&str, VmlShadowKind); 4] = [
+    ("double", VmlShadowKind::Double),
+    ("emboss", VmlShadowKind::Emboss),
+    ("perspective", VmlShadowKind::Perspective),
+    ("single", VmlShadowKind::Single),
+];
+
 /// An `arcsize` of 100%, which "forms circular corners", in thousandths of a percent.
 const CIRCULAR_ARC_SIZE: i128 = 100_000;
 
@@ -205,6 +241,13 @@ const OPAQUE: u32 = 100_000;
 
 /// The parts of one a square root is worked out to in `cosatan2`, `sinatan2` and `ellipse`.
 const ROOT_PARTS: i128 = 1 << 30;
+
+/// The share of a shape's width or height an offset or an origin of a shadow may state, "from -50%
+/// to 50%", in thousandths of a percent.
+const SHADOW_SHARE_LIMIT: i64 = 50_000;
+
+/// The size of a shadow's absent `offset`, "Default is "2pt,2pt"", in thousandths of a point.
+const SHADOW_OFFSET: i64 = 2_000;
 
 /// A shape's `v:fill` or `v:stroke` child, as `filled` and `stroked` read it.
 #[derive(Clone, Copy)]
@@ -507,6 +550,72 @@ pub struct VmlCoordinate {
     pub unit: VmlUnit,
 }
 
+/// The kind of fill a `v:fill` or a stroke states with `type` or `filltype` (Part 4, sections
+/// 19.1.2.5 and 19.1.2.21).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlFillKind {
+    /// `frame`: "The fill image becomes a border for the shape."
+    Frame,
+    /// `gradient`; only a `v:fill` states it.
+    Gradient,
+    /// `gradientradial`; only a `v:fill` states it.
+    GradientRadial,
+    /// `pattern`: "The fill image is stretched to form a pattern."
+    Pattern,
+    /// `solid`: "The fill pattern is solid."
+    Solid,
+    /// `tile`: "The fill image is tiled."
+    Tile,
+}
+
+/// How the image of a fill or of a stroke keeps its aspect ratio (Part 4, sections 19.1.2.5 and
+/// 19.1.2.21).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlImageAspect {
+    /// `atleast`: "Image is at least as big as imagesize."
+    AtLeast,
+    /// `atmost`: "Image is no bigger than imagesize."
+    AtMost,
+    /// `ignore`: "Ignore aspect issues."
+    Ignore,
+}
+
+/// The picture a `v:fill` or a stroke fills with, and the colours of a pattern (Part 4, sections
+/// 19.1.2.5 and 19.1.2.21).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlImageFill {
+    /// `alignshape` of a fill, `imagealignshape` of a stroke: "If true, the image is aligned with
+    /// the shape. Otherwise, it is aligned with the containing scope. Default is true."
+    pub aligned_with_shape: bool,
+    /// `aspect` of a fill, `imageaspect` of a stroke: "Default is ignore."
+    pub aspect: VmlImageAspect,
+    /// The colour that replaces the picture's coloured parts: of a stroke "the stroke color is
+    /// used in colored parts of the source image", the stroke's `color`, else the shape's
+    /// `strokecolor`, "Default is black"; of a fill `color`, else the shape's `fillcolor`,
+    /// "Default is white".
+    pub color: Rgba,
+    /// The colour that replaces the picture's black parts when the kind is `Pattern`: "The color2
+    /// defines an alternate color to use in place of black in the source image". Of a stroke
+    /// "Default is no value", of a fill "Default is white".
+    pub color2: Option<Rgba>,
+    /// `filltype` of a stroke, `type` of a fill: "Default is solid." A stroke's `gradient` and
+    /// `gradientradial` are no value of its list, so they read as `Solid`.
+    pub kind: VmlFillKind,
+    /// `o:href`: "the URL to the original image file. Used only if the picture has been linked and
+    /// embedded. Default is no value."
+    pub original: Option<String>,
+    /// `r:id`, else `o:relid`: the relationship "to the image". Default is no value.
+    pub relationship: Option<String>,
+    /// `size` of a fill, `imagesize` of a stroke, as written: "Default is the size of the image",
+    /// so `None` is the picture's own size, and so is a size that cannot be read.
+    pub size: Option<VmlPoint>,
+    /// `src`: "the source image to load". Default is no value.
+    pub source: Option<String>,
+}
+
 /// A VML gradient fill in the terms of a `DrawingML` one (Part 4, section 19.1.2.5).
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -562,6 +671,79 @@ pub struct VmlPoint {
 pub struct VmlPoints {
     /// A move to the first point, then a line to each next point, or one cubic curve.
     pub steps: Vec<VmlStep>,
+}
+
+/// What a `v:shadow` states, each attribute with Part 4's default when it is absent or cannot be
+/// read (section 19.1.2.18).
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlShadow {
+    /// `color`: "the color of the primary shadow. Default is gray (RGB 128,128,128)", with the
+    /// shadow's `opacity`.
+    pub color: Rgba,
+    /// `color2`: "the color of the second shadow, or highlight in an embossed or engraved shadow.
+    /// Default is light gray (RGB 203,203,203)", with the shadow's `opacity`.
+    pub color2: Rgba,
+    /// `type`: "Default is single."
+    pub kind: VmlShadowKind,
+    /// `matrix`: "sxx , sxy , syx , syy , px , py", each number in billionths, `None` where the
+    /// place is empty or no number; the whole is `None` when the attribute is absent, "Default is
+    /// no value", or does not hold six places. "If the offset attribute is in absolute units then
+    /// px , py are in 1/EMU units; otherwise they are an inverse fraction of the shape size."
+    pub matrix: Option<[Option<i64>; 6]>,
+    /// `obscured`: "If true, the shadow is transparent if there is no fill on the shape." Default
+    /// is false.
+    pub obscured: bool,
+    /// `offset`: "the primary shadow's x,y offset from the shape's location. Default is "2pt,2pt"".
+    pub offset: VmlShadowOffset,
+    /// `offset2`: "the secondary shadow's x,y offset from the shape's location. Default is
+    /// "-2pt,-2pt"".
+    pub offset2: VmlShadowOffset,
+    /// `on`: "Specifies whether to show a shadow. Default is true."
+    pub on: bool,
+    /// `origin`: "the center of the shadow relative to the shape's origin", a share of the
+    /// shape's width and of its height, each in thousandths of a percent, from -50% to 50%; each is
+    /// written as a percent or as a fraction. "Default is "0,0"".
+    pub origin: [i64; 2],
+}
+
+/// One distance of a shadow's offset: "either an absolute measurement or a fractional value of the
+/// shape dimensions, from -50% to 50%" (Part 4, section 19.1.2.18).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlShadowDistance {
+    /// An absolute measurement, in thousandths of a point; a number with no unit is a pixel.
+    Points(i64),
+    /// A share of the shape's width, for an x, or of its height, for a y, in thousandths of a
+    /// percent.
+    Share(i64),
+}
+
+/// The kind of shadow `type` states (Part 4, sections 19.1.2.18 and 19.1.3.6).
+///
+/// The attribute's table also lists `shaperelative` and `drawingrelative`, which the type
+/// `ST_ShadowType` does not hold, so they read as `Single`, the default.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlShadowKind {
+    /// `double`: "color2 and offset2 are used for the second shadow's color and offset."
+    Double,
+    /// `emboss`: "The shadow has an embossed look. Similar to double."
+    Emboss,
+    /// `perspective`: "Perspective shadow."
+    Perspective,
+    /// `single`: "Single shadow."
+    Single,
+}
+
+/// A shadow's x and y offset.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlShadowOffset {
+    /// The distance across.
+    pub x: VmlShadowDistance,
+    /// The distance down.
+    pub y: VmlShadowDistance,
 }
 
 /// One step of a VML line, polyline or curve.
@@ -1660,6 +1842,64 @@ fn ellipse(across: i128, radius: i128, height: i128) -> Option<i128> {
     floor_divide(height.checked_mul(root)?, radius.abs() * ROOT_PARTS)
 }
 
+/// The picture a shape's `v:fill` fills with, else its shapetype's, and the colours of a pattern
+/// (Part 4, section 19.1.2.5); `None` when the shape has no `v:fill`.
+///
+/// `type` is "Default is solid"; `alignshape` "Default is true"; `aspect` "Default is ignore";
+/// `size` "Default is the native image pixel size". `color` "Default is white" and "overrides the
+/// shape's fillcolor"; "color2 ... used when a fill type is a pattern or a gradient. Default is
+/// white." A value outside its type's list or one that cannot be read reads as omitted.
+#[must_use = "this only returns the value"]
+pub fn fill_image<X>(shape: &TypedShape<'_, X>) -> Option<VmlImageFill>
+where
+    X: UserData,
+{
+    shape.fill()?;
+    let white = Rgba::new(0xFF, 0xFF, 0xFF, OPAQUE);
+    let primary = [
+        shape.fill_attribute(|fill| fill.color.as_deref()),
+        shape.fill_color(),
+    ];
+    Some(VmlImageFill {
+        aligned_with_shape: true_false(shape.fill_attribute(|fill| fill.alignshape.as_ref()))
+            .unwrap_or(true),
+        aspect: shape
+            .fill_attribute(|fill| fill.aspect.as_ref())
+            .and_then(|found| {
+                named(
+                    &IMAGE_ASPECTS,
+                    &found.spelling(ConformanceClass::Transitional),
+                )
+            })
+            .unwrap_or(VmlImageAspect::Ignore),
+        color: primary
+            .into_iter()
+            .flatten()
+            .find_map(color)
+            .unwrap_or(white),
+        color2: Some(
+            shape
+                .fill_attribute(|fill| fill.color2.as_deref())
+                .and_then(color)
+                .unwrap_or(white),
+        ),
+        kind: shape
+            .fill_attribute(|fill| fill.r#type.as_ref())
+            .and_then(|found| named(&FILL_KINDS, &found.spelling(ConformanceClass::Transitional)))
+            .unwrap_or(VmlFillKind::Solid),
+        original: written(shape.fill_attribute(|fill| fill.href.as_deref())),
+        relationship: written(
+            shape
+                .fill_attribute(|fill| fill.r_id.as_deref())
+                .or_else(|| shape.fill_attribute(|fill| fill.relid.as_deref())),
+        ),
+        size: shape
+            .fill_attribute(|fill| fill.size.as_deref())
+            .and_then(single_point),
+        source: written(shape.fill_attribute(|fill| fill.src.as_deref())),
+    })
+}
+
 /// Whether `shape` is filled: `filled` "is overridden by the fill on attribute", and `on` "overrides
 /// the shape's fill attribute"; each "Default is true" (Part 4, sections 19.1.2.19 and 19.1.2.5).
 #[must_use = "this only returns the value"]
@@ -2387,6 +2627,20 @@ pub fn line(from: Option<&str>, to: Option<&str>) -> Option<VmlPoints> {
     })
 }
 
+/// The compound line a VML `linestyle` is in the terms of `DrawingML` (Part 4, section 19.1.2.21;
+/// Part 1, section 20.1.8.13).
+///
+/// "Specifies the line style of the stroke. Default is single." The standard does not pair the
+/// two lists but by their words: `single` is `sng`, `thinThin` `dbl`, `thinThick` `thinThick`,
+/// `thickThin` `thickThin` and `thickBetweenThin` `tri`. Each name is read in any letter case; a
+/// name outside the list is `Unstated`.
+#[must_use = "this only returns the value"]
+pub fn line_style(text: Option<&str>) -> Stated<CompoundLineTypeMember> {
+    text.map_or(Stated::Value(CompoundLineTypeMember::Sng), |written| {
+        stated(named(&LINE_STYLES, written.trim()))
+    })
+}
+
 /// The stops of a `colors` list, opaque, in the order of their places: "comma-separated
 /// percentage-color pairs" (section 19.1.2.5). A place is a percent, a fraction of one, or 65536ths
 /// with a trailing `f`, as an opacity is; an entry with no place from 0 to 100% is left out.
@@ -2829,6 +3083,133 @@ fn series_stops(text: &str) -> Option<Vec<DashStop>> {
     )
 }
 
+/// What the shape's first `v:shadow`, else its shapetype's, states (Part 4, section 19.1.2.18);
+/// `None` when the shape has no `v:shadow`.
+///
+/// Each attribute is read as its field says, and one that is absent, outside its type's list or
+/// cannot be read is the default Part 4 gives. `opacity` ("Default is 1", also in 65536ths with
+/// a trailing "f") is the opacity of both colours. The standard's `on` default is true although a
+/// reader may draw no shadow where `on` is absent.
+#[must_use = "this only returns the value"]
+pub fn shadow<X>(shape: &TypedShape<'_, X>) -> Option<VmlShadow>
+where
+    X: UserData,
+{
+    let found = shape.shadow()?;
+    let alpha = match opacity(found.opacity.as_deref()) {
+        Stated::Value(value) => value,
+        Stated::Unstated => OPAQUE,
+    };
+    let tint = |written: Option<&str>, grey: u8| {
+        let base = written
+            .and_then(color)
+            .unwrap_or_else(|| Rgba::new(grey, grey, grey, OPAQUE));
+        Rgba::new(base.red, base.green, base.blue, alpha)
+    };
+    let default_offset = |sign: i64| {
+        let distance = VmlShadowDistance::Points(sign * SHADOW_OFFSET);
+        VmlShadowOffset {
+            x: distance,
+            y: distance,
+        }
+    };
+    Some(VmlShadow {
+        color: tint(found.color.as_deref(), 128),
+        color2: tint(found.color2.as_deref(), 203),
+        kind: found
+            .r#type
+            .as_ref()
+            .and_then(|written| {
+                named(
+                    &SHADOW_KINDS,
+                    &written.spelling(ConformanceClass::Transitional),
+                )
+            })
+            .unwrap_or(VmlShadowKind::Single),
+        matrix: found.matrix.as_deref().and_then(shadow_matrix),
+        obscured: true_false(found.obscured.as_ref()).unwrap_or(false),
+        offset: found
+            .offset
+            .as_deref()
+            .and_then(shadow_offset)
+            .unwrap_or_else(|| default_offset(1)),
+        offset2: found
+            .offset2
+            .as_deref()
+            .and_then(shadow_offset)
+            .unwrap_or_else(|| default_offset(-1)),
+        on: true_false(found.on.as_ref()).unwrap_or(true),
+        origin: found
+            .origin
+            .as_deref()
+            .and_then(shadow_origin)
+            .unwrap_or_default(),
+    })
+}
+
+/// The six numbers of a shadow's `matrix`, each in billionths; `None` unless it holds six places
+/// between commas.
+fn shadow_matrix(text: &str) -> Option<[Option<i64>; 6]> {
+    let places: Vec<&str> = text.split(',').collect();
+    let [first, second, third, fourth, fifth, sixth] = <[&str; 6]>::try_from(places).ok()?;
+    let number = |place: &str| {
+        let value = signed_scaled(place.trim(), 9)?;
+        i64::try_from(value).ok()
+    };
+    Some([first, second, third, fourth, fifth, sixth].map(number))
+}
+
+/// A shadow's `offset` or `offset2`: two distances between a comma.
+fn shadow_offset(text: &str) -> Option<VmlShadowOffset> {
+    let (across, down) = text.split_once(',')?;
+    Some(VmlShadowOffset {
+        x: shadow_distance(across.trim())?,
+        y: shadow_distance(down.trim())?,
+    })
+}
+
+/// A shadow's distance: a percent from -50% to 50%, else an absolute measurement.
+fn shadow_distance(token: &str) -> Option<VmlShadowDistance> {
+    if let Some(percent) = token.strip_suffix('%') {
+        return shadow_share(signed_scaled(percent, 3)?).map(VmlShadowDistance::Share);
+    }
+    let found = coordinate(token)?;
+    let (numerator, denominator) = match found.unit {
+        VmlUnit::Cm => (7_200, 254),
+        VmlUnit::In => (72, 1),
+        VmlUnit::Mm => (720, 254),
+        VmlUnit::None | VmlUnit::Px => (3, 4),
+        VmlUnit::Pc => (12, 1),
+        VmlUnit::Pt => (1, 1),
+    };
+    let points = half_up(
+        i128::from(found.thousandths).checked_mul(numerator)?,
+        denominator,
+    )?;
+    i64::try_from(points).ok().map(VmlShadowDistance::Points)
+}
+
+/// A shadow's `origin`: two shares between a comma, each a percent or a fraction.
+fn shadow_origin(text: &str) -> Option<[i64; 2]> {
+    let (across, down) = text.split_once(',')?;
+    let share = |token: &str| {
+        let trimmed = token.trim();
+        let thousandths = trimmed.strip_suffix('%').map_or_else(
+            || signed_scaled(trimmed, 5),
+            |percent| signed_scaled(percent, 3),
+        )?;
+        shadow_share(thousandths)
+    };
+    Some([share(across)?, share(down)?])
+}
+
+/// `thousandths` of a percent when it is "from -50% to 50%".
+fn shadow_share(thousandths: i128) -> Option<i64> {
+    i64::try_from(thousandths)
+        .ok()
+        .filter(|share| share.abs() <= SHADOW_SHARE_LIMIT)
+}
+
 /// The first `v:formulas` of a `v:shape`.
 fn shape_formulas<X>(shape: &ShapeDefinitionWith<X>) -> Option<&SetOfFormulasWith<X>>
 where
@@ -3008,6 +3389,64 @@ fn stated<T>(value: Option<T>) -> Stated<T> {
     value.map_or(Stated::Unstated, Stated::Value)
 }
 
+/// The picture a shape's `v:stroke` fills the stroke with, and the colours of a pattern (Part 4,
+/// section 19.1.2.21); `None` when the shape has no `v:stroke`.
+///
+/// `filltype` is "Default is solid" and states `solid`, `tile`, `pattern` or `frame`;
+/// `imagealignshape` "Default is true"; `imageaspect` "Default is ignore"; `imagesize` "Default is
+/// the size of the image". `color` "Default is black" and "Overrides the strokecolor attribute of a
+/// shape"; "color2 ... used when filltype is pattern. Default is no value." A value outside its
+/// type's list or one that cannot be read reads as omitted.
+#[must_use = "this only returns the value"]
+pub fn stroke_fill<X>(shape: &TypedShape<'_, X>) -> Option<VmlImageFill>
+where
+    X: UserData,
+{
+    shape.stroke()?;
+    let primary = [
+        shape.stroke_attribute(|stroke| stroke.color.as_deref()),
+        shape.stroke_color(),
+    ];
+    Some(VmlImageFill {
+        aligned_with_shape: true_false(
+            shape.stroke_attribute(|stroke| stroke.imagealignshape.as_ref()),
+        )
+        .unwrap_or(true),
+        aspect: shape
+            .stroke_attribute(|stroke| stroke.imageaspect.as_ref())
+            .and_then(|found| {
+                named(
+                    &IMAGE_ASPECTS,
+                    &found.spelling(ConformanceClass::Transitional),
+                )
+            })
+            .unwrap_or(VmlImageAspect::Ignore),
+        color: primary
+            .into_iter()
+            .flatten()
+            .find_map(color)
+            .unwrap_or_else(|| Rgba::new(0, 0, 0, OPAQUE)),
+        color2: shape
+            .stroke_attribute(|stroke| stroke.color2.as_deref())
+            .and_then(color),
+        kind: shape
+            .stroke_attribute(|stroke| stroke.filltype.as_ref())
+            .and_then(|found| named(&FILL_KINDS, &found.spelling(ConformanceClass::Transitional)))
+            .filter(|kind| !matches!(kind, VmlFillKind::Gradient | VmlFillKind::GradientRadial))
+            .unwrap_or(VmlFillKind::Solid),
+        original: written(shape.stroke_attribute(|stroke| stroke.href.as_deref())),
+        relationship: written(
+            shape
+                .stroke_attribute(|stroke| stroke.r_id.as_deref())
+                .or_else(|| shape.stroke_attribute(|stroke| stroke.relid.as_deref())),
+        ),
+        size: shape
+            .stroke_attribute(|stroke| stroke.imagesize.as_deref())
+            .and_then(single_point),
+        source: written(shape.stroke_attribute(|stroke| stroke.src.as_deref())),
+    })
+}
+
 /// Whether `shape` is stroked: `stroked` is overridden by "The on attribute of the stroke element",
 /// and `on` "overrides the shape's stroke attribute"; each "Default is true" (Part 4, 19.1.2.21).
 #[must_use = "this only returns the value"]
@@ -3064,6 +3503,12 @@ const fn turned_on(toggle: Toggle) -> bool {
             shape: _attribute,
         } => child,
     }
+}
+
+/// `text` as written, `None` when it is absent or only spaces.
+fn written(text: Option<&str>) -> Option<String> {
+    text.filter(|found| !found.trim().is_empty())
+        .map(str::to_owned)
 }
 
 /// `bytes` without the conditional-comment markers Office writes in a VML part, `<![if ...]>` and

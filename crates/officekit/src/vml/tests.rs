@@ -6,16 +6,16 @@ use alloc::string::String;
 use officekit_markup::Spelling;
 use officekit_markup::common_simple_types::BooleanValue;
 use officekit_markup::drawing::{
-    LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember, LineEndWidth,
-    LineEndWidthMember,
+    CompoundLineTypeMember, LineEndLength, LineEndLengthMember, LineEndType, LineEndTypeMember,
+    LineEndWidth, LineEndWidthMember,
 };
 use officekit_markup::vml::read::shape_definition;
 use officekit_markup::vml::{
-    ArcSegment, DocumentBackground, ImageData, LineStrokeSettings, MultiplePathLine,
-    MultiplePathLineContent, Oval, Rectangle, SetOfFormulas, ShadowEffect, ShapeDefinition,
-    ShapeDefinitionContent, ShapeElementContent, ShapeFillProperties, ShapeFillType,
-    ShapeFillTypeMember, ShapeGroup, ShapeGroupContent, ShapePath, ShapeTemplate, SingleFormula,
-    StrokeArrowheadLength, StrokeArrowheadLengthMember, StrokeArrowheadType,
+    ArcSegment, DocumentBackground, ImageData, ImageScalingBehavior, LineStrokeSettings,
+    MultiplePathLine, MultiplePathLineContent, Oval, Rectangle, SetOfFormulas, ShadowEffect,
+    ShadowType, ShapeDefinition, ShapeDefinitionContent, ShapeElementContent, ShapeFillProperties,
+    ShapeFillType, ShapeFillTypeMember, ShapeGroup, ShapeGroupContent, ShapePath, ShapeTemplate,
+    SingleFormula, StrokeArrowheadLength, StrokeArrowheadLengthMember, StrokeArrowheadType,
     StrokeArrowheadTypeMember, StrokeArrowheadWidth, StrokeArrowheadWidthMember, TextBox,
     TextLayoutPath,
 };
@@ -25,11 +25,13 @@ use officekit_xml::parse::parse;
 use super::{
     ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
     ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
-    TypedShape, Visibility, VmlCoordinate, VmlGradient, VmlOutline, VmlPoint, VmlPoints, VmlStep,
-    VmlUnit, arc, arc_of, arrow, client_anchor, color, control_state, control_text, curve,
-    dash_stops, filled, formulas, gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line,
-    matches, miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle,
-    shapetype, stroked, visibility, without_conditional_markers,
+    TypedShape, Visibility, VmlCoordinate, VmlFillKind, VmlGradient, VmlImageAspect, VmlOutline,
+    VmlPoint, VmlPoints, VmlShadowDistance, VmlShadowKind, VmlShadowOffset, VmlStep, VmlUnit, arc,
+    arc_of, arrow, client_anchor, color, control_state, control_text, curve, dash_stops,
+    fill_image, filled, formulas, gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line,
+    line_style, matches, miter_limit, opacity, outline, oval, path_steps, polyline, prints,
+    round_rectangle, shadow, shapetype, stroke_fill, stroked, visibility,
+    without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -3316,4 +3318,398 @@ fn the_last_visibility_declaration_wins() {
 fn no_visibility_declaration_or_no_style_is_inherit() {
     assert_eq!(visibility(Some("width:10pt")), Visibility::Inherit);
     assert_eq!(visibility(None), Visibility::Inherit);
+}
+
+#[test]
+fn a_line_style_is_the_compound_line_its_words_pair_it_with() {
+    for (written, member) in [
+        ("single", CompoundLineTypeMember::Sng),
+        ("thinThin", CompoundLineTypeMember::Dbl),
+        ("thinThick", CompoundLineTypeMember::ThinThick),
+        ("thickThin", CompoundLineTypeMember::ThickThin),
+        ("thickBetweenThin", CompoundLineTypeMember::Tri),
+        (" THICKTHIN ", CompoundLineTypeMember::ThickThin),
+    ] {
+        assert_eq!(
+            line_style(Some(written)),
+            Stated::Value(member),
+            "{written}"
+        );
+    }
+}
+
+#[test]
+fn an_absent_line_style_is_single_and_an_unreadable_one_is_unstated() {
+    assert_eq!(line_style(None), Stated::Value(CompoundLineTypeMember::Sng));
+    for written in ["", "double", "thin thin", "tri"] {
+        assert_eq!(line_style(Some(written)), Stated::Unstated, "{written}");
+    }
+}
+
+fn typed_stroke(stroke: Option<LineStrokeSettings>) -> ShapeDefinition {
+    typed(None, [None; 2], None, stroke)
+}
+
+fn typed_fill(fill: Option<ShapeFillProperties>) -> ShapeDefinition {
+    typed(None, [None; 2], fill, None)
+}
+
+const fn black() -> Rgba {
+    Rgba::new(0, 0, 0, 100_000)
+}
+
+const fn white() -> Rgba {
+    Rgba::new(0xFF, 0xFF, 0xFF, 100_000)
+}
+
+const fn sized_point(x: i64, y: i64) -> VmlPoint {
+    VmlPoint {
+        x: VmlCoordinate {
+            thousandths: x,
+            unit: VmlUnit::Pt,
+        },
+        y: VmlCoordinate {
+            thousandths: y,
+            unit: VmlUnit::Pt,
+        },
+    }
+}
+
+#[test]
+fn a_stroke_states_its_own_fill() {
+    let mut own = LineStrokeSettings::default();
+    own.filltype = Some(ShapeFillType::from(ShapeFillTypeMember::Pattern));
+    own.r_id = Some(Box::from("rId10"));
+    own.relid = Some(Box::from("rId11"));
+    own.src = Some(Box::from("myimage.gif"));
+    own.href = Some(Box::from("original.gif"));
+    own.imagesize = Some(Box::from("10pt,12.5pt"));
+    own.imagealignshape = Some(truth("f"));
+    own.imageaspect = Some(ImageScalingBehavior::from(String::from("atleast")));
+    own.color = Some(Box::from("blue"));
+    own.color2 = Some(Box::from("#ff0000"));
+    let shape = typed_stroke(Some(own));
+    let found = stroke_fill(&TypedShape::new(&shape, &[])).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Pattern);
+    assert_eq!(found.relationship.as_deref(), Some("rId10"));
+    assert_eq!(found.source.as_deref(), Some("myimage.gif"));
+    assert_eq!(found.original.as_deref(), Some("original.gif"));
+    assert_eq!(found.size, Some(sized_point(10_000, 12_500)));
+    assert!(!found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::AtLeast);
+    assert_eq!(found.color, Rgba::new(0, 0, 0xFF, 100_000));
+    assert_eq!(found.color2, Some(Rgba::new(0xFF, 0, 0, 100_000)));
+}
+
+#[test]
+fn a_stroke_that_states_nothing_fills_with_part_4s_defaults() {
+    let shape = typed_stroke(Some(LineStrokeSettings::default()));
+    let found = stroke_fill(&TypedShape::new(&shape, &[])).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Solid);
+    assert_eq!(found.relationship, None);
+    assert_eq!(found.source, None);
+    assert_eq!(found.original, None);
+    assert_eq!(found.size, None);
+    assert!(found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::Ignore);
+    assert_eq!(found.color, black());
+    assert_eq!(found.color2, None);
+    assert_eq!(
+        stroke_fill(&TypedShape::new(&typed_stroke(None), &[])),
+        None
+    );
+}
+
+#[test]
+fn a_stroke_reads_what_it_cannot_as_omitted() {
+    let mut own = LineStrokeSettings::default();
+    own.filltype = Some(ShapeFillType::from(String::from("stretch")));
+    own.relid = Some(Box::from("rId11"));
+    own.src = Some(Box::from("  "));
+    own.imagesize = Some(Box::from("10pt"));
+    own.imagealignshape = Some(truth("maybe"));
+    own.imageaspect = Some(ImageScalingBehavior::from(String::from("fit")));
+    own.color = Some(Box::from("buttonFace [67]"));
+    own.color2 = Some(Box::from("none"));
+    let mut shape = typed_stroke(Some(own));
+    shape.strokecolor = Some(Box::from("lime"));
+    let found = stroke_fill(&TypedShape::new(&shape, &[])).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Solid);
+    assert_eq!(found.relationship.as_deref(), Some("rId11"));
+    assert_eq!(found.source, None);
+    assert_eq!(found.size, None);
+    assert!(found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::Ignore);
+    assert_eq!(found.color, Rgba::new(0, 0xFF, 0, 100_000));
+    assert_eq!(found.color2, None);
+}
+
+#[test]
+fn a_stroke_that_states_a_gradient_fills_solid() {
+    for kind in ["gradient", "gradientRadial"] {
+        let mut stated = LineStrokeSettings::default();
+        stated.filltype = Some(ShapeFillType::from(String::from(kind)));
+        let shape = typed_stroke(Some(stated));
+        let found = stroke_fill(&TypedShape::new(&shape, &[])).unwrap();
+        assert_eq!(found.kind, VmlFillKind::Solid, "{kind}");
+    }
+}
+
+#[test]
+fn a_stroke_takes_each_attribute_it_does_not_state_from_the_shapetype() {
+    let mut kind = LineStrokeSettings::default();
+    kind.filltype = Some(ShapeFillType::from(ShapeFillTypeMember::Tile));
+    kind.src = Some(Box::from("type.gif"));
+    let mut own = LineStrokeSettings::default();
+    own.src = Some(Box::from("own.gif"));
+    let shape = typed(Some("t"), [None; 2], None, Some(own));
+    let types = [template("t", [None; 2], None, Some(kind))];
+    let found = stroke_fill(&TypedShape::new(&shape, &types)).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Tile);
+    assert_eq!(found.source.as_deref(), Some("own.gif"));
+}
+
+#[test]
+fn a_fill_states_its_picture_and_the_two_colours_of_a_pattern() {
+    let mut own = ShapeFillProperties::default();
+    own.r#type = Some(ShapeFillType::from(ShapeFillTypeMember::Pattern));
+    own.r_id = Some(Box::from("rId4"));
+    own.src = Some(Box::from("myimage.gif"));
+    own.href = Some(Box::from("original.gif"));
+    own.size = Some(Box::from("1pt,2pt"));
+    own.alignshape = Some(truth("false"));
+    own.aspect = Some(ImageScalingBehavior::from(String::from("atmost")));
+    own.color = Some(Box::from("red"));
+    own.color2 = Some(Box::from("#00f"));
+    let shape = typed_fill(Some(own));
+    let found = fill_image(&TypedShape::new(&shape, &[])).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Pattern);
+    assert_eq!(found.relationship.as_deref(), Some("rId4"));
+    assert_eq!(found.source.as_deref(), Some("myimage.gif"));
+    assert_eq!(found.original.as_deref(), Some("original.gif"));
+    assert_eq!(found.size, Some(sized_point(1_000, 2_000)));
+    assert!(!found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::AtMost);
+    assert_eq!(found.color, Rgba::new(0xFF, 0, 0, 100_000));
+    assert_eq!(found.color2, Some(Rgba::new(0, 0, 0xFF, 100_000)));
+}
+
+#[test]
+fn a_fill_that_states_nothing_is_solid_white_with_part_4s_defaults() {
+    let shape = typed_fill(Some(ShapeFillProperties::default()));
+    let found = fill_image(&TypedShape::new(&shape, &[])).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Solid);
+    assert_eq!(
+        (found.relationship, found.source, found.original),
+        (None, None, None)
+    );
+    assert_eq!(found.size, None);
+    assert!(found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::Ignore);
+    assert_eq!(found.color, white());
+    assert_eq!(found.color2, Some(white()));
+    assert_eq!(fill_image(&TypedShape::new(&typed_fill(None), &[])), None);
+}
+
+#[test]
+fn a_fill_reads_what_it_cannot_as_omitted_and_takes_the_shapes_fillcolor() {
+    let mut own = ShapeFillProperties::default();
+    own.r#type = Some(ShapeFillType::from(String::from("stretch")));
+    own.size = Some(Box::from("1pt,x"));
+    own.alignshape = Some(truth("2"));
+    own.aspect = Some(ImageScalingBehavior::from(String::from("fit")));
+    own.color = Some(Box::from("windowText [8]"));
+    own.color2 = Some(Box::from("#12"));
+    let mut shape = typed_fill(Some(own));
+    shape.fillcolor = Some(Box::from("yellow"));
+    let found = fill_image(&TypedShape::new(&shape, &[])).unwrap();
+    assert_eq!(found.kind, VmlFillKind::Solid);
+    assert_eq!(found.size, None);
+    assert!(found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::Ignore);
+    assert_eq!(found.color, Rgba::new(0xFF, 0xFF, 0, 100_000));
+    assert_eq!(found.color2, Some(white()));
+
+    let mut gradient_own = ShapeFillProperties::default();
+    gradient_own.r#type = Some(ShapeFillType::from(ShapeFillTypeMember::GradientRadial));
+    let radial = typed_fill(Some(gradient_own));
+    let kind = fill_image(&TypedShape::new(&radial, &[])).unwrap().kind;
+    assert_eq!(kind, VmlFillKind::GradientRadial);
+}
+
+fn shadow_of(shadow_element: Option<ShadowEffect>) -> Option<super::VmlShadow> {
+    let mut shape = ShapeDefinition::default();
+    shape.content = shadow_element
+        .map(ShapeDefinitionContent::from)
+        .into_iter()
+        .collect();
+    shadow(&TypedShape::new(&shape, &[]))
+}
+
+const fn pt(thousandths: i64) -> VmlShadowDistance {
+    VmlShadowDistance::Points(thousandths)
+}
+
+#[test]
+fn a_shadow_that_states_nothing_has_part_4s_defaults() {
+    let found = shadow_of(Some(ShadowEffect::default())).unwrap();
+    assert!(found.on);
+    assert_eq!(found.kind, VmlShadowKind::Single);
+    assert_eq!(found.color, Rgba::new(128, 128, 128, 100_000));
+    assert_eq!(found.color2, Rgba::new(203, 203, 203, 100_000));
+    assert_eq!(
+        found.offset,
+        VmlShadowOffset {
+            x: pt(2_000),
+            y: pt(2_000)
+        }
+    );
+    assert_eq!(
+        found.offset2,
+        VmlShadowOffset {
+            x: pt(-2_000),
+            y: pt(-2_000)
+        }
+    );
+    assert!(!found.obscured);
+    assert_eq!(found.matrix, None);
+    assert_eq!(found.origin, [0, 0]);
+    assert_eq!(shadow_of(None), None);
+}
+
+#[test]
+fn a_shadow_states_each_of_its_attributes() {
+    let mut own = ShadowEffect::default();
+    own.on = Some(truth("t"));
+    own.r#type = Some(ShadowType::from(String::from("perspective")));
+    own.color = Some(Box::from("green"));
+    own.color2 = Some(Box::from("#0000ff"));
+    own.opacity = Some(Box::from(".5"));
+    own.offset = Some(Box::from("38pt,-6pt"));
+    own.offset2 = Some(Box::from("1in, 10%"));
+    own.obscured = Some(truth("true"));
+    own.matrix = Some(Box::from("1.25,-2,,1.5,,.000001"));
+    own.origin = Some(Box::from("10%,-10%"));
+    let found = shadow_of(Some(own)).unwrap();
+    assert!(found.on);
+    assert_eq!(found.kind, VmlShadowKind::Perspective);
+    assert_eq!(found.color, Rgba::new(0, 0x80, 0, 50_000));
+    assert_eq!(found.color2, Rgba::new(0, 0, 0xFF, 50_000));
+    assert_eq!(
+        found.offset,
+        VmlShadowOffset {
+            x: pt(38_000),
+            y: pt(-6_000)
+        }
+    );
+    assert_eq!(
+        found.offset2,
+        VmlShadowOffset {
+            x: pt(72_000),
+            y: VmlShadowDistance::Share(10_000)
+        }
+    );
+    assert!(found.obscured);
+    assert_eq!(
+        found.matrix,
+        Some([
+            Some(1_250_000_000),
+            Some(-2_000_000_000),
+            None,
+            Some(1_500_000_000),
+            None,
+            Some(1_000)
+        ])
+    );
+    assert_eq!(found.origin, [10_000, -10_000]);
+}
+
+#[test]
+fn a_shadow_that_is_off_or_double_or_emboss_says_so() {
+    for (written, kind) in [
+        ("single", VmlShadowKind::Single),
+        ("double", VmlShadowKind::Double),
+        ("emboss", VmlShadowKind::Emboss),
+        ("perspective", VmlShadowKind::Perspective),
+    ] {
+        let mut own = ShadowEffect::default();
+        own.on = Some(truth("f"));
+        own.r#type = Some(ShadowType::from(String::from(written)));
+        let found = shadow_of(Some(own)).unwrap();
+        assert!(!found.on);
+        assert_eq!(found.kind, kind, "{written}");
+    }
+}
+
+#[test]
+fn an_offset_that_is_a_share_of_the_shape_is_a_share() {
+    let mut own = ShadowEffect::default();
+    own.offset = Some(Box::from("50%,25%"));
+    let found = shadow_of(Some(own)).unwrap();
+    assert_eq!(
+        found.offset,
+        VmlShadowOffset {
+            x: VmlShadowDistance::Share(50_000),
+            y: VmlShadowDistance::Share(25_000)
+        }
+    );
+}
+
+#[test]
+fn an_offset_in_each_unit_is_worked_out_in_thousandths_of_a_point() {
+    for (written, thousandths) in [
+        ("1in", 72_000),
+        ("2.54cm", 72_000),
+        ("25.4mm", 72_000),
+        ("1pc", 12_000),
+        ("4px", 3_000),
+        ("4", 3_000),
+        ("-1.5pt", -1_500),
+    ] {
+        let mut own = ShadowEffect::default();
+        own.offset = Some(Box::from(format!("{written},0pt")));
+        let found = shadow_of(Some(own)).unwrap();
+        assert_eq!(found.offset.x, pt(thousandths), "{written}");
+    }
+}
+
+#[test]
+fn a_shadow_reads_what_it_cannot_as_omitted() {
+    let mut own = ShadowEffect::default();
+    own.on = Some(truth("maybe"));
+    own.r#type = Some(ShadowType::from(String::from("shaperelative")));
+    own.color = Some(Box::from("buttonShadow [8]"));
+    own.color2 = Some(Box::from("#12"));
+    own.opacity = Some(Box::from("2"));
+    own.offset = Some(Box::from("51%,0"));
+    own.offset2 = Some(Box::from("1pt"));
+    own.obscured = Some(truth("1x"));
+    own.matrix = Some(Box::from("1,2,3"));
+    own.origin = Some(Box::from("60%,0"));
+    let found = shadow_of(Some(own)).unwrap();
+    let defaults = shadow_of(Some(ShadowEffect::default())).unwrap();
+    assert_eq!(found, defaults);
+
+    let mut partial = ShadowEffect::default();
+    partial.offset = Some(Box::from("1em,0"));
+    partial.matrix = Some(Box::from("x,,,,,2"));
+    partial.origin = Some(Box::from(".1,-.25"));
+    let read = shadow_of(Some(partial)).unwrap();
+    assert_eq!(read.offset, defaults.offset);
+    assert_eq!(
+        read.matrix,
+        Some([None, None, None, None, None, Some(2_000_000_000)])
+    );
+    assert_eq!(read.origin, [10_000, -25_000]);
+}
+
+#[test]
+fn a_shadow_is_the_shapes_else_the_shapetypes() {
+    let mut kind = ShadowEffect::default();
+    kind.color = Some(Box::from("red"));
+    let shape = typed(Some("t"), [None; 2], None, None);
+    let mut types = [template("t", [None; 2], None, None)];
+    types[0].content = alloc::vec![ShapeElementContent::from(kind)];
+    let found = shadow(&TypedShape::new(&shape, &types)).unwrap();
+    assert_eq!(found.color, Rgba::new(0xFF, 0, 0, 100_000));
 }
