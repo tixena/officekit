@@ -1,7 +1,7 @@
 use officekit_markup::wordprocessing::{
     BookmarkStart, CellLevelCustomXMLElement, CellLevelStructuredDocumentTag,
     CellLevelStructuredDocumentTagContent, RowLevelCustomXMLElement, RowLevelStructuredDocumentTag,
-    RowLevelStructuredDocumentTagContent, TableCell,
+    RowLevelStructuredDocumentTagContent, TableCell, TableRowCellSpacing,
 };
 use officekit_markup::wordprocessing::{
     MeasurementOrPercentageValue, MeasurementOrPercentageValueMember, PreferredTableWidth,
@@ -10,8 +10,8 @@ use officekit_markup::wordprocessing::{
 
 use super::{
     BlockContent, ContentCellContent, ContentRowContent, ParagraphContent, PreferredWidth, Table,
-    TableRow, TableRowPropertiesContent, TableRows as _, TextRunContent, every_cell, every_row,
-    preferred_width,
+    TableRow, TableRowPropertiesContent, TableRows as _, TextRunContent, cell_spacing, every_cell,
+    every_row, preferred_width,
 };
 use super::{FloatingAlignment, FloatingAnchor, FloatingPosition, floating};
 use alloc::boxed::Box;
@@ -576,4 +576,85 @@ fn only_never_stops_overlap() {
     assert_eq!(allows(Some(&overlap_of("overlap"))), Some(true));
     assert_eq!(allows(Some(&overlap_of("never"))), Some(false));
     assert_eq!(allows(Some(&overlap_of("sometimes"))), Some(true));
+}
+
+fn level(
+    units: Option<TableWidthUnitsMember>,
+    measure: Option<MeasurementOrPercentageValueMember>,
+) -> TableRowCellSpacing {
+    let mut spacing = TableRowCellSpacing::default();
+    spacing.r#type = units.map(TableWidthUnits::Member);
+    spacing.w = measure.map(MeasurementOrPercentageValue::Member);
+    spacing
+}
+
+fn dxa(twentieths: i64) -> TableRowCellSpacing {
+    level(Some(TableWidthUnitsMember::Dxa), Some(bare(twentieths)))
+}
+
+#[test]
+fn each_spacing_level_alone_is_in_force() {
+    assert_eq!(cell_spacing(Some(&dxa(40)), None, None), Some(40));
+    assert_eq!(cell_spacing(None, Some(&dxa(60)), None), Some(60));
+    assert_eq!(cell_spacing(None, None, Some(&dxa(100))), Some(100));
+}
+
+#[test]
+fn a_nearer_level_supersedes_a_farther_one() {
+    let (own, excepted, table) = (dxa(40), dxa(60), dxa(100));
+    assert_eq!(cell_spacing(Some(&own), Some(&excepted), None), Some(40));
+    assert_eq!(cell_spacing(Some(&own), None, Some(&table)), Some(40));
+    assert_eq!(cell_spacing(None, Some(&excepted), Some(&table)), Some(60));
+    assert_eq!(
+        cell_spacing(Some(&own), Some(&excepted), Some(&table)),
+        Some(40)
+    );
+}
+
+#[test]
+fn nil_and_zero_at_a_level_are_no_spacing_over_a_length_below() {
+    let nil = level(Some(TableWidthUnitsMember::Nil), Some(bare(50)));
+    let zero = dxa(0);
+    let (excepted, table) = (dxa(60), dxa(100));
+    assert_eq!(
+        cell_spacing(Some(&nil), Some(&excepted), Some(&table)),
+        None
+    );
+    assert_eq!(cell_spacing(None, Some(&nil), Some(&table)), None);
+    assert_eq!(cell_spacing(Some(&zero), None, Some(&table)), None);
+}
+
+#[test]
+fn pct_and_auto_at_a_level_leave_the_length_below_in_force() {
+    for units in [TableWidthUnitsMember::Pct, TableWidthUnitsMember::Auto] {
+        let ignored = level(Some(units), Some(bare(50)));
+        let (excepted, table) = (dxa(60), dxa(100));
+        assert_eq!(
+            cell_spacing(Some(&ignored), Some(&excepted), Some(&table)),
+            Some(60)
+        );
+        assert_eq!(cell_spacing(None, Some(&ignored), Some(&table)), Some(100));
+        assert_eq!(cell_spacing(None, None, Some(&ignored)), None);
+    }
+}
+
+#[test]
+fn a_negative_length_is_zero_and_an_unreadable_value_is_ignored() {
+    let table = dxa(100);
+    assert_eq!(cell_spacing(Some(&dxa(-5)), None, Some(&table)), None);
+    let mut spelled = dxa(40);
+    spelled.w = Some(MeasurementOrPercentageValue::Spelled(Box::from("wide")));
+    assert_eq!(cell_spacing(Some(&spelled), None, Some(&table)), Some(100));
+    let mut unit = dxa(40);
+    unit.r#type = Some(TableWidthUnits::Spelled(Box::from("em")));
+    assert_eq!(cell_spacing(Some(&unit), None, Some(&table)), Some(100));
+}
+
+#[test]
+fn an_absent_type_reads_as_dxa_and_no_level_is_no_spacing() {
+    assert_eq!(
+        cell_spacing(Some(&level(None, Some(bare(40)))), None, None),
+        Some(40)
+    );
+    assert_eq!(cell_spacing(None, None, None), None);
 }

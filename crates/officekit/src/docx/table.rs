@@ -12,8 +12,8 @@ use officekit_markup::common_simple_types::{
 use officekit_markup::wordprocessing::{
     BlockContent, ContentCellContent, ContentRowContent, MeasurementOrPercentageValueMember,
     Paragraph, ParagraphContent, PreferredTableWidth, RepeatTableRow, Table, TableCell, TableRow,
-    TableRowProperties, TableRowPropertiesContent, TableWidthUnitsMember, Text, TextRun,
-    TextRunContent,
+    TableRowCellSpacing, TableRowProperties, TableRowPropertiesContent, TableWidthUnitsMember,
+    Text, TextRun, TextRunContent,
 };
 use officekit_markup::wordprocessing::{
     FloatingTableAllowsOverlap, FloatingTablePositioning, HorizontalAnchorLocationMember,
@@ -416,6 +416,58 @@ fn offset_of(offset: Option<&SignedMeasurementInTwentiethsOfPoint>) -> i32 {
         })
         .and_then(|value| i32::try_from(value).ok())
         .unwrap_or(0)
+}
+
+/// The cell spacing in force for a row, in twentieths of a point; `None` for no spacing.
+///
+/// `own` is the row's `w:tblCellSpacing` in `w:trPr` (section 17.4.43), `excepted` the one in the
+/// row's `w:tblPrEx` (section 17.4.44) and `table` the table's in `w:tblPr` (section 17.4.45).
+/// Section 17.4.45: the table's spacing "shall be superseded by a table-level exception
+/// (§17.4.44) or the row cell spacing value (§17.4.43) in that order"; section 17.4.44: the
+/// exception's "shall be superseded by the row cell spacing value (§17.4.43)".
+///
+/// Sections 17.4.43 to 17.4.45: "Any width value of type pct or auto for this element shall be
+/// ignored", so such a level, and one whose value cannot be read, leaves the spacing it would
+/// supersede in force. `dxa` is a length in twentieths of a point and an absent `w:type` reads as
+/// `dxa` (section 17.4.87); `nil` and a value of 0 are no spacing, and a negative length is 0.
+///
+/// The caller passes `table` as the table's properties in force give it, the table style
+/// included, and `excepted` through the row's properties for that row
+/// (`table_style::properties_for_row`).
+#[must_use = "this only returns the value"]
+pub fn cell_spacing(
+    own: Option<&TableRowCellSpacing>,
+    excepted: Option<&TableRowCellSpacing>,
+    table: Option<&TableRowCellSpacing>,
+) -> Option<u32> {
+    [own, excepted, table]
+        .into_iter()
+        .find_map(|level| level.and_then(spacing_level))
+        .filter(|twentieths| *twentieths > 0)
+}
+
+/// What one level states, with `Some(0)` for no spacing; `None` when the level is ignored.
+fn spacing_level(level: &TableRowCellSpacing) -> Option<u32> {
+    let units = match &level.r#type {
+        None => TableWidthUnitsMember::Dxa,
+        Some(kind) => kind.value().ok()?,
+    };
+    match units {
+        TableWidthUnitsMember::Nil => return Some(0),
+        TableWidthUnitsMember::Dxa => {}
+        TableWidthUnitsMember::Auto | TableWidthUnitsMember::Pct | _ => return None,
+    }
+    let Some(value) = &level.w else {
+        return Some(0);
+    };
+    let twentieths = match value.value().ok()? {
+        MeasurementOrPercentageValueMember::PercentageValueWithoutPercentSign(number) => number,
+        MeasurementOrPercentageValueMember::UniversalMeasurement(length) => {
+            length_twentieths(length)?
+        }
+        MeasurementOrPercentageValueMember::PercentageValueWithSign(_) | _ => return None,
+    };
+    Some(u32::try_from(twentieths.max(0)).unwrap_or(u32::MAX))
 }
 
 /// A length in twentieths of a point.
