@@ -5,11 +5,20 @@ use alloc::boxed::Box;
 use alloc::string::ToString as _;
 use alloc::vec::Vec;
 
+use officekit_markup::common_simple_types::{
+    HorizontalAlignmentLocationMember, MeasurementInTwentiethsOfAPoint,
+    MeasurementInTwentiethsOfAPointMember, VerticalAlignmentLocationMember,
+};
 use officekit_markup::wordprocessing::{
     BlockContent, ContentCellContent, ContentRowContent, MeasurementOrPercentageValueMember,
     Paragraph, ParagraphContent, PreferredTableWidth, RepeatTableRow, Table, TableCell, TableRow,
     TableRowProperties, TableRowPropertiesContent, TableWidthUnitsMember, Text, TextRun,
     TextRunContent,
+};
+use officekit_markup::wordprocessing::{
+    FloatingTableAllowsOverlap, FloatingTablePositioning, HorizontalAnchorLocationMember,
+    SignedMeasurementInTwentiethsOfPoint, SignedMeasurementInTwentiethsOfPointMember,
+    TableOverlapSettingMember, VerticalAnchorLocationMember,
 };
 use officekit_xml::values::{Measure, MeasureUnit};
 
@@ -23,6 +32,106 @@ pub enum PreferredWidth {
     Auto,
     /// A width in twentieths of a point: `dxa` as stated, `pct` as its share of the room.
     Twentieths(u32),
+}
+
+/// The base object a floating table is positioned from (`ST_HAnchor` and `ST_VAnchor`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FloatingAnchor {
+    /// The text margin, for the column of the anchor paragraph when horizontal.
+    Margin,
+    /// The page edge.
+    Page,
+    /// The anchor paragraph: its column when horizontal, its top when vertical.
+    Text,
+}
+
+/// Where a floating table sits along one axis of its anchor.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FloatingAlignment {
+    /// Centred on the anchor.
+    Center,
+    /// Aligned to the end of the anchor: `right` across, `bottom` down.
+    End,
+    /// In line with the text; down only (`inline`).
+    Inline,
+    /// Against the inner edge of the anchor (`inside`).
+    Inside,
+    /// Against the outer edge of the anchor (`outside`).
+    Outside,
+    /// Aligned to the start of the anchor: `left` across, `top` down.
+    Start,
+}
+
+/// A floating table's position along one axis: an alignment, or an offset in twentieths of a
+/// point from the start of the anchor.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FloatingPosition {
+    /// A relative position, `w:tblpXSpec` or `w:tblpYSpec`.
+    Alignment(FloatingAlignment),
+    /// An absolute position, `w:tblpX` or `w:tblpY`; negative is before the anchor.
+    Offset(i32),
+}
+
+/// A floating table's anchor and position along one axis.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct FloatingAxis {
+    anchor: FloatingAnchor,
+    position: FloatingPosition,
+}
+
+impl FloatingAxis {
+    /// The base object the position is measured from.
+    #[must_use = "this only returns the value"]
+    pub const fn anchor(&self) -> FloatingAnchor {
+        self.anchor
+    }
+
+    /// The position along the axis.
+    #[must_use = "this only returns the value"]
+    pub const fn position(&self) -> FloatingPosition {
+        self.position
+    }
+}
+
+/// A floating table's placement, as `w:tblpPr` and `w:tblOverlap` state it with the defaults of
+/// ECMA-376 Part 1, sections 17.4.56 and 17.4.57 applied.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct Floating {
+    across: FloatingAxis,
+    distances: (u32, u32, u32, u32),
+    down: FloatingAxis,
+    overlap: bool,
+}
+
+impl Floating {
+    /// The horizontal anchor and position.
+    #[must_use = "this only returns the value"]
+    pub const fn across(&self) -> FloatingAxis {
+        self.across
+    }
+
+    /// The least distances to the text, in twentieths of a point: bottom, left, right, top.
+    #[must_use = "this only returns the value"]
+    pub const fn distances(&self) -> (u32, u32, u32, u32) {
+        self.distances
+    }
+
+    /// The vertical anchor and position.
+    #[must_use = "this only returns the value"]
+    pub const fn down(&self) -> FloatingAxis {
+        self.down
+    }
+
+    /// Whether other floating tables may overlap this one.
+    #[must_use = "this only returns the value"]
+    pub const fn overlap(&self) -> bool {
+        self.overlap
+    }
 }
 
 /// Row operations on a [`Table`].
@@ -179,6 +288,134 @@ pub fn preferred_width(width: Option<&PreferredTableWidth>, room: u32) -> Option
     u32::try_from(twentieths)
         .ok()
         .map(PreferredWidth::Twentieths)
+}
+
+/// The placement of a floating table from its `w:tblpPr` and `w:tblOverlap`; `None` when there
+/// is no `w:tblpPr`, and `w:tblOverlap` is then ignored. A value outside its type's list reads as
+/// omitted.
+///
+/// Section 17.4.57: an omitted `w:horzAnchor` or `w:vertAnchor` is "assumed to be page"; an
+/// omitted `w:tblpX`, `w:tblpY`, `w:leftFromText`, `w:rightFromText`, `w:topFromText` or
+/// `w:bottomFromText` is "assumed to be 0". Of `w:tblpX`: "If the tblpXSpec attribute is also
+/// specified, then this value is ignored"; `w:tblpY` likewise under `w:tblpYSpec`, "unless the
+/// vertAnchor is set to text, in which case any relative positioning is not allowed, and is
+/// itself ignored": with `w:vertAnchor="text"` the position down is `w:tblpY`.
+///
+/// Section 17.4.56: "If this element is omitted on a given table, then this table shall allow
+/// other tables to overlap when displayed"; only `never` gives `false`.
+#[must_use = "this only returns the value"]
+pub fn floating(
+    positioning: Option<&FloatingTablePositioning>,
+    overlap: Option<&FloatingTableAllowsOverlap>,
+) -> Option<Floating> {
+    let stated = positioning?;
+    let across_anchor = match stated
+        .horz_anchor
+        .as_ref()
+        .and_then(|anchor| anchor.value().ok())
+    {
+        Some(HorizontalAnchorLocationMember::Margin) => FloatingAnchor::Margin,
+        Some(HorizontalAnchorLocationMember::Text) => FloatingAnchor::Text,
+        Some(HorizontalAnchorLocationMember::Page | _) | None => FloatingAnchor::Page,
+    };
+    let down_anchor = match stated
+        .vert_anchor
+        .as_ref()
+        .and_then(|anchor| anchor.value().ok())
+    {
+        Some(VerticalAnchorLocationMember::Margin) => FloatingAnchor::Margin,
+        Some(VerticalAnchorLocationMember::Text) => FloatingAnchor::Text,
+        Some(VerticalAnchorLocationMember::Page | _) | None => FloatingAnchor::Page,
+    };
+    let across_alignment = stated
+        .tblp_x_spec
+        .as_ref()
+        .and_then(|spec| spec.value().ok())
+        .map(|spec| match spec {
+            HorizontalAlignmentLocationMember::Inside => FloatingAlignment::Inside,
+            HorizontalAlignmentLocationMember::Left => FloatingAlignment::Start,
+            HorizontalAlignmentLocationMember::Outside => FloatingAlignment::Outside,
+            HorizontalAlignmentLocationMember::Right => FloatingAlignment::End,
+            HorizontalAlignmentLocationMember::Center | _ => FloatingAlignment::Center,
+        });
+    let down_alignment = match down_anchor {
+        FloatingAnchor::Text => None,
+        FloatingAnchor::Margin | FloatingAnchor::Page => stated
+            .tblp_y_spec
+            .as_ref()
+            .and_then(|spec| spec.value().ok())
+            .map(|spec| match spec {
+                VerticalAlignmentLocationMember::Bottom => FloatingAlignment::End,
+                VerticalAlignmentLocationMember::Inline => FloatingAlignment::Inline,
+                VerticalAlignmentLocationMember::Inside => FloatingAlignment::Inside,
+                VerticalAlignmentLocationMember::Outside => FloatingAlignment::Outside,
+                VerticalAlignmentLocationMember::Top => FloatingAlignment::Start,
+                VerticalAlignmentLocationMember::Center | _ => FloatingAlignment::Center,
+            }),
+    };
+    let across_position = across_alignment.map_or_else(
+        || FloatingPosition::Offset(offset_of(stated.tblp_x.as_ref())),
+        FloatingPosition::Alignment,
+    );
+    let down_position = down_alignment.map_or_else(
+        || FloatingPosition::Offset(offset_of(stated.tblp_y.as_ref())),
+        FloatingPosition::Alignment,
+    );
+    let allows = !overlap
+        .and_then(|element| element.val.as_ref())
+        .and_then(|setting| setting.value().ok())
+        .is_some_and(|setting| matches!(setting, TableOverlapSettingMember::Never));
+    Some(Floating {
+        across: FloatingAxis {
+            anchor: across_anchor,
+            position: across_position,
+        },
+        distances: (
+            distance_of(stated.bottom_from_text.as_ref()),
+            distance_of(stated.left_from_text.as_ref()),
+            distance_of(stated.right_from_text.as_ref()),
+            distance_of(stated.top_from_text.as_ref()),
+        ),
+        down: FloatingAxis {
+            anchor: down_anchor,
+            position: down_position,
+        },
+        overlap: allows,
+    })
+}
+
+/// A distance from the text in twentieths of a point; 0 when omitted, below zero or no value.
+fn distance_of(distance: Option<&MeasurementInTwentiethsOfAPoint>) -> u32 {
+    let twentieths =
+        distance
+            .and_then(|stated| stated.value().ok())
+            .and_then(|member| match member {
+                MeasurementInTwentiethsOfAPointMember::PositiveUniversalMeasurement(length) => {
+                    length_twentieths(length)
+                }
+                MeasurementInTwentiethsOfAPointMember::UnsignedDecimalNumberValue(number) => {
+                    Some(number)
+                }
+                _ => None,
+            });
+    twentieths
+        .and_then(|value| u32::try_from(value).ok())
+        .unwrap_or(0)
+}
+
+/// An absolute offset in twentieths of a point; 0 when omitted or no value.
+fn offset_of(offset: Option<&SignedMeasurementInTwentiethsOfPoint>) -> i32 {
+    offset
+        .and_then(|stated| stated.value().ok())
+        .and_then(|member| match member {
+            SignedMeasurementInTwentiethsOfPointMember::Integer(number) => Some(number),
+            SignedMeasurementInTwentiethsOfPointMember::UniversalMeasurement(length) => {
+                length_twentieths(length)
+            }
+            _ => None,
+        })
+        .and_then(|value| i32::try_from(value).ok())
+        .unwrap_or(0)
 }
 
 /// A length in twentieths of a point.

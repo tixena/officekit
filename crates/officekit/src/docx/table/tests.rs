@@ -13,8 +13,16 @@ use super::{
     TableRow, TableRowPropertiesContent, TableRows as _, TextRunContent, every_cell, every_row,
     preferred_width,
 };
+use super::{FloatingAlignment, FloatingAnchor, FloatingPosition, floating};
 use alloc::boxed::Box;
 use alloc::vec::Vec;
+use officekit_markup::common_simple_types::{
+    HorizontalAlignmentLocation, MeasurementInTwentiethsOfAPoint, VerticalAlignmentLocation,
+};
+use officekit_markup::wordprocessing::{
+    FloatingTableAllowsOverlap, FloatingTablePositioning, HorizontalAnchorLocation,
+    SignedMeasurementInTwentiethsOfPoint, TableOverlapSetting, VerticalAnchorLocation,
+};
 
 const ROOM: u32 = 9360;
 
@@ -338,4 +346,234 @@ fn an_absent_type_reads_as_dxa_and_an_absent_value_as_zero() {
         preferred_width(Some(&valueless), ROOM),
         Some(PreferredWidth::Twentieths(0))
     );
+}
+
+fn spelled<T>(make: fn(Box<str>) -> T, text: &str) -> T {
+    make(Box::from(text))
+}
+
+fn placed() -> FloatingTablePositioning {
+    FloatingTablePositioning::default()
+}
+
+fn overlap_of(text: &str) -> FloatingTableAllowsOverlap {
+    let mut element = FloatingTableAllowsOverlap::default();
+    element.val = Some(spelled(TableOverlapSetting::Spelled, text));
+    element
+}
+
+#[test]
+fn an_empty_floating_table_takes_every_default() {
+    let table = floating(Some(&placed()), None).map(|found| {
+        (
+            found.across().anchor(),
+            found.across().position(),
+            found.down().anchor(),
+            found.down().position(),
+            found.distances(),
+            found.overlap(),
+        )
+    });
+    assert_eq!(
+        table,
+        Some((
+            FloatingAnchor::Page,
+            FloatingPosition::Offset(0),
+            FloatingAnchor::Page,
+            FloatingPosition::Offset(0),
+            (0, 0, 0, 0),
+            true
+        ))
+    );
+}
+
+#[test]
+fn no_positioning_is_not_floating_whatever_the_overlap() {
+    assert_eq!(floating(None, Some(&overlap_of("never"))), None);
+    assert_eq!(floating(None, None), None);
+}
+
+#[test]
+fn distances_come_in_bottom_left_right_top_order() {
+    let mut stated = placed();
+    stated.bottom_from_text = Some(spelled(MeasurementInTwentiethsOfAPoint::Spelled, "1"));
+    stated.left_from_text = Some(spelled(MeasurementInTwentiethsOfAPoint::Spelled, "2"));
+    stated.right_from_text = Some(spelled(MeasurementInTwentiethsOfAPoint::Spelled, "3"));
+    stated.top_from_text = Some(spelled(MeasurementInTwentiethsOfAPoint::Spelled, "4"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.distances()),
+        Some((1, 2, 3, 4))
+    );
+}
+
+#[test]
+fn a_distance_that_is_no_value_reads_as_omitted() {
+    let mut stated = placed();
+    stated.left_from_text = Some(spelled(MeasurementInTwentiethsOfAPoint::Spelled, "far"));
+    stated.top_from_text = Some(spelled(MeasurementInTwentiethsOfAPoint::Spelled, "-5"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.distances()),
+        Some((0, 0, 0, 0))
+    );
+}
+
+#[test]
+fn anchors_are_read_and_a_value_outside_the_list_is_page() {
+    let mut stated = placed();
+    stated.horz_anchor = Some(spelled(HorizontalAnchorLocation::Spelled, "margin"));
+    stated.vert_anchor = Some(spelled(VerticalAnchorLocation::Spelled, "text"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| (found.across().anchor(), found.down().anchor())),
+        Some((FloatingAnchor::Margin, FloatingAnchor::Text))
+    );
+    stated.horz_anchor = Some(spelled(HorizontalAnchorLocation::Spelled, "column"));
+    stated.vert_anchor = Some(spelled(VerticalAnchorLocation::Spelled, "line"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| (found.across().anchor(), found.down().anchor())),
+        Some((FloatingAnchor::Page, FloatingAnchor::Page))
+    );
+}
+
+#[test]
+fn a_negative_offset_is_before_the_anchor() {
+    let mut stated = placed();
+    stated.tblp_x = Some(spelled(
+        SignedMeasurementInTwentiethsOfPoint::Spelled,
+        "-720",
+    ));
+    stated.tblp_y = Some(spelled(
+        SignedMeasurementInTwentiethsOfPoint::Spelled,
+        "1in",
+    ));
+    assert_eq!(
+        floating(Some(&stated), None)
+            .map(|found| (found.across().position(), found.down().position())),
+        Some((
+            FloatingPosition::Offset(-720),
+            FloatingPosition::Offset(1440)
+        ))
+    );
+}
+
+#[test]
+fn the_x_spec_supersedes_the_x_and_without_it_the_x_stands() {
+    let mut stated = placed();
+    stated.tblp_x = Some(spelled(
+        SignedMeasurementInTwentiethsOfPoint::Spelled,
+        "720",
+    ));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.across().position()),
+        Some(FloatingPosition::Offset(720))
+    );
+    stated.tblp_x_spec = Some(spelled(HorizontalAlignmentLocation::Spelled, "center"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.across().position()),
+        Some(FloatingPosition::Alignment(FloatingAlignment::Center))
+    );
+}
+
+#[test]
+fn every_horizontal_alignment_has_its_place() {
+    let cases = [
+        ("center", FloatingAlignment::Center),
+        ("inside", FloatingAlignment::Inside),
+        ("left", FloatingAlignment::Start),
+        ("outside", FloatingAlignment::Outside),
+        ("right", FloatingAlignment::End),
+    ];
+    for (text, expected) in cases {
+        let mut stated = placed();
+        stated.tblp_x_spec = Some(spelled(HorizontalAlignmentLocation::Spelled, text));
+        assert_eq!(
+            floating(Some(&stated), None).map(|found| found.across().position()),
+            Some(FloatingPosition::Alignment(expected))
+        );
+    }
+}
+
+#[test]
+fn an_x_spec_outside_the_list_reads_as_omitted() {
+    let mut stated = placed();
+    stated.tblp_x = Some(spelled(
+        SignedMeasurementInTwentiethsOfPoint::Spelled,
+        "720",
+    ));
+    stated.tblp_x_spec = Some(spelled(HorizontalAlignmentLocation::Spelled, "middle"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.across().position()),
+        Some(FloatingPosition::Offset(720))
+    );
+}
+
+#[test]
+fn the_y_spec_supersedes_the_y_off_the_text_anchor() {
+    let cases = [
+        ("bottom", FloatingAlignment::End),
+        ("center", FloatingAlignment::Center),
+        ("inline", FloatingAlignment::Inline),
+        ("inside", FloatingAlignment::Inside),
+        ("outside", FloatingAlignment::Outside),
+        ("top", FloatingAlignment::Start),
+    ];
+    for anchor in ["page", "margin"] {
+        for (text, expected) in cases {
+            let mut stated = placed();
+            stated.vert_anchor = Some(spelled(VerticalAnchorLocation::Spelled, anchor));
+            stated.tblp_y = Some(spelled(
+                SignedMeasurementInTwentiethsOfPoint::Spelled,
+                "240",
+            ));
+            stated.tblp_y_spec = Some(spelled(VerticalAlignmentLocation::Spelled, text));
+            assert_eq!(
+                floating(Some(&stated), None).map(|found| found.down().position()),
+                Some(FloatingPosition::Alignment(expected))
+            );
+        }
+    }
+    let mut stated = placed();
+    stated.tblp_y = Some(spelled(
+        SignedMeasurementInTwentiethsOfPoint::Spelled,
+        "240",
+    ));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.down().position()),
+        Some(FloatingPosition::Offset(240))
+    );
+}
+
+#[test]
+fn a_text_anchor_ignores_the_y_spec() {
+    let mut stated = placed();
+    stated.vert_anchor = Some(spelled(VerticalAnchorLocation::Spelled, "text"));
+    stated.tblp_y = Some(spelled(
+        SignedMeasurementInTwentiethsOfPoint::Spelled,
+        "240",
+    ));
+    stated.tblp_y_spec = Some(spelled(VerticalAlignmentLocation::Spelled, "center"));
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.down().position()),
+        Some(FloatingPosition::Offset(240))
+    );
+    stated.tblp_y = None;
+    assert_eq!(
+        floating(Some(&stated), None).map(|found| found.down().position()),
+        Some(FloatingPosition::Offset(0))
+    );
+}
+
+#[test]
+fn only_never_stops_overlap() {
+    let stated = placed();
+    let allows = |overlap: Option<&FloatingTableAllowsOverlap>| {
+        floating(Some(&stated), overlap).map(|found| found.overlap())
+    };
+    assert_eq!(allows(None), Some(true));
+    assert_eq!(
+        allows(Some(&FloatingTableAllowsOverlap::default())),
+        Some(true)
+    );
+    assert_eq!(allows(Some(&overlap_of("overlap"))), Some(true));
+    assert_eq!(allows(Some(&overlap_of("never"))), Some(false));
+    assert_eq!(allows(Some(&overlap_of("sometimes"))), Some(true));
 }
