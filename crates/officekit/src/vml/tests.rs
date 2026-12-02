@@ -11,8 +11,9 @@ use officekit_markup::drawing::{
 };
 use officekit_markup::vml::read::shape_definition;
 use officekit_markup::vml::{
-    ArcSegment, DocumentBackground, ImageData, ImageScalingBehavior, LineStrokeSettings,
-    MultiplePathLine, MultiplePathLineContent, Oval, Rectangle, SetOfFormulas, ShadowEffect,
+    ArcSegment, BezierCurve, DocumentBackground, ImageData, ImageFile, ImageScalingBehavior,
+    ImageScalingBehaviorMember, Line, LineStrokeSettings, MultiplePathLine,
+    MultiplePathLineContent, Oval, Rectangle, RoundedRectangle, SetOfFormulas, ShadowEffect,
     ShadowType, ShapeDefinition, ShapeDefinitionContent, ShapeElementContent, ShapeFillProperties,
     ShapeFillType, ShapeFillTypeMember, ShapeGroup, ShapeGroupContent, ShapePath, ShapeTemplate,
     SingleFormula, StrokeArrowheadLength, StrokeArrowheadLengthMember, StrokeArrowheadType,
@@ -25,12 +26,13 @@ use officekit_xml::parse::parse;
 use super::{
     ClientAnchor, Command, ControlAlignment, ControlColor, ControlParagraph, ControlRun,
     ControlState, ControlText, Inputs, LegacyShape, LineEnd, Parameter, Stated, Step, Toggle,
-    TypedShape, Visibility, VmlCoordinate, VmlFillKind, VmlGradient, VmlImageAspect, VmlOutline,
-    VmlPoint, VmlPoints, VmlShadowDistance, VmlShadowKind, VmlShadowOffset, VmlStep, VmlUnit, arc,
-    arc_of, arrow, client_anchor, color, control_state, control_text, curve, dash_stops,
-    fill_image, filled, formulas, gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line,
-    line_style, matches, miter_limit, opacity, outline, oval, path_steps, polyline, prints,
-    round_rectangle, shadow, shapetype, stroke_fill, stroked, visibility,
+    TypedShape, Visibility, VmlCoordinate, VmlFillKind, VmlFillLength, VmlFillPlacement,
+    VmlFillSize, VmlFocusRectangle, VmlGradient, VmlImageAspect, VmlOutline, VmlPoint, VmlPoints,
+    VmlShadowDistance, VmlShadowKind, VmlShadowOffset, VmlSharePair, VmlStep, VmlUnit, arc, arc_of,
+    arrow, client_anchor, color, control_state, control_text, curve, dash_stops, fill_image,
+    fill_placement, filled, focus_rectangle, formulas, gradient, legacy_shape, legacy_shape_of,
+    legacy_shapes_of, line, line_style, matches, miter_limit, opacity, outline, oval, path_steps,
+    polyline, prints, round_rectangle, shadow, shapetype, stroke_fill, stroked, visibility,
     without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
@@ -3712,4 +3714,284 @@ fn a_shadow_is_the_shapes_else_the_shapetypes() {
     types[0].content = alloc::vec![ShapeElementContent::from(kind)];
     let found = shadow(&TypedShape::new(&shape, &types)).unwrap();
     assert_eq!(found.color, Rgba::new(0xFF, 0, 0, 100_000));
+}
+/// A `v:fill` of the `type` given, with `set` applied.
+fn fill_with(
+    kind: ShapeFillTypeMember,
+    set: impl FnOnce(&mut ShapeFillProperties),
+) -> ShapeFillProperties {
+    let mut fill = gradient_fill(Some(ShapeFillType::from(kind)));
+    set(&mut fill);
+    fill
+}
+
+/// The focus rectangle of a gradient fill that states `position` and `size`.
+fn focus_of(position: Option<&str>, size: Option<&str>) -> VmlFocusRectangle {
+    let fill = fill_with(ShapeFillTypeMember::GradientRadial, |fill| {
+        fill.focusposition = position.map(Box::from);
+        fill.focussize = size.map(Box::from);
+    });
+    let shape = typed(None, [None; 2], Some(fill), None);
+    focus_rectangle(&TypedShape::new(&shape, &[]))
+}
+
+/// The placement of a fill of `kind` that `set` fills in.
+fn placement_of(
+    kind: ShapeFillTypeMember,
+    set: impl FnOnce(&mut ShapeFillProperties),
+) -> Option<VmlFillPlacement> {
+    let shape = typed(None, [None; 2], Some(fill_with(kind, set)), None);
+    fill_placement(&TypedShape::new(&shape, &[]))
+}
+
+const fn focus_box(left: i64, top: i64, width: i64, height: i64) -> VmlFocusRectangle {
+    VmlFocusRectangle {
+        height,
+        left,
+        top,
+        width,
+    }
+}
+
+#[test]
+fn every_element_with_a_fill_gives_its_gradient() {
+    let fill = fill_with(ShapeFillTypeMember::Gradient, |fill| {
+        fill.color2 = Some(Box::from("blue"));
+        fill.focussize = Some(Box::from("25%,10%"));
+    });
+    let expected_stops = [
+        stop([0xFF, 0, 0], 100_000, 0),
+        stop([0, 0, 0xFF], 100_000, 100_000),
+    ];
+    let found = [
+        {
+            let mut element = Rectangle::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = Oval::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = RoundedRectangle::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = Line::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = ArcSegment::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = BezierCurve::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = ImageFile::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![ShapeElementContent::from(fill.clone())];
+            gradient(&element)
+        },
+        {
+            let mut element = MultiplePathLine::default();
+            element.fillcolor = Some(Box::from("red"));
+            element.content = vec![MultiplePathLineContent::from(fill)];
+            gradient(&element)
+        },
+    ];
+    for each in found {
+        let each_gradient = each.unwrap();
+        assert_eq!(each_gradient.stops, expected_stops);
+        assert_eq!(
+            each_gradient.focus_rectangle,
+            focus_box(0, 0, 25_000, 10_000)
+        );
+    }
+    assert_eq!(gradient(&Rectangle::default()), None);
+}
+
+#[test]
+fn the_focus_rectangle_reads_its_position_and_size() {
+    assert_eq!(
+        focus_of(Some("25%,25%"), Some("10%,20%")),
+        focus_box(25_000, 25_000, 10_000, 20_000)
+    );
+    assert_eq!(
+        focus_of(Some(".5,16384f"), Some("0.1,100%")),
+        focus_box(50_000, 25_000, 10_000, 100_000)
+    );
+}
+
+#[test]
+fn an_absent_focus_rectangle_is_the_default_of_zero() {
+    assert_eq!(focus_of(None, None), focus_box(0, 0, 0, 0));
+    assert_eq!(
+        focus_of(None, Some("25%,25%")),
+        focus_box(0, 0, 25_000, 25_000)
+    );
+}
+
+#[test]
+fn an_unreadable_focus_rectangle_reads_as_absent() {
+    for written in ["", "25%", "a,b", "25%,", "25%,25%,25%", "1x,2", "1f2,1"] {
+        assert_eq!(
+            focus_of(Some(written), Some(written)),
+            focus_box(0, 0, 0, 0),
+            "{written}"
+        );
+    }
+    assert_eq!(
+        focus_of(Some("10%,x"), Some("20%,30%")),
+        focus_box(0, 0, 20_000, 30_000)
+    );
+}
+
+#[test]
+fn a_fill_of_no_picture_type_has_no_placement() {
+    for kind in [ShapeFillTypeMember::Solid, ShapeFillTypeMember::Gradient] {
+        assert_eq!(placement_of(kind, |_| {}), None);
+    }
+    let shape = typed(None, [None; 2], None, None);
+    assert_eq!(fill_placement(&TypedShape::new(&shape, &[])), None);
+}
+
+#[test]
+fn a_picture_fill_that_states_nothing_takes_the_defaults() {
+    for kind in [
+        ShapeFillTypeMember::Tile,
+        ShapeFillTypeMember::Pattern,
+        ShapeFillTypeMember::Frame,
+    ] {
+        let found = placement_of(kind, |_| {}).unwrap();
+        assert!(found.aligned_with_shape);
+        assert_eq!(found.aspect, VmlImageAspect::Ignore);
+        assert_eq!(
+            found.origin,
+            VmlSharePair {
+                x: 50_000,
+                y: 50_000
+            }
+        );
+        assert_eq!(found.position, VmlSharePair { x: 0, y: 0 });
+        assert_eq!(
+            found.size,
+            VmlFillSize {
+                height: VmlFillLength::Native,
+                width: VmlFillLength::Native,
+            }
+        );
+    }
+}
+
+#[test]
+fn a_picture_fill_gives_what_it_states() {
+    let found = placement_of(ShapeFillTypeMember::Tile, |fill| {
+        fill.alignshape = Some(BooleanValue::from(String::from("false")));
+        fill.aspect = Some(ImageScalingBehavior::from(
+            ImageScalingBehaviorMember::AtMost,
+        ));
+        fill.origin = Some(Box::from("0.25,-0.25"));
+        fill.position = Some(Box::from("52429f,25%"));
+        fill.size = Some(Box::from("25pt,50%"));
+    })
+    .unwrap();
+    assert!(!found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::AtMost);
+    assert_eq!(
+        found.origin,
+        VmlSharePair {
+            x: 25_000,
+            y: -25_000
+        }
+    );
+    assert_eq!(
+        found.position,
+        VmlSharePair {
+            x: 80_000,
+            y: 25_000
+        }
+    );
+    assert_eq!(
+        found.size,
+        VmlFillSize {
+            height: VmlFillLength::Share(50_000),
+            width: VmlFillLength::Length(VmlCoordinate {
+                thousandths: 25_000,
+                unit: VmlUnit::Pt,
+            }),
+        }
+    );
+    let at_least = placement_of(ShapeFillTypeMember::Frame, |fill| {
+        fill.aspect = Some(ImageScalingBehavior::from(
+            ImageScalingBehaviorMember::AtLeast,
+        ));
+    })
+    .unwrap();
+    assert_eq!(at_least.aspect, VmlImageAspect::AtLeast);
+}
+
+#[test]
+fn an_unreadable_picture_fill_attribute_reads_as_absent() {
+    let found = placement_of(ShapeFillTypeMember::Pattern, |fill| {
+        fill.alignshape = Some(BooleanValue::from(String::from("maybe")));
+        fill.aspect = Some(ImageScalingBehavior::from(String::from("wavy")));
+        fill.origin = Some(Box::from("left,top"));
+        fill.position = Some(Box::from("0.5"));
+        fill.size = Some(Box::from("25pt,15furlongs"));
+    })
+    .unwrap();
+    assert!(found.aligned_with_shape);
+    assert_eq!(found.aspect, VmlImageAspect::Ignore);
+    assert_eq!(
+        found.origin,
+        VmlSharePair {
+            x: 50_000,
+            y: 50_000
+        }
+    );
+    assert_eq!(found.position, VmlSharePair { x: 0, y: 0 });
+    assert_eq!(found.size.width, VmlFillLength::Native);
+}
+
+#[test]
+fn a_picture_fill_takes_an_attribute_the_shape_leaves_out_from_its_shapetype() {
+    let type_fill = fill_with(ShapeFillTypeMember::Tile, |fill| {
+        fill.position = Some(Box::from("25%,25%"));
+        fill.origin = Some(Box::from("0,0"));
+    });
+    let types = [template("t", [None; 2], Some(type_fill), None)];
+    let mut own = fill_with(ShapeFillTypeMember::Tile, |fill| {
+        fill.origin = Some(Box::from("1,1"));
+    });
+    own.size = Some(Box::from("10pt,10pt"));
+    let shape = typed(Some("#t"), [None; 2], Some(own), None);
+    let found = fill_placement(&TypedShape::new(&shape, &types)).unwrap();
+    assert_eq!(
+        found.origin,
+        VmlSharePair {
+            x: 100_000,
+            y: 100_000
+        }
+    );
+    assert_eq!(
+        found.position,
+        VmlSharePair {
+            x: 25_000,
+            y: 25_000
+        }
+    );
 }

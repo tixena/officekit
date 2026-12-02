@@ -62,7 +62,7 @@ use crate::drawing::geometry::{
 use crate::drawing::shape::{DashStop, GradientStop};
 use crate::parts::vml_drawing::RELATIONSHIP_TYPE;
 
-/// `FillToggle` for elements whose `v:fill` children are items of `$content`.
+/// `FillToggle` and `FillSource` for elements whose `v:fill` children are items of `$content`.
 macro_rules! fill_toggles {
     ($($kind:ident => $content:ident),+ $(,)?) => {$(
         impl<X: UserData> FillToggle for $kind<X> {
@@ -75,6 +75,25 @@ macro_rules! fill_toggles {
                     }
                 });
                 toggle(true_false(self.filled.as_ref()), child.unwrap_or(Child::Absent))
+            }
+        }
+
+        impl<X: UserData> FillSource for $kind<X> {
+            type User = X;
+
+            fn fill_colors(&self) -> [Option<&str>; 2] {
+                [self.fillcolor.as_deref(), None]
+            }
+
+            fn fill_layers(&self) -> [Option<&ShapeFillPropertiesWith<X>>; 2] {
+                let own = self.content.iter().find_map(|item| {
+                    if let $content::ShapeFillProperties(fill) = item {
+                        Some::<&ShapeFillPropertiesWith<X>>(fill)
+                    } else {
+                        None
+                    }
+                });
+                [own, None]
             }
         }
     )+};
@@ -215,6 +234,12 @@ const DASH_PATTERNS: [(&str, &str); 11] = [
     ("longdashdot", "111111110001000"),
     ("longdashdotdot", "1111111100010001000"),
 ];
+
+/// The share of a whole that is its middle, in thousandths of a percent, as a pair.
+const CENTER_SHARE: VmlSharePair = VmlSharePair {
+    x: 50_000,
+    y: 50_000,
+};
 
 /// The `arcsize` of a rounded rectangle that states none, "Default is 20%", in thousandths of a
 /// percent (Part 4, section 19.1.2.17).
@@ -616,6 +641,72 @@ pub struct VmlImageFill {
     pub source: Option<String>,
 }
 
+/// The centre rectangle of a radial gradient: each number a share of the shape's width or height
+/// in thousandths of a percent, so a quarter is 25000 (Part 4, section 19.1.2.5).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlFocusRectangle {
+    /// The share of the shape's height, from `focussize`; 0 when absent.
+    pub height: i64,
+    /// The share of the shape's width from its left edge, from `focusposition`; 0 when absent.
+    pub left: i64,
+    /// The share of the shape's height from its top edge, from `focusposition`; 0 when absent.
+    pub top: i64,
+    /// The share of the shape's width, from `focussize`; 0 when absent.
+    pub width: i64,
+}
+
+/// One side of the `size` of a fill image (Part 4, section 19.1.2.5).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum VmlFillLength {
+    /// A number with its unit as written, such as `25pt`; with no unit, a pixel.
+    Length(VmlCoordinate),
+    /// "Default is the native image pixel size."
+    Native,
+    /// A percent, in thousandths of a percent: the picture's or the shape's, which the caller
+    /// chooses.
+    Share(i64),
+}
+
+/// The size of the first tile of a fill image.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlFillSize {
+    /// The height; native when `size` is absent.
+    pub height: VmlFillLength,
+    /// The width; native when `size` is absent.
+    pub width: VmlFillLength,
+}
+
+/// A point as shares of a width and a height, each in thousandths of a percent.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlSharePair {
+    /// The share of the width.
+    pub x: i64,
+    /// The share of the height.
+    pub y: i64,
+}
+
+/// The placement of the picture of a tile, pattern or frame fill (Part 4, section 19.1.2.5).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct VmlFillPlacement {
+    /// `alignshape`, read as [`fill_image`] reads it: "Default is true."
+    pub aligned_with_shape: bool,
+    /// `aspect`, read as [`fill_image`] reads it: "Default is ignore."
+    pub aspect: VmlImageAspect,
+    /// `origin`: the image's origin as shares of the image's width and height from its top left
+    /// corner, "Default is the center of the image", 50000 and 50000.
+    pub origin: VmlSharePair,
+    /// `position`: where the origin lies as shares of the shape's width and height from its top
+    /// left corner. Part 4 gives no default: absent, 0 and 0.
+    pub position: VmlSharePair,
+    /// `size`: the size of the first tile.
+    pub size: VmlFillSize,
+}
+
 /// A VML gradient fill in the terms of a `DrawingML` one (Part 4, section 19.1.2.5).
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -625,6 +716,8 @@ pub struct VmlGradient {
     pub angle: i64,
     /// `focus` in percent, from -100 to 100; 0 when absent. It is not applied to `stops`.
     pub focus: i32,
+    /// The centre rectangle of a radial gradient, from `focusposition` and `focussize`.
+    pub focus_rectangle: VmlFocusRectangle,
     /// Whether the type is `gradientRadial`.
     pub radial: bool,
     /// The colours in the order of their places, from `color` at 0 to `color2` at 100000.
@@ -803,6 +896,19 @@ pub enum Visibility {
 pub trait FillToggle {
     /// Whether the element is filled: its `filled` and its `v:fill` child's `on` together.
     fn fill_toggle(&self) -> Toggle;
+}
+
+/// A VML element with a `fillcolor` and `v:fill` children; the first `v:fill` is the one read.
+/// A `v:shape` also has its shapetype's, read where its own states nothing.
+pub trait FillSource {
+    /// What the `v:fill` nodes hold in `user_data`.
+    type User: UserData;
+
+    /// The element's own `fillcolor`, then its shapetype's, each if stated.
+    fn fill_colors(&self) -> [Option<&str>; 2];
+
+    /// The element's own `v:fill`, then its shapetype's, each if there is one.
+    fn fill_layers(&self) -> [Option<&ShapeFillPropertiesWith<Self::User>>; 2];
 }
 
 /// A VML shape with `stroked` and `v:stroke` children; the first `v:stroke` is the one read.
@@ -1070,6 +1176,24 @@ impl<X: UserData> FillToggle for TypedShape<'_, X> {
             ],
             |fill| fill.on.as_ref(),
         )
+    }
+}
+
+impl<X: UserData> FillSource for TypedShape<'_, X> {
+    type User = X;
+
+    fn fill_colors(&self) -> [Option<&str>; 2] {
+        [
+            self.shape.fillcolor.as_deref(),
+            self.shapetype.and_then(|kind| kind.fillcolor.as_deref()),
+        ]
+    }
+
+    fn fill_layers(&self) -> [Option<&ShapeFillPropertiesWith<X>>; 2] {
+        [
+            shape_fill(self.shape),
+            self.shapetype.and_then(shapetype_fill),
+        ]
     }
 }
 
@@ -1850,21 +1974,20 @@ fn ellipse(across: i128, radius: i128, height: i128) -> Option<i128> {
 /// shape's fillcolor"; "color2 ... used when a fill type is a pattern or a gradient. Default is
 /// white." A value outside its type's list or one that cannot be read reads as omitted.
 #[must_use = "this only returns the value"]
-pub fn fill_image<X>(shape: &TypedShape<'_, X>) -> Option<VmlImageFill>
+pub fn fill_image<S>(shape: &S) -> Option<VmlImageFill>
 where
-    X: UserData,
+    S: FillSource + ?Sized,
 {
-    shape.fill()?;
+    shape.fill_layers().into_iter().flatten().next()?;
     let white = Rgba::new(0xFF, 0xFF, 0xFF, OPAQUE);
     let primary = [
-        shape.fill_attribute(|fill| fill.color.as_deref()),
-        shape.fill_color(),
+        fill_value(shape, |fill| fill.color.as_deref()),
+        shape.fill_colors().into_iter().flatten().next(),
     ];
     Some(VmlImageFill {
-        aligned_with_shape: true_false(shape.fill_attribute(|fill| fill.alignshape.as_ref()))
+        aligned_with_shape: true_false(fill_value(shape, |fill| fill.alignshape.as_ref()))
             .unwrap_or(true),
-        aspect: shape
-            .fill_attribute(|fill| fill.aspect.as_ref())
+        aspect: fill_value(shape, |fill| fill.aspect.as_ref())
             .and_then(|found| {
                 named(
                     &IMAGE_ASPECTS,
@@ -1878,25 +2001,20 @@ where
             .find_map(color)
             .unwrap_or(white),
         color2: Some(
-            shape
-                .fill_attribute(|fill| fill.color2.as_deref())
+            fill_value(shape, |fill| fill.color2.as_deref())
                 .and_then(color)
                 .unwrap_or(white),
         ),
-        kind: shape
-            .fill_attribute(|fill| fill.r#type.as_ref())
+        kind: fill_value(shape, |fill| fill.r#type.as_ref())
             .and_then(|found| named(&FILL_KINDS, &found.spelling(ConformanceClass::Transitional)))
             .unwrap_or(VmlFillKind::Solid),
-        original: written(shape.fill_attribute(|fill| fill.href.as_deref())),
+        original: written(fill_value(shape, |fill| fill.href.as_deref())),
         relationship: written(
-            shape
-                .fill_attribute(|fill| fill.r_id.as_deref())
-                .or_else(|| shape.fill_attribute(|fill| fill.relid.as_deref())),
+            fill_value(shape, |fill| fill.r_id.as_deref())
+                .or_else(|| fill_value(shape, |fill| fill.relid.as_deref())),
         ),
-        size: shape
-            .fill_attribute(|fill| fill.size.as_deref())
-            .and_then(single_point),
-        source: written(shape.fill_attribute(|fill| fill.src.as_deref())),
+        size: fill_value(shape, |fill| fill.size.as_deref()).and_then(single_point),
+        source: written(fill_value(shape, |fill| fill.src.as_deref())),
     })
 }
 
@@ -1944,7 +2062,7 @@ fn formulas(equations: &[&str], inputs: &Inputs<'_>) -> Option<Vec<i64>> {
     Some(values)
 }
 
-/// The VML gradient `shape` fills with, each attribute its own, else its shapetype's (Part 4,
+/// The VML gradient `source` fills with, each attribute its own, else its shapetype's (Part 4,
 /// sections 19.1.2.5 and 19.1.2.20).
 ///
 /// `None` unless the `type` is `gradient` or `gradientRadial`, in any letter case, as the
@@ -1952,21 +2070,22 @@ fn formulas(equations: &[&str], inputs: &Inputs<'_>) -> Option<Vec<i64>> {
 /// opacity of `opacity`, the entries of the `colors` list, opaque, in the order of their places,
 /// and `color2` at 100000 with the opacity of `o:opacity2`.
 ///
-/// The primary colour is `color`, else the shape's `fillcolor`, else white. Of `color` the section
-/// says "This attribute overrides the shape's fillcolor", and of `colors`, "The primary color,
-/// specified either by the fillcolor attribute of the shape element (§19.1.2.19) or the color
-/// attribute of the fill element (§19.1.2.5), is used at the 0% endpoint." `color2` is white when
-/// absent, the section's default. A colour that cannot be read makes a stop with no colour, a list
-/// entry with no place from 0 to 100% is left out, and an `angle`, `focus` or opacity that cannot
-/// be read counts as absent.
+/// The primary colour is `color`, else the element's `fillcolor`, else white. Of `color` the
+/// section says "This attribute overrides the shape's fillcolor", and of `colors`, "The primary
+/// color, specified either by the fillcolor attribute of the shape element (§19.1.2.19) or the
+/// color attribute of the fill element (§19.1.2.5), is used at the 0% endpoint." `color2` is white
+/// when absent, the section's default. A colour that cannot be read makes a stop with no colour, a
+/// list entry with no place from 0 to 100% is left out, and an `angle`, `focus` or opacity that
+/// cannot be read counts as absent.
+///
+/// The focus rectangle is read as [`focus_rectangle`] does.
 #[must_use = "this only returns the value"]
-pub fn gradient<X>(shape: &TypedShape<'_, X>) -> Option<VmlGradient>
+pub fn gradient<S>(source: &S) -> Option<VmlGradient>
 where
-    X: UserData,
+    S: FillSource + ?Sized,
 {
-    let kind = shape
-        .fill_attribute(|fill| fill.r#type.as_ref())?
-        .spelling(ConformanceClass::Transitional);
+    let kind =
+        fill_value(source, |fill| fill.r#type.as_ref())?.spelling(ConformanceClass::Transitional);
     let radial = if kind.eq_ignore_ascii_case("gradientRadial") {
         true
     } else if kind.eq_ignore_ascii_case("gradient") {
@@ -1983,34 +2102,144 @@ where
             .map(|found| Rgba::new(found.red, found.green, found.blue, stated_opacity));
         GradientStop::new(rgba, Some(place))
     };
-    let primary = shape
-        .fill_attribute(|fill| fill.color.as_deref())
-        .or_else(|| shape.shape().fillcolor.as_deref())
-        .or_else(|| shape.shapetype()?.fillcolor.as_deref());
+    let primary = fill_value(source, |fill| fill.color.as_deref())
+        .or_else(|| source.fill_colors().into_iter().flatten().next());
     let mut stops = vec![end(
         primary,
-        shape.fill_attribute(|fill| fill.opacity.as_deref()),
+        fill_value(source, |fill| fill.opacity.as_deref()),
         0,
     )];
-    if let Some(list) = shape.fill_attribute(|fill| fill.colors.as_deref()) {
+    if let Some(list) = fill_value(source, |fill| fill.colors.as_deref()) {
         stops.extend(listed_stops(list));
     }
     stops.push(end(
-        shape.fill_attribute(|fill| fill.color2.as_deref()),
-        shape.fill_attribute(|fill| fill.opacity2.as_deref()),
+        fill_value(source, |fill| fill.color2.as_deref()),
+        fill_value(source, |fill| fill.opacity2.as_deref()),
         GRADIENT_END,
     ));
     Some(VmlGradient {
-        angle: shape
-            .fill_attribute(|fill| fill.angle.as_deref())
+        angle: fill_value(source, |fill| fill.angle.as_deref())
             .and_then(gradient_angle)
             .unwrap_or_default(),
-        focus: shape
-            .fill_attribute(|fill| fill.focus.as_deref())
+        focus: fill_value(source, |fill| fill.focus.as_deref())
             .and_then(gradient_focus)
             .unwrap_or_default(),
+        focus_rectangle: focus_rectangle(source),
         radial,
         stops,
+    })
+}
+
+/// The first `pick` finds among the `v:fill` layers of `source`, its own before its shapetype's.
+fn fill_value<'source, S, T, F>(source: &'source S, pick: F) -> Option<&'source T>
+where
+    S: FillSource + ?Sized,
+    T: ?Sized,
+    F: Fn(&'source ShapeFillPropertiesWith<S::User>) -> Option<&'source T>,
+{
+    source.fill_layers().into_iter().flatten().find_map(pick)
+}
+
+/// The centre rectangle of a radial gradient, as shares of the shape.
+///
+/// `focusposition`: "The vector is a fraction of the width and height of the shape. The first is a
+/// percentage of the fill to the left edge; the second is a percentage of the fill to the top.
+/// Default is 0,0." It gives `left` and `top`. `focussize`: "The vector is a fraction of the width
+/// and height of the shape ... Default is 0,0." It gives `width` and `height`. Each is two shares
+/// separated by a comma, each written as a fraction, a percent or in 65536ths with a trailing `f`;
+/// a pair that cannot be read counts as absent.
+#[must_use = "this only returns the value"]
+pub fn focus_rectangle<S>(source: &S) -> VmlFocusRectangle
+where
+    S: FillSource + ?Sized,
+{
+    let position = fill_value(source, |fill| fill.focusposition.as_deref())
+        .and_then(share_pair)
+        .unwrap_or_default();
+    let size = fill_value(source, |fill| fill.focussize.as_deref())
+        .and_then(share_pair)
+        .unwrap_or_default();
+    VmlFocusRectangle {
+        height: size.y,
+        left: position.x,
+        top: position.y,
+        width: size.x,
+    }
+}
+
+/// How the picture of a tile, pattern or frame fill is placed (Part 4, section 19.1.2.5).
+///
+/// Built on [`fill_image`], so `type`, `alignshape` and `aspect` are read once. `None` unless the
+/// kind is `tile`, `pattern` or `frame`. Each attribute is its own, else its shapetype's; one that is absent, outside its list or unreadable reads as
+/// absent and takes the default Part 4 gives.
+#[must_use = "this only returns the value"]
+pub fn fill_placement<S>(source: &S) -> Option<VmlFillPlacement>
+where
+    S: FillSource + ?Sized,
+{
+    let image = fill_image(source)?;
+    if !matches!(
+        image.kind,
+        VmlFillKind::Frame | VmlFillKind::Pattern | VmlFillKind::Tile
+    ) {
+        return None;
+    }
+    Some(VmlFillPlacement {
+        aligned_with_shape: image.aligned_with_shape,
+        aspect: image.aspect,
+        origin: fill_value(source, |fill| fill.origin.as_deref())
+            .and_then(share_pair)
+            .unwrap_or(CENTER_SHARE),
+        position: fill_value(source, |fill| fill.position.as_deref())
+            .and_then(share_pair)
+            .unwrap_or_default(),
+        size: fill_value(source, |fill| fill.size.as_deref())
+            .and_then(fill_size)
+            .unwrap_or(VmlFillSize {
+                height: VmlFillLength::Native,
+                width: VmlFillLength::Native,
+            }),
+    })
+}
+
+/// The `size` of a fill image: two lengths separated by a comma, each a number with an optional
+/// unit or a percent.
+fn fill_size(text: &str) -> Option<VmlFillSize> {
+    let (width, height) = text.split_once(',')?;
+    let length = |part: &str| {
+        let written = part.trim();
+        if let Some(percent) = written.strip_suffix('%') {
+            Some(VmlFillLength::Share(
+                i64::try_from(signed_scaled(percent, 3)?).ok()?,
+            ))
+        } else {
+            coordinate(written).map(VmlFillLength::Length)
+        }
+    };
+    Some(VmlFillSize {
+        height: length(height)?,
+        width: length(width)?,
+    })
+}
+
+/// A share of a whole in thousandths of a percent, written as a fraction (`.25`), a percent
+/// (`25%`) or in 65536ths with a trailing `f` (`16384f`), each with an optional sign.
+fn share(text: &str) -> Option<i64> {
+    let written = text.trim();
+    let (negative, magnitude) = written.strip_prefix('-').map_or_else(
+        || (false, written.strip_prefix('+').unwrap_or(written)),
+        |rest| (true, rest),
+    );
+    let found = i64::try_from(opacity_thousandths(magnitude)?).ok()?;
+    Some(if negative { -found } else { found })
+}
+
+/// Two shares separated by a comma, across then down.
+fn share_pair(text: &str) -> Option<VmlSharePair> {
+    let (across, down) = text.split_once(',')?;
+    Some(VmlSharePair {
+        x: share(across)?,
+        y: share(down)?,
     })
 }
 
