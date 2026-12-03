@@ -31,9 +31,9 @@ use super::{
     VmlOutline, VmlPoint, VmlPoints, VmlShadow, VmlShadowDistance, VmlShadowKind, VmlShadowOffset,
     VmlSharePair, VmlStep, VmlUnit, arc, arc_of, arrow, client_anchor, color, control_state,
     control_text, curve, dash_stops, fill_image, fill_placement, filled, focus_rectangle, formulas,
-    gradient, legacy_shape, legacy_shape_of, legacy_shapes_of, line, line_style, matches,
-    miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle, shadow,
-    shapetype, stroke_fill, stroked, visibility, without_conditional_markers,
+    gradient, image_level, legacy_shape, legacy_shape_of, legacy_shapes_of, line, line_style,
+    matches, miter_limit, opacity, outline, oval, path_steps, polyline, prints, round_rectangle,
+    shadow, shapetype, stroke_fill, stroked, visibility, without_conditional_markers,
 };
 use crate::drawing::color::Rgba;
 use crate::drawing::geometry::{OutlinePath, PathCommand, PathFill, Point};
@@ -4224,4 +4224,77 @@ fn a_text_path_attribute_is_the_shapes_own_else_the_shapetypes() {
     let from_neither = TypedShape::new(&on_neither, &silent_types);
     assert_eq!(from_neither.text_path_attribute(fitshape_of), None);
     assert_eq!(from_neither.text_path_attribute(string_of), None);
+}
+
+fn image_with(gain: Option<&str>, black_level: Option<&str>, gamma: Option<&str>) -> ImageData {
+    let mut data = ImageData::default();
+    data.gain = gain.map(Box::from);
+    data.blacklevel = black_level.map(Box::from);
+    data.gamma = gamma.map(Box::from);
+    data
+}
+
+fn near(found: Option<f64>, expected: f64) -> bool {
+    found.is_some_and(|value| (value - expected).abs() < 1e-9_f64)
+}
+
+#[test]
+fn an_image_level_reads_a_decimal_a_percent_and_65536ths() {
+    assert!(near(image_level(Some("0.25")), 0.25));
+    assert!(near(image_level(Some(".5")), 0.5));
+    assert!(near(image_level(Some("2")), 2.0));
+    assert!(near(image_level(Some("-0.5")), -0.5));
+    assert!(near(image_level(Some("50%")), 0.5));
+    assert!(near(image_level(Some("32768f")), 0.5));
+    assert!(near(image_level(Some("19661f")), 19661.0 / 65536.0));
+    assert!(near(image_level(Some("-19661f")), -19661.0 / 65536.0));
+    assert!(near(image_level(Some("-50%")), -0.5));
+}
+
+#[test]
+fn an_image_level_absent_or_unreadable_is_none() {
+    for text in [
+        None,
+        Some(""),
+        Some("."),
+        Some("f"),
+        Some("%"),
+        Some("1.5f"),
+        Some("abc"),
+        Some("1e3"),
+        Some("1.2.3"),
+    ] {
+        assert_eq!(image_level(text), None, "{text:?}");
+    }
+}
+
+#[test]
+fn an_image_level_is_the_shapes_own_else_the_shapetypes() {
+    let mut kind = ShapeTemplate::default();
+    kind.id = Some(Box::from("kind"));
+    kind.content = vec![ShapeElementContent::from(image_with(
+        Some("50%"),
+        Some("32768f"),
+        None,
+    ))];
+    let types = [kind];
+
+    let mut own = typed(Some("#kind"), [None; 2], None, None);
+    own.content = vec![ShapeDefinitionContent::from(image_with(
+        Some("0.25"),
+        None,
+        None,
+    ))];
+    let from_own = TypedShape::new(&own, &types);
+    assert!(near(from_own.image_gain(), 0.25));
+    assert!(near(from_own.image_black_level(), 0.5));
+    assert_eq!(from_own.image_gamma(), None);
+
+    let bare = typed(Some("#kind"), [None; 2], None, None);
+    let from_type = TypedShape::new(&bare, &types);
+    assert!(near(from_type.image_gain(), 0.5));
+    assert!(near(from_type.image_black_level(), 0.5));
+
+    let none = [ShapeTemplate::default()];
+    assert_eq!(TypedShape::new(&bare, &none).image_gain(), None);
 }

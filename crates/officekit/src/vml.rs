@@ -1067,6 +1067,16 @@ impl<'node, X: UserData> TypedShape<'node, X> {
             .or_else(|| self.shapetype?.fillcolor.as_deref())
     }
 
+    /// The `blacklevel` of the shape's `v:imagedata`, else its shapetype's, as a
+    /// number (see [`image_level`]).
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn image_black_level(&self) -> Option<f64> {
+        self.image_level(|data| data.blacklevel.as_deref())
+    }
+
     /// The shape's first `v:imagedata`, else its shapetype's, whole and never merged.
     ///
     /// "Attributes defined in the shape override any that appear in the
@@ -1090,6 +1100,51 @@ impl<'node, X: UserData> TypedShape<'node, X> {
                 }
             })
         })
+    }
+
+    /// The `gain` of the shape's `v:imagedata`, else its shapetype's, as a number (see
+    /// [`image_level`]).
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn image_gain(&self) -> Option<f64> {
+        self.image_level(|data| data.gain.as_deref())
+    }
+
+    /// The `gamma` of the shape's `v:imagedata`, else its shapetype's, as a number (see
+    /// [`image_level`]).
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    #[must_use = "this only returns the value"]
+    pub fn image_gamma(&self) -> Option<f64> {
+        self.image_level(|data| data.gamma.as_deref())
+    }
+
+    /// One level attribute of the shape's `v:imagedata`, else of its shapetype's, read by
+    /// [`image_level`].
+    fn image_level<D>(&self, from_data: D) -> Option<f64>
+    where
+        D: Fn(&'node ImageDataWith<X>) -> Option<&'node str>,
+    {
+        let own = shape_child(self.shape, |item| {
+            if let ShapeDefinitionContentWith::ImageData(data) = item {
+                from_data(data)
+            } else {
+                None
+            }
+        });
+        let text = own.or_else(|| {
+            shapetype_child(self.shapetype?, |item| {
+                if let ShapeElementContentWith::ImageData(data) = item {
+                    from_data(data)
+                } else {
+                    None
+                }
+            })
+        });
+        image_level(text)
     }
 
     /// `shape` with the first of `shapetypes` its `type` names (see `shapetype`).
@@ -3382,6 +3437,36 @@ pub fn polyline(points: Option<&str>) -> Option<VmlPoints> {
             .chain(rest.iter().copied().map(VmlStep::Line))
             .collect(),
     })
+}
+
+/// A `gain`, `blacklevel` or `gamma` of a `v:imagedata` as a number.
+///
+/// Part 4 (19.1.2.11) types it as a string; it is read as an opacity is: a plain decimal, a
+/// percent, or a number with a trailing `f` as 65536ths (sections 19.1.2.5, 19.1.2.19,
+/// 19.1.2.21). A leading `-` is kept; absent or in no form, `None`.
+#[must_use = "this only returns the value"]
+pub fn image_level(text: Option<&str>) -> Option<f64> {
+    let written = text?.trim();
+    let (negative, magnitude) = written
+        .strip_prefix('-')
+        .map_or((false, written), |rest| (true, rest));
+    let (digits, divisor) = if let Some(percent) = magnitude.strip_suffix('%') {
+        (percent, 100.0_f64)
+    } else if let Some(units) = magnitude.strip_suffix('f') {
+        if !units.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+        (units, 65_536.0_f64)
+    } else {
+        (magnitude, 1.0_f64)
+    };
+    let (whole, fraction) = digits.split_once('.').unwrap_or((digits, ""));
+    let plain = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+    if (whole.is_empty() && fraction.is_empty()) || !plain(whole) || !plain(fraction) {
+        return None;
+    }
+    let value = digits.parse::<f64>().ok()? / divisor;
+    Some(if negative { -value } else { value })
 }
 
 /// A VML `opacity` in thousandths of a percent, from ".25", "50%" or "52429f" (65536ths); absent,
