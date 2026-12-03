@@ -12,9 +12,9 @@ use officekit_markup::common_simple_types::{
 };
 use officekit_markup::wordprocessing::{
     ColumnDefinitions, DocumentGrid as MarkupDocumentGrid, DocumentGridTypesMember,
-    PageBorderDisplayOptionsMember, PageBorderPositioningBaseMember, PageBorderZOrderMember,
-    PageBorders as MarkupPageBorders, SingleColumnDefinition, TableCellVerticalAlignment,
-    VerticalAlignmentTypeMember,
+    LineNumberingRestartPositionMember, LineNumberingSettings, PageBorderDisplayOptionsMember,
+    PageBorderPositioningBaseMember, PageBorderZOrderMember, PageBorders as MarkupPageBorders,
+    SingleColumnDefinition, TableCellVerticalAlignment, VerticalAlignmentTypeMember,
 };
 use officekit_xml::conformance::ConformanceClass;
 
@@ -22,6 +22,13 @@ use super::lines::{BorderLine, universal_twentieths};
 
 /// `w:num` when absent: the schema's default for `CT_Columns`.
 const DEFAULT_COUNT: i64 = 1;
+
+/// `w:start` of `w:lnNumType` when absent (section 17.6.8: the numbering "shall restart at one
+/// (the default)").
+const DEFAULT_LINE_START: i64 = 1;
+
+/// Twentieths of a point in a point.
+const TWENTIETHS_PER_POINT: f64 = 20.0;
 
 /// `w:space` of `w:cols` when absent: the schema's default for `CT_Columns`.
 const DEFAULT_SPACE: u64 = 720;
@@ -163,6 +170,57 @@ pub struct PageBorders {
     pub top: Option<BorderLine>,
 }
 
+/// A section's line numbering, `w:lnNumType` (section 17.6.8).
+///
+/// "Although each line has an associated line number, only lines which are an even multiple of
+/// this value shall be displayed."
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct LineNumbering {
+    /// `w:countBy`: the increment of the numbers shown; at least 1.
+    pub count_by: u64,
+    /// `w:distance` in points: the space between the text margin and the numbers; `None` when
+    /// absent or 0, where the placement is implementation-defined.
+    pub distance: Option<f64>,
+    /// `w:restart`: when the numbering goes back to `start`; `newPage` when absent.
+    pub restart: LineNumberRestart,
+    /// `w:start`: the number of the first line after a restart; 1 when absent.
+    pub start: i64,
+}
+
+impl LineNumbering {
+    /// A line numbering of the given increment, distance, restart point and starting value.
+    #[must_use = "this only returns the value"]
+    pub const fn new(
+        count_by: u64,
+        distance: Option<f64>,
+        restart: LineNumberRestart,
+        start: i64,
+    ) -> Self {
+        Self {
+            count_by,
+            distance,
+            restart,
+            start,
+        }
+    }
+}
+
+/// When a section's line numbers go back to their starting value, `w:restart` of `w:lnNumType`
+/// (section 17.6.8, `ST_LineNumberRestart`, section 17.18.47). An absent or unknown value is
+/// `newPage`, the default.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum LineNumberRestart {
+    /// `continuous`: the numbering goes on from the end of the previous section, if any.
+    Continuous,
+    /// `newPage`: the numbering restarts on every page; the default.
+    #[default]
+    NewPage,
+    /// `newSection`: the numbering restarts where the section begins.
+    NewSection,
+}
+
 /// A section's vertical alignment, `w:vAlign` (section 17.6.23, `ST_VerticalJc`, section
 /// 17.18.101).
 ///
@@ -254,6 +312,44 @@ pub fn document_grid(found: Option<&MarkupDocumentGrid>) -> DocumentGrid {
             .and_then(|pitch| u32::try_from(pitch).ok()),
     };
     DocumentGrid { kind, line_pitch }
+}
+
+/// The line numbering `found` states (section 17.6.8).
+///
+/// `None` for no `w:lnNumType` and for a `countBy` that is missing, 0, negative or no value, where
+/// "no line numbering shall be applied to the section". `start` is 1 and `restart` is `newPage`
+/// when absent or no value; a `distance` of 0, absent or no value is `None`.
+#[must_use = "this only returns the value"]
+pub fn line_numbering(found: Option<&LineNumberingSettings>) -> Option<LineNumbering> {
+    let settings = found?;
+    let count_by = settings
+        .count_by
+        .as_ref()
+        .and_then(|value| value.value().ok())
+        .and_then(|count| u64::try_from(count).ok())
+        .filter(|count| *count > 0)?;
+    let distance = settings
+        .distance
+        .as_ref()
+        .and_then(twentieths)
+        .filter(|twips| *twips > 0)
+        .and_then(|twips| u32::try_from(twips).ok())
+        .map(|twips| f64::from(twips) / TWENTIETHS_PER_POINT);
+    let restart = match settings
+        .restart
+        .as_ref()
+        .and_then(|value| value.value().ok())
+    {
+        Some(LineNumberingRestartPositionMember::Continuous) => LineNumberRestart::Continuous,
+        Some(LineNumberingRestartPositionMember::NewSection) => LineNumberRestart::NewSection,
+        _ => LineNumberRestart::NewPage,
+    };
+    let start = settings
+        .start
+        .as_ref()
+        .and_then(|value| value.value().ok())
+        .unwrap_or(DEFAULT_LINE_START);
+    Some(LineNumbering::new(count_by, distance, restart, start))
 }
 
 /// The page borders `found` states, each attribute with its default (section 17.6.10); an unknown

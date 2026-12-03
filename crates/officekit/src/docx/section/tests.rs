@@ -2,7 +2,8 @@ use officekit_markup::common_simple_types::{
     MeasurementInTwentiethsOfAPoint, MeasurementInTwentiethsOfAPointMember, OnOffValue,
 };
 use officekit_markup::wordprocessing::{
-    ColumnDefinitions, DecimalNumberValue, SingleColumnDefinition,
+    ColumnDefinitions, DecimalNumberValue, LineNumberingRestartPosition, LineNumberingSettings,
+    SingleColumnDefinition,
 };
 
 use officekit_markup::wordprocessing::{
@@ -12,8 +13,8 @@ use officekit_markup::wordprocessing::{
 };
 
 use super::{
-    BorderBase, BorderPages, Column, Columns, GridKind, VerticalAlignment, columns, document_grid,
-    page_borders, vertical_alignment,
+    BorderBase, BorderPages, Column, Columns, GridKind, LineNumberRestart, LineNumbering,
+    VerticalAlignment, columns, document_grid, line_numbering, page_borders, vertical_alignment,
 };
 
 /// An `ST_TwipsMeasure` of `value` twentieths of a point.
@@ -434,5 +435,91 @@ fn each_stated_vertical_alignment_is_given() {
         let mut element = TableCellVerticalAlignment::default();
         element.val = Some(VerticalAlignmentType::from(text.to_owned()));
         assert_eq!(vertical_alignment(Some(&element)), expected, "{text}");
+    }
+}
+
+/// A `w:lnNumType` stating each attribute that is given.
+fn line_numbers(
+    count_by: Option<&str>,
+    distance: Option<MeasurementInTwentiethsOfAPoint>,
+    restart: Option<&str>,
+    start: Option<&str>,
+) -> LineNumberingSettings {
+    let mut element = LineNumberingSettings::default();
+    element.count_by = count_by.map(|text| DecimalNumberValue::from(text.to_owned()));
+    element.distance = distance;
+    element.restart = restart.map(|text| LineNumberingRestartPosition::from(text.to_owned()));
+    element.start = start.map(|text| DecimalNumberValue::from(text.to_owned()));
+    element
+}
+
+#[test]
+fn no_line_numbering_element_is_no_numbering() {
+    assert_eq!(line_numbering(None), None);
+}
+
+#[test]
+fn a_count_by_that_is_missing_zero_negative_or_no_value_is_no_numbering() {
+    for count_by in [None, Some("0"), Some("-1"), Some("-5"), Some("often")] {
+        let element = line_numbers(count_by, Some(twips(720)), Some("newPage"), Some("3"));
+        assert_eq!(line_numbering(Some(&element)), None, "{count_by:?}");
+    }
+}
+
+#[test]
+fn a_count_by_alone_has_the_standards_defaults() {
+    let element = line_numbers(Some("1"), None, None, None);
+    assert_eq!(
+        line_numbering(Some(&element)),
+        Some(LineNumbering::new(1, None, LineNumberRestart::NewPage, 1))
+    );
+}
+
+#[test]
+fn the_standards_example_of_a_start_and_a_count_by_is_read() {
+    let element = line_numbers(Some("5"), None, None, Some("3"));
+    let found = line_numbering(Some(&element)).unwrap();
+    assert_eq!(found.count_by, 5);
+    assert_eq!(found.start, 3);
+}
+
+#[test]
+fn a_distance_is_in_points_and_none_when_zero_absent_or_no_value() {
+    let cases = [
+        (Some(twips(720)), Some(36.0_f64)),
+        (Some(twips(30)), Some(1.5_f64)),
+        (None, None),
+        (Some(twips(0)), None),
+        (Some(twips_spelled("far")), None),
+    ];
+    for (distance, expected) in cases {
+        let element = line_numbers(Some("1"), distance, None, None);
+        assert_eq!(line_numbering(Some(&element)).unwrap().distance, expected);
+    }
+}
+
+#[test]
+fn each_restart_value_is_read() {
+    let restarts = [
+        ("continuous", LineNumberRestart::Continuous),
+        ("newPage", LineNumberRestart::NewPage),
+        ("newSection", LineNumberRestart::NewSection),
+        ("sometimes", LineNumberRestart::NewPage),
+    ];
+    for (text, expected) in restarts {
+        let element = line_numbers(Some("1"), None, Some(text), None);
+        assert_eq!(
+            line_numbering(Some(&element)).unwrap().restart,
+            expected,
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_start_that_is_no_value_is_one() {
+    for (text, expected) in [("first", 1), ("-4", -4)] {
+        let element = line_numbers(Some("1"), None, None, Some(text));
+        assert_eq!(line_numbering(Some(&element)).unwrap().start, expected);
     }
 }
