@@ -83,3 +83,17 @@ fn a_share_is_rounded_to_the_nearest_a_half_up() {
     assert_eq!(share(&number("-1"), &number("2"), 100_000), 0);
     assert_eq!(share(&number("3"), &number("2"), 100_000), 100_000);
 }
+
+#[test]
+fn a_number_is_the_nearest_double() {
+    for (text, expected) in [
+        ("0", 0_f64),
+        ("-50", -50_f64),
+        ("12.5", 25_f64 / 2_f64),
+        ("-0.25", -1_f64 / 4_f64),
+        ("1e300", 1e300_f64),
+        ("0.1", 1_f64 / 10_f64),
+    ] {
+        assert!((number(text).to_f64() - expected).abs() <= f64::EPSILON * expected.abs());
+    }
+}

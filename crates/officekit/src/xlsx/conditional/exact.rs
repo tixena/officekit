@@ -194,6 +194,20 @@ impl Exact {
         )
     }
 
+    /// The nearest double to this number.
+    pub(super) fn to_f64(&self) -> f64 {
+        let digits: String = self
+            .digits
+            .iter()
+            .rev()
+            .map(|digit| char::from(b'0' + digit))
+            .collect();
+        let sign = if self.negative { "-" } else { "" };
+        format!("{sign}{digits}e{}", self.power)
+            .parse()
+            .unwrap_or_default()
+    }
+
     /// The whole number `magnitude`, negative when `negative`.
     fn whole(negative: bool, magnitude: u128) -> Self {
         let mut digits = Vec::new();

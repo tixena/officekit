@@ -181,7 +181,7 @@ const X14: &str = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main
 ///
 /// A newer rule's `x14:dataBar` takes the defaults of section 2.6.30's schema, as the schema data
 /// of officekit's inputs states none.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Bar<'rule> {
     /// Where the axis is, a share of the cell's width in [`WHOLE`] from the edge the bar starts
@@ -215,6 +215,8 @@ pub struct Bar<'rule> {
     /// `gradient`: "whether the data bar has a gradient fill"; true when absent, `None` for a
     /// plain rule.
     pub gradient: Option<bool>,
+    /// The value of the second threshold, as [`length`](Self::length) is worked out from it.
+    pub high: f64,
     /// The bar's length, a share of the cell's width in [`WHOLE`]: "minLength + (cell value -
     /// minimum value in the range) / (maximum value in the range - minimum value in the range) *
     /// (maxLength - minLength)", with the two thresholds for the minimum and the maximum, and
@@ -223,6 +225,8 @@ pub struct Bar<'rule> {
     /// worked out the same, as [MS-XLSX] gives no other rule, its thresholds `autoMin` and
     /// `autoMax` included.
     pub length: u32,
+    /// The value of the first threshold, as [`length`](Self::length) is worked out from it.
+    pub low: f64,
     /// `maxLength`, the longest bar, in [`WHOLE`]: 90 percent when absent.
     pub max_length: u32,
     /// `minLength`, the shortest bar, in [`WHOLE`]: 10 percent when absent.
@@ -239,6 +243,8 @@ pub struct Bar<'rule> {
     pub negative_fill_color: Option<&'rule DataBarColor>,
     /// `showValue`: whether the cell shows its value; true when absent.
     pub show_value: bool,
+    /// The cell's number, as [`length`](Self::length) is worked out from it.
+    pub value: f64,
 }
 
 /// The conditional formats of a worksheet, ready to answer for a cell. The values of each range
@@ -1534,7 +1540,9 @@ fn newer_bar<'rule>(
         direction: Some(direction),
         ends: unaxed.then_some([0, length]),
         gradient: Some(flag(data_bar.gradient.as_deref(), true)?),
+        high: high.to_f64(),
         length,
+        low: low.to_f64(),
         max_length,
         min_length,
         negative_bar_border_color_same_as_positive: Some(flag(
@@ -1550,6 +1558,7 @@ fn newer_bar<'rule>(
         negative_border_color: newer.colors.negative_border.as_ref(),
         negative_fill_color: newer.colors.negative_fill.as_ref(),
         show_value: flag(data_bar.show_value.as_deref(), true)?,
+        value: number.to_f64(),
     })
 }
 
@@ -1760,7 +1769,9 @@ fn plain_bar<'rule>(
         direction: None,
         ends: Some([0, length]),
         gradient: None,
+        high: high.to_f64(),
         length,
+        low: low.to_f64(),
         max_length,
         min_length,
         negative_bar_border_color_same_as_positive: None,
@@ -1768,6 +1779,7 @@ fn plain_bar<'rule>(
         negative_border_color: None,
         negative_fill_color: None,
         show_value,
+        value: number.to_f64(),
     })
 }
 

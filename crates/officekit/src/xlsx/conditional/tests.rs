@@ -1399,6 +1399,87 @@ fn a_plain_bar_states_none_of_the_newer_properties() {
     );
 }
 
+/// The thresholds' values and the cell's value of each of `values`, for the newer data bar
+/// `data_bar` of priority 1 over A1 to A3.
+fn newer_bar_numbers(data_bar: x14::DataBar, values: &[&str]) -> Vec<[f64; 3]> {
+    let mut node = newer_rule(ConditionalFormatTypeMember::DataBar, Some("1"));
+    node.data_bar = Some(Box::new(data_bar));
+    let mut worksheet = sheet(numbers(values), Vec::new());
+    extend(
+        &mut worksheet,
+        vec![newer_formatting(Some("A1:A3"), vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let bar_rule = worksheet_rule(&conditional, "A1");
+    ["A1", "A2", "A3"]
+        .iter()
+        .take(values.len())
+        .map(|name| {
+            let found = conditional.bar(bar_rule, at(name)).unwrap();
+            [found.low, found.high, found.value]
+        })
+        .collect()
+}
+
+fn assert_numbers(found: &[[f64; 3]], expected: &[[i32; 3]]) {
+    assert_eq!(found.len(), expected.len());
+    for (left, right) in found.iter().flatten().zip(expected.iter().flatten()) {
+        let wanted = f64::from(*right);
+        assert!(
+            (left - wanted).abs() < f64::EPSILON,
+            "{left} against {wanted}"
+        );
+    }
+}
+
+#[test]
+fn a_newer_bar_gives_its_thresholds_and_its_value_with_a_negative_low() {
+    let found = newer_bar_numbers(newer_bar(), &["-50", "0", "50"]);
+    let expected: [[i32; 3]; 3] = [[-50, 50, -50], [-50, 50, 0], [-50, 50, 50]];
+    assert_numbers(&found, &expected);
+}
+
+#[test]
+fn an_auto_min_is_never_above_zero_and_an_auto_max_never_below() {
+    let above: [[i32; 3]; 3] = [[0, 30, 10], [0, 30, 20], [0, 30, 30]];
+    assert_numbers(&newer_bar_numbers(newer_bar(), &["10", "20", "30"]), &above);
+    let below: [[i32; 3]; 3] = [[-30, 0, -30], [-30, 0, -20], [-30, 0, -10]];
+    assert_numbers(
+        &newer_bar_numbers(newer_bar(), &["-30", "-20", "-10"]),
+        &below,
+    );
+}
+
+#[test]
+fn a_plain_bar_gives_a_percent_threshold_as_a_value() {
+    let mut bar = DataBar::default();
+    bar.color = Box::new(color("FF638EC6"));
+    bar.conditional_format_value_object = vec![
+        threshold(ConditionalFormatValueObjectTypeMember::Percent, "20"),
+        threshold(ConditionalFormatValueObjectTypeMember::Num, "90"),
+    ];
+    let mut node = rule(ConditionalFormatTypeMember::DataBar, "1");
+    node.data_bar = Some(Box::new(bar));
+    let worksheet = sheet(
+        numbers(&["10", "50", "110"]),
+        vec![formatting("A1:A3", vec![node])],
+    );
+    let strings = SharedStrings::default();
+    let conditional = Conditional::new(&worksheet, &strings, DateSystem::V1900Transitional);
+    let bar_rule = &worksheet.conditional_formatting[0].rule[0];
+    // 20 percent of the way from 10 to 110 is 30.
+    let found: Vec<[f64; 3]> = ["A1", "A2", "A3"]
+        .iter()
+        .map(|name| {
+            let drawn = conditional.bar(bar_rule, at(name)).unwrap();
+            [drawn.low, drawn.high, drawn.value]
+        })
+        .collect();
+    let expected: [[i32; 3]; 3] = [[30, 90, 10], [30, 90, 50], [30, 90, 110]];
+    assert_numbers(&found, &expected);
+}
+
 #[test]
 fn negative_values_give_the_axis_and_the_ends_ms_xlsx_states() {
     let placed = |position: DataBarAxisPositionMember| {
