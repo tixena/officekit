@@ -4159,3 +4159,69 @@ fn a_picture_fill_takes_an_attribute_the_shape_leaves_out_from_its_shapetype() {
         }
     );
 }
+
+fn text_path_of(fitshape: Option<&str>, string: Option<&str>) -> TextLayoutPath {
+    let mut path = TextLayoutPath::default();
+    path.fitshape = fitshape.map(truth);
+    path.string = string.map(Box::from);
+    path
+}
+
+fn fitshape_of(path: &TextLayoutPath) -> Option<&BooleanValue> {
+    path.fitshape.as_ref()
+}
+
+fn string_of(path: &TextLayoutPath) -> Option<&str> {
+    path.string.as_deref()
+}
+
+/// A shapetype `kind` holding `path`, if any.
+fn kind_with(path: Option<TextLayoutPath>) -> ShapeTemplate {
+    let mut kind = ShapeTemplate::default();
+    kind.id = Some(Box::from("kind"));
+    kind.content = path.map(ShapeElementContent::from).into_iter().collect();
+    kind
+}
+
+/// A shape of type `kind` holding `path`, if any.
+fn shape_with(path: Option<TextLayoutPath>) -> ShapeDefinition {
+    let mut shape = typed(Some("#kind"), [None; 2], None, None);
+    shape.content = path.map(ShapeDefinitionContent::from).into_iter().collect();
+    shape
+}
+
+#[test]
+fn a_text_path_attribute_is_the_shapes_own_else_the_shapetypes() {
+    let types = [kind_with(Some(text_path_of(Some("t"), Some("type"))))];
+
+    let on_type = shape_with(Some(text_path_of(None, None)));
+    let from_type = TypedShape::new(&on_type, &types);
+    assert_eq!(
+        from_type.text_path_attribute(fitshape_of),
+        Some(&truth("t"))
+    );
+    assert_eq!(from_type.text_path_attribute(string_of), Some("type"));
+
+    let bare_types = [kind_with(None)];
+    let on_shape = shape_with(Some(text_path_of(Some("f"), Some("shape"))));
+    let from_shape = TypedShape::new(&on_shape, &bare_types);
+    assert_eq!(
+        from_shape.text_path_attribute(fitshape_of),
+        Some(&truth("f"))
+    );
+    assert_eq!(from_shape.text_path_attribute(string_of), Some("shape"));
+
+    let on_both = shape_with(Some(text_path_of(Some("f"), Some("shape"))));
+    let from_both = TypedShape::new(&on_both, &types);
+    assert_eq!(
+        from_both.text_path_attribute(fitshape_of),
+        Some(&truth("f"))
+    );
+    assert_eq!(from_both.text_path_attribute(string_of), Some("shape"));
+
+    let on_neither = shape_with(Some(text_path_of(None, None)));
+    let silent_types = [kind_with(Some(text_path_of(None, None)))];
+    let from_neither = TypedShape::new(&on_neither, &silent_types);
+    assert_eq!(from_neither.text_path_attribute(fitshape_of), None);
+    assert_eq!(from_neither.text_path_attribute(string_of), None);
+}

@@ -1252,6 +1252,25 @@ impl<'node, X: UserData> TypedShape<'node, X> {
             })
         })
     }
+
+    /// An attribute (`fitshape`, `fitpath`, `trim`, `xscale`, `on`, `string` or `style`) of the
+    /// shape's first `v:textpath`, else of its shapetype's.
+    ///
+    /// "Attributes defined in the shape override any that appear in the
+    /// shapetype" (Part 4, 19.1.2.20).
+    pub fn text_path_attribute<T, F>(&self, attribute: F) -> Option<&'node T>
+    where
+        T: ?Sized,
+        F: Fn(&'node TextLayoutPathWith<X>) -> Option<&'node T>,
+    {
+        shape_text_path(self.shape)
+            .and_then(&attribute)
+            .or_else(|| {
+                self.shapetype
+                    .and_then(shapetype_text_path)
+                    .and_then(attribute)
+            })
+    }
 }
 
 impl<X: UserData> FillToggle for TypedShape<'_, X> {
@@ -3634,6 +3653,34 @@ where
     shape.content.iter().find_map(|item| {
         if let ShapeDefinitionContentWith::ShapeFillProperties(fill) = item {
             Some::<&ShapeFillPropertiesWith<X>>(fill)
+        } else {
+            None
+        }
+    })
+}
+
+/// The first `v:textpath` of a `v:shape`.
+fn shape_text_path<X>(shape: &ShapeDefinitionWith<X>) -> Option<&TextLayoutPathWith<X>>
+where
+    X: UserData,
+{
+    shape.content.iter().find_map(|item| {
+        if let ShapeDefinitionContentWith::TextLayoutPath(path) = item {
+            Some::<&TextLayoutPathWith<X>>(path)
+        } else {
+            None
+        }
+    })
+}
+
+/// The first `v:textpath` of a `v:shapetype`.
+fn shapetype_text_path<X>(template: &ShapeTemplateWith<X>) -> Option<&TextLayoutPathWith<X>>
+where
+    X: UserData,
+{
+    template.content.iter().find_map(|item| {
+        if let ShapeElementContentWith::TextLayoutPath(path) = item {
+            Some::<&TextLayoutPathWith<X>>(path)
         } else {
             None
         }
