@@ -20,6 +20,7 @@ pub mod table;
 pub mod table_style;
 #[cfg(test)]
 mod tests;
+pub mod text_box_story;
 pub mod text_direction;
 
 use std::path::Path;
