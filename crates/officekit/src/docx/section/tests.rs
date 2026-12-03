@@ -415,6 +415,34 @@ fn a_grid_of_an_unknown_type_is_the_default_kind() {
     assert_eq!(result.line_pitch, None);
 }
 
+/// A grid whose `w:charSpace` is `space`.
+fn grid_with_char_space(space: Option<&str>) -> DocumentGrid {
+    let mut element = DocumentGrid::default();
+    element.char_space = space.map(|text| DecimalNumberValue::from(text.to_owned()));
+    element
+}
+
+#[test]
+fn an_absent_char_space_is_zero() {
+    assert!(document_grid(None).char_space.abs() < f64::EPSILON);
+    let result = document_grid(Some(&grid_with_char_space(None)));
+    assert!(result.char_space.abs() < f64::EPSILON);
+}
+
+#[test]
+fn a_char_space_is_its_value_over_4096_points() {
+    let positive = document_grid(Some(&grid_with_char_space(Some("2048"))));
+    assert!((positive.char_space - 0.5).abs() < f64::EPSILON);
+    let negative = document_grid(Some(&grid_with_char_space(Some("-8192"))));
+    assert!((negative.char_space + 2.0).abs() < f64::EPSILON);
+}
+
+#[test]
+fn the_standards_char_space_example_is_ten_points() {
+    let result = document_grid(Some(&grid_with_char_space(Some("40960"))));
+    assert!((result.char_space - 10.0).abs() < f64::EPSILON);
+}
+
 #[test]
 fn no_vertical_alignment_is_top() {
     assert_eq!(vertical_alignment(None), VerticalAlignment::Top);

@@ -20,6 +20,9 @@ use officekit_xml::conformance::ConformanceClass;
 
 use super::lines::{BorderLine, universal_twentieths};
 
+/// The units of `w:charSpace` in a point.
+const CHAR_SPACE_UNITS_PER_POINT: f64 = 4096.0_f64;
+
 /// `w:num` when absent: the schema's default for `CT_Columns`.
 const DEFAULT_COUNT: i64 = 1;
 
@@ -114,9 +117,15 @@ impl Columns {
 /// `w:linePitch` "is specified in twentieths of a point, and defines the pitch for each line of
 /// text on this page such that the desired number of single spaced lines of text fits on the
 /// current page."
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+///
+/// `w:charSpace` is "the number of characters' worth of space to add or remove from the character
+/// pitch", stated as "the difference between the desired character pitch and the character pitch
+/// for that character in the font size of the Normal font" times 4096; absent is zero.
+#[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct DocumentGrid {
+    /// The character space in points, the stated value over 4096; 0 when absent or not a number.
+    pub char_space: f64,
     /// The type of the grid; `default` when absent.
     pub kind: GridKind,
     /// The line pitch in twentieths of a point that a page layout uses: `None` for a grid of
@@ -311,7 +320,18 @@ pub fn document_grid(found: Option<&MarkupDocumentGrid>) -> DocumentGrid {
             .filter(|pitch| *pitch > 0)
             .and_then(|pitch| u32::try_from(pitch).ok()),
     };
-    DocumentGrid { kind, line_pitch }
+    let char_space = found
+        .and_then(|grid| grid.char_space.as_ref())
+        .and_then(|value| value.value().ok())
+        .and_then(|space| i32::try_from(space).ok())
+        .map_or(0.0_f64, |space| {
+            f64::from(space) / CHAR_SPACE_UNITS_PER_POINT
+        });
+    DocumentGrid {
+        char_space,
+        kind,
+        line_pitch,
+    }
 }
 
 /// The line numbering `found` states (section 17.6.8).
