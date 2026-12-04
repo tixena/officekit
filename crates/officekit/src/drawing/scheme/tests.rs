@@ -1,3 +1,4 @@
+use officekit_markup::chart::ColorMapOverride;
 use officekit_markup::common_simple_types::HexadecimalColorValue;
 use officekit_markup::drawing::{
     ColorContent, ColorScheme, OverrideColorMapping, RGBColorModelHexVariant,
@@ -345,4 +346,50 @@ fn a_master_s_clr_map_and_an_override_of_the_same_values_agree() {
         SchemeMap::from_master(&map)
     );
     assert_ne!(SchemeMap::from_master(&map), SchemeMap::default());
+}
+
+#[test]
+fn a_chart_override_mapping_bg1_to_dk1_and_tx1_to_lt1_resolves_as_written() {
+    let mut chart = ColorMapOverride::default();
+    chart.bg1 = Some(ColorSchemeIndex::from(ColorSchemeIndexMember::Dk1));
+    chart.tx1 = Some(ColorSchemeIndex::from(ColorSchemeIndexMember::Lt1));
+    let read = SchemeMap::from_chart(&chart);
+    assert_eq!(read.bg1, ThemeSlot::Dark1);
+    assert_eq!(read.tx1, ThemeSlot::Light1);
+    assert_eq!(read.bg2, ThemeSlot::Light2);
+    assert_eq!(read.tx2, ThemeSlot::Dark2);
+    assert_eq!(read.accent1, ThemeSlot::Accent1);
+}
+
+#[test]
+fn each_attribute_of_a_chart_override_maps_its_own_name() {
+    let map = master_map();
+    let mut chart = ColorMapOverride::default();
+    chart.accent1.clone_from(&map.accent1);
+    chart.accent2.clone_from(&map.accent2);
+    chart.accent3.clone_from(&map.accent3);
+    chart.accent4.clone_from(&map.accent4);
+    chart.accent5.clone_from(&map.accent5);
+    chart.accent6.clone_from(&map.accent6);
+    chart.bg1.clone_from(&map.bg1);
+    chart.bg2.clone_from(&map.bg2);
+    chart.fol_hlink.clone_from(&map.fol_hlink);
+    chart.hlink.clone_from(&map.hlink);
+    chart.tx1.clone_from(&map.tx1);
+    chart.tx2.clone_from(&map.tx2);
+    let expected = SchemeMap {
+        accent1: ThemeSlot::Light2,
+        accent2: ThemeSlot::Light1,
+        accent3: ThemeSlot::Hyperlink,
+        accent4: ThemeSlot::FollowedHyperlink,
+        accent5: ThemeSlot::Dark2,
+        accent6: ThemeSlot::Dark1,
+        bg1: ThemeSlot::Accent6,
+        bg2: ThemeSlot::Accent5,
+        fol_hlink: ThemeSlot::Accent4,
+        hlink: ThemeSlot::Accent3,
+        tx1: ThemeSlot::Accent2,
+        tx2: ThemeSlot::Accent1,
+    };
+    assert_eq!(SchemeMap::from_chart(&chart), expected);
 }

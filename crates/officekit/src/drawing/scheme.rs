@@ -4,6 +4,7 @@
 #[cfg(test)]
 mod tests;
 
+use officekit_markup::chart::ColorMapOverride;
 use officekit_markup::drawing::{
     ColorContent, ColorScheme, OverrideColorMapping, StSchemeColorValMember,
     ThemeColorReference as ColorSchemeIndex, ThemeColorReferenceMember as ColorSchemeIndexMember,
@@ -97,6 +98,27 @@ impl Default for SchemeMap {
 }
 
 impl SchemeMap {
+    /// The mapping a chart space's `c:clrMapOvr` states (section 21.2.2.30): its twelve attributes
+    /// map the scheme names as an `a:overrideClrMapping` does, and are read as
+    /// [`SchemeMap::from_override`] reads them.
+    #[must_use = "this only builds the value"]
+    pub fn from_chart(map: &ColorMapOverride) -> Self {
+        Self::from_color_mapping([
+            map.accent1.as_ref(),
+            map.accent2.as_ref(),
+            map.accent3.as_ref(),
+            map.accent4.as_ref(),
+            map.accent5.as_ref(),
+            map.accent6.as_ref(),
+            map.bg1.as_ref(),
+            map.bg2.as_ref(),
+            map.fol_hlink.as_ref(),
+            map.hlink.as_ref(),
+            map.tx1.as_ref(),
+            map.tx2.as_ref(),
+        ])
+    }
+
     /// The mapping the twelve attributes of a `CT_ColorMapping` state, given in the order of this
     /// type's fields. An attribute that is absent, or whose text is no value of
     /// `ST_ColorSchemeIndex` (section 20.1.10.14), keeps the default.
