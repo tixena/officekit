@@ -5,6 +5,7 @@ use officekit_markup::drawing::{
     StSchemeColorValMember, ThemeColorReference as ColorSchemeIndex,
     ThemeColorReferenceMember as ColorSchemeIndexMember,
 };
+use officekit_markup::office_drawing_2014_chartex::ClrMapOvr;
 use officekit_markup::presentation::ColorSchemeMap;
 use officekit_markup::wordprocessing::{
     ThemeColorMappings, ThemeColorReference, ThemeColorReferenceMember,
@@ -392,4 +393,41 @@ fn each_attribute_of_a_chart_override_maps_its_own_name() {
         tx2: ThemeSlot::Accent1,
     };
     assert_eq!(SchemeMap::from_chart(&chart), expected);
+}
+
+#[test]
+fn each_attribute_of_a_newer_chart_override_maps_its_own_name() {
+    let map = master_map();
+    let mut chart = ClrMapOvr::default();
+    chart.accent1.clone_from(&map.accent1);
+    chart.accent2.clone_from(&map.accent2);
+    chart.accent3.clone_from(&map.accent3);
+    chart.accent4.clone_from(&map.accent4);
+    chart.accent5.clone_from(&map.accent5);
+    chart.accent6.clone_from(&map.accent6);
+    chart.bg1.clone_from(&map.bg1);
+    chart.bg2.clone_from(&map.bg2);
+    chart.fol_hlink.clone_from(&map.fol_hlink);
+    chart.hlink.clone_from(&map.hlink);
+    chart.tx1.clone_from(&map.tx1);
+    chart.tx2.clone_from(&map.tx2);
+    let expected = SchemeMap {
+        accent1: ThemeSlot::Light2,
+        accent2: ThemeSlot::Light1,
+        accent3: ThemeSlot::Hyperlink,
+        accent4: ThemeSlot::FollowedHyperlink,
+        accent5: ThemeSlot::Dark2,
+        accent6: ThemeSlot::Dark1,
+        bg1: ThemeSlot::Accent6,
+        bg2: ThemeSlot::Accent5,
+        fol_hlink: ThemeSlot::Accent4,
+        hlink: ThemeSlot::Accent3,
+        tx1: ThemeSlot::Accent2,
+        tx2: ThemeSlot::Accent1,
+    };
+    assert_eq!(SchemeMap::from_chart_extended(&chart), expected);
+    assert_eq!(
+        SchemeMap::from_chart_extended(&ClrMapOvr::default()),
+        SchemeMap::default()
+    );
 }

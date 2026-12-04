@@ -6,7 +6,7 @@ mod paper;
 mod tests;
 
 use officekit_markup::common_simple_types::PositiveUniversalMeasurement;
-use officekit_markup::spreadsheet::PageSetupSettings;
+use officekit_markup::spreadsheet::{ChartSheetPageSetup, PageSetupSettings};
 use officekit_xml::values::MeasureUnit;
 
 use paper::PAPER_SIZES;
@@ -130,16 +130,36 @@ fn measure_emu(measure: &PositiveUniversalMeasurement) -> Option<i64> {
 /// when it states both, else the paper of its `paperSize`, 1 when absent.
 #[must_use = "this only returns the value"]
 pub fn page_setup_size(setup: &PageSetupSettings) -> Option<PaperSize> {
-    let stated_width = setup.paper_width.as_ref().and_then(measure_emu);
-    let stated_height = setup.paper_height.as_ref().and_then(measure_emu);
-    if let Some((width, height)) = stated_width.zip(stated_height) {
-        return Some(PaperSize::new(width, height));
+    stated_paper(
+        setup.paper_width.as_ref(),
+        setup.paper_height.as_ref(),
+        setup.paper_size.as_deref(),
+    )
+}
+
+/// The paper a chart sheet's page setup states, upright (section 18.3.1.64): its `paperWidth` and
+/// `paperHeight` when it states both, else the paper of its `paperSize`, 1 when absent.
+#[must_use = "this only returns the value"]
+pub fn chart_sheet_page_setup_size(setup: &ChartSheetPageSetup) -> Option<PaperSize> {
+    stated_paper(
+        setup.paper_width.as_ref(),
+        setup.paper_height.as_ref(),
+        setup.paper_size.as_deref(),
+    )
+}
+
+fn stated_paper(
+    width: Option<&PositiveUniversalMeasurement>,
+    height: Option<&PositiveUniversalMeasurement>,
+    code: Option<&str>,
+) -> Option<PaperSize> {
+    let stated_width = width.and_then(measure_emu);
+    let stated_height = height.and_then(measure_emu);
+    if let Some((both_width, both_height)) = stated_width.zip(stated_height) {
+        return Some(PaperSize::new(both_width, both_height));
     }
-    let code = setup
-        .paper_size
-        .as_deref()
-        .map_or(Some(1), |text| text.parse().ok())?;
-    paper_size(code)
+    let number = code.map_or(Some(1), |text| text.parse().ok())?;
+    paper_size(number)
 }
 
 /// The paper of the code `code` of `paperSize`, upright as section 18.3.1.63 writes it; `None`

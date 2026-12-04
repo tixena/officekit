@@ -1,8 +1,9 @@
 use officekit_markup::common_simple_types::PositiveUniversalMeasurement;
-use officekit_markup::spreadsheet::PageSetupSettings;
+use officekit_markup::spreadsheet::{ChartSheetPageSetup, PageSetupSettings};
 
 use super::{
-    PaperSize, column_characters, column_pixels, column_width, page_setup_size, paper_size,
+    PaperSize, chart_sheet_page_setup_size, column_characters, column_pixels, column_width,
+    page_setup_size, paper_size,
 };
 
 /// A paper `width` by `height` inches, in EMU.
@@ -111,4 +112,41 @@ fn a_page_setup_gives_its_stated_paper_or_the_paper_of_its_code() {
         Some(inches(850, 1100))
     );
     assert_eq!(page_setup_size(&setup(Some("71"), None, None)), None);
+}
+
+fn chart_setup(
+    code: Option<&str>,
+    width: Option<&str>,
+    height: Option<&str>,
+) -> ChartSheetPageSetup {
+    let measure = |text: &str| PositiveUniversalMeasurement::from(text.to_owned());
+    let mut settings = ChartSheetPageSetup::default();
+    settings.paper_size = code.map(Box::from);
+    settings.paper_width = width.map(measure);
+    settings.paper_height = height.map(measure);
+    settings
+}
+
+#[test]
+fn a_chart_sheet_gives_its_stated_paper_by_size_by_code_absent_or_unknown() {
+    assert_eq!(
+        chart_sheet_page_setup_size(&chart_setup(Some("9"), Some("100mm"), Some("200mm"))),
+        Some(millimetres(100, 200))
+    );
+    assert_eq!(
+        chart_sheet_page_setup_size(&chart_setup(Some("9"), Some("100mm"), None)),
+        Some(millimetres(210, 297))
+    );
+    assert_eq!(
+        chart_sheet_page_setup_size(&chart_setup(Some("9"), None, None)),
+        Some(millimetres(210, 297))
+    );
+    assert_eq!(
+        chart_sheet_page_setup_size(&chart_setup(None, None, None)),
+        Some(inches(850, 1100))
+    );
+    assert_eq!(
+        chart_sheet_page_setup_size(&chart_setup(Some("71"), None, None)),
+        None
+    );
 }

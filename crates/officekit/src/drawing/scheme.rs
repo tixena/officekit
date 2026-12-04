@@ -9,6 +9,7 @@ use officekit_markup::drawing::{
     ColorContent, ColorScheme, OverrideColorMapping, StSchemeColorValMember,
     ThemeColorReference as ColorSchemeIndex, ThemeColorReferenceMember as ColorSchemeIndexMember,
 };
+use officekit_markup::office_drawing_2014_chartex::ClrMapOvr;
 use officekit_markup::presentation::ColorSchemeMap;
 use officekit_markup::wordprocessing::{
     ThemeColorMappings, ThemeColorReference, ThemeColorReferenceMember,
@@ -103,6 +104,26 @@ impl SchemeMap {
     /// [`SchemeMap::from_override`] reads them.
     #[must_use = "this only builds the value"]
     pub fn from_chart(map: &ColorMapOverride) -> Self {
+        Self::from_color_mapping([
+            map.accent1.as_ref(),
+            map.accent2.as_ref(),
+            map.accent3.as_ref(),
+            map.accent4.as_ref(),
+            map.accent5.as_ref(),
+            map.accent6.as_ref(),
+            map.bg1.as_ref(),
+            map.bg2.as_ref(),
+            map.fol_hlink.as_ref(),
+            map.hlink.as_ref(),
+            map.tx1.as_ref(),
+            map.tx2.as_ref(),
+        ])
+    }
+
+    /// The mapping a newer chart's `cx:clrMapOvr` states (MS-ODRAWXML, chartex): the same twelve
+    /// attributes as [`SchemeMap::from_chart`], read the same way.
+    #[must_use = "this only builds the value"]
+    pub fn from_chart_extended(map: &ClrMapOvr) -> Self {
         Self::from_color_mapping([
             map.accent1.as_ref(),
             map.accent2.as_ref(),
