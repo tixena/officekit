@@ -30,6 +30,7 @@ const STORIES: [RelationshipType; 5] = [
 pub struct Session {
     changed: BTreeSet<String>,
     docx: Docx,
+    touched: BTreeMap<String, PartName>,
     trees: BTreeMap<String, (PartName, Document)>,
 }
 
@@ -79,7 +80,15 @@ impl Session {
     }
 
     /// The addresses of every element the batch marked, its marks removed.
-    pub fn changed_addresses(&mut self) -> Vec<Address> {
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Package`] when a part stored mid-batch cannot be read again.
+    pub fn changed_addresses(&mut self) -> Result<Vec<Address>, EditError> {
+        let parts: Vec<PartName> = self.touched.values().cloned().collect();
+        for part in &parts {
+            self.tree(part)?;
+        }
         let class = self.class();
         let mut found = Vec::new();
         for (part, document) in self.trees.values_mut() {
@@ -90,7 +99,7 @@ impl Session {
                 ));
             }
         }
-        found
+        Ok(found)
     }
 
     /// The class the copy is written in.
@@ -154,6 +163,7 @@ impl Session {
         Self {
             changed: BTreeSet::new(),
             docx,
+            touched: BTreeMap::new(),
             trees: BTreeMap::new(),
         }
     }
@@ -183,6 +193,7 @@ impl Session {
         self.load(part)?;
         let key = part.folded();
         self.changed.insert(key.clone());
+        self.touched.insert(key.clone(), part.clone());
         self.trees
             .get_mut(&key)
             .map(|(_, document)| document)

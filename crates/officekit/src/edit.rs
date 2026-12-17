@@ -384,7 +384,7 @@ where
             }
         }
         settings::refresh_fields(&mut session).map_err(Refused::of)?;
-        let changed = session.changed_addresses();
+        let changed = session.changed_addresses().map_err(Refused::of)?;
         let result = session.into_docx().map_err(Refused::of)?;
         let validation = self
             .validator

@@ -411,6 +411,43 @@ fn a_comment_is_added_answered_resolved_and_listed_as_a_thread() {
 }
 
 #[test]
+fn a_mark_left_in_a_part_stored_mid_batch_is_taken_out() {
+    let mut editor = editor(&format!("{}{}", plain("Hello world"), plain("Second")));
+    let batch = [
+        Operation::AddComment {
+            author: "Ana".to_owned(),
+            end: Position::new(run(1, 1), 5),
+            initials: "A".to_owned(),
+            start: Position::new(run(1, 1), 0),
+            text: "One".to_owned(),
+        },
+        operation(
+            &json!({"op": "reply_to_comment", "parent": 0_u32, "author": "Luis", "text": "Two"}),
+        ),
+        operation(&json!({"op": "resolve_comment", "id": 0_u32})),
+        Operation::AddComment {
+            author: "Ana".to_owned(),
+            end: Position::new(run(2, 1), 6),
+            initials: "A".to_owned(),
+            start: Position::new(run(2, 1), 0),
+            text: "Three".to_owned(),
+        },
+    ];
+    let applied = apply(&mut editor, &batch).unwrap();
+    assert!(
+        applied
+            .changed
+            .iter()
+            .any(|address| address.part.as_str() == "/word/commentsExtended.xml")
+    );
+    for part in editor.docx().package().part_names().unwrap() {
+        let bytes = String::from_utf8(editor.docx().package().part_bytes(&part).unwrap())
+            .unwrap_or_default();
+        assert!(!bytes.contains("urn:officekit:edit"), "{part}");
+    }
+}
+
+#[test]
 fn deleting_the_paragraph_of_a_comment_deletes_the_comment_and_its_replies() {
     let mut editor = editor(&format!("{}{}", plain("Hello world"), plain("Kept")));
     let batch = [
