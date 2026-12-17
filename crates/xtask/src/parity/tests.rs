@@ -51,7 +51,7 @@ fn ours(error: &ValidationError, target: OfficeVersion) -> Value {
 }
 
 #[test]
-fn every_code_has_one_sdk_id_and_only_the_strict_codes_have_none() {
+fn every_code_has_one_sdk_id_but_the_strict_and_officekit_codes() {
     assert_eq!(SDK_KEYS.len(), 43);
     for code in ErrorCode::ALL {
         let rows = SDK_KEYS.iter().filter(|(known, _)| known == code).count();
@@ -70,7 +70,15 @@ fn every_code_has_one_sdk_id_and_only_the_strict_codes_have_none() {
         [
             ErrorCode::TransitionalOnlyElement,
             ErrorCode::TransitionalOnlyAttribute,
-            ErrorCode::TransitionalOnlyValue
+            ErrorCode::TransitionalOnlyValue,
+            ErrorCode::ReferencedStyleNotFound,
+            ErrorCode::ReferencedStyleWrongType,
+            ErrorCode::RangeStartWithoutEnd,
+            ErrorCode::RangeEndWithoutStart,
+            ErrorCode::RangeWithoutMarkup,
+            ErrorCode::RangesOverlap,
+            ErrorCode::RangeOutsideMove,
+            ErrorCode::CounterpartNotFound
         ]
     );
 }

@@ -455,12 +455,14 @@ fn semantic_summary(out: &mut dyn Write, summary: &semantic::Summary) -> Result<
     writeln!(
         out,
         "wrote {}: {} rows over {} element types, {} from Schematron rules, {} from the \
-         reflection dump",
+         reflection dump, {} from {}",
         semantic::GENERATED_PATH,
         summary.rows,
         summary.types,
         summary.from_rules,
         summary.from_dump,
+        summary.from_officekit,
+        semantic::RULES_PATH,
     )?;
     let kinds: Vec<String> = summary
         .by_kind

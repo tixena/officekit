@@ -15,7 +15,7 @@ use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::write::{Layout, WriteOptions};
 
-use super::error::{Step, ValidationError, steps_text};
+use super::error::{Severity, Step, ValidationError, steps_text};
 use super::validator::reachable_parts;
 
 #[cfg(test)]
@@ -92,14 +92,17 @@ impl Fixed {
     }
 }
 
-/// What a validation that may fix found and changed.
+/// What a validation found and, when it may fix, changed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Validation {
-    /// The errors left after the fix pass.
+    /// The errors and warnings left after the fix pass.
     pub errors: Vec<ValidationError>,
-    /// The values the fix pass changed, in the order it changed them.
+    /// The values the fix pass changed, in the order it changed them; empty from
+    /// [`Validator::validate`](crate::validation::validator::Validator::validate).
     pub fixed: Vec<Fixed>,
+    /// Whether the package passes: no error and, when warnings fail, no warning.
+    pub passed: bool,
 }
 
 /// How a fresh value is made.
@@ -166,6 +169,22 @@ struct Renamer<'run> {
     referenced: &'run BTreeSet<String>,
     seen: BTreeSet<(usize, String)>,
     tables: &'run Tables,
+}
+
+impl Validation {
+    /// The result of `errors` after the fix pass changed `fixed`: it passes when none is an error
+    /// and, with `fail_on_warnings`, none is a warning.
+    #[must_use = "this only builds the value"]
+    pub fn of(errors: Vec<ValidationError>, fixed: Vec<Fixed>, fail_on_warnings: bool) -> Self {
+        let passed = errors
+            .iter()
+            .all(|found| !fail_on_warnings && found.code.severity() == Severity::Warning);
+        Self {
+            errors,
+            fixed,
+            passed,
+        }
+    }
 }
 
 impl Target {

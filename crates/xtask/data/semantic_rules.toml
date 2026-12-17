@@ -1,0 +1,143 @@
+# officekit's own semantic rules: the references of a Word document that ECMA-376 Part 1 makes
+# and SDK 3.5.1 registers no constraint for. The generator stops when a row names an element or
+# an attribute the data does not have. Every row applies to Word at every target.
+#
+# `[[reference]]`: each of `elements` names, in its `attribute`, the `target_attribute` of some
+# `target` in `part`. `part` is a path of part types: `.` the current part, `~/A` from the Word
+# document part, main or glossary, that holds the current part. A value in `ignored` names
+# nothing. `code` is the code a missing target reports (`ReferencedElementNotFound` when absent).
+# `target_type` is the attribute and value the target must hold, and the code of another value;
+# `absent` is the value of a target without the attribute (a style without `w:type` is a
+# paragraph style, §17.7.4.17), and with `parent = true` the row is checked only when the
+# element's parent holds the same value.
+#
+# `[[range]]`: a `start` and an `end` hold the same `attribute` value, the end later in the same
+# part. `exclusive`: two ranges of the row do not surround the same content. `encloses`: the
+# range holds at least one such element. `within`: the range lies inside a range that starts with
+# that element. `counterpart`: the start needs a start of the other kind with the same value of
+# the named attribute, in the same Word document.
+#
+# `[[unique]]`: no two elements of the name in a part hold the same value of the attribute.
+
+# §17.9.18: the value 0 removes the numbering and names no instance.
+[[reference]]
+elements = ["w:numId"]
+attribute = "w:val"
+target = "w:num"
+target_attribute = "w:numId"
+part = "~/NumberingDefinitionsPart"
+ignored = ["0"]
+
+[[reference]]
+elements = ["w:abstractNumId"]
+attribute = "w:val"
+target = "w:abstractNum"
+target_attribute = "w:abstractNumId"
+part = "."
+
+# A missing style, or one of another type, is a warning: the reader ignores the reference
+# (§17.3.1.27, §17.3.2.29, §17.4.62, §17.7.4.10, §17.9.23).
+[[reference]]
+elements = ["w:pStyle"]
+attribute = "w:val"
+target = "w:style"
+target_attribute = "w:styleId"
+part = "~/StyleDefinitionsPart"
+code = "ReferencedStyleNotFound"
+target_type = { attribute = "w:type", absent = "paragraph", value = "paragraph", code = "ReferencedStyleWrongType" }
+
+# §17.7.4.10: on a style of another type than paragraph, w:next is ignored whatever it names.
+[[reference]]
+elements = ["w:next"]
+attribute = "w:val"
+target = "w:style"
+target_attribute = "w:styleId"
+part = "~/StyleDefinitionsPart"
+code = "ReferencedStyleNotFound"
+target_type = { attribute = "w:type", absent = "paragraph", value = "paragraph", code = "ReferencedStyleWrongType", parent = true }
+
+[[reference]]
+elements = ["w:rStyle"]
+attribute = "w:val"
+target = "w:style"
+target_attribute = "w:styleId"
+part = "~/StyleDefinitionsPart"
+code = "ReferencedStyleNotFound"
+target_type = { attribute = "w:type", absent = "paragraph", value = "character", code = "ReferencedStyleWrongType" }
+
+[[reference]]
+elements = ["w:tblStyle"]
+attribute = "w:val"
+target = "w:style"
+target_attribute = "w:styleId"
+part = "~/StyleDefinitionsPart"
+code = "ReferencedStyleNotFound"
+target_type = { attribute = "w:type", absent = "paragraph", value = "table", code = "ReferencedStyleWrongType" }
+
+[[reference]]
+elements = ["w:basedOn", "w:link", "w:numStyleLink", "w:styleLink"]
+attribute = "w:val"
+target = "w:style"
+target_attribute = "w:styleId"
+part = "~/StyleDefinitionsPart"
+code = "ReferencedStyleNotFound"
+
+# §17.13.6.1 and §17.13.6.2.
+[[range]]
+start = "w:bookmarkStart"
+end = "w:bookmarkEnd"
+attribute = "w:id"
+
+# §17.13.5.23, §17.13.5.24, §17.13.5.27 and §17.13.5.28.
+[[range]]
+start = "w:moveFromRangeStart"
+end = "w:moveFromRangeEnd"
+attribute = "w:id"
+exclusive = true
+counterpart = { start = "w:moveToRangeStart", attribute = "w:name" }
+
+[[range]]
+start = "w:moveToRangeStart"
+end = "w:moveToRangeEnd"
+attribute = "w:id"
+exclusive = true
+counterpart = { start = "w:moveFromRangeStart", attribute = "w:name" }
+
+# §17.13.7.1 and §17.13.7.2.
+[[range]]
+start = "w:permStart"
+end = "w:permEnd"
+attribute = "w:id"
+
+# §17.13.5.4 to §17.13.5.11.
+[[range]]
+start = "w:customXmlInsRangeStart"
+end = "w:customXmlInsRangeEnd"
+attribute = "w:id"
+encloses = "w:customXml"
+
+[[range]]
+start = "w:customXmlDelRangeStart"
+end = "w:customXmlDelRangeEnd"
+attribute = "w:id"
+encloses = "w:customXml"
+
+[[range]]
+start = "w:customXmlMoveFromRangeStart"
+end = "w:customXmlMoveFromRangeEnd"
+attribute = "w:id"
+encloses = "w:customXml"
+within = "w:moveFromRangeStart"
+
+[[range]]
+start = "w:customXmlMoveToRangeStart"
+end = "w:customXmlMoveToRangeEnd"
+attribute = "w:id"
+encloses = "w:customXml"
+within = "w:moveToRangeStart"
+
+# §17.13.5.10: "If multiple end elements exist with the same id attribute value, then the
+# document is non-conformant." SDK 3.5.1 gives this end no such row.
+[[unique]]
+element = "w:customXmlMoveToRangeEnd"
+attribute = "w:id"

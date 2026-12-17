@@ -1,11 +1,12 @@
 //! The types of the semantic constraint table.
 //!
-//! The 16 kinds of constraint SDK 3.5.1 registers on element types, and the
-//! row that keys one to its element type, the Office versions, and the
-//! applications it applies to.
+//! The 16 kinds of constraint SDK 3.5.1 registers on element types, the three officekit adds for
+//! the start and end of a range, and the row that keys one to its element type, the Office
+//! versions, and the applications it applies to.
 
 use officekit_xml::name::NamespaceId;
 
+use crate::validation::error::ErrorCode;
 use crate::validation::schema::types::{TypeId, Versions};
 
 /// Index into the attributes of the element type a row keys.
@@ -60,6 +61,13 @@ pub enum Constraint {
     },
     /// A declared attribute that must be present.
     CannotBeOmitted { attribute: Option<Slot> },
+    /// Some `counterpart` in the same Word document, in any of its parts, holds this element's
+    /// `attribute` value in its `counterpart_attribute`.
+    Counterpart {
+        attribute: Option<Slot>,
+        counterpart: ElementName,
+        counterpart_attribute: AttributeName,
+    },
     /// `attribute` is a whole number below the count of `element` items in
     /// the part `part` names, plus `index_base`; with `parent`, the elements
     /// counted are every element whose parent is `parent`.
@@ -78,13 +86,32 @@ pub enum Constraint {
     },
     /// At most one of the attributes is present.
     MutuallyExclusive { attributes: &'static [Slot] },
-    /// `attribute`'s value is the `element_attribute` of some `element` in
-    /// the part `part` names.
+    /// The end of a range: an earlier `start` in the part holds the same `attribute`.
+    RangeEnd {
+        attribute: Option<Slot>,
+        start: ElementName,
+    },
+    /// The start of a range: a later `end` in the part holds the same `attribute`. The range
+    /// holds an `encloses` element when one is named, starts inside no other range of its kind
+    /// when `exclusive`, and lies inside a range that starts with `within` when one is named.
+    RangeStart {
+        attribute: Option<Slot>,
+        encloses: Option<ElementName>,
+        end: ElementName,
+        exclusive: bool,
+        within: Option<ElementName>,
+    },
+    /// `attribute`'s value is the `element_attribute` of some `element` in the part `part` names,
+    /// unless it is one of `ignored`; a missing one is reported as `code`, and one whose type is
+    /// not `target_type`'s as that type's code.
     ReferenceExists {
         attribute: Option<Slot>,
+        code: ErrorCode,
         element: ElementName,
         element_attribute: AttributeName,
+        ignored: &'static [&'static str],
         part: &'static str,
+        target_type: Option<TargetType>,
     },
     /// `attribute` names a relationship of the part.
     RelationshipExists { attribute: Option<Slot> },
@@ -162,6 +189,26 @@ pub struct Registration {
     pub type_id: TypeId,
     /// The targets it applies at: its version and every later one.
     pub versions: Versions,
+}
+
+/// The type a referenced element must have: its `attribute` holds `value`.
+///
+/// A reference to an element of another type is reported as `code`. With `parent`, the reference
+/// is checked only when the referring element's parent holds the same `attribute` and `value`:
+/// elsewhere the standard ignores it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct TargetType {
+    /// The value an element without `attribute` has, `paragraph` for a style.
+    pub absent: &'static str,
+    /// The attribute that holds the referenced element's type, `w:type`.
+    pub attribute: AttributeName,
+    /// What a reference to an element of another type reports.
+    pub code: ErrorCode,
+    /// Whether the reference is checked only under a parent of the same type.
+    pub parent: bool,
+    /// The type the referenced element must have, `paragraph`.
+    pub value: &'static str,
 }
 
 impl Applications {

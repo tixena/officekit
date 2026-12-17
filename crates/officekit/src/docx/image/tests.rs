@@ -541,7 +541,9 @@ fn a_document_holding_inline_pictures_validates_clean_and_reads_them_back() {
     });
     docx.set_main_document(&document_of(pictures.to_vec()))
         .unwrap();
-    let errors = Validator::new(OfficeVersion::Microsoft365).validate(docx.package());
+    let errors = Validator::new(OfficeVersion::Microsoft365)
+        .validate(docx.package(), false)
+        .errors;
     assert_eq!(errors, Vec::new());
     let read_back: Vec<(Option<String>, Option<String>, Option<String>)> = docx
         .main_document()

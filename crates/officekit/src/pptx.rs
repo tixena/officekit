@@ -370,7 +370,8 @@ impl Pptx {
         Ok((bytes, Vec::new()))
     }
 
-    /// Validation of the file's package by `validator`, after the repairs `fix` names.
+    /// Validation of the file's package by `validator`, after the repairs `fix` names; with
+    /// `fail_on_warnings`, a warning fails it as an error does.
     ///
     /// # Errors
     ///
@@ -379,7 +380,8 @@ impl Pptx {
         &mut self,
         validator: &Validator,
         fix: Fix,
+        fail_on_warnings: bool,
     ) -> Result<Validation, PackageError> {
-        validator.validate_fixing(self.package_mut(), fix)
+        validator.validate_fixing(self.package_mut(), fix, fail_on_warnings)
     }
 }

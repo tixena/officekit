@@ -78,7 +78,7 @@
 //!
 //! let errors = Validator::new(OfficeVersion::Microsoft365)
 //!     .with_max_errors(1)
-//!     .validate(&package);
+//!     .validate(&package, false).errors;
 //! assert_eq!(errors.len(), 1);
 //! assert_eq!(errors[0].code, ErrorCode::PartNotAllowed);
 //! assert_eq!(

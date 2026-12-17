@@ -691,7 +691,8 @@ fn webp_of(pixels: &[u8], width: u32, height: u32) -> Vec<u8> {
 /// The validator's errors for `docx`, for Microsoft 365.
 fn validation_errors(docx: &Docx) -> Vec<String> {
     Validator::new(OfficeVersion::Microsoft365)
-        .validate(docx.package())
+        .validate(docx.package(), false)
+        .errors
         .iter()
         .map(|error| format!("{error:?}"))
         .collect()

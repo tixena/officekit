@@ -170,6 +170,10 @@ impl PartsArgs {
 
 #[derive(Args)]
 pub struct ValidateArgs {
+    /// Fail on a warning as on an error: exit 1 when the file holds either.
+    #[arg(long)]
+    pub fail_on_warnings: bool,
+
     /// Path to a `.docx`, `.xlsx`, or `.pptx` file.
     pub file: PathBuf,
 

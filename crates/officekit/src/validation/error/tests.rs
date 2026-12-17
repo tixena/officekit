@@ -2,7 +2,7 @@ use officekit_xml::name::OfficeVersion;
 use officekit_xml::packaging::part_name::PartName;
 use serde_json::json;
 
-use super::{ErrorCode, Errors, Finding, Step, ValidationError, target_name};
+use super::{ErrorCode, Errors, Finding, Severity, Step, ValidationError, target_name};
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
@@ -46,8 +46,8 @@ fn count(kind: Finding) -> usize {
 }
 
 #[test]
-fn there_are_46_codes_each_found_again_by_its_name() {
-    assert_eq!(ErrorCode::ALL.len(), 46);
+fn there_are_54_codes_each_found_again_by_its_name() {
+    assert_eq!(ErrorCode::ALL.len(), 54);
     for code in ErrorCode::ALL {
         assert_eq!(ErrorCode::parse(code.as_str()), Some(*code));
     }
@@ -57,9 +57,25 @@ fn there_are_46_codes_each_found_again_by_its_name() {
 #[test]
 fn the_codes_split_into_their_kinds() {
     assert_eq!(count(Finding::Schema), 17);
-    assert_eq!(count(Finding::Semantic), 11);
+    assert_eq!(count(Finding::Semantic), 19);
     assert_eq!(count(Finding::MarkupCompatibility), 13);
     assert_eq!(count(Finding::Package), 5);
+}
+
+#[test]
+fn only_the_two_style_codes_are_warnings() {
+    let warnings: Vec<ErrorCode> = ErrorCode::ALL
+        .iter()
+        .copied()
+        .filter(|code| code.severity() == Severity::Warning)
+        .collect();
+    assert_eq!(
+        warnings,
+        [
+            ErrorCode::ReferencedStyleNotFound,
+            ErrorCode::ReferencedStyleWrongType
+        ]
+    );
 }
 
 #[test]

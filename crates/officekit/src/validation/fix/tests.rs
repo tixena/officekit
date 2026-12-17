@@ -237,9 +237,9 @@ fn numbered_ids_take_the_next_numbers() {
         None,
     );
     let validator = Validator::new(VERSION);
-    assert_eq!(duplicates(&validator.validate(&package)), 1);
+    assert_eq!(duplicates(&validator.validate(&package, false).errors), 1);
     let validation = validator
-        .validate_fixing(&mut package, Fix::Trivial)
+        .validate_fixing(&mut package, Fix::Trivial, false)
         .unwrap();
     assert_eq!(document_ids(&package), ["1", "8", "7", "9"]);
     assert_eq!(validation.fixed.len(), 2);
@@ -276,7 +276,7 @@ fn a_referenced_id_is_not_renamed() {
     );
     let before = text(&package, "/word/document.xml");
     let validation = Validator::new(VERSION)
-        .validate_fixing(&mut package, Fix::Trivial)
+        .validate_fixing(&mut package, Fix::Trivial, false)
         .unwrap();
     assert_eq!(validation.fixed, Vec::new());
     assert_eq!(text(&package, "/word/document.xml"), before);
@@ -295,7 +295,7 @@ fn an_id_outside_the_list_is_not_renamed() {
     paragraph.content = vec![bookmark("a"), bookmark("b")];
     let mut package = typed_package(vec![BlockContent::from(paragraph)], None);
     let validation = Validator::new(VERSION)
-        .validate_fixing(&mut package, Fix::Trivial)
+        .validate_fixing(&mut package, Fix::Trivial, false)
         .unwrap();
     assert_eq!(validation.fixed, Vec::new());
     assert_eq!(duplicates(&validation.errors), 1);
@@ -315,8 +315,8 @@ fn off_changes_nothing() {
     let mut docx = Docx::from_package(source, OpenOptions::default()).unwrap();
     let validator = Validator::new(VERSION);
     let before = text(docx.package(), "/word/document.xml");
-    let expected = validator.validate(docx.package());
-    let validation = docx.validate(&validator, Fix::Off).unwrap();
+    let expected = validator.validate(docx.package(), false).errors;
+    let validation = docx.validate(&validator, Fix::Off, false).unwrap();
     assert_eq!(text(docx.package(), "/word/document.xml"), before);
     assert_eq!(validation.fixed, Vec::new());
     assert_eq!(validation.errors, expected);

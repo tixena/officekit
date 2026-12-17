@@ -84,8 +84,8 @@ impl Validator {
         }
     }
 
-    /// Every error of the package pass, then of the schema pass, up to the
-    /// cap.
+    /// Every error and warning of the package pass, then of the schema pass, up to the cap, and
+    /// whether the package passes: it holds no error and, with `fail_on_warnings`, no warning.
     ///
     /// The schema pass, for each part reachable from the package and known at
     /// the target: `MissingRootElement` when the part is an empty XML file,
@@ -94,7 +94,7 @@ impl Validator {
     /// part's schema errors. A part that does not parse is the package
     /// pass's to report.
     #[must_use = "this only returns the value"]
-    pub fn validate(&self, package: &Package) -> Vec<ValidationError> {
+    pub fn validate(&self, package: &Package, fail_on_warnings: bool) -> Validation {
         let mut errors = Errors::new(self.max_errors);
         package::check(package, self.version, &mut errors);
         if !errors.full() {
@@ -133,8 +133,9 @@ impl Validator {
                     break;
                 }
             }
+            run.finish(&mut errors);
         }
-        errors.into_vec()
+        Validation::of(errors.into_vec(), Vec::new(), fail_on_warnings)
     }
 
     /// The fix pass `fix` names, then [`Validator::validate`] on the changed package.
@@ -146,12 +147,11 @@ impl Validator {
         &self,
         package: &mut Package,
         fix: Fix,
+        fail_on_warnings: bool,
     ) -> Result<Validation, PackageError> {
         let fixed = fix_package(package, self.version, fix)?;
-        Ok(Validation {
-            errors: self.validate(package),
-            fixed,
-        })
+        let found = self.validate(package, fail_on_warnings);
+        Ok(Validation::of(found.errors, fixed, fail_on_warnings))
     }
 
     /// The Office release the validator checks against.

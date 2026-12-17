@@ -409,7 +409,8 @@ fn text_box(content: &str) -> Package {
 
 fn errors_at(package: &Package, version: OfficeVersion, element: &str) -> Vec<String> {
     Validator::new(version)
-        .validate(package)
+        .validate(package, false)
+        .errors
         .iter()
         .map(ValidationError::line)
         .filter(|line| line.contains(element))
@@ -434,7 +435,8 @@ fn refused_with(package: &Package, element: &str, error: &str) {
 
 fn errors_in_the_extension_list(package: &Package, version: OfficeVersion) -> Vec<String> {
     Validator::new(version)
-        .validate(package)
+        .validate(package, false)
+        .errors
         .iter()
         .filter(|error| error.path_text().contains("c:extLst"))
         .map(ValidationError::line)
@@ -479,7 +481,7 @@ fn zero_means_no_limit() {
 #[test]
 fn a_package_with_no_document_has_no_errors() {
     let validator = Validator::new(OfficeVersion::Microsoft365);
-    assert_eq!(validator.validate(&Package::new()).len(), 0);
+    assert_eq!(validator.validate(&Package::new(), false).errors.len(), 0);
 }
 
 #[test]
@@ -1369,7 +1371,8 @@ fn strict_document(body: &str) -> Package {
 fn all_errors(package: &Package) -> Vec<String> {
     Validator::new(OfficeVersion::Microsoft365)
         .with_max_errors(0)
-        .validate(package)
+        .validate(package, false)
+        .errors
         .iter()
         .map(ValidationError::line)
         .collect()

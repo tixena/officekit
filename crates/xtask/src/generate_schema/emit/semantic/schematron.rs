@@ -16,7 +16,7 @@ use core::slice;
 
 use anyhow::{Context as _, Result, bail};
 
-use super::Constraint;
+use super::{Constraint, REFERENCE_NOT_FOUND, Reference};
 use crate::generate_schema::model::Name;
 
 #[cfg(test)]
@@ -406,13 +406,16 @@ fn index_of(test: &str, names: &Names<'_>) -> Result<Option<Constraint>> {
         .and_then(|inner| inner.split_once(", @"))
         .with_context(|| format!("no attribute in {test}"))?;
     let element_name = path.rsplit('/').next().unwrap_or(path);
-    Ok(Some(Constraint::ReferenceExists {
+    Ok(Some(Constraint::ReferenceExists(Reference {
         attribute: names.attribute(attribute),
+        code: REFERENCE_NOT_FOUND.to_owned(),
         element: names.element(element_name)?,
         element_attribute: names.attribute(element_attribute),
         element_name: element_name.to_owned(),
+        ignored: Vec::new(),
         part: part.to_owned(),
-    }))
+        target_type: None,
+    })))
 }
 
 /// `string-length(@a) op n`, or `>= n and <= m` of it: a length bound.

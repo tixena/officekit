@@ -162,10 +162,17 @@ Built with `--no-default-features`, both exit 2 with an error that says so.
 | `--target <2010\|2013\|2016\|2019\|2021\|365>` | The Office version to check against; default `365` |
 | `--max-errors <N>` | Stop after N errors; `0` means no limit; default `1000` |
 | `--json` | Output one JSON array of records |
+| `--fail-on-warnings` | Fail on a warning as on an error |
 
-Exit status of `validate`: `0` when the file has no error, `1` when it has at
-least one, `2` when the check cannot run (the file cannot be read, for
-example); the reason goes to standard error.
+A finding is an error, which ECMA-376 makes non-conformant, or a warning, which
+it allows and the reader ignores, such as a reference to a style that does not
+exist. A warning's line carries `warning` after its kind, and each JSON record
+has a `severity`.
+
+Exit status of `validate`: `0` when the file has no error and, with
+`--fail-on-warnings`, no warning; `1` when it has one; `2` when the check
+cannot run (the file cannot be read, for example); the reason goes to standard
+error.
 
 ## Building
 

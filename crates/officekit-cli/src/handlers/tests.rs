@@ -5,6 +5,7 @@ use officekit::binary::{MAGIC, VERSION};
 use officekit::docx::Docx;
 use officekit::parts::kinds::{SpreadsheetKind, WordprocessingKind};
 use officekit::validation::error::{ErrorCode, Step, ValidationError};
+use officekit::validation::fix::Validation;
 use officekit::xlsx::Xlsx;
 use officekit_xml::name::OfficeVersion;
 use officekit_xml::packaging::package::Package;
@@ -34,8 +35,11 @@ impl Validate for Fixed {
         _file: &Path,
         _target: OfficeVersion,
         _max_errors: usize,
-    ) -> Result<Vec<ValidationError>, String> {
-        self.0.clone()
+        fail_on_warnings: bool,
+    ) -> Result<Validation, String> {
+        self.0
+            .clone()
+            .map(|errors| Validation::of(errors, Vec::new(), fail_on_warnings))
     }
 }
 
@@ -58,6 +62,7 @@ fn left_margin() -> ValidationError {
 
 fn args(json: bool) -> ValidateArgs {
     ValidateArgs {
+        fail_on_warnings: false,
         file: PathBuf::from("samples/canvas.instructure.docx"),
         json,
         max_errors: 1000,
@@ -66,8 +71,15 @@ fn args(json: bool) -> ValidateArgs {
 }
 
 fn run(result: Result<Vec<ValidationError>, String>, json: bool) -> (u8, String, String) {
+    run_with(result, &args(json))
+}
+
+fn run_with(
+    result: Result<Vec<ValidationError>, String>,
+    arguments: &ValidateArgs,
+) -> (u8, String, String) {
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let status = cmd_validate(&Fixed(result), &args(json), &mut out, &mut err).unwrap();
+    let status = cmd_validate(&Fixed(result), arguments, &mut out, &mut err).unwrap();
     (
         status,
         String::from_utf8(out).unwrap(),
@@ -123,14 +135,55 @@ fn validate_exits_2_with_the_reason_on_standard_error_when_the_check_cannot_run(
     );
 }
 
+fn missing_style() -> ValidationError {
+    let path = ["document", "body", "p", "pPr", "pStyle"]
+        .iter()
+        .map(|local| Step::new("w", W, local, 1))
+        .collect();
+    ValidationError::new(
+        ErrorCode::ReferencedStyleNotFound,
+        PartName::new("/word/document.xml").ok(),
+        Some(path),
+        &[
+            ("attribute", "w:val"),
+            ("part", "/word/styles.xml"),
+            ("value", "Missing"),
+        ],
+    )
+}
+
+#[test]
+fn validate_prints_a_warning_and_exits_0_unless_warnings_fail() {
+    let (status, out, _) = run(Ok(vec![missing_style()]), false);
+    assert_eq!(status, 0);
+    assert_eq!(
+        out,
+        "/word/document.xml /w:document[1]/w:body[1]/w:p[1]/w:pPr[1]/w:pStyle[1]: semantic warning ReferencedStyleNotFound: w:val refers to the style \"Missing\" in the part /word/styles.xml, which does not exist, so the reference is ignored\n"
+    );
+    let failing = ValidateArgs {
+        fail_on_warnings: true,
+        ..args(false)
+    };
+    assert_eq!(run_with(Ok(vec![missing_style()]), &failing).0, 1);
+}
+
+#[test]
+fn validate_records_each_finding_s_severity() {
+    let (_, out, _) = run(Ok(vec![left_margin(), missing_style()]), true);
+    let records: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(records[0]["severity"], "error");
+    assert_eq!(records[1]["severity"], "warning");
+}
+
 #[test]
 fn a_package_validator_reports_no_error_for_a_package_that_opens() {
     let system = MemorySystem::new();
     let path = sample(&system);
     let validator = PackageValidator::new(&system);
     let errors = validator
-        .validate(&path, OfficeVersion::Microsoft365, 1000)
-        .unwrap();
+        .validate(&path, OfficeVersion::Microsoft365, 1000, false)
+        .unwrap()
+        .errors;
     assert_eq!(errors.len(), 0);
 }
 
@@ -139,7 +192,12 @@ fn a_package_validator_gives_the_reason_when_the_file_does_not_open() {
     let system = MemorySystem::new();
     let validator = PackageValidator::new(&system);
     let reason = validator
-        .validate(Path::new("/absent.docx"), OfficeVersion::Microsoft365, 1000)
+        .validate(
+            Path::new("/absent.docx"),
+            OfficeVersion::Microsoft365,
+            1000,
+            false,
+        )
         .unwrap_err();
     assert_eq!(reason, "nothing is at the path");
 }

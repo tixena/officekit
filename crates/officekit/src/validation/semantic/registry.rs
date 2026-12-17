@@ -9,21 +9,25 @@
 //! constraint meets until the walk of the part ends, when a value held twice
 //! is reported once, on the element SDK 3.5.1 reports: its traversal goes
 //! through siblings last to first, so it meets first the element the walk
-//! shows last.
+//! shows last. The starts and ends of ranges a part holds are paired when its
+//! walk ends, and the counterparts officekit's move rows name are matched when
+//! the run's last part is walked.
 
-use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::collections::{BTreeMap, VecDeque};
 use alloc::string::{String, ToString as _};
 use alloc::vec::Vec;
 
 use officekit_xml::element::{Document, Element};
 use officekit_xml::name::table::NAMESPACES;
-use officekit_xml::name::{Namespace, OfficeVersion};
+use officekit_xml::name::{Namespace, NamespaceId, OfficeVersion};
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelatedPart, Target};
 use regex::Regex;
 
-use super::constraint::{Application, AttributeName, Constraint, ElementName, Registration, Slot};
+use super::constraint::{
+    Application, AttributeName, Constraint, ElementName, Registration, Slot, TargetType,
+};
 use crate::validation::error::{ErrorCode, Errors, Step, ValidationError};
 use crate::validation::generated::{PART_RULES, SCHEMA_TYPES, SEMANTIC_CONSTRAINTS};
 use crate::validation::package::{DATA_PART_REFERENCES, HYPERLINK};
@@ -40,9 +44,12 @@ type CountKey = (String, Option<ElementName>);
 /// A part path from a part, by the folded name of the part it starts from.
 type PathKey = (String, &'static str);
 
-/// The values an attribute takes on the elements of a name in a part, by
-/// folded part name.
-type ValueKey = (String, ElementName, AttributeName);
+/// An element by namespace and local name, read from a tree or a row.
+type NameKey = (NamespaceId, String);
+
+/// The values an attribute takes on the elements of a name in a part, with
+/// the value of a second attribute each holds, by folded part name.
+type ValueKey = (String, ElementName, AttributeName, Option<AttributeName>);
 
 /// Counts the elements a traversal yields whose parent is `parent`, or all
 /// of them.
@@ -51,12 +58,30 @@ struct Counter {
     parent: Option<ElementName>,
 }
 
-/// Gathers the non-empty values of an attribute on the elements of one name.
+/// One element a counterpart constraint met, kept for the end of the run.
+struct CounterpartEvent {
+    /// The element's counterpart's name.
+    counterpart: NameKey,
+    /// The counterpart's name with the table's prefix, for the message.
+    counterpart_shown: String,
+    /// The folded name of the Word document part that holds the element.
+    document: String,
+    key: NameKey,
+    part: PartName,
+    path: Vec<Step>,
+    /// The element's name with the table's prefix, for the message.
+    shown: String,
+    value: String,
+}
+
+/// Gathers the non-empty values of an attribute on the elements of one name,
+/// each with the value of `typed` on the same element, empty when absent.
 struct Gatherer {
     attribute: AttributeName,
     element: ElementName,
     target: OfficeVersion,
-    values: BTreeSet<String>,
+    typed: Option<AttributeName>,
+    values: BTreeMap<String, String>,
 }
 
 /// One element a unique-value constraint met, with its value.
@@ -73,8 +98,12 @@ struct Occurrence {
 
 /// The semantic checks of one part, fed by the schema walk.
 pub struct PartChecks<'checks, 'package> {
+    /// Where the walk showed each element a range must enclose, by name.
+    enclosed: BTreeMap<ElementName, Vec<usize>>,
     errors: Vec<ValidationError>,
     part: &'checks PartName,
+    /// The starts and ends of ranges the walk met, in its order.
+    ranges: Vec<RangeEvent>,
     /// The part's relationships, read on first use.
     relationships: Option<Vec<RelatedPart>>,
     rule: &'static PartRule,
@@ -92,9 +121,30 @@ struct Problem {
     code: ErrorCode,
 }
 
+/// One start or end of a range the walk met.
+struct RangeEvent {
+    /// For a start, the element its range must enclose.
+    encloses: Option<ElementName>,
+    end: bool,
+    /// For a start, whether it may not open inside another range of its kind.
+    exclusive: bool,
+    id: String,
+    /// The range's start element, which names its kind.
+    kind: NameKey,
+    /// The other end's name with the table's prefix, for the message.
+    partner: String,
+    path: Vec<Step>,
+    seen: usize,
+    /// The element's name with the table's prefix, for the message.
+    shown: String,
+    /// For a start, the start of the range it must lie inside.
+    within: Option<ElementName>,
+}
+
 /// What the semantic checks read across the parts of one validation.
 pub struct Run<'package> {
     application: Option<Application>,
+    counterparts: Vec<CounterpartEvent>,
     counts: BTreeMap<CountKey, usize>,
     /// The rule of the package's own document type.
     document: Option<&'static PartRule>,
@@ -106,13 +156,15 @@ pub struct Run<'package> {
     referenced: BTreeMap<PathKey, Option<(PartName, &'static PartRule)>>,
     /// Each referenced part's tree, by folded name; `None` when it does not load.
     trees: BTreeMap<String, Option<Document>>,
-    values: BTreeMap<ValueKey, BTreeSet<String>>,
+    values: BTreeMap<ValueKey, BTreeMap<String, String>>,
     version: OfficeVersion,
 }
 
 /// An element's attributes as its schema type declares them.
 struct Slots<'element> {
     element: &'element Element,
+    /// The element's parent; `None` for a part's root.
+    parent: Option<&'element Element>,
     schema_type: &'static SchemaType,
     target: OfficeVersion,
 }
@@ -150,13 +202,20 @@ impl Observer for Gatherer {
         };
         let slots = Slots {
             element,
+            parent: None,
             schema_type,
             target: self.target,
         };
         if let Some((_, text)) = slots.value(find_slot(schema_type, self.attribute))
             && !text.is_empty()
         {
-            self.values.insert(text.to_owned());
+            let typed = self
+                .typed
+                .and_then(|name| slots.value(find_slot(schema_type, name)))
+                .map_or("", |(_, found)| found);
+            self.values
+                .entry(text.to_owned())
+                .or_insert_with(|| typed.to_owned());
         }
     }
 }
@@ -166,12 +225,17 @@ impl Observer for PartChecks<'_, '_> {
         &mut self,
         element: &Element,
         type_id: Option<TypeId>,
-        _parent: Option<&Element>,
+        parent: Option<&Element>,
         path: &[Step],
     ) {
         self.seen += 1;
+        for (name, places) in &mut self.enclosed {
+            if named(element, *name) {
+                places.push(self.seen);
+            }
+        }
         if let Some(found) = type_id {
-            self.check(element, found, path);
+            self.check((element, parent), found, path);
         }
     }
 }
@@ -187,12 +251,18 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
     }
 
     /// Every constraint of the element's type that applies, in SDK 3.5.1's order.
-    fn check(&mut self, element: &Element, type_id: TypeId, path: &[Step]) {
+    fn check(
+        &mut self,
+        (element, parent): (&Element, Option<&Element>),
+        type_id: TypeId,
+        path: &[Step],
+    ) {
         let Some(schema_type) = SCHEMA_TYPES.get(usize::from(type_id)) else {
             return;
         };
         let slots = Slots {
             element,
+            parent,
             schema_type,
             target: self.run.version,
         };
@@ -207,8 +277,37 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
         }
     }
 
+    /// Keep the element's value for the counterpart match at the end of the run; it finds no
+    /// error here.
+    fn counterpart(
+        &mut self,
+        slots: &Slots<'_>,
+        attribute: Option<Slot>,
+        counterpart: ElementName,
+        path: &[Step],
+    ) -> Option<Problem> {
+        let (_, value) = slots.value(attribute)?;
+        let key = name_key(slots.element)?;
+        let document = self
+            .run
+            .owning_document(self.part, self.rule)
+            .map_or_else(String::new, |(found, _)| found.folded());
+        self.run.counterparts.push(CounterpartEvent {
+            counterpart: (counterpart.namespace, counterpart.local.to_owned()),
+            counterpart_shown: element_name(counterpart),
+            document,
+            key,
+            part: self.part.clone(),
+            path: path.to_vec(),
+            shown: shown(slots.element),
+            value: value.to_owned(),
+        });
+        None
+    }
+
     /// Keep what the walk found in `errors`: each check's errors, then one
-    /// `DuplicateAttributeValue` per value two elements of a type hold.
+    /// `DuplicateAttributeValue` per value two elements of a type hold, then
+    /// the errors of the part's ranges.
     pub fn finish(self, errors: &mut Errors) {
         for error in self.errors {
             errors.push(error);
@@ -237,6 +336,9 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                     ));
                 }
             }
+        }
+        for problem in pair_ranges(self.part, &self.ranges, &self.enclosed) {
+            errors.push(problem);
         }
     }
 
@@ -270,7 +372,10 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 ("attribute", attribute_name(declared)),
                 ("element", element_name(element)),
                 ("index", text.to_owned()),
-                ("part", part_shown(referenced, part)),
+                (
+                    "part",
+                    self.run.part_shown(self.part, self.rule, referenced, part),
+                ),
             ],
             code: ErrorCode::IndexedElementNotFound,
         })
@@ -278,14 +383,34 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
 
     /// The checks of the part `part`, whose part rule is `rule`, reading across parts through `run`.
     #[must_use = "the result is returned and kept nowhere else"]
-    pub const fn new(
+    pub fn new(
         run: &'checks mut Run<'package>,
         part: &'checks PartName,
         rule: &'static PartRule,
     ) -> Self {
+        let enclosed = SEMANTIC_CONSTRAINTS
+            .iter()
+            .filter_map(|row| {
+                if let Constraint::RangeStart {
+                    attribute: _attribute,
+                    encloses,
+                    end: _end,
+                    exclusive: _exclusive,
+                    within: _within,
+                } = row.constraint
+                {
+                    encloses
+                } else {
+                    None
+                }
+            })
+            .map(|name| (name, Vec::new()))
+            .collect();
         Self {
+            enclosed,
             errors: Vec::new(),
             part,
+            ranges: Vec::new(),
             relationships: None,
             rule,
             run,
@@ -315,6 +440,11 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 values,
             } => absent_when_value(slots, attribute, other, values),
             Constraint::CannotBeOmitted { attribute } => cannot_be_omitted(slots, attribute),
+            Constraint::Counterpart {
+                attribute,
+                counterpart,
+                counterpart_attribute: _counterpart_attribute,
+            } => self.counterpart(slots, attribute, counterpart, path),
             Constraint::IndexReference {
                 attribute,
                 element: name,
@@ -328,12 +458,29 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 other,
             } => less_or_equal(slots, attribute, other, can_equal),
             Constraint::MutuallyExclusive { attributes } => mutually_exclusive(slots, attributes),
+            Constraint::RangeEnd { attribute, start } => {
+                self.range_end(slots, attribute, start, path)
+            }
+            Constraint::RangeStart {
+                attribute,
+                encloses,
+                end,
+                exclusive,
+                within,
+            } => self.range_start(slots, (attribute, end, path), (encloses, exclusive, within)),
             Constraint::ReferenceExists {
                 attribute,
-                element: name,
+                code,
+                element,
                 element_attribute,
+                ignored,
                 part,
-            } => self.reference_exists(slots, attribute, (name, element_attribute), part),
+                target_type,
+            } => self.reference_exists(
+                slots,
+                (attribute, ignored, code),
+                (element, element_attribute, target_type, part),
+            ),
             Constraint::RelationshipExists { attribute } => {
                 self.relationship_exists(slots, attribute)
             }
@@ -350,12 +497,7 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 attribute,
                 case_sensitive,
                 parent,
-            } => {
-                if parent.is_none() {
-                    self.record(key, slots, attribute, case_sensitive, path);
-                }
-                None
-            }
+            } => self.record(key, slots, (attribute, case_sensitive, parent), path),
             Constraint::ValueConditioned {
                 attribute,
                 other,
@@ -385,19 +527,68 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
         }
     }
 
+    /// Keep the end's id for the pairing at the end of the walk; it finds no error here.
+    fn range_end(
+        &mut self,
+        slots: &Slots<'_>,
+        attribute: Option<Slot>,
+        start: ElementName,
+        path: &[Step],
+    ) -> Option<Problem> {
+        let (_, id) = slots.value(attribute)?;
+        self.ranges.push(RangeEvent {
+            encloses: None,
+            end: true,
+            exclusive: false,
+            id: id.to_owned(),
+            kind: (start.namespace, start.local.to_owned()),
+            partner: element_name(start),
+            path: path.to_vec(),
+            seen: self.seen,
+            shown: shown(slots.element),
+            within: None,
+        });
+        None
+    }
+
+    /// Keep the start of a range the element opens, with its id, for the pairing at the end of
+    /// the walk; an element that holds no id opens none. It finds no error here.
+    fn range_start(
+        &mut self,
+        slots: &Slots<'_>,
+        (attribute, end, path): (Option<Slot>, ElementName, &[Step]),
+        (encloses, exclusive, within): (Option<ElementName>, bool, Option<ElementName>),
+    ) -> Option<Problem> {
+        let (_, id) = slots.value(attribute)?;
+        let kind = name_key(slots.element)?;
+        self.ranges.push(RangeEvent {
+            encloses,
+            end: false,
+            exclusive,
+            id: id.to_owned(),
+            kind,
+            partner: element_name(end),
+            path: path.to_vec(),
+            seen: self.seen,
+            shown: shown(slots.element),
+            within,
+        });
+        None
+    }
+
     /// Keep the value a unique-value constraint with no parent scope meets;
-    /// SDK 3.5.1 checks none with a parent scope.
+    /// SDK 3.5.1 checks none with a parent scope. It finds no error here.
     fn record(
         &mut self,
         key: (TypeId, usize),
         slots: &Slots<'_>,
-        attribute: Option<Slot>,
-        case_sensitive: bool,
+        (attribute, case_sensitive, parent): (Option<Slot>, bool, Option<ElementName>),
         path: &[Step],
-    ) {
-        let Some((declared, text)) = slots.value(attribute) else {
-            return;
-        };
+    ) -> Option<Problem> {
+        if parent.is_some() {
+            return None;
+        }
+        let (declared, text) = slots.value(attribute)?;
         self.unique.entry(key).or_default().push(Occurrence {
             attribute: attribute_name(declared),
             key: if case_sensitive {
@@ -409,38 +600,79 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
             seen: self.seen,
             value: text.to_owned(),
         });
+        None
     }
 
-    /// `ReferencedElementNotFound` when no element of the name in the
-    /// referenced part holds the attribute's value.
+    /// The row's `code` when no element of the name in the referenced part holds the attribute's
+    /// value, which is not one of `ignored`; the target type's code when the one that holds it
+    /// is of another type.
     fn reference_exists(
         &mut self,
         slots: &Slots<'_>,
-        attribute: Option<Slot>,
-        (element, element_attribute): (ElementName, AttributeName),
-        part: &'static str,
+        (attribute, ignored, code): (Option<Slot>, &[&str], ErrorCode),
+        (element, element_attribute, target_type, part): (
+            ElementName,
+            AttributeName,
+            Option<TargetType>,
+            &'static str,
+        ),
     ) -> Option<Problem> {
         let (declared, text) = slots.value(attribute)?;
-        if text.is_empty() {
+        if text.is_empty() || ignored.contains(&text) {
+            return None;
+        }
+        if let Some(wanted) = target_type
+            && wanted.parent
+            && slots.parent.map(|holder| {
+                holder
+                    .attribute(&namespace_of(wanted.attribute), wanted.attribute.local)
+                    .unwrap_or(wanted.absent)
+            }) != Some(wanted.value)
+        {
             return None;
         }
         let referenced = self.run.referenced(self.part, self.rule, part);
-        let held = referenced.as_ref().is_some_and(|(target, rule)| {
+        let typed = target_type.map(|wanted| wanted.attribute);
+        let held = referenced.as_ref().and_then(|(target, rule)| {
             self.run
-                .holds(target, rule, element, element_attribute, text)
+                .held(target, rule, (element, element_attribute, typed), text)
         });
-        if held {
-            return None;
+        match (held, target_type) {
+            (Some(found), Some(wanted))
+                if found != wanted.value
+                    && !(found.is_empty() && wanted.absent == wanted.value) =>
+            {
+                Some(Problem {
+                    arguments: vec![
+                        ("attribute", attribute_name(declared)),
+                        ("expected", wanted.value.to_owned()),
+                        (
+                            "found",
+                            if found.is_empty() {
+                                wanted.absent.to_owned()
+                            } else {
+                                found
+                            },
+                        ),
+                        ("value", text.to_owned()),
+                    ],
+                    code: wanted.code,
+                })
+            }
+            (Some(_), _) => None,
+            (None, _) => Some(Problem {
+                arguments: vec![
+                    ("attribute", attribute_name(declared)),
+                    ("element", element_name(element)),
+                    (
+                        "part",
+                        self.run.part_shown(self.part, self.rule, referenced, part),
+                    ),
+                    ("value", text.to_owned()),
+                ],
+                code,
+            }),
         }
-        Some(Problem {
-            arguments: vec![
-                ("attribute", attribute_name(declared)),
-                ("element", element_name(element)),
-                ("part", part_shown(referenced, part)),
-                ("value", text.to_owned()),
-            ],
-            code: ErrorCode::ReferencedElementNotFound,
-        })
     }
 
     /// `RelationshipNotFound` when the part has no relationship of the id.
@@ -548,30 +780,55 @@ impl<'package> Run<'package> {
         counter.count
     }
 
-    /// Whether an element named `element` in `part` holds `value` in its
-    /// `attribute`; each part's values are gathered once per run.
-    fn holds(
+    /// Keep, in `errors`, one `CounterpartNotFound` per element whose counterpart no part of its
+    /// Word document holds with the same value.
+    pub fn finish(&self, errors: &mut Errors) {
+        for event in &self.counterparts {
+            let matched = self.counterparts.iter().any(|other| {
+                (&other.key, &other.document, &other.value)
+                    == (&event.counterpart, &event.document, &event.value)
+            });
+            if !matched {
+                errors.push(ValidationError::new(
+                    ErrorCode::CounterpartNotFound,
+                    Some(event.part.clone()),
+                    Some(event.path.clone()),
+                    &[
+                        ("counterpart", event.counterpart_shown.as_str()),
+                        ("element", event.shown.as_str()),
+                        ("value", event.value.as_str()),
+                    ],
+                ));
+            }
+        }
+    }
+
+    /// The value of `typed` on the element named `element` in `part` whose `attribute` holds
+    /// `value`, empty when it has none or none is asked for; `None` when no such element is
+    /// there. Each part's values are gathered once per run.
+    fn held(
         &mut self,
         part: &PartName,
         rule: &'static PartRule,
-        element: ElementName,
-        attribute: AttributeName,
+        (element, attribute, typed): (ElementName, AttributeName, Option<AttributeName>),
         value: &str,
-    ) -> bool {
-        let key = (part.folded(), element, attribute);
+    ) -> Option<String> {
+        let key = (part.folded(), element, attribute, typed);
         if !self.values.contains_key(&key) {
             let mut gatherer = Gatherer {
                 attribute,
                 element,
                 target: self.version,
-                values: BTreeSet::new(),
+                typed,
+                values: BTreeMap::new(),
             };
             self.walk_part(part, rule, &mut gatherer);
             self.values.insert(key.clone(), gatherer.values);
         }
         self.values
             .get(&key)
-            .is_some_and(|values| values.contains(value))
+            .and_then(|values| values.get(value))
+            .cloned()
     }
 
     /// The checks' state for one validation of `package` at `version`;
@@ -591,6 +848,7 @@ impl<'package> Run<'package> {
         });
         Self {
             application,
+            counterparts: Vec::new(),
             counts: BTreeMap::new(),
             document,
             package,
@@ -602,10 +860,54 @@ impl<'package> Run<'package> {
         }
     }
 
+    /// The Word document part that holds `current`: `current` when it is a main or a glossary
+    /// document part, else the document part of the first validated part that relates to it.
+    fn owning_document(
+        &self,
+        current: &PartName,
+        rule: &'static PartRule,
+    ) -> Option<(PartName, &'static PartRule)> {
+        let mut found = (current.clone(), rule);
+        for _ in 0..=self.parts.len() {
+            if matches!(found.1.name, "MainDocumentPart" | "GlossaryDocumentPart") {
+                return Some(found);
+            }
+            found = self
+                .parts
+                .iter()
+                .find(|(candidate, _)| relates(self.package, candidate, &found.0))
+                .cloned()?;
+        }
+        None
+    }
+
+    /// How a message names the part a constraint points into: its name, or, when no part is
+    /// there, the constraint's path, a `~/` path as its last part type and the document part.
+    fn part_shown(
+        &self,
+        current: &PartName,
+        rule: &'static PartRule,
+        referenced: Option<(PartName, &'static PartRule)>,
+        path: &str,
+    ) -> String {
+        if let Some((part, _)) = referenced {
+            return part.to_string();
+        }
+        let Some(within) = path.strip_prefix("~/") else {
+            return path.to_owned();
+        };
+        let last = within.rsplit('/').next().unwrap_or(within);
+        self.owning_document(current, rule).map_or_else(
+            || last.to_owned(),
+            |(document, _)| format!("{last} of {document}"),
+        )
+    }
+
     /// The part a constraint's path names from `current`, resolved once per
     /// run: `.` is `current`, `..` the first part validated that relates to
-    /// it, `/A/B` the chain of part types from the package, and `A/B` the
-    /// chain from `current`.
+    /// it, `~/A/B` the chain of part types from the Word document part that
+    /// holds `current`, `/A/B` the chain from the package, and `A/B` the chain
+    /// from `current`.
     fn referenced(
         &mut self,
         current: &PartName,
@@ -623,12 +925,19 @@ impl<'package> Run<'package> {
                 .iter()
                 .find(|(candidate, _)| relates(self.package, candidate, current))
                 .cloned(),
-            _ => match path.strip_prefix('/') {
-                Some(absolute) => self
-                    .document
-                    .and_then(|document| descend(self.package, None, document, absolute)),
-                None => descend(self.package, Some(current), rule, path),
-            },
+            _ => {
+                if let Some(within) = path.strip_prefix("~/") {
+                    self.owning_document(current, rule)
+                        .and_then(|(document, document_rule)| {
+                            descend(self.package, Some(&document), document_rule, within)
+                        })
+                } else if let Some(absolute) = path.strip_prefix('/') {
+                    self.document
+                        .and_then(|document| descend(self.package, None, document, absolute))
+                } else {
+                    descend(self.package, Some(current), rule, path)
+                }
+            }
         };
         self.referenced.insert(key, found.clone());
         found
@@ -918,9 +1227,25 @@ fn mutually_exclusive(slots: &Slots<'_>, attributes: &[Slot]) -> Option<Problem>
     })
 }
 
+/// The namespace of an attribute a row names.
+fn namespace_of(attribute: AttributeName) -> Namespace {
+    attribute
+        .namespace
+        .map_or(Namespace::None, Namespace::Known)
+}
+
 /// Whether `element` is named `name`.
 fn named(element: &Element, name: ElementName) -> bool {
     element.name.namespace == Namespace::Known(name.namespace) && &*element.name.local == name.local
+}
+
+/// An element's name as a key, when its namespace is in the table.
+fn name_key(element: &Element) -> Option<NameKey> {
+    if let Namespace::Known(id) = element.name.namespace {
+        Some((id, element.name.local.to_string()))
+    } else {
+        None
+    }
 }
 
 /// An attribute's value as a number, as SDK 3.5.1 reads one for a range: a
@@ -957,10 +1282,123 @@ fn number(class: &ValueClass, text: &str) -> Option<f64> {
     text.parse().ok()
 }
 
-/// How a message names the part a constraint points into: its name, or the
-/// constraint's path when no part is there.
-fn part_shown(referenced: Option<(PartName, &'static PartRule)>, path: &str) -> String {
-    referenced.map_or_else(|| path.to_owned(), |(part, _)| part.to_string())
+/// The errors of a part's ranges, from their starts and ends in walk order: an end closes the
+/// earliest open start of its kind and id. An end with no open start, a start never closed, a
+/// closed range with none of the element it must enclose, a range that opens inside another of
+/// its kind where that is refused, and one outside the range it must lie inside.
+fn pair_ranges(
+    part: &PartName,
+    events: &[RangeEvent],
+    enclosed: &BTreeMap<ElementName, Vec<usize>>,
+) -> Vec<ValidationError> {
+    let mut found = Vec::new();
+    let mut open: BTreeMap<(&NameKey, &str), VecDeque<&RangeEvent>> = BTreeMap::new();
+    let mut closed: Vec<(&RangeEvent, &RangeEvent)> = Vec::new();
+    for event in events {
+        if event.end {
+            let start = open
+                .get_mut(&(&event.kind, event.id.as_str()))
+                .and_then(VecDeque::pop_front);
+            match start {
+                Some(opened) => closed.push((opened, event)),
+                None => found.push(range_error(
+                    part,
+                    ErrorCode::RangeEndWithoutStart,
+                    event,
+                    &[("start", event.partner.clone())],
+                )),
+            }
+        } else {
+            open.entry((&event.kind, event.id.as_str()))
+                .or_default()
+                .push_back(event);
+        }
+    }
+    let mut unclosed: Vec<&RangeEvent> = open.into_values().flatten().collect();
+    unclosed.sort_by_key(|event| event.seen);
+    for start in unclosed {
+        found.push(range_error(
+            part,
+            ErrorCode::RangeStartWithoutEnd,
+            start,
+            &[("end", start.partner.clone())],
+        ));
+    }
+    closed.sort_by_key(|(start, _)| start.seen);
+    let mut furthest: BTreeMap<&NameKey, (usize, &str)> = BTreeMap::new();
+    for (start, end) in &closed {
+        if let Some(wanted) = start.encloses {
+            let holds = enclosed.get(&wanted).is_some_and(|places| {
+                places
+                    .iter()
+                    .any(|place| *place > start.seen && *place < end.seen)
+            });
+            if !holds {
+                found.push(range_error(
+                    part,
+                    ErrorCode::RangeWithoutMarkup,
+                    start,
+                    &[
+                        ("encloses", element_name(wanted)),
+                        ("end", start.partner.clone()),
+                    ],
+                ));
+            }
+        }
+        if start.exclusive {
+            if let Some((reach, other)) = furthest.get(&start.kind)
+                && start.seen < *reach
+            {
+                found.push(range_error(
+                    part,
+                    ErrorCode::RangesOverlap,
+                    start,
+                    &[("other", (*other).to_owned())],
+                ));
+            }
+            let entry = furthest
+                .entry(&start.kind)
+                .or_insert((end.seen, start.id.as_str()));
+            if end.seen >= entry.0 {
+                *entry = (end.seen, start.id.as_str());
+            }
+        }
+        if let Some(container) = start.within {
+            let key = (container.namespace, container.local.to_owned());
+            let inside = closed.iter().any(|(outer_start, outer_end)| {
+                outer_start.kind == key
+                    && outer_start.seen < start.seen
+                    && outer_end.seen > end.seen
+            });
+            if !inside {
+                found.push(range_error(
+                    part,
+                    ErrorCode::RangeOutsideMove,
+                    start,
+                    &[("within", element_name(container))],
+                ));
+            }
+        }
+    }
+    found
+}
+
+/// A range error on `event` in `part`, its element and id with `more`.
+fn range_error(
+    part: &PartName,
+    code: ErrorCode,
+    event: &RangeEvent,
+    more: &[(&'static str, String)],
+) -> ValidationError {
+    let mut arguments: Vec<(&str, &str)> =
+        vec![("element", event.shown.as_str()), ("id", event.id.as_str())];
+    arguments.extend(more.iter().map(|(name, value)| (*name, value.as_str())));
+    ValidationError::new(
+        code,
+        Some(part.clone()),
+        Some(event.path.clone()),
+        &arguments,
+    )
 }
 
 /// .NET's `bool.TryParse`: `true` or `false` in any case, white space around.
@@ -1019,6 +1457,23 @@ fn required_when_value(
         ],
         code: ErrorCode::AttributeRequiredForValue,
     })
+}
+
+/// An element's name with the table's prefix, or with the file's when its namespace is not in
+/// the table.
+fn shown(element: &Element) -> String {
+    let prefix = if let Namespace::Known(id) = element.name.namespace {
+        NAMESPACES
+            .get(usize::from(id))
+            .map_or(&*element.name.prefix, |row| row.prefix)
+    } else {
+        &*element.name.prefix
+    };
+    if prefix.is_empty() {
+        element.name.local.to_string()
+    } else {
+        format!("{prefix}:{}", element.name.local)
+    }
 }
 
 /// `AttributeValueOutsideConstraint` on the attribute and its value.

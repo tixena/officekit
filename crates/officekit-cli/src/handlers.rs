@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use officekit::binary;
 use officekit::folder::{self, DownOptions, UpOptions};
 use officekit::office_file::OfficeFile;
-use officekit::validation::error::ValidationError;
+use officekit::validation::fix::Validation;
 use officekit::validation::validator::Validator;
 use officekit_markdown::{DocxMarkdown as _, MarkdownOptions, OfficeFileMarkdown as _};
 use officekit_xml::name::OfficeVersion;
@@ -46,7 +46,8 @@ pub trait Validate {
         file: &Path,
         target: OfficeVersion,
         max_errors: usize,
-    ) -> Result<Vec<ValidationError>, String>;
+        fail_on_warnings: bool,
+    ) -> Result<Validation, String>;
 }
 
 /// Runs officekit's [`Validator`] on the package at a path, opened through a
@@ -76,11 +77,12 @@ where
         file: &Path,
         target: OfficeVersion,
         max_errors: usize,
-    ) -> Result<Vec<ValidationError>, String> {
+        fail_on_warnings: bool,
+    ) -> Result<Validation, String> {
         let package = ready_now(Package::open(self.system, file)).map_err(|err| err.to_string())?;
         Ok(Validator::new(target)
             .with_max_errors(max_errors)
-            .validate(&package))
+            .validate(&package, fail_on_warnings))
     }
 }
 
@@ -350,8 +352,14 @@ pub fn cmd_validate(
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
 ) -> io::Result<u8> {
-    let errors = match validator.validate(&args.file, args.target, args.max_errors) {
-        Ok(errors) => errors,
+    let found = validator.validate(
+        &args.file,
+        args.target,
+        args.max_errors,
+        args.fail_on_warnings,
+    );
+    let validation = match found {
+        Ok(validation) => validation,
         Err(reason) => {
             writeln!(
                 stderr,
@@ -366,15 +374,16 @@ pub fn cmd_validate(
             .file
             .file_name()
             .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-        let records: Vec<Value> = errors
+        let records: Vec<Value> = validation
+            .errors
             .iter()
             .map(|error| error.record(&file, args.target))
             .collect();
         writeln!(stdout, "{}", Value::Array(records))?;
     } else {
-        for error in &errors {
+        for error in &validation.errors {
             writeln!(stdout, "{}", error.line())?;
         }
     }
-    Ok(u8::from(!errors.is_empty()))
+    Ok(u8::from(!validation.passed))
 }

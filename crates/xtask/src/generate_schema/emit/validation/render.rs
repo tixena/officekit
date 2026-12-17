@@ -44,13 +44,14 @@ const MODULE_BODY: &str = "\
 //! `w:CT_TblCellMar/w:tblCellMar`. Each row says in which Office versions it exists, as the bits of
 //! a `Versions`.
 
+use super::error::ErrorCode;
 use super::schema::types::{
     AnyNamespace, AttributeConstraint, Bounds, Check, ChildKind, ChildPart, CompositeKind,
     Enumeration, PartRule, Particle, Pattern, SchemaType, StringKind, TypeId, ValueCheck,
     ValueClass, Versions,
 };
 use super::semantic::constraint::{
-    Applications, AttributeName, Constraint, ElementName, Registration,
+    Applications, AttributeName, Constraint, ElementName, Registration, TargetType,
 };
 use officekit_xml::name::NamespaceId;
 

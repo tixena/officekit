@@ -9,6 +9,9 @@
 //! the rules whose context is the type's element, in the rules' order, a
 //! constraint equal to an earlier one left out with its versions and
 //! applications.
+//!
+//! officekit's own rows follow SDK 3.5.1's on each type: the Word references
+//! SDK 3.5.1 registers no constraint for, read from `RULES_PATH`.
 
 mod schematron;
 
@@ -37,11 +40,20 @@ mod tests;
 /// Where `generate-schema` writes the table.
 pub const GENERATED_PATH: &str = "crates/officekit/src/validation/generated/semantic.rs";
 
+/// officekit's own rows: the Word references SDK 3.5.1 registers no constraint for.
+pub const RULES_PATH: &str = "crates/xtask/data/semantic_rules.toml";
+
+/// The code a reference row reports when it names no row's `code`.
+pub const REFERENCE_NOT_FOUND: &str = "ReferencedElementNotFound";
+
 /// Every application: Word, Excel, and `PowerPoint`.
 const ALL_APPLICATIONS: u8 = 0b111;
 
+/// Word alone.
+const WORD: u8 = 0b001;
+
 /// Each kind's variant of the table's `Constraint`, and the summary's name for it.
-const KINDS: [(&str, &str); 16] = [
+const KINDS: [(&str, &str); 19] = [
     (
         "Constraint::AbsentUnlessValue",
         "absent when another lacks a value",
@@ -51,9 +63,12 @@ const KINDS: [(&str, &str); 16] = [
         "absent when another has a value",
     ),
     ("Constraint::CannotBeOmitted", "cannot be omitted"),
+    ("Constraint::Counterpart", "counterpart"),
     ("Constraint::IndexReference", "index reference"),
     ("Constraint::LessOrEqual", "less than or equal to another"),
     ("Constraint::MutuallyExclusive", "mutually exclusive"),
+    ("Constraint::RangeEnd", "range end"),
+    ("Constraint::RangeStart", "range start"),
     ("Constraint::ReferenceExists", "reference exists"),
     ("Constraint::RelationshipExists", "relationship exists"),
     ("Constraint::RelationshipType", "relationship type"),
@@ -104,14 +119,9 @@ pub enum Constraint {
     MutuallyExclusive {
         attributes: Vec<Name>,
     },
-    ReferenceExists {
-        attribute: Name,
-        element: Name,
-        element_attribute: Name,
-        /// The element as the rule writes it, `w:footnote`.
-        element_name: String,
-        part: String,
-    },
+    /// One of the kinds only officekit's rows have.
+    Officekit(Own),
+    ReferenceExists(Reference),
     RelationshipExists {
         attribute: Name,
     },
@@ -158,6 +168,44 @@ pub enum Constraint {
     },
 }
 
+/// The kinds of constraint only officekit's rows have: the ends of a range and a counterpart.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum Own {
+    Counterpart {
+        attribute: Name,
+        counterpart: Name,
+        counterpart_attribute: Name,
+    },
+    RangeEnd {
+        attribute: Name,
+        start: Name,
+    },
+    RangeStart {
+        attribute: Name,
+        encloses: Option<Name>,
+        end: Name,
+        exclusive: bool,
+        within: Option<Name>,
+    },
+}
+
+/// A reference row: `attribute` names the `element_attribute` of some `element` in `part`.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Reference {
+    pub attribute: Name,
+    /// The variant of `ErrorCode` a missing element reports.
+    pub code: String,
+    pub element: Name,
+    pub element_attribute: Name,
+    /// The element as the rule writes it, `w:footnote`.
+    pub element_name: String,
+    pub ignored: Vec<String>,
+    pub part: String,
+    pub target_type: Option<TargetType>,
+}
+
 /// A constraint and where it applies.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
@@ -185,6 +233,8 @@ pub struct Registered {
 pub enum Source {
     /// The reflection dump alone: no rule gives it.
     Dump,
+    /// officekit's own rows, `RULES_PATH`.
+    Officekit,
     /// The rule of `schematrons.json` at this index.
     Rule(usize),
 }
@@ -197,6 +247,8 @@ pub struct Summary {
     pub by_kind: Vec<(&'static str, usize)>,
     /// Rows no rule gives, read from the reflection dump.
     pub from_dump: usize,
+    /// officekit's own rows, from `RULES_PATH`.
+    pub from_officekit: usize,
     /// Rows a Schematron rule gives.
     pub from_rules: usize,
     pub rows: usize,
@@ -204,10 +256,29 @@ pub struct Summary {
     pub types: usize,
 }
 
+/// The type a referenced element must have, by its attribute's name, the value, and the code a
+/// reference to another type reports.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct TargetType {
+    /// The value an element without `attribute` has.
+    pub absent: String,
+    pub attribute: Name,
+    pub code: String,
+    /// Whether the reference is checked only under a parent of the same type.
+    pub parent: bool,
+    pub value: String,
+}
+
 /// One element class of the dump: its element and its registrations.
 struct DumpClass {
     element: Name,
     registrations: Vec<Registration>,
+}
+
+/// Reads the rows of `RULES_PATH`, resolving each prefix through `uris`.
+struct RulesReader<'uris> {
+    uris: &'uris BTreeMap<&'uris str, &'uris str>,
 }
 
 /// The names a row's constraint resolves: the attributes of its element
@@ -218,6 +289,22 @@ struct Resolver<'names> {
 }
 
 impl Resolver<'_> {
+    /// An attribute's name as the table writes it.
+    fn attribute_name(&self, name: &Name) -> Result<Expr> {
+        let namespace = if name.namespace.is_empty() {
+            None
+        } else {
+            Some(render::integer(self.namespace_id(name)?))
+        };
+        Ok(Expr::Struct(
+            "AttributeName",
+            vec![
+                ("local", render::string(&name.local)),
+                ("namespace", render::option(namespace)),
+            ],
+        ))
+    }
+
     /// `Constraint::path { attribute, other, values }`.
     fn condition(
         &self,
@@ -265,13 +352,8 @@ impl Resolver<'_> {
                 other,
             } => self.less_or_equal(attribute, *can_equal, other),
             Constraint::MutuallyExclusive { attributes } => self.mutually_exclusive(attributes),
-            Constraint::ReferenceExists {
-                attribute,
-                element,
-                element_attribute,
-                element_name: _element_name,
-                part,
-            } => self.reference_exists(attribute, element, element_attribute, part),
+            Constraint::Officekit(own) => self.own(own),
+            Constraint::ReferenceExists(reference) => self.reference_exists(reference),
             Constraint::RelationshipExists { attribute } => {
                 self.single("Constraint::RelationshipExists", attribute)
             }
@@ -386,34 +468,86 @@ impl Resolver<'_> {
         ))
     }
 
-    fn reference_exists(
-        &self,
-        attribute: &Name,
-        element: &Name,
-        element_attribute: &Name,
-        part: &str,
-    ) -> Result<Expr> {
-        let namespace = if element_attribute.namespace.is_empty() {
-            None
-        } else {
-            Some(render::integer(self.namespace_id(element_attribute)?))
-        };
+    /// A kind only officekit's rows have.
+    fn own(&self, own: &Own) -> Result<Expr> {
+        Ok(match own {
+            Own::Counterpart {
+                attribute,
+                counterpart,
+                counterpart_attribute,
+            } => Expr::Struct(
+                "Constraint::Counterpart",
+                vec![
+                    ("attribute", self.slot(attribute)?),
+                    ("counterpart", self.element(counterpart)?),
+                    (
+                        "counterpart_attribute",
+                        self.attribute_name(counterpart_attribute)?,
+                    ),
+                ],
+            ),
+            Own::RangeEnd { attribute, start } => Expr::Struct(
+                "Constraint::RangeEnd",
+                vec![
+                    ("attribute", self.slot(attribute)?),
+                    ("start", self.element(start)?),
+                ],
+            ),
+            Own::RangeStart {
+                attribute,
+                encloses,
+                end,
+                exclusive,
+                within,
+            } => Expr::Struct(
+                "Constraint::RangeStart",
+                vec![
+                    ("attribute", self.slot(attribute)?),
+                    ("encloses", self.optional_element(encloses.as_ref())?),
+                    ("end", self.element(end)?),
+                    ("exclusive", render::boolean(*exclusive)),
+                    ("within", self.optional_element(within.as_ref())?),
+                ],
+            ),
+        })
+    }
+
+    fn reference_exists(&self, reference: &Reference) -> Result<Expr> {
+        let Reference {
+            attribute,
+            code,
+            element,
+            element_attribute,
+            element_name: _element_name,
+            ignored,
+            part,
+            target_type,
+        } = reference;
+        let typed = target_type
+            .as_ref()
+            .map(|wanted| -> Result<Expr> {
+                Ok(Expr::Struct(
+                    "TargetType",
+                    vec![
+                        ("absent", render::string(&wanted.absent)),
+                        ("attribute", self.attribute_name(&wanted.attribute)?),
+                        ("code", Expr::Atom(format!("ErrorCode::{}", wanted.code))),
+                        ("parent", render::boolean(wanted.parent)),
+                        ("value", render::string(&wanted.value)),
+                    ],
+                ))
+            })
+            .transpose()?;
         Ok(Expr::Struct(
             "Constraint::ReferenceExists",
             vec![
                 ("attribute", self.slot(attribute)?),
+                ("code", Expr::Atom(format!("ErrorCode::{code}"))),
                 ("element", self.element(element)?),
-                (
-                    "element_attribute",
-                    Expr::Struct(
-                        "AttributeName",
-                        vec![
-                            ("local", render::string(&element_attribute.local)),
-                            ("namespace", render::option(namespace)),
-                        ],
-                    ),
-                ),
+                ("element_attribute", self.attribute_name(element_attribute)?),
+                ("ignored", texts(ignored)),
                 ("part", render::string(part)),
+                ("target_type", render::option(typed)),
             ],
         ))
     }
@@ -536,6 +670,156 @@ impl Resolver<'_> {
             ],
         ))
     }
+}
+
+impl RulesReader<'_> {
+    /// The name a field writes with a prefix, `w:numId`.
+    fn name(&self, row: &toml::Table, field: &str) -> Result<Name> {
+        self.written(row.get(field), field)
+    }
+
+    /// The name a field writes, when the row has the field.
+    fn optional(&self, row: &toml::Table, field: &str) -> Result<Option<Name>> {
+        row.get(field)
+            .map(|found| self.written(Some(found), field))
+            .transpose()
+    }
+
+    /// A `[[range]]`: a start row, an end row, and a counterpart row on the start when it
+    /// names one.
+    fn range(
+        &self,
+        row: &toml::Table,
+        found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
+    ) -> Result<()> {
+        let start = self.name(row, "start")?;
+        let end = self.name(row, "end")?;
+        let attribute = self.name(row, "attribute")?;
+        let opening = Own::RangeStart {
+            attribute: attribute.clone(),
+            encloses: self.optional(row, "encloses")?,
+            end: end.clone(),
+            exclusive: row
+                .get("exclusive")
+                .and_then(toml::Value::as_bool)
+                .unwrap_or_default(),
+            within: self.optional(row, "within")?,
+        };
+        add_row(
+            found,
+            start.clone(),
+            &attribute,
+            Constraint::Officekit(opening),
+        )?;
+        if let Some(counterpart) = row.get("counterpart").and_then(toml::Value::as_table) {
+            let read = self.name(counterpart, "attribute")?;
+            let own = Own::Counterpart {
+                attribute: read.clone(),
+                counterpart: self.name(counterpart, "start")?,
+                counterpart_attribute: read.clone(),
+            };
+            add_row(found, start.clone(), &read, Constraint::Officekit(own))?;
+        }
+        let closing = Own::RangeEnd {
+            attribute: attribute.clone(),
+            start,
+        };
+        add_row(found, end, &attribute, Constraint::Officekit(closing))
+    }
+
+    /// A `[[reference]]`: one reference row on each of its elements.
+    fn reference(
+        &self,
+        row: &toml::Table,
+        found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
+    ) -> Result<()> {
+        let target_type = row
+            .get("target_type")
+            .and_then(toml::Value::as_table)
+            .map(|typed| -> Result<TargetType> {
+                Ok(TargetType {
+                    absent: row_text(typed, "absent").unwrap_or_default(),
+                    attribute: self.name(typed, "attribute")?,
+                    code: row_text(typed, "code").context("a `target_type` without `code`")?,
+                    parent: typed
+                        .get("parent")
+                        .and_then(toml::Value::as_bool)
+                        .unwrap_or_default(),
+                    value: row_text(typed, "value").context("a `target_type` without `value`")?,
+                })
+            })
+            .transpose()?;
+        let ignored: Vec<String> = row
+            .get("ignored")
+            .and_then(toml::Value::as_array)
+            .map_or_else(Vec::new, |items| {
+                items
+                    .iter()
+                    .filter_map(|item| item.as_str().map(str::to_owned))
+                    .collect()
+            });
+        let attribute = self.name(row, "attribute")?;
+        let elements = row
+            .get("elements")
+            .and_then(toml::Value::as_array)
+            .with_context(|| format!("a `[[reference]]` of {RULES_PATH} without `elements`"))?;
+        for element in elements {
+            let reference = Reference {
+                attribute: attribute.clone(),
+                code: row_text(row, "code").unwrap_or_else(|| REFERENCE_NOT_FOUND.to_owned()),
+                element: self.name(row, "target")?,
+                element_attribute: self.name(row, "target_attribute")?,
+                element_name: element
+                    .as_str()
+                    .context("an element that is not text")?
+                    .to_owned(),
+                ignored: ignored.clone(),
+                part: row_text(row, "part").context("a `[[reference]]` without `part`")?,
+                target_type: target_type.clone(),
+            };
+            let name = self.written(Some(element), "elements")?;
+            add_row(
+                found,
+                name,
+                &attribute,
+                Constraint::ReferenceExists(reference),
+            )?;
+        }
+        Ok(())
+    }
+
+    /// The name `value` writes with a prefix; `field` names it in the error.
+    fn written(&self, value: Option<&toml::Value>, field: &str) -> Result<Name> {
+        let written = value
+            .and_then(toml::Value::as_str)
+            .with_context(|| format!("a row of {RULES_PATH} without `{field}`"))?;
+        let (prefix, local) = written
+            .split_once(':')
+            .with_context(|| format!("`{written}` in {RULES_PATH} has no prefix"))?;
+        let uri = self
+            .uris
+            .get(prefix)
+            .with_context(|| format!("no namespace has the prefix of `{written}`"))?;
+        Ok(Name::new(uri, local))
+    }
+}
+
+/// Keep `constraint`, which reads `attribute` on `element`, as a Word row at every target.
+fn add_row(
+    found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
+    element: Name,
+    attribute: &Name,
+    constraint: Constraint,
+) -> Result<()> {
+    found.entry(element).or_default().push((
+        Registration {
+            applications: WORD,
+            constraint,
+            versions: versions(None)?,
+        },
+        attribute.clone(),
+    ));
+    Ok(())
 }
 
 /// The applications an `App` or `application` names: `All`, or a list such
@@ -676,13 +960,16 @@ fn dump_reference(kind: &str, fields: &Value) -> Result<Constraint> {
             parent: field_optional_name(fields, "_refElementParent")?,
             part: field_text(fields, "_refPartType")?.to_owned(),
         },
-        "ReferenceExistConstraint" => Constraint::ReferenceExists {
+        "ReferenceExistConstraint" => Constraint::ReferenceExists(Reference {
             attribute: field_name(fields, "_refAttribute")?,
+            code: REFERENCE_NOT_FOUND.to_owned(),
             element: field_name(fields, "_element")?,
             element_attribute: field_name(fields, "_attribute")?,
             element_name: field_text(fields, "_elementName")?.to_owned(),
+            ignored: Vec::new(),
             part: field_text(fields, "_partPath")?.to_owned(),
-        },
+            target_type: None,
+        }),
         "RelationshipExistConstraint" => Constraint::RelationshipExists {
             attribute: field_name(fields, "_attribute")?,
         },
@@ -703,8 +990,10 @@ fn dump_reference(kind: &str, fields: &Value) -> Result<Constraint> {
     })
 }
 
-/// Read `inputs/sdk-3.5.1-semantic.json` and the data's rules, and write the
-/// table: one row per registration on each element type, sorted by type id.
+/// Read `inputs/sdk-3.5.1-semantic.json`, the data's rules and `RULES_PATH`, and write the table.
+///
+/// One row per registration on each element type, sorted by type id, officekit's rows after
+/// SDK 3.5.1's on each type.
 ///
 /// # Errors
 ///
@@ -733,8 +1022,22 @@ where
     read.extend(schemas);
     read.push(inputs.sdk_data.join("schematrons.json"));
     read.push(inputs.semantic_dump.clone());
-    let header = namespaces::header(inputs.checksums(), inputs.tools(), &read, &[])?;
-    let (text, summary) = render_table(&header, emitted, &by_element)?;
+    let rules_text = ready_now(system.read_to_string(Path::new(RULES_PATH)))
+        .with_context(|| format!("cannot read {RULES_PATH}"))?;
+    let uris: BTreeMap<&str, &str> = emitted
+        .corrected
+        .namespaces
+        .iter()
+        .map(|namespace| (namespace.prefix.as_str(), namespace.uri.as_str()))
+        .collect();
+    let officekit = officekit_rules(&rules_text, &uris)?;
+    let header = namespaces::header(
+        inputs.checksums(),
+        inputs.tools(),
+        &read,
+        &[(Path::new(RULES_PATH), rules_text.as_bytes())],
+    )?;
+    let (text, summary) = render_table(&header, emitted, &by_element, &officekit)?;
     ready_now(system.write(out, text.as_bytes(), Condition::None))
         .with_context(|| format!("cannot write {}", out.display()))?;
     Ok(summary)
@@ -800,6 +1103,48 @@ fn field_texts(fields: &Value, name: &str) -> Result<Vec<String>> {
                 .with_context(|| format!("an item of `{name}` is not text"))
         })
         .collect()
+}
+
+/// officekit's own registrations by element, read from the text of `RULES_PATH`.
+///
+/// Each `[[reference]]` gives a reference row on each of its elements, each `[[range]]` a start
+/// row and an end row, with a counterpart row on the start when it names one, and each
+/// `[[unique]]` a unique-value row. Every row applies to Word, at every target, and comes with
+/// the attribute it reads on its own element.
+///
+/// # Errors
+///
+/// Text that is not TOML, a row without a field it needs, or a prefix no namespace has.
+pub fn officekit_rules(
+    text: &str,
+    uris: &BTreeMap<&str, &str>,
+) -> Result<BTreeMap<Name, Vec<(Registration, Name)>>> {
+    let table: toml::Table = text
+        .parse()
+        .with_context(|| format!("{RULES_PATH} is not TOML"))?;
+    let reader = RulesReader { uris };
+    let mut found = BTreeMap::new();
+    for row in rows_of(&table, "reference") {
+        reader.reference(&row, &mut found)?;
+    }
+    for row in rows_of(&table, "range") {
+        reader.range(&row, &mut found)?;
+    }
+    for row in rows_of(&table, "unique") {
+        let attribute = reader.name(&row, "attribute")?;
+        let constraint = Constraint::UniqueValue {
+            attribute: attribute.clone(),
+            case_sensitive: true,
+            parent: None,
+        };
+        add_row(
+            &mut found,
+            reader.name(&row, "element")?,
+            &attribute,
+            constraint,
+        )?;
+    }
+    Ok(found)
 }
 
 /// `{"namespace": ..., "local": ...}` as a name.
@@ -913,11 +1258,37 @@ fn row_expr(
     ))
 }
 
+/// That every element of the dump has as many classes as the data has element types, and that
+/// every element of `RULES_PATH` has at least one type.
+fn check_counts(
+    by_element: &BTreeMap<Name, Registered>,
+    classes: &BTreeMap<&Name, usize>,
+    officekit: &BTreeMap<Name, Vec<(Registration, Name)>>,
+    placed: &BTreeMap<&Name, usize>,
+) -> Result<()> {
+    for element in officekit.keys() {
+        if !placed.contains_key(element) {
+            bail!("{RULES_PATH} names the element {element}, which no type of the data has");
+        }
+    }
+    for (element, registered) in by_element {
+        let types = classes.get(element).copied().unwrap_or_default();
+        if types != registered.classes {
+            bail!(
+                "the dump has {} classes of {element}, the data {types} element types",
+                registered.classes
+            );
+        }
+    }
+    Ok(())
+}
+
 /// The table's text after `header`, and its counts.
 fn render_table(
     header: &str,
     emitted: &Emitted,
     by_element: &BTreeMap<Name, Registered>,
+    officekit: &BTreeMap<Name, Vec<(Registration, Name)>>,
 ) -> Result<(String, Summary)> {
     let uris: BTreeMap<&str, &str> = emitted
         .corrected
@@ -934,6 +1305,7 @@ fn render_table(
         ..Summary::default()
     };
     let mut classes: BTreeMap<&Name, usize> = BTreeMap::new();
+    let mut placed: BTreeMap<&Name, usize> = BTreeMap::new();
     let mut rows = Vec::new();
     for (type_id, (name, type_row)) in emitted
         .corrected
@@ -945,10 +1317,14 @@ fn render_table(
         let Some(element) = element_of(name, &uris) else {
             continue;
         };
-        let Some((key, registered)) = by_element.get_key_value(&element) else {
+        let sdk = by_element.get_key_value(&element);
+        let own = officekit.get_key_value(&element);
+        if sdk.is_none() && own.is_none() {
             continue;
-        };
-        *classes.entry(key).or_default() += 1;
+        }
+        if let Some((key, _)) = sdk {
+            *classes.entry(key).or_default() += 1;
+        }
         let resolver = Resolver {
             attributes: type_row
                 .attributes
@@ -965,7 +1341,29 @@ fn render_table(
             namespace_ids: &namespace_ids,
         };
         summary.types += 1;
-        for (registration, source) in &registered.registrations {
+        let ours = own.map_or(&[][..], |(_, registrations)| registrations.as_slice());
+        if let Some((key, _)) = own {
+            *placed.entry(key).or_default() += 1;
+        }
+        let sourced = sdk
+            .map_or(&[][..], |(_, registered)| {
+                registered.registrations.as_slice()
+            })
+            .iter()
+            .map(|(registration, source)| (registration, *source, None))
+            .chain(
+                ours.iter()
+                    .map(|(registration, read)| (registration, Source::Officekit, Some(read))),
+            );
+        for (registration, source, read) in sourced {
+            if let Some(attribute) = read
+                && attribute_slot(&resolver.attributes, attribute)?.is_none()
+            {
+                bail!(
+                    "{RULES_PATH} gives {element} the attribute {attribute}, which the type {name} \
+                     does not declare"
+                );
+            }
             let (kind, row) = row_expr(type_id, registration, &resolver)?;
             rows.push(row);
             if let Some((_, count)) = summary.by_kind.get_mut(kind) {
@@ -973,23 +1371,19 @@ fn render_table(
             }
             match source {
                 Source::Dump => summary.from_dump += 1,
+                Source::Officekit => summary.from_officekit += 1,
                 Source::Rule(_) => summary.from_rules += 1,
             }
         }
     }
-    for (element, registered) in by_element {
-        let types = classes.get(element).copied().unwrap_or_default();
-        if types != registered.classes {
-            bail!(
-                "the dump has {} classes of {element}, the data {types} element types",
-                registered.classes
-            );
-        }
-    }
+    check_counts(by_element, &classes, officekit, &placed)?;
     summary.rows = rows.len();
     let mut text = format!(
-        "{header}\n/// Every semantic constraint the Open XML SDK, version 3.5.1, registers, one row per constraint\n\
-         /// on each element type, sorted by type id and in the SDK's order within a type.\n"
+        "{header}\n/// Every semantic constraint the validator checks, one row per constraint on each element type.\n\
+         ///\n\
+         /// Sorted by type id: the rows of the Open XML SDK, version 3.5.1, in the SDK's order within a\n\
+         /// type, then officekit's own rows from `{RULES_PATH}`, the Word references\n\
+         /// SDK 3.5.1 checks none of.\n"
     );
     render::statement(
         "pub static SEMANTIC_CONSTRAINTS: &[Registration] = ",
@@ -1042,6 +1436,26 @@ fn rule_registrations(data: &SdkData) -> Result<BTreeMap<Name, Vec<(Registration
         }
     }
     Ok(found)
+}
+
+/// A text field of a row.
+fn row_text(row: &toml::Table, field: &str) -> Option<String> {
+    row.get(field)
+        .and_then(toml::Value::as_str)
+        .map(str::to_owned)
+}
+
+/// The tables of the array `key` of `table`.
+fn rows_of(table: &toml::Table, key: &str) -> Vec<toml::Table> {
+    table
+        .get(key)
+        .and_then(toml::Value::as_array)
+        .map_or_else(Vec::new, |items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_table().cloned())
+                .collect()
+        })
 }
 
 /// A list of texts as the table writes it.

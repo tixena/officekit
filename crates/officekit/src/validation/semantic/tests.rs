@@ -28,16 +28,20 @@ use regex::Regex;
 
 use super::constraint::Constraint;
 use super::registry::registrations;
-use crate::validation::error::{ErrorCode, Finding};
+use crate::validation::error::{ErrorCode, Finding, Severity};
 use crate::validation::generated::{SCHEMA_TYPES, SEMANTIC_CONSTRAINTS, type_id};
 use crate::validation::validator::Validator;
 
 const FOOTER: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml";
+const GLOSSARY: &str =
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document.glossary+xml";
 const FOOTNOTES: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml";
 const HEADER: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml";
 const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+const NUMBERING: &str =
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml";
 const NAMESPACES: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" \
      xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" \
      xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" \
@@ -45,6 +49,7 @@ const NAMESPACES: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordproces
 const RELATIONSHIPS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
 const SETTINGS: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml";
+const STYLES: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml";
 const SHEET: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml";
 const SPREADSHEET_STYLES: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml";
@@ -87,12 +92,14 @@ fn package(parts: &[Part<'_>]) -> Package {
     package
 }
 
-/// Each semantic error at `target`: its code, and its part and path.
+/// Each semantic error at `target`, warnings left out: its code, and its part and path.
 fn semantic(package: &Package, target: OfficeVersion) -> Vec<(ErrorCode, String)> {
     Validator::new(target)
         .with_max_errors(0)
-        .validate(package)
+        .validate(package, false)
+        .errors
         .into_iter()
+        .filter(|error| error.code.severity() == Severity::Error)
         .filter(|error| {
             error.code.kind() == Finding::Semantic
                 || matches!(
@@ -395,10 +402,24 @@ fn a_bookmark_id_held_twice_is_reported_once_on_the_last() {
     );
     assert_eq!(
         semantic(&package, OfficeVersion::Office2013),
-        [(
-            ErrorCode::DuplicateAttributeValue,
-            in_body("/w:p[2]/w:bookmarkStart[1]")
-        )]
+        [
+            (
+                ErrorCode::DuplicateAttributeValue,
+                in_body("/w:p[2]/w:bookmarkStart[1]")
+            ),
+            (
+                ErrorCode::RangeStartWithoutEnd,
+                in_body("/w:p[1]/w:bookmarkStart[1]")
+            ),
+            (
+                ErrorCode::RangeStartWithoutEnd,
+                in_body("/w:p[2]/w:bookmarkStart[1]")
+            ),
+            (
+                ErrorCode::RangeStartWithoutEnd,
+                in_body("/w:p[3]/w:bookmarkStart[1]")
+            ),
+        ]
     );
 }
 
@@ -689,9 +710,9 @@ fn a_style_index_past_the_cell_formats_is_reported() {
 
 #[test]
 fn the_table_holds_every_registration_sorted_by_type() {
-    assert_eq!(SEMANTIC_CONSTRAINTS.len(), 988);
+    assert_eq!(SEMANTIC_CONSTRAINTS.len(), 1018);
     let types: BTreeSet<u16> = SEMANTIC_CONSTRAINTS.iter().map(|row| row.type_id).collect();
-    assert_eq!(types.len(), 466);
+    assert_eq!(types.len(), 476);
     assert!(
         SEMANTIC_CONSTRAINTS
             .windows(2)
@@ -708,5 +729,288 @@ fn the_table_holds_every_registration_sorted_by_type() {
         }
     }
     let bookmark = type_id("w:CT_Bookmark/w:bookmarkStart").unwrap();
-    assert_eq!(registrations(bookmark).len(), 1);
+    assert_eq!(registrations(bookmark).len(), 2);
+}
+
+/// The styles part of a Word document: a paragraph style `Normal`, a character style `Strong`,
+/// and `more`.
+fn styles(more: &str) -> (&'static str, &'static str, &'static str, String) {
+    (
+        "/word/styles.xml",
+        STYLES,
+        "styles",
+        format!(
+            "<w:styles {NAMESPACES}><w:style w:type=\"paragraph\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>\
+             <w:style w:type=\"character\" w:styleId=\"Strong\"><w:name w:val=\"Strong\"/></w:style>{more}</w:styles>"
+        ),
+    )
+}
+
+/// Each finding's code and place, with whether it is a warning.
+fn findings(package: &Package) -> Vec<(ErrorCode, bool, String)> {
+    Validator::new(OfficeVersion::Microsoft365)
+        .with_max_errors(0)
+        .validate(package, false)
+        .errors
+        .into_iter()
+        .filter(|error| error.code.kind() == Finding::Semantic)
+        .map(|error| {
+            let part = error
+                .part
+                .as_ref()
+                .map_or_else(String::new, |name| name.as_str().to_owned());
+            (
+                error.code,
+                error.code.severity() == Severity::Warning,
+                format!("{part} {}", error.path_text()),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_list_number_naming_no_list_is_an_error_and_0_names_none() {
+    let numbering = format!(
+        "<w:numbering {NAMESPACES}><w:abstractNum w:abstractNumId=\"0\"><w:lvl w:ilvl=\"0\"/></w:abstractNum>\
+         <w:num w:numId=\"1\"><w:abstractNumId w:val=\"9\"/></w:num>\
+         <w:num w:numId=\"2\"><w:abstractNumId w:val=\"0\"/></w:num></w:numbering>"
+    );
+    let list = |id: &str| {
+        format!("<w:p><w:pPr><w:numPr><w:numId w:val=\"{id}\"/></w:numPr></w:pPr></w:p>")
+    };
+    let package = word_xml(
+        &format!("{}{}{}", list("7"), list("0"), list("2")),
+        &[("/word/numbering.xml", NUMBERING, "numbering", numbering)],
+    );
+    assert_eq!(
+        findings(&package),
+        [
+            (
+                ErrorCode::ReferencedElementNotFound,
+                false,
+                in_body("/w:p[1]/w:pPr[1]/w:numPr[1]/w:numId[1]")
+            ),
+            (
+                ErrorCode::ReferencedElementNotFound,
+                false,
+                "/word/numbering.xml /w:numbering[1]/w:num[1]/w:abstractNumId[1]".to_owned()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_missing_style_and_a_style_of_another_type_are_warnings() {
+    let package = word_xml(
+        "<w:p><w:pPr><w:pStyle w:val=\"Missing\"/></w:pPr></w:p>\
+         <w:p><w:pPr><w:pStyle w:val=\"Strong\"/></w:pPr><w:r><w:rPr><w:rStyle w:val=\"Strong\"/></w:rPr></w:r></w:p>\
+         <w:p><w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr></w:p>",
+        &[styles(
+            "<w:style w:type=\"paragraph\" w:styleId=\"Quote\"><w:name w:val=\"Quote\"/><w:basedOn w:val=\"Gone\"/></w:style>",
+        )],
+    );
+    let found = findings(&package);
+    assert_eq!(
+        found,
+        [
+            (
+                ErrorCode::ReferencedStyleNotFound,
+                true,
+                in_body("/w:p[1]/w:pPr[1]/w:pStyle[1]")
+            ),
+            (
+                ErrorCode::ReferencedStyleWrongType,
+                true,
+                in_body("/w:p[2]/w:pPr[1]/w:pStyle[1]")
+            ),
+            (
+                ErrorCode::ReferencedStyleNotFound,
+                true,
+                "/word/styles.xml /w:styles[1]/w:style[3]/w:basedOn[1]".to_owned()
+            ),
+        ]
+    );
+    let validation = Validator::new(OfficeVersion::Microsoft365).validate(&package, false);
+    let strict = Validator::new(OfficeVersion::Microsoft365).validate(&package, true);
+    assert!(
+        validation
+            .errors
+            .iter()
+            .filter(|error| error.code.severity() == Severity::Error)
+            .all(|error| error.code.kind() != Finding::Semantic)
+    );
+    assert!(!strict.passed);
+}
+
+#[test]
+fn a_style_without_a_type_is_a_paragraph_style_and_next_counts_only_on_one() {
+    let package = word_xml(
+        "<w:p><w:pPr><w:pStyle w:val=\"Untyped\"/></w:pPr></w:p>",
+        &[styles(
+            "<w:style w:styleId=\"Untyped\"><w:name w:val=\"Untyped\"/></w:style>\
+             <w:style w:type=\"table\" w:styleId=\"Grid\"><w:name w:val=\"Grid\"/><w:next w:val=\"Grid\"/></w:style>\
+             <w:style w:type=\"paragraph\" w:styleId=\"Title\"><w:name w:val=\"Title\"/><w:next w:val=\"Strong\"/></w:style>",
+        )],
+    );
+    assert_eq!(
+        findings(&package),
+        [(
+            ErrorCode::ReferencedStyleWrongType,
+            true,
+            "/word/styles.xml /w:styles[1]/w:style[5]/w:next[1]".to_owned()
+        )]
+    );
+}
+
+#[test]
+fn a_glossary_style_is_found_in_the_glossary_s_own_styles() {
+    let paragraph =
+        |style: &str| format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr></w:p>");
+    let glossary = format!(
+        "<w:glossaryDocument {NAMESPACES}><w:docParts><w:docPart><w:docPartPr><w:name w:val=\"part\"/></w:docPartPr>\
+         <w:docPartBody>{}</w:docPartBody></w:docPart></w:docParts></w:glossaryDocument>",
+        paragraph("Entry")
+    );
+    let glossary_styles = format!(
+        "<w:styles {NAMESPACES}><w:style w:type=\"paragraph\" w:styleId=\"Entry\"><w:name w:val=\"Entry\"/></w:style></w:styles>"
+    );
+    let (styles_name, styles_type, _, styles_xml) = styles("");
+    let package = package(&[
+        (
+            "/word/document.xml",
+            MAIN,
+            None,
+            "officeDocument",
+            format!(
+                "<w:document {NAMESPACES}><w:body>{}</w:body></w:document>",
+                paragraph("Entry")
+            ),
+        ),
+        (
+            styles_name,
+            styles_type,
+            Some("/word/document.xml"),
+            "styles",
+            styles_xml,
+        ),
+        (
+            "/word/glossary/document.xml",
+            GLOSSARY,
+            Some("/word/document.xml"),
+            "glossaryDocument",
+            glossary,
+        ),
+        (
+            "/word/glossary/styles.xml",
+            STYLES,
+            Some("/word/glossary/document.xml"),
+            "styles",
+            glossary_styles,
+        ),
+    ]);
+    assert_eq!(
+        findings(&package),
+        [(
+            ErrorCode::ReferencedStyleNotFound,
+            true,
+            in_body("/w:p[1]/w:pPr[1]/w:pStyle[1]")
+        )]
+    );
+}
+
+#[test]
+fn a_range_start_and_end_pair_in_document_order() {
+    let package = word_xml(
+        "<w:p><w:bookmarkStart w:id=\"1\" w:name=\"a\"/><w:bookmarkEnd w:id=\"1\"/>\
+         <w:bookmarkEnd w:id=\"2\"/><w:bookmarkStart w:id=\"2\" w:name=\"b\"/>\
+         <w:permStart w:id=\"5\"/><w:permEnd w:id=\"5\"/><w:permEnd w:id=\"6\"/></w:p>",
+        &[],
+    );
+    assert_eq!(
+        findings(&package),
+        [
+            (
+                ErrorCode::RangeEndWithoutStart,
+                false,
+                in_body("/w:p[1]/w:bookmarkEnd[2]")
+            ),
+            (
+                ErrorCode::RangeEndWithoutStart,
+                false,
+                in_body("/w:p[1]/w:permEnd[2]")
+            ),
+            (
+                ErrorCode::RangeStartWithoutEnd,
+                false,
+                in_body("/w:p[1]/w:bookmarkStart[2]")
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_move_needs_its_counterpart_and_moves_of_one_direction_do_not_overlap() {
+    let start = |kind: &str, id: &str, name: &str| {
+        format!("<w:{kind}RangeStart w:id=\"{id}\" w:author=\"A\" w:name=\"{name}\"/>")
+    };
+    let end = |kind: &str, id: &str| format!("<w:{kind}RangeEnd w:id=\"{id}\"/>");
+    let package = word_xml(
+        &format!(
+            "<w:p>{}{}{}{}{}{}{}{}</w:p>",
+            start("moveFrom", "1", "kept"),
+            end("moveFrom", "1"),
+            start("moveTo", "2", "kept"),
+            end("moveTo", "2"),
+            start("moveFrom", "3", "lost"),
+            start("moveFrom", "4", "lost"),
+            end("moveFrom", "3"),
+            end("moveFrom", "4"),
+        ),
+        &[],
+    );
+    assert_eq!(
+        findings(&package),
+        [
+            (
+                ErrorCode::RangesOverlap,
+                false,
+                in_body("/w:p[1]/w:moveFromRangeStart[3]")
+            ),
+            (
+                ErrorCode::CounterpartNotFound,
+                false,
+                in_body("/w:p[1]/w:moveFromRangeStart[2]")
+            ),
+            (
+                ErrorCode::CounterpartNotFound,
+                false,
+                in_body("/w:p[1]/w:moveFromRangeStart[3]")
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_custom_xml_range_encloses_custom_xml_and_a_moved_one_lies_in_a_move() {
+    let package = word_xml(
+        "<w:customXmlInsRangeStart w:id=\"1\" w:author=\"A\"/><w:p/><w:customXmlInsRangeEnd w:id=\"1\"/>\
+         <w:customXmlDelRangeStart w:id=\"2\" w:author=\"A\"/><w:customXml w:element=\"x\"><w:p/></w:customXml><w:customXmlDelRangeEnd w:id=\"2\"/>\
+         <w:customXmlMoveFromRangeStart w:id=\"3\" w:author=\"A\"/><w:customXml w:element=\"y\"><w:p/></w:customXml><w:customXmlMoveFromRangeEnd w:id=\"3\"/>",
+        &[],
+    );
+    assert_eq!(
+        findings(&package),
+        [
+            (
+                ErrorCode::RangeWithoutMarkup,
+                false,
+                in_body("/w:customXmlInsRangeStart[1]")
+            ),
+            (
+                ErrorCode::RangeOutsideMove,
+                false,
+                in_body("/w:customXmlMoveFromRangeStart[1]")
+            ),
+        ]
+    );
 }

@@ -931,12 +931,13 @@ fn the_validator_passes_runs_left_apart_and_refuses_two_texts_in_one_run() {
         compact_package(held, Comments::Keep).unwrap(),
         Compaction::default()
     );
-    assert_eq!(validator.validate(held), []);
+    assert_eq!(validator.validate(held, false).errors, []);
     let two_texts = text(held, part.as_str()).replacen("</x:t></x:r><x:r><x:t>", "</x:t><x:t>", 1);
     held.set_part_bytes(&part, SHARED_STRINGS, two_texts.as_bytes())
         .unwrap();
     let reported: Vec<String> = validator
-        .validate(held)
+        .validate(held, false)
+        .errors
         .iter()
         .map(ValidationError::line)
         .collect();

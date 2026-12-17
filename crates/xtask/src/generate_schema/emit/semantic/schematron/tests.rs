@@ -1,7 +1,7 @@
 use alloc::collections::BTreeMap;
 
 use super::{Names, read};
-use crate::generate_schema::emit::semantic::Constraint;
+use crate::generate_schema::emit::semantic::{Constraint, Reference};
 use crate::generate_schema::model::Name;
 
 const O: &str = "urn:schemas-microsoft-com:office:office";
@@ -231,13 +231,16 @@ fn uniqueness_reads_its_case_and_scope() {
 fn references_into_parts_and_relationships_read() {
     assert_eq!(
         parsed("Index-of(document('Part:FootnotesPart')//w:footnotes/w:footnote/@w:id, @w:id)"),
-        Constraint::ReferenceExists {
+        Constraint::ReferenceExists(Reference {
             attribute: w("id"),
+            code: "ReferencedElementNotFound".to_owned(),
             element: w("footnote"),
             element_attribute: w("id"),
             element_name: "w:footnote".to_owned(),
+            ignored: Vec::new(),
             part: "FootnotesPart".to_owned(),
-        }
+            target_type: None,
+        })
     );
     assert_eq!(
         parsed(

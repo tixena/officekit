@@ -66,7 +66,10 @@ fn document(namespace: &str, relationship: &str, body: &str, styles: Option<&str
 }
 
 fn errors(package: &Package, target: OfficeVersion) -> Vec<ValidationError> {
-    Validator::new(target).with_max_errors(0).validate(package)
+    Validator::new(target)
+        .with_max_errors(0)
+        .validate(package, false)
+        .errors
 }
 
 /// Each error's code and where it is.
@@ -150,10 +153,31 @@ fn the_table_cell_margins_of_the_third_party_sample_give_four_errors_at_every_ta
 fn the_cap_keeps_the_error_that_reaches_it() {
     let package = margins("100.0");
     let validator = Validator::new(OfficeVersion::Microsoft365);
-    assert_eq!(validator.with_max_errors(1).validate(&package).len(), 1);
-    assert_eq!(validator.with_max_errors(3).validate(&package).len(), 3);
-    assert_eq!(validator.with_max_errors(0).validate(&package).len(), 4);
-    assert_eq!(validator.validate(&package).len(), 4);
+    assert_eq!(
+        validator
+            .with_max_errors(1)
+            .validate(&package, false)
+            .errors
+            .len(),
+        1
+    );
+    assert_eq!(
+        validator
+            .with_max_errors(3)
+            .validate(&package, false)
+            .errors
+            .len(),
+        3
+    );
+    assert_eq!(
+        validator
+            .with_max_errors(0)
+            .validate(&package, false)
+            .errors
+            .len(),
+        4
+    );
+    assert_eq!(validator.validate(&package, false).errors.len(), 4);
 }
 
 #[test]
@@ -161,7 +185,7 @@ fn a_step_counts_the_siblings_before_it_of_the_same_name() {
     let package = document(
         W,
         OFFICE_DOCUMENT,
-        "<w:body><w:p/><w:bookmarkStart w:id=\"0\" w:name=\"a\"/><w:p w:bogus=\"1\"/></w:body>",
+        "<w:body><w:p/><w:bookmarkStart w:id=\"0\" w:name=\"a\"/><w:p w:bogus=\"1\"/><w:bookmarkEnd w:id=\"0\"/></w:body>",
         None,
     );
     assert_eq!(

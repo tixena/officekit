@@ -441,9 +441,9 @@ fn the_saved_file_reads_back_with_the_new_values_and_validates_as_before() {
         formula("C5", "SUM(C3:C4)", None),
     ]);
     let validator = Validator::new(OfficeVersion::Microsoft365);
-    let before = validator.validate(xlsx.package());
+    let before = validator.validate(xlsx.package(), false).errors;
     xlsx.recalculate(&Given::new()).unwrap();
-    assert_eq!(validator.validate(xlsx.package()), before);
+    assert_eq!(validator.validate(xlsx.package(), false).errors, before);
     let (bytes, _warnings) = xlsx.to_bytes_transitional().unwrap();
     let again = Xlsx::from_bytes(bytes, xlsx.options()).unwrap();
     let held = cell_of(&again, "C5");
@@ -452,7 +452,7 @@ fn the_saved_file_reads_back_with_the_new_values_and_validates_as_before() {
         CellContent::Number("1000")
     );
     assert!(held.formula_f.is_some());
-    assert_eq!(validator.validate(again.package()), before);
+    assert_eq!(validator.validate(again.package(), false).errors, before);
 }
 
 #[test]

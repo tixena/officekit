@@ -147,7 +147,7 @@ fn the_main_document_cannot_relate_to_a_slide() {
     );
     // The empty slide fails the schema pass, which comes second, under the same cap.
     let validator = Validator::new(OfficeVersion::Microsoft365);
-    let all = validator.validate(&reopened(&package));
+    let all = validator.validate(&reopened(&package), false).errors;
     assert_eq!(all.first(), errors.first());
     assert!(all.len() > 1, "{all:?}");
     assert!(
@@ -157,7 +157,10 @@ fn the_main_document_cannot_relate_to_a_slide() {
         "{all:?}"
     );
     assert_eq!(
-        validator.with_max_errors(1).validate(&reopened(&package)),
+        validator
+            .with_max_errors(1)
+            .validate(&reopened(&package), false)
+            .errors,
         errors
     );
 }
@@ -195,7 +198,9 @@ fn a_part_whose_content_type_contradicts_its_part_type_gets_no_schema_error() {
         r#"<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:bogus/></w:styles>"#,
     )]);
     let reopened = reopened(&package);
-    let errors = Validator::new(OfficeVersion::Microsoft365).validate(&reopened);
+    let errors = Validator::new(OfficeVersion::Microsoft365)
+        .validate(&reopened, false)
+        .errors;
     assert_eq!(codes(&errors), [ErrorCode::UnknownPartOfStandardType]);
     assert_eq!(
         names(&errors[0]),
@@ -218,7 +223,9 @@ fn a_clean_docx_has_no_error() {
     package.relate(Some(&main), &styles, STYLES_TYPE).unwrap();
     assert_eq!(package_errors(docx.package()), []);
     assert_eq!(
-        Validator::new(OfficeVersion::Microsoft365).validate(&reopened(docx.package())),
+        Validator::new(OfficeVersion::Microsoft365)
+            .validate(&reopened(docx.package()), false)
+            .errors,
         []
     );
 }

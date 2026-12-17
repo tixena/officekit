@@ -302,7 +302,7 @@ assert!(matches!(restored, OfficeFile::Word(_)));
 //! let docx = Docx::new(WordprocessingKind::Document)?;
 //!
 //! let validator = Validator::new(OfficeVersion::Microsoft365).with_max_errors(50);
-//! let errors = validator.validate(docx.package());
+//! let errors = validator.validate(docx.package(), false).errors;
 //! assert!(errors.is_empty(), "{errors:?}");
 //! # Ok(())
 //! # }

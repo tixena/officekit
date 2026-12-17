@@ -538,7 +538,8 @@ fn chart_with_extension(extension: Extension) -> Docx {
 #[cfg(feature = "transitional")]
 fn reported_on_ext(docx: &Docx, target: OfficeVersion) -> Vec<String> {
     Validator::new(target)
-        .validate(docx.package())
+        .validate(docx.package(), false)
+        .errors
         .iter()
         .map(ValidationError::line)
         .filter(|line| line.contains("/c:ext[1]:"))

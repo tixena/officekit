@@ -329,7 +329,9 @@ fn a_shared_string_that_keeps_its_space_has_no_validation_error() {
         )
         .unwrap();
     assert_eq!(
-        Validator::new(OfficeVersion::Microsoft365).validate(xlsx.package()),
+        Validator::new(OfficeVersion::Microsoft365)
+            .validate(xlsx.package(), false)
+            .errors,
         []
     );
 }
@@ -359,7 +361,8 @@ fn a_worksheet_extension_without_its_uri_misses_no_attribute_at_any_target() {
         OfficeVersion::Microsoft365,
     ] {
         let missing: Vec<String> = Validator::new(target)
-            .validate(xlsx.package())
+            .validate(xlsx.package(), false)
+            .errors
             .iter()
             .filter(|error| error.code == ErrorCode::MissingRequiredAttribute)
             .map(ValidationError::line)

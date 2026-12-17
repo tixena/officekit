@@ -158,11 +158,15 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   d7b108ff95fad2b73e9d637aa359be039897d84aaa6a3760b84b95ad5c6be22e  inputs/open-xml-sdk/data/schematrons.json
 //   6ff5e0ca75bd4c45eb8a601255aa72dd70a91d65f333d8918796c0d927c10b27  inputs/sdk-3.5.1-semantic.json
+//   a4f6c33a6f0f0aae058cbd47d69862ec8dc2c9cf21c4f8a378120421b9564cba  crates/xtask/data/semantic_rules.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 
-/// Every semantic constraint the Open XML SDK, version 3.5.1, registers, one row per constraint
-/// on each element type, sorted by type id and in the SDK's order within a type.
+/// Every semantic constraint the validator checks, one row per constraint on each element type.
+///
+/// Sorted by type id: the rows of the Open XML SDK, version 3.5.1, in the SDK's order within a
+/// type, then officekit's own rows from `crates/xtask/data/semantic_rules.toml`, the Word references
+/// SDK 3.5.1 checks none of.
 pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
     Registration {
         applications: Applications(0b111),
@@ -1146,6 +1150,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(2),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "shape",
                 namespace: 95,
@@ -1154,7 +1159,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: None,
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 1791,
         versions: Versions(0b11_1111),
@@ -1580,6 +1587,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cTn",
                 namespace: 64,
@@ -1588,7 +1596,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "grpId",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2223,
         versions: Versions(0b11_1111),
@@ -1597,6 +1607,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
                 namespace: 64,
@@ -1605,7 +1616,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2223,
         versions: Versions(0b11_1111),
@@ -1614,6 +1627,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
                 namespace: 64,
@@ -1622,7 +1636,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2224,
         versions: Versions(0b11_1111),
@@ -1641,6 +1657,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
                 namespace: 64,
@@ -1649,7 +1666,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2232,
         versions: Versions(0b11_1111),
@@ -1658,6 +1677,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cTn",
                 namespace: 64,
@@ -1666,7 +1686,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "grpId",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2232,
         versions: Versions(0b11_1111),
@@ -1687,6 +1709,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
                 namespace: 64,
@@ -1695,7 +1718,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2238,
         versions: Versions(0b11_1111),
@@ -1704,6 +1729,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b100),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cTn",
                 namespace: 64,
@@ -1712,7 +1738,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "grpId",
                 namespace: Some(64),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 2238,
         versions: Versions(0b11_1111),
@@ -2561,6 +2589,21 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
     },
     Registration {
         applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(4),
+            encloses: None,
+            end: ElementName {
+                local: "bookmarkEnd",
+                namespace: 97,
+            },
+            exclusive: false,
+            within: None,
+        },
+        type_id: 2464,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
         constraint: Constraint::CannotBeOmitted { attribute: None },
         type_id: 2469,
         versions: Versions(0b11_1111),
@@ -2745,6 +2788,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "endnote",
                 namespace: 97,
@@ -2753,7 +2797,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "/MainDocumentPart/EndnotesPart",
+            target_type: None,
         },
         type_id: 2612,
         versions: Versions(0b11_1111),
@@ -2772,6 +2818,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "footnote",
                 namespace: 97,
@@ -2780,7 +2827,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "/MainDocumentPart/FootnotesPart",
+            target_type: None,
         },
         type_id: 2613,
         versions: Versions(0b11_1111),
@@ -2789,6 +2838,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "footnote",
                 namespace: 97,
@@ -2797,7 +2847,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "FootnotesPart",
+            target_type: None,
         },
         type_id: 2617,
         versions: Versions(0b11_1111),
@@ -2816,6 +2868,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "endnote",
                 namespace: 97,
@@ -2824,7 +2877,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "/MainDocumentPart/EndnotesPart",
+            target_type: None,
         },
         type_id: 2619,
         versions: Versions(0b11_1111),
@@ -2843,6 +2898,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "footnote",
                 namespace: 97,
@@ -2851,7 +2907,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "/MainDocumentPart/FootnotesPart",
+            target_type: None,
         },
         type_id: 2620,
         versions: Versions(0b11_1111),
@@ -2922,6 +2980,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "comment",
                 namespace: 97,
@@ -2930,7 +2989,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "WordprocessingCommentsPart",
+            target_type: None,
         },
         type_id: 2678,
         versions: Versions(0b11_1111),
@@ -2946,11 +3007,35 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(0),
+            start: ElementName {
+                local: "customXmlDelRangeStart",
+                namespace: 97,
+            },
+        },
+        type_id: 2679,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(0),
             case_sensitive: true,
             parent: None,
+        },
+        type_id: 2680,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(0),
+            start: ElementName {
+                local: "customXmlInsRangeStart",
+                namespace: 97,
+            },
         },
         type_id: 2680,
         versions: Versions(0b11_1111),
@@ -2966,11 +3051,57 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(0),
+            start: ElementName {
+                local: "customXmlMoveFromRangeStart",
+                namespace: 97,
+            },
+        },
+        type_id: 2681,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(0),
+            start: ElementName {
+                local: "customXmlMoveToRangeStart",
+                namespace: 97,
+            },
+        },
+        type_id: 2682,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::UniqueValue {
+            attribute: Some(0),
+            case_sensitive: true,
+            parent: None,
+        },
+        type_id: 2682,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(1),
             case_sensitive: true,
             parent: None,
+        },
+        type_id: 2684,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(1),
+            start: ElementName {
+                local: "bookmarkStart",
+                namespace: 97,
+            },
         },
         type_id: 2684,
         versions: Versions(0b11_1111),
@@ -2989,6 +3120,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "comment",
                 namespace: 97,
@@ -2997,7 +3129,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "WordprocessingCommentsPart",
+            target_type: None,
         },
         type_id: 2685,
         versions: Versions(0b11_1111),
@@ -3016,6 +3150,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "comment",
                 namespace: 97,
@@ -3024,7 +3159,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(97),
             },
+            ignored: &[],
             part: "WordprocessingCommentsPart",
+            target_type: None,
         },
         type_id: 2686,
         versions: Versions(0b11_1111),
@@ -3040,11 +3177,35 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(1),
+            start: ElementName {
+                local: "moveFromRangeStart",
+                namespace: 97,
+            },
+        },
+        type_id: 2687,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(1),
             case_sensitive: true,
             parent: None,
+        },
+        type_id: 2688,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(1),
+            start: ElementName {
+                local: "moveToRangeStart",
+                namespace: 97,
+            },
         },
         type_id: 2688,
         versions: Versions(0b11_1111),
@@ -3100,6 +3261,37 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(6),
+            encloses: None,
+            end: ElementName {
+                local: "moveFromRangeEnd",
+                namespace: 97,
+            },
+            exclusive: true,
+            within: None,
+        },
+        type_id: 2695,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::Counterpart {
+            attribute: Some(2),
+            counterpart: ElementName {
+                local: "moveToRangeStart",
+                namespace: 97,
+            },
+            counterpart_attribute: AttributeName {
+                local: "name",
+                namespace: Some(97),
+            },
+        },
+        type_id: 2695,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(6),
@@ -3107,6 +3299,77 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             parent: None,
         },
         type_id: 2696,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(6),
+            encloses: None,
+            end: ElementName {
+                local: "moveToRangeEnd",
+                namespace: 97,
+            },
+            exclusive: true,
+            within: None,
+        },
+        type_id: 2696,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::Counterpart {
+            attribute: Some(2),
+            counterpart: ElementName {
+                local: "moveFromRangeStart",
+                namespace: 97,
+            },
+            counterpart_attribute: AttributeName {
+                local: "name",
+                namespace: Some(97),
+            },
+        },
+        type_id: 2696,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
+            element: ElementName {
+                local: "abstractNum",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "abstractNumId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: ".",
+            target_type: None,
+        },
+        type_id: 2699,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
+            element: ElementName {
+                local: "num",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "numId",
+                namespace: Some(97),
+            },
+            ignored: &["0"],
+            part: "~/NumberingDefinitionsPart",
+            target_type: None,
+        },
+        type_id: 2700,
         versions: Versions(0b11_1111),
     },
     Registration {
@@ -3194,11 +3457,38 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeEnd {
+            attribute: Some(0),
+            start: ElementName {
+                local: "permStart",
+                namespace: 97,
+            },
+        },
+        type_id: 2951,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(4),
             case_sensitive: true,
             parent: None,
+        },
+        type_id: 2952,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(4),
+            encloses: None,
+            end: ElementName {
+                local: "permEnd",
+                namespace: 97,
+            },
+            exclusive: false,
+            within: None,
         },
         type_id: 2952,
         versions: Versions(0b11_1111),
@@ -3412,6 +3702,35 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: Some(TargetType {
+                absent: "paragraph",
+                attribute: AttributeName {
+                    local: "type",
+                    namespace: Some(97),
+                },
+                code: ErrorCode::ReferencedStyleWrongType,
+                parent: false,
+                value: "paragraph",
+            }),
+        },
+        type_id: 3061,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: None,
@@ -3419,6 +3738,46 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             parent: None,
         },
         type_id: 3064,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: None,
+        },
+        type_id: 3074,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: None,
+        },
+        type_id: 3077,
         versions: Versions(0b11_1111),
     },
     Registration {
@@ -3432,12 +3791,168 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
     },
     Registration {
         applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: Some(TargetType {
+                absent: "paragraph",
+                attribute: AttributeName {
+                    local: "type",
+                    namespace: Some(97),
+                },
+                code: ErrorCode::ReferencedStyleWrongType,
+                parent: true,
+                value: "paragraph",
+            }),
+        },
+        type_id: 3079,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: None,
+        },
+        type_id: 3080,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
         constraint: Constraint::ValueLength {
             attribute: Some(0),
             max: 253,
             min: 0,
         },
         type_id: 3081,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: Some(TargetType {
+                absent: "paragraph",
+                attribute: AttributeName {
+                    local: "type",
+                    namespace: Some(97),
+                },
+                code: ErrorCode::ReferencedStyleWrongType,
+                parent: false,
+                value: "paragraph",
+            }),
+        },
+        type_id: 3081,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: Some(TargetType {
+                absent: "paragraph",
+                attribute: AttributeName {
+                    local: "type",
+                    namespace: Some(97),
+                },
+                code: ErrorCode::ReferencedStyleWrongType,
+                parent: false,
+                value: "character",
+            }),
+        },
+        type_id: 3082,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: None,
+        },
+        type_id: 3083,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::ReferenceExists {
+            attribute: Some(0),
+            code: ErrorCode::ReferencedStyleNotFound,
+            element: ElementName {
+                local: "style",
+                namespace: 97,
+            },
+            element_attribute: AttributeName {
+                local: "styleId",
+                namespace: Some(97),
+            },
+            ignored: &[],
+            part: "~/StyleDefinitionsPart",
+            target_type: Some(TargetType {
+                absent: "paragraph",
+                attribute: AttributeName {
+                    local: "type",
+                    namespace: Some(97),
+                },
+                code: ErrorCode::ReferencedStyleWrongType,
+                parent: false,
+                value: "table",
+            }),
+        },
+        type_id: 3084,
         versions: Versions(0b11_1111),
     },
     Registration {
@@ -3571,11 +4086,47 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(3),
+            encloses: Some(ElementName {
+                local: "customXml",
+                namespace: 97,
+            }),
+            end: ElementName {
+                local: "customXmlDelRangeEnd",
+                namespace: 97,
+            },
+            exclusive: false,
+            within: None,
+        },
+        type_id: 3165,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(3),
             case_sensitive: true,
             parent: None,
+        },
+        type_id: 3166,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(3),
+            encloses: Some(ElementName {
+                local: "customXml",
+                namespace: 97,
+            }),
+            end: ElementName {
+                local: "customXmlInsRangeEnd",
+                namespace: 97,
+            },
+            exclusive: false,
+            within: None,
         },
         type_id: 3166,
         versions: Versions(0b11_1111),
@@ -3591,11 +4142,53 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(3),
+            encloses: Some(ElementName {
+                local: "customXml",
+                namespace: 97,
+            }),
+            end: ElementName {
+                local: "customXmlMoveFromRangeEnd",
+                namespace: 97,
+            },
+            exclusive: false,
+            within: Some(ElementName {
+                local: "moveFromRangeStart",
+                namespace: 97,
+            }),
+        },
+        type_id: 3167,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b111),
         constraint: Constraint::UniqueValue {
             attribute: Some(3),
             case_sensitive: true,
             parent: None,
+        },
+        type_id: 3168,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::RangeStart {
+            attribute: Some(3),
+            encloses: Some(ElementName {
+                local: "customXml",
+                namespace: 97,
+            }),
+            end: ElementName {
+                local: "customXmlMoveToRangeEnd",
+                namespace: 97,
+            },
+            exclusive: false,
+            within: Some(ElementName {
+                local: "moveToRangeStart",
+                namespace: 97,
+            }),
         },
         type_id: 3168,
         versions: Versions(0b11_1111),
@@ -3887,6 +4480,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(2),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cfRule",
                 namespace: 120,
@@ -3895,7 +4489,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "priority",
                 namespace: Some(120),
             },
+            ignored: &[],
             part: "..",
+            target_type: None,
         },
         type_id: 3288,
         versions: Versions(0b11_1111),
@@ -4294,6 +4890,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "sheet",
                 namespace: 118,
@@ -4302,7 +4899,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "sheetId",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart",
+            target_type: None,
         },
         type_id: 3343,
         versions: Versions(0b11_1111),
@@ -4369,6 +4968,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "tableStyle",
                 namespace: 118,
@@ -4377,7 +4977,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "name",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: ".",
+            target_type: None,
         },
         type_id: 3350,
         versions: Versions(0b11_1111),
@@ -4796,6 +5398,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "connection",
                 namespace: 118,
@@ -4804,7 +5407,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart/ConnectionsPart",
+            target_type: None,
         },
         type_id: 3482,
         versions: Versions(0b11_1111),
@@ -4921,6 +5526,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "sheet",
                 namespace: 118,
@@ -4929,7 +5535,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "sheetId",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart",
+            target_type: None,
         },
         type_id: 3485,
         versions: Versions(0b11_1111),
@@ -5136,6 +5744,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: None,
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "sheet",
                 namespace: 118,
@@ -5144,7 +5753,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "sheetId",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart",
+            target_type: None,
         },
         type_id: 3496,
         versions: Versions(0b11_1111),
@@ -8575,6 +9186,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(14),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "connection",
                 namespace: 118,
@@ -8583,7 +9195,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart/ConnectionsPart",
+            target_type: None,
         },
         type_id: 3801,
         versions: Versions(0b11_1111),
@@ -9810,6 +10424,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(21),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "connection",
                 namespace: 118,
@@ -9818,7 +10433,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "id",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart/ConnectionsPart",
+            target_type: None,
         },
         type_id: 3875,
         versions: Versions(0b11_1111),
@@ -10651,6 +11268,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(0),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "Map",
                 namespace: 118,
@@ -10659,7 +11277,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "ID",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "CustomXmlMappingsPart",
+            target_type: None,
         },
         type_id: 3931,
         versions: Versions(0b11_1111),
@@ -10768,6 +11388,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         applications: Applications(0b111),
         constraint: Constraint::ReferenceExists {
             attribute: Some(1),
+            code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "pivotCache",
                 namespace: 118,
@@ -10776,7 +11397,9 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 local: "cacheId",
                 namespace: Some(118),
             },
+            ignored: &[],
             part: "/WorkbookPart",
+            target_type: None,
         },
         type_id: 3950,
         versions: Versions(0b11_1111),

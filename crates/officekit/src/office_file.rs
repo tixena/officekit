@@ -129,7 +129,8 @@ assert!(matches!(file, OfficeFile::Word(_)));
         }
     }
 
-    /// Validation of the file's package by `validator`, after the repairs `fix` names.
+    /// Validation of the file's package by `validator`, after the repairs `fix` names; with
+    /// `fail_on_warnings`, a warning fails it as an error does.
     ///
     /// # Errors
     ///
@@ -138,11 +139,12 @@ assert!(matches!(file, OfficeFile::Word(_)));
         &mut self,
         validator: &Validator,
         fix: Fix,
+        fail_on_warnings: bool,
     ) -> Result<Validation, PackageError> {
         match self {
-            Self::Excel(xlsx) => xlsx.validate(validator, fix),
-            Self::PowerPoint(pptx) => pptx.validate(validator, fix),
-            Self::Word(docx) => docx.validate(validator, fix),
+            Self::Excel(xlsx) => xlsx.validate(validator, fix, fail_on_warnings),
+            Self::PowerPoint(pptx) => pptx.validate(validator, fix, fail_on_warnings),
+            Self::Word(docx) => docx.validate(validator, fix, fail_on_warnings),
         }
     }
 }

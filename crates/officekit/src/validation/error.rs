@@ -12,12 +12,15 @@ use serde_json::{Value, json};
 #[cfg(test)]
 mod tests;
 
-/// Writes `ErrorCode` from rows of a code, its finding, and its message template: the enum, `ALL`,
-/// and each code's name, finding, parse from its name, and template.
+/// Writes `ErrorCode` from rows of a code, its finding, its severity and its message template: the
+/// enum, `ALL`, and each code's name, finding, severity, parse from its name, and template.
 macro_rules! codes {
-    ($($code:ident, $kind:ident, $template:literal;)*) => {
-        /// What a validation found: one code per error the Open XML SDK 3.5.1 can report, and three for
-        /// a file that declares Strict and holds content only Transitional allows.
+    ($($code:ident, $kind:ident, $severity:ident, $template:literal;)*) => {
+        /// What a validation found.
+        ///
+        /// One code per error the Open XML SDK 3.5.1 can report, three for a file that declares
+        /// Strict and holds content only Transitional allows, and officekit's own for Word's list,
+        /// style and range references.
         ///
         /// Each code has a message template, a name, and the [`Finding`] that reports it. Match on it
         /// with a wildcard arm; more codes may come.
@@ -51,6 +54,14 @@ macro_rules! codes {
             #[must_use = "this only returns the value"]
             pub fn parse(text: &str) -> Option<Self> {
                 Self::ALL.iter().copied().find(|code| code.as_str() == text)
+            }
+
+            /// Whether the code's findings break the standard or name something the reader ignores.
+            #[must_use = "this only returns the value"]
+            pub const fn severity(self) -> Severity {
+                match self {
+                    $(Self::$code => Severity::$severity),*
+                }
             }
 
             /// officekit's message, with `{name}` placeholders the validator fills.
@@ -131,6 +142,27 @@ impl Finding {
     }
 }
 
+/// Whether a finding breaks ECMA-376 or names something the reader ignores.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
+pub enum Severity {
+    /// ECMA-376 makes the document non-conformant.
+    Error,
+    /// ECMA-376 allows it, and the reader ignores it.
+    Warning,
+}
+
+impl Severity {
+    /// The word the JSON record uses.
+    #[must_use = "this only returns the value"]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Error => "error",
+            Self::Warning => "warning",
+        }
+    }
+}
+
 /// One step of an error's path.
 ///
 /// The element's namespace URI and local name, and its 1-based place among the siblings before it with the same
@@ -162,53 +194,62 @@ impl Step {
 }
 
 codes! {
-    RepeatedChildInAllGroup, Schema, "the child {child} appears more than once in a group that allows each child once";
-    ValueNotInUnion, Schema, "the attribute {attribute} has the value \"{value}\", which none of its type's member types accepts";
-    InvalidAttributeValue, Schema, "the attribute {attribute} has the value \"{value}\": {detail}";
-    InvalidElementValue, Schema, "the element {element} holds the value \"{value}\": {detail}";
-    MissingChild, Schema, "the element ends before a child it requires{expected}";
-    ChildInLeafElement, Schema, "the element {element} cannot hold child elements";
-    InvalidChild, Schema, "the element holds {child}, which it does not allow anywhere{expected}";
-    ChildOfWrongType, Schema, "the element holds {child} of type {type}, which it does not allow";
-    MissingRequiredAttribute, Schema, "the attribute {attribute} is required and missing";
-    MissingRootElement, Schema, "the part {part} has no root element";
-    UndeclaredAttribute, Schema, "the attribute {attribute} is not declared for this element in the target version";
-    UnexpectedChild, Schema, "the element holds {child} where it does not expect it{expected}";
-    AttributeMustBeAbsentUnlessValue, Semantic, "the attribute {attribute} must be absent unless {other} is {value}";
-    AttributeMustBeAbsentForValue, Semantic, "the attribute {attribute} must be absent when {other} is {value}";
-    AttributeCannotBeOmitted, Schema, "the attribute {attribute} is missing and cannot be omitted";
-    MutuallyExclusiveAttributes, Semantic, "the attributes {attributes} cannot appear together";
-    AttributeRequiredForValue, Semantic, "the attribute {attribute} is required when {other} is {value}";
-    AttributeValueConflictsWithAnother, Semantic, "the attribute {attribute} must be {allowed} when {other} is {value}; it is \"{actual}\"";
-    AttributeValueOutsideConstraint, Schema, "the attribute {attribute} has the value \"{value}\": {detail}";
-    AttributeValueExceedsAnother, Semantic, "the attribute {attribute} is {value}, more than {other}, which is {limit}";
-    IndexedElementNotFound, Semantic, "{attribute} refers to {element} number {index} of the part {part}, which does not exist";
-    ReferencedElementNotFound, Semantic, "{attribute} refers to the {element} \"{value}\" in the part {part}, which does not exist";
-    RelationshipNotFound, Semantic, "{attribute} refers to the relationship {id}, which does not exist";
-    WrongRelationshipType, Semantic, "{attribute} refers to the relationship {id}, whose type is not {type}";
-    DuplicateAttributeValue, Semantic, "the attribute {attribute} has the value \"{value}\", which another element already has";
-    UnprefixedAttributeOnAlternateContent, MarkupCompatibility, "the attribute {attribute} on mc:AlternateContent has no prefix";
-    UndeclaredPrefixInIgnorable, MarkupCompatibility, "mc:Ignorable \"{value}\" names a prefix that is not declared";
-    UndeclaredPrefixInMustUnderstand, MarkupCompatibility, "mc:MustUnderstand \"{value}\" names a prefix that is not declared";
-    InvalidPreserveAttributes, MarkupCompatibility, "mc:PreserveAttributes \"{value}\" names an attribute outside the ignorable namespaces";
-    InvalidPreserveElements, MarkupCompatibility, "mc:PreserveElements \"{value}\" names an element outside the ignorable namespaces";
-    InvalidProcessContent, MarkupCompatibility, "mc:ProcessContent \"{value}\" names an element outside the ignorable namespaces";
-    UndeclaredPrefixInRequires, MarkupCompatibility, "mc:Choice Requires \"{value}\" names a prefix that is not declared";
-    XmlAttributeOnCompatibilityElement, MarkupCompatibility, "the element {element} cannot carry xml:lang or xml:space";
-    XmlAttributeOnProcessedElement, MarkupCompatibility, "an element that mc:ProcessContent names cannot carry xml:lang or xml:space";
-    ChoiceWithoutRequires, MarkupCompatibility, "an mc:Choice has no Requires attribute";
-    AlternateContentWithoutChoice, MarkupCompatibility, "an mc:AlternateContent holds no mc:Choice, or its first child is not an mc:Choice";
-    UnexpectedChildInAlternateContent, MarkupCompatibility, "an mc:AlternateContent holds a child after its mc:Fallback, or one that is neither mc:Choice nor mc:Fallback";
-    NestedAlternateContent, MarkupCompatibility, "an mc:AlternateContent sits directly inside another";
-    DataPartNotAllowed, Package, "the part {part} cannot relate to the data part {target}";
-    UnknownPartOfStandardType, Package, "the part {part} has a relationship type of the standard, which officekit expects a part module for";
-    DuplicatePart, Package, "the part {part} can relate to only one {target}";
-    PartNotAllowed, Package, "the part {part} cannot relate to the part {target}";
-    MissingRequiredPart, Package, "the required part {part} is missing";
+    RepeatedChildInAllGroup, Schema, Error, "the child {child} appears more than once in a group that allows each child once";
+    ValueNotInUnion, Schema, Error, "the attribute {attribute} has the value \"{value}\", which none of its type's member types accepts";
+    InvalidAttributeValue, Schema, Error, "the attribute {attribute} has the value \"{value}\": {detail}";
+    InvalidElementValue, Schema, Error, "the element {element} holds the value \"{value}\": {detail}";
+    MissingChild, Schema, Error, "the element ends before a child it requires{expected}";
+    ChildInLeafElement, Schema, Error, "the element {element} cannot hold child elements";
+    InvalidChild, Schema, Error, "the element holds {child}, which it does not allow anywhere{expected}";
+    ChildOfWrongType, Schema, Error, "the element holds {child} of type {type}, which it does not allow";
+    MissingRequiredAttribute, Schema, Error, "the attribute {attribute} is required and missing";
+    MissingRootElement, Schema, Error, "the part {part} has no root element";
+    UndeclaredAttribute, Schema, Error, "the attribute {attribute} is not declared for this element in the target version";
+    UnexpectedChild, Schema, Error, "the element holds {child} where it does not expect it{expected}";
+    AttributeMustBeAbsentUnlessValue, Semantic, Error, "the attribute {attribute} must be absent unless {other} is {value}";
+    AttributeMustBeAbsentForValue, Semantic, Error, "the attribute {attribute} must be absent when {other} is {value}";
+    AttributeCannotBeOmitted, Schema, Error, "the attribute {attribute} is missing and cannot be omitted";
+    MutuallyExclusiveAttributes, Semantic, Error, "the attributes {attributes} cannot appear together";
+    AttributeRequiredForValue, Semantic, Error, "the attribute {attribute} is required when {other} is {value}";
+    AttributeValueConflictsWithAnother, Semantic, Error, "the attribute {attribute} must be {allowed} when {other} is {value}; it is \"{actual}\"";
+    AttributeValueOutsideConstraint, Schema, Error, "the attribute {attribute} has the value \"{value}\": {detail}";
+    AttributeValueExceedsAnother, Semantic, Error, "the attribute {attribute} is {value}, more than {other}, which is {limit}";
+    IndexedElementNotFound, Semantic, Error, "{attribute} refers to {element} number {index} of the part {part}, which does not exist";
+    ReferencedElementNotFound, Semantic, Error, "{attribute} refers to the {element} \"{value}\" in the part {part}, which does not exist";
+    RelationshipNotFound, Semantic, Error, "{attribute} refers to the relationship {id}, which does not exist";
+    WrongRelationshipType, Semantic, Error, "{attribute} refers to the relationship {id}, whose type is not {type}";
+    DuplicateAttributeValue, Semantic, Error, "the attribute {attribute} has the value \"{value}\", which another element already has";
+    UnprefixedAttributeOnAlternateContent, MarkupCompatibility, Error, "the attribute {attribute} on mc:AlternateContent has no prefix";
+    UndeclaredPrefixInIgnorable, MarkupCompatibility, Error, "mc:Ignorable \"{value}\" names a prefix that is not declared";
+    UndeclaredPrefixInMustUnderstand, MarkupCompatibility, Error, "mc:MustUnderstand \"{value}\" names a prefix that is not declared";
+    InvalidPreserveAttributes, MarkupCompatibility, Error, "mc:PreserveAttributes \"{value}\" names an attribute outside the ignorable namespaces";
+    InvalidPreserveElements, MarkupCompatibility, Error, "mc:PreserveElements \"{value}\" names an element outside the ignorable namespaces";
+    InvalidProcessContent, MarkupCompatibility, Error, "mc:ProcessContent \"{value}\" names an element outside the ignorable namespaces";
+    UndeclaredPrefixInRequires, MarkupCompatibility, Error, "mc:Choice Requires \"{value}\" names a prefix that is not declared";
+    XmlAttributeOnCompatibilityElement, MarkupCompatibility, Error, "the element {element} cannot carry xml:lang or xml:space";
+    XmlAttributeOnProcessedElement, MarkupCompatibility, Error, "an element that mc:ProcessContent names cannot carry xml:lang or xml:space";
+    ChoiceWithoutRequires, MarkupCompatibility, Error, "an mc:Choice has no Requires attribute";
+    AlternateContentWithoutChoice, MarkupCompatibility, Error, "an mc:AlternateContent holds no mc:Choice, or its first child is not an mc:Choice";
+    UnexpectedChildInAlternateContent, MarkupCompatibility, Error, "an mc:AlternateContent holds a child after its mc:Fallback, or one that is neither mc:Choice nor mc:Fallback";
+    NestedAlternateContent, MarkupCompatibility, Error, "an mc:AlternateContent sits directly inside another";
+    DataPartNotAllowed, Package, Error, "the part {part} cannot relate to the data part {target}";
+    UnknownPartOfStandardType, Package, Error, "the part {part} has a relationship type of the standard, which officekit expects a part module for";
+    DuplicatePart, Package, Error, "the part {part} can relate to only one {target}";
+    PartNotAllowed, Package, Error, "the part {part} cannot relate to the part {target}";
+    MissingRequiredPart, Package, Error, "the required part {part} is missing";
     // Only for a file that declares Strict; SDK 3.5.1 has none of these.
-    TransitionalOnlyElement, Schema, "the element {element} exists only in Transitional, and the file declares Strict";
-    TransitionalOnlyAttribute, Schema, "the attribute {attribute} exists only in Transitional, and the file declares Strict";
-    TransitionalOnlyValue, Schema, "the value \"{value}\" of {attribute} exists only in Transitional, and the file declares Strict";
+    TransitionalOnlyElement, Schema, Error, "the element {element} exists only in Transitional, and the file declares Strict";
+    TransitionalOnlyAttribute, Schema, Error, "the attribute {attribute} exists only in Transitional, and the file declares Strict";
+    TransitionalOnlyValue, Schema, Error, "the value \"{value}\" of {attribute} exists only in Transitional, and the file declares Strict";
+    // officekit's own; SDK 3.5.1 has none of these either.
+    ReferencedStyleNotFound, Semantic, Warning, "{attribute} refers to the style \"{value}\" in the part {part}, which does not exist, so the reference is ignored";
+    ReferencedStyleWrongType, Semantic, Warning, "{attribute} refers to the style \"{value}\", whose type is {found} and not {expected}, so the reference is ignored";
+    RangeStartWithoutEnd, Semantic, Error, "the {element} with the id {id} has no {end} after it in the part";
+    RangeEndWithoutStart, Semantic, Error, "the {element} with the id {id} has no {start} before it in the part";
+    RangeWithoutMarkup, Semantic, Error, "the {element} with the id {id} and its {end} enclose no {encloses}";
+    RangesOverlap, Semantic, Error, "the {element} with the id {id} starts inside the {element} with the id {other}, so both surround the same content";
+    RangeOutsideMove, Semantic, Error, "the {element} with the id {id} is not inside a {within} range";
+    CounterpartNotFound, Semantic, Error, "the {element} named \"{value}\" has no {counterpart} with that name in the document";
 }
 
 /// One validation error.
@@ -228,7 +269,8 @@ pub struct ValidationError {
 }
 
 impl ValidationError {
-    /// What `officekit validate` prints: `part path: kind code: message`.
+    /// What `officekit validate` prints: `part path: kind code: message`, with `warning` after the
+    /// kind for a warning.
     #[must_use = "this only returns the value"]
     pub fn line(&self) -> String {
         let path = self.path_text();
@@ -237,8 +279,12 @@ impl ValidationError {
             Some(part) => format!("{part} {path}: "),
             None => String::new(),
         };
+        let warning = match self.code.severity() {
+            Severity::Error => "",
+            Severity::Warning => " warning",
+        };
         format!(
-            "{location}{} {}: {}",
+            "{location}{}{warning} {}: {}",
             self.code.kind().as_str(),
             self.code.as_str(),
             self.message
@@ -285,6 +331,7 @@ impl ValidationError {
             "file": file,
             "target": target_name(target),
             "kind": self.code.kind().as_str(),
+            "severity": self.code.severity().as_str(),
             "code": self.code.as_str(),
             "part": self.part.as_ref().map(PartName::as_str),
             "related_part": self.related_part.as_ref().map(PartName::as_str),

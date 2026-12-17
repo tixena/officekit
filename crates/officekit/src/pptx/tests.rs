@@ -405,7 +405,8 @@ fn a_slide_and_a_drawing_extension_without_their_uri_miss_it_at_every_target() {
         OfficeVersion::Microsoft365,
     ] {
         let missing: Vec<String> = Validator::new(target)
-            .validate(pptx.package())
+            .validate(pptx.package(), false)
+            .errors
             .iter()
             .filter(|error| error.code == ErrorCode::MissingRequiredAttribute)
             .map(ValidationError::line)

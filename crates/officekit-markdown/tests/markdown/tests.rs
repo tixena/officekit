@@ -63,7 +63,9 @@ fn read_bytes(system: &MemorySystem, path: &str) -> Vec<u8> {
 }
 
 fn assert_valid(docx: &Docx) {
-    let errors = Validator::new(OfficeVersion::Microsoft365).validate(docx.package());
+    let errors = Validator::new(OfficeVersion::Microsoft365)
+        .validate(docx.package(), false)
+        .errors;
     assert!(errors.is_empty(), "{errors:?}");
 }
 
