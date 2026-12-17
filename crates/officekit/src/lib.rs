@@ -459,6 +459,7 @@ pub mod binary;
 pub mod compact;
 pub mod docx;
 pub mod drawing;
+pub mod edit;
 pub mod embedded;
 mod file;
 pub mod folder;

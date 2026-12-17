@@ -1,6 +1,7 @@
 //! Officekit CLI binary.
 
 mod cli;
+mod diagram;
 mod dispatch;
 mod handlers;
 

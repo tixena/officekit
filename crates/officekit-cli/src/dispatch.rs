@@ -25,7 +25,9 @@ where
 {
     let outcome = match cli.cmd() {
         Commands::Cat(args) => handlers::cmd_cat(system, args, stdout).map(|()| EXIT_OK),
+        Commands::Comments(args) => handlers::cmd_comments(system, args, stdout).map(|()| EXIT_OK),
         Commands::Down(args) => handlers::cmd_down(system, args, stdout).map(|()| EXIT_OK),
+        Commands::Edit(args) => handlers::cmd_edit(system, args, stdout),
         Commands::Format(args) => handlers::cmd_format(system, args, stdout).map(|()| EXIT_OK),
         Commands::Get(args) => {
             handlers::cmd_get(system, args, stdin, stdout, stderr).map(|()| EXIT_OK)
@@ -34,7 +36,10 @@ where
             handlers::cmd_save(system, args, stdin, stdout, stderr).map(|()| EXIT_OK)
         }
         Commands::Up(args) => handlers::cmd_up(system, args, stdout).map(|()| EXIT_OK),
+        Commands::Outline(args) => handlers::cmd_outline(system, args, stdout).map(|()| EXIT_OK),
         Commands::Parts(args) => handlers::cmd_parts(system, args, stdout).map(|()| EXIT_OK),
+        Commands::Read(args) => handlers::cmd_read(system, args, stdout).map(|()| EXIT_OK),
+        Commands::Search(args) => handlers::cmd_search(system, args, stdout).map(|()| EXIT_OK),
         Commands::Validate(args) => {
             let validator = PackageValidator::new(system);
             handlers::cmd_validate(&validator, args, stdout, stderr).map_err(anyhow::Error::from)

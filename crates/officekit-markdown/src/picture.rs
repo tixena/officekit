@@ -104,7 +104,7 @@ fn hex_digit(digit: char) -> Option<u8> {
 }
 
 /// Whether `target` is a web address, which Word fetches when it opens the file.
-fn is_web_address(target: &str) -> bool {
+pub fn is_web_address(target: &str) -> bool {
     target.starts_with("http://") || target.starts_with("https://")
 }
 
@@ -168,7 +168,8 @@ fn png_of(pixels: &[u8], width: u32, height: u32, color: ColorType) -> Result<Im
 }
 
 /// The picture `target` names: a web address, a `data:` address, or a file [`files`] read; a file
-/// is taken out of `files`, since a stored picture's target is not asked for twice.
+/// is taken out of `files`, since a stored picture's target is not asked for twice. A web address
+/// whose bytes `files` holds, fetched before the conversion, is stored as a file is.
 ///
 /// # Errors
 ///
@@ -176,7 +177,7 @@ fn png_of(pixels: &[u8], width: u32, height: u32, color: ColorType) -> Result<Im
 /// find it from, its file could not be read, its `data:` address does not decode, or its bytes are
 /// none of PNG, JPEG, GIF, TIFF, BMP, WebP and SVG.
 pub fn read(files: &mut Files, target: &str) -> Result<Picture, MarkdownError> {
-    if is_web_address(target) {
+    if is_web_address(target) && !files.contains_key(target) {
         return Ok(Picture::Linked(target.to_owned()));
     }
     let bytes = target.strip_prefix("data:").map_or_else(

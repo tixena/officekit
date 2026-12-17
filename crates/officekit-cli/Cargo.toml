@@ -41,6 +41,9 @@ clap = { workspace = true, features = ["std", "derive", "error-context", "help",
 # JSON output
 serde_json.workspace = true
 
+# The editor's mermaid callback: ELK, which is EPL-2.0, is left out, so ordinary graphs use Dagre
+merman = { workspace = true, features = ["all-diagrams", "bundled-fonts", "layout-cytoscape", "layout-dagre", "outlined-svg", "svg"] }
+
 # System abstraction (filesystem, env, temp dirs)
 os-shim.workspace = true
 

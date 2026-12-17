@@ -54,15 +54,17 @@ thiserror.workspace = true
 # officekit's binary form: the model of a whole package archived and read back
 rkyv = { workspace = true, optional = true, features = ["alloc", "bytecheck"] }
 
-# A folder's manifest and the validator's records are JSON
-serde_json = { workspace = true, features = ["alloc", "default", "std", "unbounded_depth"] }
+# A folder's manifest, the validator's records and the editor's JSON form; the form keeps
+# attributes and namespace declarations in their order
+serde_json = { workspace = true, features = ["alloc", "default", "preserve_order", "std", "unbounded_depth"] }
 
 # Hashes a document-protection password, and writes the hash and salt as text
 sha1.workspace = true
 base64 = { workspace = true, features = ["alloc"] }
 
-# Cleans a folder name, and runs the pattern facets of the validation tables, matched whole
-regex = { workspace = true, features = ["std", "unicode-gencat"] }
+# Cleans a folder name, runs the pattern facets of the validation tables, matched whole, and the
+# editor's search, with or without case
+regex = { workspace = true, features = ["std", "unicode-case", "unicode-gencat", "unicode-perl"] }
 
 [dev-dependencies]
 # The examples that stream a package into a file write to os-shim's async stream

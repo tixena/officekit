@@ -41,6 +41,7 @@
 extern crate alloc;
 
 mod docx;
+mod editor;
 mod from_word;
 mod office_file;
 mod parts;
@@ -50,6 +51,9 @@ mod tests;
 mod to_word;
 
 pub use docx::DocxMarkdown;
+pub use editor::{
+    DiagramRenderer, EditorMarkdown, FetchError, NoFetcher, NoRenderer, PictureFetcher, RenderError,
+};
 pub use office_file::OfficeFileMarkdown;
 
 use alloc::boxed::Box;
@@ -190,18 +194,32 @@ where
     Document<E>: Sync,
 {
     let mut files = picture::files(system, base, to_word::targets(&document.body)).await;
-    let mut docx = Docx::new(WordprocessingKind::Document)?;
-    let main = docx.main_document_part().clone();
-    parts::add_styles(docx.package_mut(), &main)?;
-    let mut root = docx.main_document()?;
-    root.body.get_or_insert_with(Box::default).content =
-        to_word::blocks(&mut files, &document.body, docx.package_mut(), &main)?;
-    docx.set_main_document(&root)?;
+    let mut docx = docx_of(&mut files, &document.body)?;
     if options.frontmatter
         && let Some(mapping) = &document.frontmatter
     {
         add_frontmatter(docx.package_mut(), mapping)?;
     }
+    Ok(docx)
+}
+
+/// A new Word document holding `body`, its pictures' bytes taken from `files`.
+///
+/// # Errors
+///
+/// [`MarkdownError::Image`] for a picture `files` does not hold or that is in no format it
+/// stores, and [`MarkdownError::Package`] when the new package cannot be built.
+fn docx_of<E>(files: &mut picture::Files, body: &MarkdownBlock<E>) -> Result<Docx, MarkdownError>
+where
+    E: Extension,
+{
+    let mut docx = Docx::new(WordprocessingKind::Document)?;
+    let main = docx.main_document_part().clone();
+    parts::add_styles(docx.package_mut(), &main)?;
+    let mut root = docx.main_document()?;
+    root.body.get_or_insert_with(Box::default).content =
+        to_word::blocks(files, body, docx.package_mut(), &main)?;
+    docx.set_main_document(&root)?;
     Ok(docx)
 }
 

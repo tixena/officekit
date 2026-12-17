@@ -58,6 +58,7 @@ crates/xtask                   dev tooling (`cargo xtask <subcommand>`), never i
 | `docx`, `xlsx`, `pptx` | The three file types | A package with its main part, its class, and its kind; the saves in either class; the operations over the typed tree |
 | `embedded` | A document stored in a part of another | A `.docx`, `.xlsx`, or `.pptx` inside a package |
 | `compact` | Run compaction | The merge of neighbouring runs that render the same |
+| `edit` | The editor | A Word document's outline, search, reads as JSON or markdown, comments, and batches of edits kept only when the document still validates |
 | `folder` | Expanded documents | A `.docx` as a folder of its parts, and back |
 | `parts` | Part types | One generated module per part type of ECMA-376 Part 1 and of Microsoft's extensions: its content type, its relationship type in both classes' spelling, and the load and store of its root |
 | `transitional` | The Transitional class (feature `transitional`) | The generated read and write of every node as Transitional, and the conversion of date cells |
@@ -67,6 +68,10 @@ The crate `officekit-markdown` turns markdown into a Word document and back:
 `from_markdown`, `from_markdown_text` and `save_markdown`, and the traits
 `DocxMarkdown` and `OfficeFileMarkdown`, which add `from_arky`, `to_arky`,
 `save_markdown` and `from_input` to officekit's `Docx` and `OfficeFile`.
+Its `EditorMarkdown` is the editor's markdown converter: it writes markdown
+into an existing document's own styles, lists and relationships, draws a
+`mermaid` block through a `DiagramRenderer` the caller gives, and fetches a web
+picture through a `PictureFetcher`.
 
 ### What a paragraph looks like in a Word file
 
@@ -150,7 +155,58 @@ officekit validate book.xlsx --json --target 2016 --max-errors 50
 officekit down docs/                         # expand every .docx under docs/ into folders
 officekit up docs/                           # zip the folders back into .docx files
 officekit format docs/                       # re-indent the XML parts of the folders
+officekit outline report.docx                # headings, tables, pictures, section breaks
+officekit search report.docx "net 30"        # each match with its start and end
+officekit read report.docx "/word/document.xml /w:document[1]/w:body[1]" -f markdown --limit 20
+officekit comments report.docx --json        # comments with their replies
+officekit edit report.docx batch.json -o out.docx
 ```
+
+### Editing a Word document
+
+`outline`, `search`, `read`, `comments` and `edit` open a Word document only
+when it validates against Microsoft 365. Every element has an address, its
+part and its path in the form `validate` prints:
+`/word/document.xml /w:document[1]/w:body[1]/w:p[7]`. A position in text is a
+run's address and an offset in its text, counted in characters, a tab or a
+line break counting one. Search reads the text Word shows: deleted text and
+field codes are not searched, and a match in hidden text is marked.
+
+`read <FILE> <ADDRESS>` prints the blocks (paragraphs and tables) of any
+element that holds them, the body, a cell, a header, a footnote or a comment,
+as JSON or markdown (`-f json|markdown`), paged with `--offset` and `--limit`.
+The JSON form is the element tree: each element's `name`, its `namespaces`,
+its `attributes` and its `children`, a text node a string.
+
+`edit <FILE> <BATCH.json>` applies a JSON array of operations to a copy of the
+document, validates the copy once, and writes it only when it passes, to
+`-o OUT` or over the file. Each operation addresses the document as the ones
+before it left it.
+
+| Operation | Fields |
+|---|---|
+| `insert_before`, `insert_after`, `replace` | `target`, and `json` (an element or an array) or `markdown` |
+| `delete` | `target` |
+| `move` | `target`, `before` |
+| `replace_text` | `start`, `end` (`{"run": "<address>", "offset": n}`), `text` |
+| `add_comment` | `start`, `end`, `author`, `initials`, `text` (markdown) |
+| `reply_to_comment` | `parent` (a comment id), `author`, `initials`, `text` |
+| `resolve_comment` | `id`, `resolved` (default `true`) |
+
+A deleted paragraph that ends a section is refused; a bookmark or comment
+range with one end inside moves to the nearest kept paragraph; a footnote,
+endnote or comment it references is deleted with it. Markdown that replaces a
+paragraph refuses one that holds a note or comment reference, a field, a
+content control, a drawing other than a picture, an embedded object or a
+tracked change. A `mermaid` block becomes a picture, drawn by the crate
+`merman`; a picture with a web address is refused, since the CLI makes no
+network call. A committed batch sets `w:updateFields`, so Word offers to
+refresh the fields when it opens the document.
+
+`edit` prints the changed addresses, or the findings and the operation that
+refused the batch, as JSON. `--dry-run` writes nothing, and
+`--fail-on-warnings` refuses a result with a warning. Exit status: `0`
+committed, `1` refused, `2` the command could not run.
 
 `get -f binary` and `save` need the CLI's `binary-format` feature, on by default.
 Built with `--no-default-features`, both exit 2 with an error that says so.

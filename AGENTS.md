@@ -31,6 +31,7 @@ drawing            what ECMA-376 writes about DrawingML, for every file type tha
 binary             officekit's binary form: a file's whole model as an rkyv archive, and back
 embedded           a document stored in a part of another
 compact            the merge of neighbouring runs that render the same
+edit               the editor: a Word document's outline, search, reads as JSON or markdown, comments, and batches of edits kept only when the document still validates
 folder             a document as a folder of its parts, and back
 parts              one module per part type: content type, relationship types, load and store
 transitional       the Transitional class: read and write of every node, and the conversion of date cells (feature `transitional`)

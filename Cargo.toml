@@ -43,6 +43,9 @@ futures-io = { version = "0.3.34", default-features = false, features = ["std"] 
 # Markdown documents as a typed tree
 arky = { version = "0.2", default-features = false }
 
+# Mermaid diagrams drawn as SVG, with no browser and no Node.js, for the CLI's editor
+merman = { version = "0.12.5", default-features = false }
+
 # Pictures in markdown: an SVG rendered to PNG, a WebP decoded to PNG
 image-webp = { version = "0.2.4", default-features = false }
 png = { version = "0.18.1", default-features = false }

@@ -1,0 +1,464 @@
+#![cfg(feature = "transitional")]
+
+use officekit_xml::name::OfficeVersion;
+use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::ready::ready_now;
+use os_shim::mock::MemorySystem;
+use serde_json::json;
+
+use super::{
+    Address, Content, EditError, Editor, Form, Operation, OutlineKind, Page, Position, Query,
+};
+use crate::docx::Docx;
+use crate::parts::kinds::WordprocessingKind;
+use crate::validation::validator::Validator;
+
+const MAIN: &str = "/word/document.xml";
+const NAMESPACES: &str = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
+
+/// A document whose body holds `body` and a final `w:sectPr`.
+fn docx_with(body: &str) -> Docx {
+    let mut docx = Docx::new(WordprocessingKind::Document).unwrap();
+    let xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {NAMESPACES}><w:body>{body}<w:sectPr/></w:body></w:document>"#
+    );
+    let main = docx.main_document_part().clone();
+    let content_type = docx.package().content_type(&main).unwrap().to_owned();
+    docx.package_mut()
+        .set_part_bytes(&main, &content_type, xml.as_bytes())
+        .unwrap();
+    docx
+}
+
+fn editor(body: &str) -> Editor {
+    Editor::open(
+        docx_with(body),
+        Validator::new(OfficeVersion::Microsoft365),
+        false,
+    )
+    .unwrap()
+}
+
+fn address(path: &str) -> Address {
+    Address::parse(&format!("{MAIN} {path}")).unwrap()
+}
+
+fn paragraph(index: usize) -> Address {
+    address(&format!("/w:document[1]/w:body[1]/w:p[{index}]"))
+}
+
+fn run(paragraph_index: usize, run_index: usize) -> Address {
+    address(&format!(
+        "/w:document[1]/w:body[1]/w:p[{paragraph_index}]/w:r[{run_index}]"
+    ))
+}
+
+fn apply(editor: &mut Editor, batch: &[Operation]) -> Result<super::Applied, Box<super::Refused>> {
+    ready_now(editor.apply(&MemorySystem::new(), batch, false))
+}
+
+fn operation(value: &serde_json::Value) -> Operation {
+    Operation::from_json(value).unwrap()
+}
+
+fn main_xml(editor: &Editor) -> String {
+    let part = editor.docx().main_document_part().clone();
+    String::from_utf8(editor.docx().package().part_bytes(&part).unwrap()).unwrap()
+}
+
+fn texts(editor: &Editor) -> Vec<String> {
+    editor
+        .search(&Query::new(".+").with(false, true))
+        .unwrap()
+        .into_iter()
+        .map(|found| found.text)
+        .collect()
+}
+
+fn plain(text: &str) -> String {
+    format!("<w:p><w:r><w:t>{text}</w:t></w:r></w:p>")
+}
+
+#[test]
+fn an_address_reads_back_as_it_was_written() {
+    let text = "/word/document.xml /w:document[1]/w:body[1]/w:tbl[2]/w:tr[1]";
+    let parsed = Address::parse(text).unwrap();
+    assert_eq!(parsed.to_string(), text);
+    assert!(matches!(
+        Address::parse("/word/document.xml"),
+        Err(EditError::Address(_))
+    ));
+    assert!(matches!(
+        Address::parse("/word/document.xml /w:body[0]"),
+        Err(EditError::Address(_))
+    ));
+}
+
+#[test]
+fn a_document_that_does_not_validate_does_not_open() {
+    let docx = docx_with("<w:p><w:bogus/></w:p>");
+    let refused =
+        Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false).unwrap_err();
+    assert!(!refused.passed);
+    assert_ne!(refused.errors.len(), 0);
+}
+
+#[test]
+fn search_crosses_runs_and_reads_only_the_text_word_shows() {
+    let body = concat!(
+        r#"<w:p><w:r><w:t>Hel</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>lo world</w:t></w:r></w:p>"#,
+        r#"<w:p><w:del w:id="1" w:author="A"><w:r><w:delText>hello gone</w:delText></w:r></w:del></w:p>"#,
+        r#"<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>HELLO</w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>"#,
+        r#"<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>hello hidden</w:t></w:r></w:p>"#,
+    );
+    let editor = editor(body);
+    let found = editor.search(&Query::new("HELLO")).unwrap();
+    assert_eq!(found.len(), 2);
+    let first = &found[0];
+    assert_eq!(first.text, "Hello");
+    assert_eq!(first.paragraph, paragraph(1));
+    assert_eq!(first.start, Position::new(run(1, 1), 0));
+    assert_eq!(first.end, Position::new(run(1, 2), 2));
+    assert!(!first.hidden);
+    assert!(found[1].hidden);
+    assert_eq!(
+        editor
+            .search(&Query::new("HELLO").with(true, false))
+            .unwrap(),
+        []
+    );
+    let regex = editor
+        .search(&Query::new(r"w\w+d").with(false, true))
+        .unwrap();
+    assert_eq!(regex[0].text, "world");
+    assert!(matches!(
+        editor.search(&Query::new("(").with(false, true)),
+        Err(EditError::Query(_))
+    ));
+}
+
+#[test]
+fn the_outline_lists_headings_tables_pictures_and_section_breaks() {
+    let body = concat!(
+        r#"<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr><w:r><w:t>Title</w:t></w:r></w:p>"#,
+        r#"<w:p><w:r><w:t>Body</w:t></w:r></w:p>"#,
+        r#"<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="100"/><w:gridCol w:w="100"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>B</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"#,
+        r#"<w:p><w:pPr><w:sectPr/></w:pPr></w:p>"#,
+        r#"<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r><w:t>Part</w:t></w:r></w:p>"#,
+    );
+    let outline = editor(body).outline().unwrap();
+    let kinds: Vec<(OutlineKind, &str)> = outline
+        .iter()
+        .map(|entry| (entry.kind, entry.text.as_str()))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            (OutlineKind::Heading { level: 1 }, "Title"),
+            (OutlineKind::Table, "A | B"),
+            (OutlineKind::SectionBreak, ""),
+            (OutlineKind::Heading { level: 2 }, "Part"),
+        ]
+    );
+    assert_eq!(
+        outline[1].address,
+        address("/w:document[1]/w:body[1]/w:tbl[1]")
+    );
+}
+
+#[test]
+fn a_read_pages_the_blocks_of_a_container_as_json() {
+    let body = format!("{}{}{}", plain("one"), plain("two"), plain("three"));
+    let editor = editor(&body);
+    let body_address = address("/w:document[1]/w:body[1]");
+    let read = editor
+        .read(&body_address, Form::Json, Page::new(1, 1))
+        .unwrap();
+    assert_eq!(read.total, 3);
+    assert_eq!(read.blocks.len(), 1);
+    assert_eq!(read.blocks[0].0, paragraph(2));
+    let value: serde_json::Value = serde_json::from_str(&read.blocks[0].1).unwrap();
+    assert_eq!(value["name"], "w:p");
+    assert_eq!(
+        value["namespaces"]["w"],
+        "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    );
+    assert_eq!(value["children"][0]["children"][0]["children"][0], "two");
+    assert!(matches!(
+        editor.read(&body_address, Form::Markdown, Page::new(0, 1)),
+        Err(EditError::NoMarkdown)
+    ));
+    assert!(matches!(
+        editor.read(&run(1, 1), Form::Json, Page::new(0, 1)),
+        Err(EditError::NotAContainer(_))
+    ));
+}
+
+#[test]
+fn a_committed_batch_names_what_it_changed_and_asks_word_to_refresh_fields() {
+    let mut editor = editor(&plain("one"));
+    let batch = [operation(&json!({
+        "op": "insert_after",
+        "target": paragraph(1).to_string(),
+        "json": {"name": "w:p", "namespaces": {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}, "children": [{"name": "w:r", "children": [{"name": "w:t", "children": ["two"]}]}]},
+    }))];
+    let applied = apply(&mut editor, &batch).unwrap();
+    assert_eq!(applied.changed, [paragraph(2)]);
+    assert_eq!(texts(&editor), ["one", "two"]);
+    let xml = main_xml(&editor);
+    assert!(!xml.contains("okmark"), "{xml}");
+    assert!(!xml.contains("<w:p xmlns:w="), "{xml}");
+    let settings = editor
+        .docx()
+        .package()
+        .part_bytes(&PartName::new("/word/settings.xml").unwrap())
+        .unwrap();
+    assert!(
+        String::from_utf8(settings)
+            .unwrap()
+            .contains(r#"<w:updateFields w:val="true"/>"#)
+    );
+}
+
+#[test]
+fn a_batch_whose_result_does_not_validate_changes_nothing() {
+    let mut editor = editor(&plain("one"));
+    let before = main_xml(&editor);
+    let batch = [operation(&json!({
+        "op": "insert_before",
+        "target": paragraph(1).to_string(),
+        "json": {"name": "w:p", "namespaces": {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}, "children": [{"name": "w:bogus"}]},
+    }))];
+    let refused = apply(&mut editor, &batch).unwrap_err();
+    assert_ne!(refused.findings.len(), 0);
+    assert!(refused.operation.is_none());
+    assert_eq!(main_xml(&editor), before);
+}
+
+#[test]
+fn an_operation_that_cannot_be_applied_names_its_index() {
+    let mut editor = editor(&plain("one"));
+    let batch = [
+        operation(&json!({"op": "delete", "target": paragraph(1).to_string()})),
+        operation(&json!({"op": "delete", "target": paragraph(5).to_string()})),
+    ];
+    let refused = apply(&mut editor, &batch).unwrap_err();
+    assert!(matches!(
+        refused.operation,
+        Some((1, EditError::NotFound(_)))
+    ));
+    assert_eq!(texts(&editor), ["one"]);
+    let markdown = [Operation::Replace {
+        content: Content::Markdown("# Title".to_owned()),
+        target: paragraph(1),
+    }];
+    let markdown_refused = apply(&mut editor, &markdown).unwrap_err();
+    assert!(matches!(
+        markdown_refused.operation,
+        Some((0, EditError::NoMarkdown))
+    ));
+}
+
+#[test]
+fn a_payload_with_an_undeclared_prefix_is_refused() {
+    let mut editor = editor(&plain("one"));
+    let batch = [operation(&json!({
+        "op": "replace",
+        "target": paragraph(1).to_string(),
+        "json": {"name": "w:p"},
+    }))];
+    let refused = apply(&mut editor, &batch).unwrap_err();
+    assert!(
+        matches!(&refused.operation, Some((0, EditError::UndeclaredPrefix(prefix))) if prefix == "w")
+    );
+}
+
+#[test]
+fn a_dry_run_validates_and_commits_nothing() {
+    let mut editor = editor(&format!("{}{}", plain("one"), plain("two")));
+    let batch = [operation(
+        &json!({"op": "delete", "target": paragraph(1).to_string()}),
+    )];
+    let applied = ready_now(editor.apply(&MemorySystem::new(), &batch, true)).unwrap();
+    assert_eq!(applied.changed.len(), 0);
+    assert_eq!(texts(&editor), ["one", "two"]);
+}
+
+#[test]
+fn a_move_puts_the_element_before_the_other() {
+    let mut editor = editor(&format!(
+        "{}{}{}",
+        plain("one"),
+        plain("two"),
+        plain("three")
+    ));
+    let batch = [operation(
+        &json!({"op": "move", "target": paragraph(3).to_string(), "before": paragraph(1).to_string()}),
+    )];
+    let applied = apply(&mut editor, &batch).unwrap();
+    assert_eq!(applied.changed, [paragraph(1)]);
+    assert_eq!(texts(&editor), ["three", "one", "two"]);
+    let inside = [operation(
+        &json!({"op": "move", "target": paragraph(1).to_string(), "before": run(1, 1).to_string()}),
+    )];
+    assert!(matches!(
+        apply(&mut editor, &inside).unwrap_err().operation,
+        Some((0, EditError::Position(_)))
+    ));
+}
+
+#[test]
+fn replacing_text_keeps_the_formatting_of_the_run_it_starts_in() {
+    let body = "<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Hello </w:t></w:r><w:r><w:t>big</w:t></w:r><w:r><w:t> world</w:t></w:r></w:p>";
+    let mut editor = editor(body);
+    let batch = [Operation::ReplaceText {
+        end: Position::new(run(1, 3), 0),
+        start: Position::new(run(1, 1), 4),
+        text: "p\tthe".to_owned(),
+    }];
+    let applied = apply(&mut editor, &batch).unwrap();
+    assert_eq!(applied.changed, [run(1, 1)]);
+    assert_eq!(texts(&editor), ["Hellp\tthe world"]);
+    let xml = main_xml(&editor);
+    assert!(xml.contains(r#"<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Hell</w:t><w:t xml:space="preserve">p</w:t><w:tab/><w:t xml:space="preserve">the</w:t></w:r>"#), "{xml}");
+    assert!(!xml.contains("big"), "{xml}");
+}
+
+#[test]
+fn deleting_a_paragraph_moves_a_range_end_it_does_not_hold_both_ends_of() {
+    let body = concat!(
+        r#"<w:p><w:bookmarkStart w:id="0" w:name="mark"/><w:r><w:t>one</w:t></w:r></w:p>"#,
+        r#"<w:p><w:r><w:t>two</w:t></w:r><w:bookmarkEnd w:id="0"/></w:p>"#,
+        r#"<w:p><w:bookmarkStart w:id="1" w:name="inside"/><w:r><w:t>three</w:t></w:r><w:bookmarkEnd w:id="1"/></w:p>"#,
+    );
+    let mut editor = editor(body);
+    let batch = [
+        operation(&json!({"op": "delete", "target": paragraph(3).to_string()})),
+        operation(&json!({"op": "delete", "target": paragraph(1).to_string()})),
+    ];
+    apply(&mut editor, &batch).unwrap();
+    let xml = main_xml(&editor);
+    assert!(xml.contains(r#"<w:p><w:bookmarkStart w:id="0" w:name="mark"/><w:r><w:t>two</w:t></w:r><w:bookmarkEnd w:id="0"/></w:p>"#), "{xml}");
+    assert!(!xml.contains("inside"), "{xml}");
+}
+
+#[test]
+fn deleting_the_end_of_a_section_is_refused() {
+    let mut editor = editor(&format!(
+        "{}<w:p><w:pPr><w:sectPr/></w:pPr></w:p>{}",
+        plain("one"),
+        plain("two")
+    ));
+    let batch = [operation(
+        &json!({"op": "delete", "target": paragraph(2).to_string()}),
+    )];
+    let refused = apply(&mut editor, &batch).unwrap_err();
+    let (addresses, reason) =
+        if let Some((0, EditError::Carries { addresses, reason })) = &refused.operation {
+            (addresses.clone(), reason.clone())
+        } else {
+            (Vec::new(), String::new())
+        };
+    assert!(reason.contains("section"), "{reason}");
+    assert_eq!(
+        addresses,
+        [address(
+            "/w:document[1]/w:body[1]/w:p[2]/w:pPr[1]/w:sectPr[1]"
+        )]
+    );
+}
+
+#[test]
+fn a_comment_is_added_answered_resolved_and_listed_as_a_thread() {
+    let mut editor = editor(&plain("Hello world"));
+    let add = [Operation::AddComment {
+        author: "Ana".to_owned(),
+        end: Position::new(run(1, 1), 5),
+        initials: "A".to_owned(),
+        start: Position::new(run(1, 1), 0),
+        text: "Check this".to_owned(),
+    }];
+    apply(&mut editor, &add).unwrap();
+    let reply = [
+        operation(
+            &json!({"op": "reply_to_comment", "parent": 0_u32, "author": "Luis", "initials": "L", "text": "Done"}),
+        ),
+        operation(&json!({"op": "resolve_comment", "id": 0_u32})),
+    ];
+    apply(&mut editor, &reply).unwrap();
+    let comments = editor.comments().unwrap();
+    assert_eq!(comments.len(), 1);
+    let first = &comments[0];
+    assert_eq!(
+        (first.id, first.author.as_str(), first.text.as_str()),
+        (0_u32, "Ana", "Check this")
+    );
+    assert!(first.resolved);
+    let (start, end) = first.anchor.clone().unwrap();
+    assert_eq!(start.offset, 0);
+    assert_eq!(end.offset, 5);
+    assert_eq!(first.replies.len(), 1);
+    assert_eq!(
+        (first.replies[0].id, first.replies[0].text.as_str()),
+        (1_u32, "Done")
+    );
+    assert_eq!(texts(&editor)[0], "Hello world");
+    let xml = main_xml(&editor);
+    assert!(
+        xml.contains(r#"<w:commentRangeStart w:id="0"/><w:commentRangeStart w:id="1"/>"#),
+        "{xml}"
+    );
+}
+
+#[test]
+fn deleting_the_paragraph_of_a_comment_deletes_the_comment_and_its_replies() {
+    let mut editor = editor(&format!("{}{}", plain("Hello world"), plain("Kept")));
+    let batch = [
+        Operation::AddComment {
+            author: "Ana".to_owned(),
+            end: Position::new(run(1, 1), 11),
+            initials: "A".to_owned(),
+            start: Position::new(run(1, 1), 6),
+            text: "On world".to_owned(),
+        },
+        operation(
+            &json!({"op": "reply_to_comment", "parent": 0_u32, "author": "Luis", "text": "Yes"}),
+        ),
+    ];
+    apply(&mut editor, &batch).unwrap();
+    assert_eq!(editor.comments().unwrap().len(), 1);
+    let delete = [operation(
+        &json!({"op": "delete", "target": paragraph(1).to_string()}),
+    )];
+    apply(&mut editor, &delete).unwrap();
+    assert_eq!(editor.comments().unwrap(), []);
+    assert_eq!(texts(&editor), ["Kept"]);
+}
+
+#[test]
+fn a_batch_reads_from_json_and_names_what_is_wrong() {
+    let batch = json!([
+        {"op": "replace_text", "start": {"run": run(1, 1).to_string(), "offset": 0_u32}, "end": {"run": run(1, 1).to_string(), "offset": 2_u32}, "text": "x"},
+        {"op": "resolve_comment", "id": 3_u32, "resolved": false},
+    ]);
+    let operations = Operation::batch_from_json(&batch).unwrap();
+    assert!(matches!(
+        operations[1],
+        Operation::ResolveComment {
+            id: 3,
+            resolved: false
+        }
+    ));
+    assert!(matches!(
+        Operation::from_json(&json!({"op": "fly"})),
+        Err(EditError::Batch(_))
+    ));
+    assert!(matches!(
+        Operation::from_json(&json!({"op": "delete"})),
+        Err(EditError::Batch(_))
+    ));
+    assert!(matches!(
+        Operation::batch_from_json(&json!({})),
+        Err(EditError::Batch(_))
+    ));
+}

@@ -18,8 +18,14 @@ use serde_json::{Value, json};
 
 #[cfg(not(feature = "binary-format"))]
 use super::NO_BINARY_FORMAT;
-use super::{PackageValidator, Validate, cmd_cat, cmd_get, cmd_save, cmd_validate};
-use crate::cli::{CatArgs, Form, GetArgs, SaveArgs, ValidateArgs};
+use super::{
+    PackageValidator, Validate, cmd_cat, cmd_comments, cmd_edit, cmd_get, cmd_outline, cmd_read,
+    cmd_save, cmd_search, cmd_validate,
+};
+use crate::cli::{
+    BlockForm, CatArgs, EditArgs, EditorArgs, Form, GetArgs, ReadArgs, SaveArgs, SearchArgs,
+    ValidateArgs,
+};
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
@@ -531,4 +537,162 @@ fn save_refuses_every_form_in_a_build_without_the_binary_form() {
         assert_eq!(out, b"");
         assert_eq!(result.unwrap_err().to_string(), NO_BINARY_FORMAT);
     }
+}
+
+/// The report written to `/report.docx`.
+fn report_file(system: &MemorySystem) {
+    let bytes = report_docx(system);
+    ready_now(system.write(Path::new("/report.docx"), &bytes, Condition::None)).unwrap();
+}
+
+fn editor_args(json: bool) -> EditorArgs {
+    EditorArgs {
+        file: PathBuf::from("/report.docx"),
+        json,
+    }
+}
+
+fn edit_args(dry_run: bool) -> EditArgs {
+    EditArgs {
+        batch: PathBuf::from("/batch.json"),
+        dry_run,
+        fail_on_warnings: false,
+        file: PathBuf::from("/report.docx"),
+        output: Some(PathBuf::from("/edited.docx")),
+    }
+}
+
+fn batch(system: &MemorySystem, operations: &Value) {
+    ready_now(system.write(
+        Path::new("/batch.json"),
+        operations.to_string().as_bytes(),
+        Condition::None,
+    ))
+    .unwrap();
+}
+
+#[test]
+fn outline_lists_each_heading_with_its_address() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    let mut out = Vec::new();
+    cmd_outline(&system, &editor_args(false), &mut out).unwrap();
+    assert_eq!(
+        String::from_utf8(out).unwrap(),
+        "/word/document.xml /w:document[1]/w:body[1]/w:p[1]\theading 1\tReport\n"
+    );
+    let mut json_out = Vec::new();
+    cmd_outline(&system, &editor_args(true), &mut json_out).unwrap();
+    let records: Value = serde_json::from_slice(&json_out).unwrap();
+    assert_eq!(records[0]["level"], 1_u8);
+}
+
+#[test]
+fn search_prints_where_each_match_starts_and_ends() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    let args = SearchArgs {
+        case_sensitive: false,
+        file: PathBuf::from("/report.docx"),
+        json: false,
+        regex: false,
+        text: "TWO".to_owned(),
+    };
+    let mut out = Vec::new();
+    cmd_search(&system, &args, &mut out).unwrap();
+    let run = "/word/document.xml /w:document[1]/w:body[1]/w:p[3]/w:r[1]";
+    assert_eq!(
+        String::from_utf8(out).unwrap(),
+        format!("{run} @0\t{run} @3\ttwo\n")
+    );
+}
+
+#[test]
+fn read_prints_the_blocks_as_markdown_with_their_addresses() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    let args = ReadArgs {
+        address: "/word/document.xml /w:document[1]/w:body[1]".to_owned(),
+        file: PathBuf::from("/report.docx"),
+        format: BlockForm::Markdown,
+        limit: 1,
+        offset: 0,
+    };
+    let mut out = Vec::new();
+    cmd_read(&system, &args, &mut out).unwrap();
+    let read: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(read["total"], 3_u8);
+    assert_eq!(read["blocks"][0]["content"], "# Report");
+}
+
+#[test]
+fn edit_writes_the_committed_document_and_exits_0() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    batch(
+        &system,
+        &json!([
+            {"op": "replace", "target": "/word/document.xml /w:document[1]/w:body[1]/w:p[2]", "markdown": "Plain"},
+            {"op": "add_comment", "author": "Ana", "text": "Why?",
+             "start": {"run": "/word/document.xml /w:document[1]/w:body[1]/w:p[3]/w:r[1]", "offset": 0_u8},
+             "end": {"run": "/word/document.xml /w:document[1]/w:body[1]/w:p[3]/w:r[1]", "offset": 3_u8}},
+        ]),
+    );
+    let mut out = Vec::new();
+    assert_eq!(cmd_edit(&system, &edit_args(false), &mut out).unwrap(), 0);
+    let applied: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(applied["committed"], true);
+    let mut comments = Vec::new();
+    let args = EditorArgs {
+        file: PathBuf::from("/edited.docx"),
+        json: false,
+    };
+    cmd_comments(&system, &args, &mut comments).unwrap();
+    assert_eq!(String::from_utf8(comments).unwrap(), "0 Ana: Why?\n");
+}
+
+#[test]
+fn edit_prints_a_refused_batch_and_exits_1_writing_nothing() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    batch(
+        &system,
+        &json!([{"op": "delete", "target": "/word/document.xml /w:document[1]/w:body[1]/w:p[9]"}]),
+    );
+    let mut out = Vec::new();
+    assert_eq!(cmd_edit(&system, &edit_args(false), &mut out).unwrap(), 1);
+    let refused: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(refused["operation"]["index"], 0_u8);
+    assert!(!ready_now(system.exists(Path::new("/edited.docx"))).unwrap());
+}
+
+#[test]
+fn edit_draws_a_mermaid_block_as_a_picture() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    batch(
+        &system,
+        &json!([{"op": "insert_after", "target": "/word/document.xml /w:document[1]/w:body[1]/w:p[1]", "markdown": "```mermaid\nflowchart LR\n  A --> B\n```"}]),
+    );
+    let mut out = Vec::new();
+    assert_eq!(cmd_edit(&system, &edit_args(false), &mut out).unwrap(), 0);
+    let edited = ready_now(Package::open(&system, Path::new("/edited.docx"))).unwrap();
+    let parts = edited.part_names().unwrap();
+    assert!(
+        parts.iter().any(|part| part.extension() == "svg"),
+        "{parts:?}"
+    );
+}
+
+#[test]
+fn edit_with_dry_run_writes_nothing() {
+    let system = MemorySystem::new();
+    report_file(&system);
+    batch(
+        &system,
+        &json!([{"op": "delete", "target": "/word/document.xml /w:document[1]/w:body[1]/w:p[2]"}]),
+    );
+    let mut out = Vec::new();
+    assert_eq!(cmd_edit(&system, &edit_args(true), &mut out).unwrap(), 0);
+    assert!(!ready_now(system.exists(Path::new("/edited.docx"))).unwrap());
 }

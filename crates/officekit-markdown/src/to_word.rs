@@ -96,7 +96,16 @@ impl Body<'_> {
     {
         match block {
             Block::BlockQuote(quote) => self.lines_styled(QUOTE, &quote.value),
-            Block::CodeBlock(code) => self.lines_styled(PREFORMATTED, &code.value),
+            Block::CodeBlock(code) => {
+                let key = code
+                    .language
+                    .as_deref()
+                    .map(|language| diagram_key(language, &code.value));
+                match key {
+                    Some(drawn) if self.files.contains_key(&drawn) => self.diagram(&drawn)?,
+                    _ => self.lines_styled(PREFORMATTED, &code.value),
+                }
+            }
             Block::Html(html) => self.html(&html.value)?,
             Block::List(list) => self.list(list)?,
             Block::Paragraph(paragraph) => self.paragraph(paragraph)?,
@@ -141,6 +150,16 @@ impl Body<'_> {
         let mut cell = TableCell::default();
         cell.content = content;
         Ok(cell)
+    }
+
+    /// A paragraph holding the picture of a diagram, drawn before the conversion and kept in the
+    /// files under `key`.
+    fn diagram(&mut self, key: &str) -> Result<(), MarkdownError> {
+        let mut runs = self.runs();
+        runs.picture(key, "", None, Format::default())?;
+        let content = runs.into_content();
+        self.push(None, content);
+        Ok(())
     }
 
     /// A `w:altChunk` naming a new part that holds `html` in a page.
@@ -1282,6 +1301,58 @@ where
     }
     for subsection in &section.subsections {
         section_targets(subsection, found);
+    }
+}
+
+/// The key under which the files keep the drawing of the diagram `source` in `language`.
+pub fn diagram_key(language: &str, source: &str) -> String {
+    format!("diagram:{language}:{source}")
+}
+
+/// The language and the source of each code block of `body`, in lists and tables too.
+pub fn code_blocks<E>(body: &MarkdownBlock<E>) -> BTreeSet<(String, String)>
+where
+    E: Extension,
+{
+    let mut found = BTreeSet::new();
+    for section in &body.sections {
+        section_code_blocks(section, &mut found);
+    }
+    found
+}
+
+fn section_code_blocks<E>(section: &Section<E>, found: &mut BTreeSet<(String, String)>)
+where
+    E: Extension,
+{
+    for block in &section.blocks {
+        match block {
+            Block::CodeBlock(code) => {
+                if let Some(language) = &code.language {
+                    found.insert((language.clone(), code.value.clone()));
+                }
+            }
+            Block::List(list) => {
+                for item in &list.items {
+                    found.extend(code_blocks(&item.body));
+                }
+            }
+            Block::Table(table) => {
+                for row in table.head.iter().chain(&table.rows) {
+                    for cell in &row.cells {
+                        found.extend(code_blocks(&cell.body));
+                    }
+                }
+            }
+            Block::BlockQuote(_)
+            | Block::Html(_)
+            | Block::Paragraph(_)
+            | Block::ThematicBreak(_)
+            | _ => {}
+        }
+    }
+    for subsection in &section.subsections {
+        section_code_blocks(subsection, found);
     }
 }
 
