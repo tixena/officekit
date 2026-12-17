@@ -11,7 +11,7 @@ use alloc::vec::Vec;
 use core::future;
 use std::path::{Path, PathBuf};
 
-use arky::parser::ast::{Document, MarkdownBlock, RawDocument};
+use arky::parser::ast::{Block, Document, MarkdownBlock, RawDocument};
 use arky::parser::parse;
 use arky::writer::{self, WriteOptions};
 use officekit::docx::Docx;
@@ -273,7 +273,7 @@ where
         &self,
         docx: &Docx,
         part: &PartName,
-        blocks: &[Element],
+        blocks: &[Vec<Element>],
     ) -> Result<Vec<String>, EditError> {
         let mut copy = Docx::from_package(docx.package().duplicate()?, docx.options())?;
         let main = copy.main_document_part().clone();
@@ -297,13 +297,15 @@ where
             _ => None,
         };
         let mut read = Vec::new();
-        for block in blocks {
-            let mut moved = block.clone();
+        for group in blocks {
+            let mut moved = group.clone();
             if part.folded() != main.folded() {
-                relate_again(copy.package_mut(), part, &main, &mut moved)?;
+                for element in &mut moved {
+                    relate_again(copy.package_mut(), part, &main, element)?;
+                }
             }
             if let Some(Node::Element(holder)) = tree.root.children.get_mut(body) {
-                holder.children = vec![Node::Element(moved)];
+                holder.children = moved.into_iter().map(Node::Element).collect();
                 if let Some(properties) = &section {
                     holder.children.push(Node::Element(properties.clone()));
                 }
@@ -323,8 +325,11 @@ where
                 embed_images: true,
                 ..MarkdownOptions::default()
             };
-            let exported = to_arky(&copy, copy.options(), "media", options)
+            let mut exported = to_arky(&copy, copy.options(), "media", options)
                 .map_err(|error| conversion_error(&error))?;
+            if group.len() > 1 {
+                keep_last_item(&mut exported.document);
+            }
             let text = writer::write(
                 &RawDocument::Valid(exported.document),
                 &WriteOptions::default(),
@@ -388,6 +393,22 @@ fn element_of(block: &BlockContent) -> Option<Element> {
 /// Whether `element` is `local` in the `w` namespace.
 fn is_w(element: &Element, local: &str) -> bool {
     &*element.name.local == local && element.name.namespace == Namespace::from_uri(W)
+}
+
+fn keep_last_item(document: &mut Document) {
+    let mut section = document.body.sections.last_mut();
+    while let Some(current) = section {
+        if current.subsections.is_empty() {
+            if let Some(Block::List(list)) = current.blocks.last_mut()
+                && let Some(kept) = list.items.len().checked_sub(1)
+            {
+                list.start = list.start.map(|first| first + kept as u64);
+                list.items.drain(..kept);
+            }
+            return;
+        }
+        section = current.subsections.last_mut();
+    }
 }
 
 fn conversion_error(error: &MarkdownError) -> EditError {

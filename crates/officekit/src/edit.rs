@@ -162,7 +162,9 @@ pub enum Form {
 
 /// Turns blocks into markdown and markdown into blocks, for the editor.
 pub trait Markdown: Sync {
-    /// Each of `blocks`, which the part `part` of `docx` holds, as markdown.
+    /// Each of `blocks`, which the part `part` of `docx` holds, as markdown. A block is given as
+    /// the paragraphs of its container before it that share its list, then the block itself, so
+    /// that a numbered item reads with the number Word shows.
     ///
     /// # Errors
     ///
@@ -171,7 +173,7 @@ pub trait Markdown: Sync {
         &self,
         docx: &Docx,
         part: &PartName,
-        blocks: &[Element],
+        blocks: &[Vec<Element>],
     ) -> Result<Vec<String>, EditError>;
 
     /// The blocks `markdown` gives, written for `docx`: the styles, lists, pictures and links
@@ -247,7 +249,7 @@ impl From<io::Error> for Box<Refused> {
 }
 
 impl Markdown for NoMarkdown {
-    fn read(&self, _: &Docx, _: &PartName, _: &[Element]) -> Result<Vec<String>, EditError> {
+    fn read(&self, _: &Docx, _: &PartName, _: &[Vec<Element>]) -> Result<Vec<String>, EditError> {
         Err(EditError::NoMarkdown)
     }
 
@@ -468,8 +470,8 @@ where
 
     /// The blocks of `container` in `page`, in `form`, each with its address. A container is any
     /// element that holds paragraphs and tables: the body, a table cell, a header, a footer, a
-    /// footnote, a comment, a text box. Each block is converted alone, so in markdown an item of a
-    /// numbered list reads as the first of its list.
+    /// footnote, a comment, a text box. In markdown an item of a numbered list reads with the
+    /// number Word shows.
     ///
     /// # Errors
     ///
@@ -500,7 +502,8 @@ where
         }
         let total = blocks.len();
         let chosen: Vec<(usize, &Element)> = blocks
-            .into_iter()
+            .iter()
+            .copied()
             .skip(page.offset)
             .take(page.limit)
             .collect();
@@ -516,12 +519,23 @@ where
                 })
                 .collect(),
             Form::Markdown => {
-                let elements: Vec<Element> = chosen
+                let elements: Vec<Vec<Element>> = chosen
                     .iter()
-                    .map(|(index, block)| {
-                        let mut inner = loc.clone();
-                        inner.push(*index);
-                        standalone(&document.root, &inner, block)
+                    .map(|&(index, block)| {
+                        let list = list_of(block);
+                        blocks
+                            .iter()
+                            .copied()
+                            .filter(|&(earlier, sibling)| {
+                                earlier < index && list.is_some() && list_of(sibling) == list
+                            })
+                            .chain([(index, block)])
+                            .map(|(at, member)| {
+                                let mut inner = loc.clone();
+                                inner.push(at);
+                                standalone(&document.root, &inner, member)
+                            })
+                            .collect()
                     })
                     .collect();
                 self.markdown.read(&self.docx, &container.part, &elements)?
@@ -659,6 +673,21 @@ fn standalone(root: &Element, loc: &[usize], block: &Element) -> Element {
         }
     }
     copy
+}
+
+/// The `w:numId` of the paragraph `block`, when it has one.
+fn list_of(block: &Element) -> Option<&str> {
+    if !is_w(block, "p") {
+        return None;
+    }
+    block
+        .child_elements()
+        .find(|child| is_w(child, "pPr"))?
+        .child_elements()
+        .find(|child| is_w(child, "numPr"))?
+        .child_elements()
+        .find(|child| is_w(child, "numId"))?
+        .attribute(&Namespace::from_uri(W), "val")
 }
 
 /// Whether `element` is one of the elements that hold blocks, even when it holds none.

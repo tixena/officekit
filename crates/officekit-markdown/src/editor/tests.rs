@@ -152,9 +152,31 @@ fn markdown_takes_the_documents_own_heading_style_and_drops_the_converters_defau
     assert_eq!(styles.matches(r#"w:default="1""#).count(), 1, "{styles}");
     assert_eq!(
         read_all(&editor),
-        ["# Scope", "The **first** part.", "1. one", "1. two"]
+        ["# Scope", "The **first** part.", "1. one", "2. two"]
     );
     assert_eq!(editor.outline().unwrap()[0].text, "Scope");
+}
+
+#[test]
+fn a_bullet_list_reads_each_item_as_a_bullet() {
+    let mut editor = open(EditorMarkdown::new());
+    ready_now(editor.apply(&MemorySystem::new(), &replace("- one\n- two"), false)).unwrap();
+    assert_eq!(read_all(&editor), ["- one", "- two"]);
+}
+
+#[test]
+fn a_page_of_a_numbered_list_keeps_the_number_word_shows() {
+    let mut editor = open(EditorMarkdown::new());
+    ready_now(editor.apply(
+        &MemorySystem::new(),
+        &replace("# Scope\n\nThe **first** part.\n\n1. one\n2. two"),
+        false,
+    ))
+    .unwrap();
+    let body = Address::parse("/word/document.xml /w:document[1]/w:body[1]").unwrap();
+    let read = editor.read(&body, Form::Markdown, Page::new(3, 1)).unwrap();
+    let texts: Vec<&str> = read.blocks.iter().map(|(_, text)| text.as_str()).collect();
+    assert_eq!(texts, ["2. two"]);
 }
 
 #[test]
