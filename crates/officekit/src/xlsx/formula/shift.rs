@@ -333,6 +333,37 @@ pub fn regrouped(
     Ok(groups)
 }
 
+/// The lines of `axis` the references of the formula `text` name, on any sheet, each with whether a
+/// `$` holds it.
+///
+/// # Errors
+///
+/// [`ParseError`] when `text` cannot be read.
+pub(crate) fn named_lines(text: &str, axis: Axis) -> Result<Vec<(u32, bool)>, ParseError> {
+    let mut found = Vec::new();
+    for (token, _end) in spans(text)? {
+        let Kind::Reference(reference) = token.kind else {
+            continue;
+        };
+        let (_prefix, rest) = parted(&reference);
+        for part in rest.split(':') {
+            let Some((lines, marks)) = marked_area(&format!("{part}:{part}")) else {
+                continue;
+            };
+            match axis {
+                Axis::Columns if !lines.whole_rows() => {
+                    found.push((lines.first_column, marks.first.column));
+                }
+                Axis::Rows if !lines.whole_columns() => {
+                    found.push((lines.first_row, marks.first.row));
+                }
+                Axis::Columns | Axis::Rows => {}
+            }
+        }
+    }
+    Ok(found)
+}
+
 /// `text` with each reference, name and table prefixed by the sheet `old` prefixed by `new`.
 ///
 /// # Errors

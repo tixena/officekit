@@ -89,7 +89,7 @@ fn sums() -> Xlsx {
     )
 }
 
-fn data_of(content: &str) -> Xlsx {
+pub fn data_of(content: &str) -> Xlsx {
     workbook_of(SpreadsheetKind::Workbook, content, "<sheetData/>", "")
 }
 
@@ -110,18 +110,18 @@ fn change(editor: &mut WorkbookEditor, op: &str, line: &Value, count: u32) -> Ap
 }
 
 /// `xlsx` after one operation on `Data`.
-fn changed(xlsx: Xlsx, op: &str, line: &Value, count: u32) -> WorkbookEditor {
+pub fn changed(xlsx: Xlsx, op: &str, line: &Value, count: u32) -> WorkbookEditor {
     let mut opened = editor(xlsx);
     change(&mut opened, op, line, count);
     opened
 }
 
-fn refused(xlsx: Xlsx, op: &str, line: &Value, count: u32) -> String {
+pub fn refused(xlsx: Xlsx, op: &str, line: &Value, count: u32) -> String {
     refusal(&mut editor(xlsx), &operation(op, line, count))
 }
 
 /// The values of the attribute `name` of the elements `local` of the part `of`, in order.
-fn values(editor: &WorkbookEditor, of: &str, local: &str, name: &str) -> Vec<String> {
+pub fn values(editor: &WorkbookEditor, of: &str, local: &str, name: &str) -> Vec<String> {
     locations(&root(editor, of))
         .into_iter()
         .filter(|(_, element)| &*element.name.local == local)
@@ -756,10 +756,6 @@ fn a_sheet_with_a_sort_map_is_refused() {
 fn what_the_changed_sheet_holds_and_is_not_moved_is_refused() {
     let x14 = r#"<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">"#;
     for (content, named) in [
-        (
-            r#"<sheetData/><conditionalFormatting sqref="A1"><cfRule type="expression" priority="1"><formula>A1</formula></cfRule></conditionalFormatting>"#.to_owned(),
-            "conditionalFormatting",
-        ),
         (r#"<sheetData/><autoFilter ref="A1:B2"/>"#.to_owned(), "autoFilter"),
         (
             r#"<sheetPr syncRef="A1"/><sheetData/>"#.to_owned(),
@@ -799,19 +795,6 @@ fn what_the_changed_sheet_holds_and_is_not_moved_is_refused() {
 #[test]
 fn a_formula_elsewhere_that_is_not_moved_is_refused() {
     let end = "which officekit does not move yet";
-    let rule = |text: &str| {
-        let other = format!(
-            r#"<sheetData/><conditionalFormatting sqref="A1"><cfRule type="expression" priority="1"><formula>{text}</formula></cfRule></conditionalFormatting>"#
-        );
-        workbook_of(SpreadsheetKind::Workbook, "<sheetData/>", &other, "")
-    };
-    assert_eq!(
-        refused_as_it_is(rule("Data!B9=1")),
-        format!("Other holds the formula `Data!B9=1`, {end}")
-    );
-    changed(rule("Data!B2=B9"), "insert_rows", &json!(4_i32), 1);
-    assert!(refused_as_it_is(rule("B9=")).contains("cannot be read"));
-
     let table = "/xl/tables/table1.xml";
     let content = format!(
         r#"<table {NAMESPACES} id="1" name="T" displayName="T" ref="A1:A3"><tableColumns count="1"><tableColumn id="1" name="Item"><calculatedColumnFormula>Data!$C$9</calculatedColumnFormula></tableColumn></tableColumns></table>"#

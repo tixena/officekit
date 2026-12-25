@@ -2,12 +2,15 @@
 //! moved. What cannot be moved refuses the operation.
 
 mod cells;
+mod formats;
 mod formulas;
 mod ranges;
 mod refusals;
 #[cfg(test)]
 mod tests;
 mod unmoved;
+
+use std::time::SystemTime;
 
 use officekit_xml::packaging::part_name::PartName;
 
@@ -48,7 +51,8 @@ impl Sheets {
     }
 }
 
-/// Insert or delete lines of `sheet`, and move every reference to its cells.
+/// Insert or delete lines of `sheet`, and move every reference to its cells. The ids it gives out
+/// are made at `now`.
 ///
 /// # Errors
 ///
@@ -58,6 +62,7 @@ pub fn change_lines(
     sheet: &str,
     axis: Axis,
     edit: Edit,
+    now: SystemTime,
 ) -> Result<(), EditError> {
     session.flush()?;
     let book = Sheets::of(session, sheet)?;
@@ -68,7 +73,8 @@ pub fn change_lines(
     session.file_mut().remove_calculation_chain()?;
     formulas::change(session, &book, &change)?;
     cells::change(session, &book, &change)?;
-    ranges::change(session, &book, &change)
+    ranges::change(session, &book, &change)?;
+    formats::change(session, &book, &change, now)
 }
 
 /// The last line a sheet has on `axis`.

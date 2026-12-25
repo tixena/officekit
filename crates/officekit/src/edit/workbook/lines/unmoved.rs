@@ -1,11 +1,11 @@
-//! What an insert or a delete would have to move and does not: conditional formats and data
-//! validations; tables, filters, page breaks and the other ranges; comments and what is drawn over
-//! the cells. Each refuses the operation.
+//! What an insert or a delete would have to move and does not: tables, filters, page breaks and the
+//! other ranges; comments and what is drawn over the cells. Each refuses the operation.
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::RelationshipType;
 
+use super::formats::is_rule;
 use super::{Sheets, parts_of_type, shifted};
 use crate::edit::EditError;
 use crate::edit::session::Session;
@@ -24,12 +24,8 @@ const X14: &str = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main
 const XM: &str = "http://schemas.microsoft.com/office/excel/2006/main";
 const XVML: &str = "urn:schemas-microsoft-com:office:excel";
 
-/// The elements of the changed sheet that are not moved: rules, then ranges, then what is drawn.
-const ELEMENTS: [(&str, &str); 22] = [
-    (S, "conditionalFormatting"),
-    (S, "dataValidations"),
-    (X14, "conditionalFormattings"),
-    (X14, "dataValidations"),
+/// The elements of the changed sheet that are not moved: ranges, then what is drawn.
+const ELEMENTS: [(&str, &str); 18] = [
     (S, "autoFilter"),
     (S, "cellWatches"),
     (S, "colBreaks"),
@@ -60,13 +56,11 @@ const PARTS: [RelationshipType; 6] = [
     worksheet_threaded_comments::RELATIONSHIP_TYPE,
 ];
 
-/// The elements of a sheet whose text is a formula: rules, then the extension list's.
-const SHEET_TEXTS: [(&str, &str); 4] =
-    [(S, "formula"), (S, "formula1"), (S, "formula2"), (XM, "f")];
+/// The elements of a sheet whose text is a formula: the extension list's.
+const SHEET_TEXTS: [(&str, &str); 1] = [(XM, "f")];
 
-/// The attributes of a sheet's elements that hold a formula: rules, then controls and objects.
-const SHEET_ATTRIBUTES: [(&str, &str, &str); 5] = [
-    (S, "cfvo", "val"),
+/// The attributes of a sheet's elements that hold a formula: controls and objects.
+const SHEET_ATTRIBUTES: [(&str, &str, &str); 4] = [
     (S, "controlPr", "linkedCell"),
     (S, "controlPr", "listFillRange"),
     (S, "controlPr", "macro"),
@@ -113,7 +107,7 @@ pub fn check(
     }
     for sheet in &book.others {
         let root = &session.read(&sheet.part)?.root;
-        for element in outside_cells(root) {
+        for element in kept_elements(root) {
             stays(
                 &formulas(element, &SHEET_TEXTS, &SHEET_ATTRIBUTES),
                 &sheet.name,
@@ -161,7 +155,7 @@ fn formulas(
 
 /// The name of the first element of the worksheet `root` that is not moved.
 fn held_element(root: &Element) -> Option<String> {
-    outside_cells(root).into_iter().find_map(|element| {
+    kept_elements(root).into_iter().find_map(|element| {
         if is_named(element, S, "sheetPr") && attribute(element, "", "syncRef").is_some() {
             return Some("syncRef".to_owned());
         }
@@ -172,8 +166,9 @@ fn held_element(root: &Element) -> Option<String> {
     })
 }
 
-/// Every element under the sheet `root` but its cells, in document order.
-fn outside_cells(root: &Element) -> Vec<&Element> {
+/// Every element under the sheet `root` but its cells, its conditional formats and its data
+/// validations, in document order.
+fn kept_elements(root: &Element) -> Vec<&Element> {
     let mut found = Vec::new();
     let mut stack = vec![root];
     while let Some(element) = stack.pop() {
@@ -181,6 +176,7 @@ fn outside_cells(root: &Element) -> Vec<&Element> {
         stack.extend(element.children.iter().rev().filter_map(|node| {
             if let Node::Element(child) = node
                 && !is_named(child, S, "sheetData")
+                && !is_rule(child)
             {
                 Some(child)
             } else {

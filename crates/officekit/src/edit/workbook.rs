@@ -58,6 +58,7 @@ pub use value::CellInput;
 use alloc::collections::BTreeSet;
 use core::future;
 use core::task::Poll;
+use std::time::SystemTime;
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::error::PackageError;
@@ -139,14 +140,15 @@ impl<M> WorkbookEditor<M> {
     /// batch adds. The workbook and its findings are as they were.
     pub fn apply<S>(
         &mut self,
-        _system: &S,
+        system: &S,
         batch: &[WorkbookOperation],
         dry_run: bool,
     ) -> impl Future<Output = Result<Applied, Box<Refused>>>
     where
         S: System + ?Sized,
     {
-        future::poll_fn(move |_context| Poll::Ready(self.run(batch, dry_run)))
+        let now = system.now();
+        future::poll_fn(move |_context| Poll::Ready(self.run(batch, now, dry_run)))
     }
 
     /// The findings the file had when it was opened, or after the last committed batch.
@@ -162,11 +164,16 @@ impl<M> WorkbookEditor<M> {
     }
 
     /// The work of [`apply`](Self::apply).
-    fn run(&mut self, batch: &[WorkbookOperation], dry_run: bool) -> Result<Applied, Box<Refused>> {
+    fn run(
+        &mut self,
+        batch: &[WorkbookOperation],
+        now: SystemTime,
+        dry_run: bool,
+    ) -> Result<Applied, Box<Refused>> {
         let mut session = self.gate.begin()?;
         for (index, operation) in batch.iter().enumerate() {
             operation
-                .apply(&mut session)
+                .apply(&mut session, now)
                 .map_err(|error| Refused::at(index, error))?;
         }
         self.gate.finish(session, dry_run)
@@ -188,10 +195,10 @@ impl<M> WorkbookEditor<M> {
 }
 
 impl WorkbookOperation {
-    fn apply(&self, session: &mut Session<Xlsx>) -> Result<(), EditError> {
+    fn apply(&self, session: &mut Session<Xlsx>, now: SystemTime) -> Result<(), EditError> {
         match self {
             Self::ChangeLines { axis, edit, sheet } => {
-                lines::change_lines(session, sheet, *axis, *edit)
+                lines::change_lines(session, sheet, *axis, *edit, now)
             }
             Self::ClearCells { range } => cells::clear(session, range),
             Self::Element(operation) => operation.apply(session),
