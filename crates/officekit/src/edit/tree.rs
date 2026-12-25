@@ -113,6 +113,13 @@ pub fn mark(element: &mut Element) {
     }
 }
 
+/// Whether the part of `bytes` holds an element that carries the batch's mark.
+pub fn holds_mark(bytes: &[u8]) -> bool {
+    bytes
+        .windows(MARK.len())
+        .any(|window| window == MARK.as_bytes())
+}
+
 /// Whether `element` carries the batch's mark.
 pub fn is_marked(element: &Element) -> bool {
     element

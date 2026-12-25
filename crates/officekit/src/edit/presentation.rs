@@ -4,6 +4,7 @@
 mod markdown;
 mod notes;
 mod outline;
+mod picture;
 mod read;
 mod search;
 mod slides;
@@ -22,6 +23,7 @@ use officekit_xml::packaging::part_name::PartName;
 use os_shim::System;
 use serde_json::Value;
 
+use self::picture::Frame;
 use super::address::{Address, Position};
 use super::gate::Gate;
 use super::operation::ElementOperation;
@@ -132,8 +134,48 @@ pub struct AddedPicture {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum PresentationOperation {
+    /// Put a picture on a slide, over its other shapes.
+    AddPicture {
+        /// The `x` and `y` of its top left corner in English Metric Units; centred when `None`.
+        at: Option<(i64, i64)>,
+        /// The picture, as [`PresentationMarkdown::picture`] reads it.
+        picture: String,
+        /// Its width and height in English Metric Units, both above 0; when `None`, its size in
+        /// pixels at 96 dots an inch, scaled down to fit the slide.
+        size: Option<(i64, i64)>,
+        /// The slide's number.
+        slide: u32,
+    },
+    /// Add a slide with an empty copy of each placeholder of a layout, except the date, the footer
+    /// and the slide number.
+    AddSlide {
+        /// The number of the slide it follows, 0 to be the first.
+        after: u32,
+        /// The layout's name, or its `type` (`blank`) when it has no name, whatever the case.
+        layout: String,
+    },
+    /// Delete a slide, its notes, its comments, every other part only it relates, and what names
+    /// it: its entries in the custom shows and the outline view, and the links that jump to it.
+    DeleteSlide {
+        /// The slide's number.
+        slide: u32,
+    },
+    /// Add a copy of a slide and of its notes, without its comments.
+    DuplicateSlide {
+        /// The number of the slide the copy follows, 0 to be the first.
+        after: u32,
+        /// The number of the slide copied.
+        slide: u32,
+    },
     /// `delete`, `insert_after`, `insert_before`, `move` or `replace`, by address.
     Element(ElementOperation),
+    /// Move a slide.
+    MoveSlide {
+        /// The slide's number.
+        slide: u32,
+        /// Its number once moved.
+        to: u32,
+    },
     /// Replace the text from `start` to `end`, within one paragraph, with `text`; the new text
     /// takes the formatting of the run `start` is in.
     ReplaceText {
@@ -230,8 +272,25 @@ impl PresentationOperation {
     /// The operation an object gives, by the names and fields of
     /// [`Operation::from_json`](super::Operation::from_json): `delete`, `insert_before`,
     /// `insert_after`, `replace` and `move`, whose content is `"json": <element or array>`,
-    /// `replace_text`, `set_text` with `shape` and `markdown`, and `set_notes` with `slide` and
-    /// `markdown`.
+    /// `replace_text`, `set_text` with `shape` and `markdown`, `set_notes` with `slide` and
+    /// `markdown`, `add_slide` with `layout` and `after`, `duplicate_slide` with `slide` and
+    /// `after`, `delete_slide` with `slide`, `move_slide` with `slide` and `to`, and `add_picture`
+    /// with `slide`, `picture` and, when given, `at` as `[x, y]` and `size` as `[cx, cy]`.
+    ///
+    /// ```rust
+    /// use officekit::edit::PresentationOperation;
+    /// use serde_json::json;
+    ///
+    /// # fn main() -> Result<(), Box<dyn core::error::Error>> {
+    /// let operation = PresentationOperation::from_json(&json!({
+    ///     "op": "move_slide",
+    ///     "slide": 3,
+    ///     "to": 1,
+    /// }))?;
+    /// assert_eq!(operation, PresentationOperation::MoveSlide { slide: 3, to: 1 });
+    /// # Ok(())
+    /// # }
+    /// ```
     ///
     /// # Errors
     ///
@@ -249,7 +308,51 @@ impl PresentationOperation {
                 .ok_or_else(|| missing(key))
         };
         let position = |key: &str| Position::from_json(value.get(key).ok_or_else(|| missing(key))?);
+        let number = |key: &str| {
+            value
+                .get(key)
+                .and_then(Value::as_u64)
+                .and_then(|found| u32::try_from(found).ok())
+                .ok_or_else(|| missing(key))
+        };
+        let pair = |key: &str| {
+            value
+                .get(key)
+                .map(|found| {
+                    found
+                        .as_array()
+                        .and_then(|sides| match &**sides {
+                            [first, second] => first.as_i64().zip(second.as_i64()),
+                            _ => None,
+                        })
+                        .ok_or_else(|| {
+                            EditError::Batch(format!("`{key}` is not two whole numbers in {value}"))
+                        })
+                })
+                .transpose()
+        };
         match text("op")? {
+            "add_picture" => Ok(Self::AddPicture {
+                at: pair("at")?,
+                picture: text("picture")?.to_owned(),
+                size: pair("size")?,
+                slide: number("slide")?,
+            }),
+            "add_slide" => Ok(Self::AddSlide {
+                after: number("after")?,
+                layout: text("layout")?.to_owned(),
+            }),
+            "delete_slide" => Ok(Self::DeleteSlide {
+                slide: number("slide")?,
+            }),
+            "duplicate_slide" => Ok(Self::DuplicateSlide {
+                after: number("after")?,
+                slide: number("slide")?,
+            }),
+            "move_slide" => Ok(Self::MoveSlide {
+                slide: number("slide")?,
+                to: number("to")?,
+            }),
             "replace_text" => Ok(Self::ReplaceText {
                 end: position("end")?,
                 start: position("start")?,
@@ -257,11 +360,7 @@ impl PresentationOperation {
             }),
             "set_notes" => Ok(Self::SetNotes {
                 markdown: text("markdown")?.to_owned(),
-                slide: value
-                    .get("slide")
-                    .and_then(Value::as_u64)
-                    .and_then(|number| u32::try_from(number).ok())
-                    .ok_or_else(|| missing("slide"))?,
+                slide: number("slide")?,
             }),
             "set_text" => Ok(Self::SetText {
                 markdown: text("markdown")?.to_owned(),
@@ -406,7 +505,27 @@ where
     S: System + ?Sized,
 {
     match operation {
+        PresentationOperation::AddPicture {
+            at,
+            picture,
+            size,
+            slide,
+        } => {
+            let frame = Frame {
+                at: *at,
+                size: *size,
+            };
+            picture::add_picture(session, markdown, system, *slide, picture, frame).await
+        }
+        PresentationOperation::AddSlide { after, layout } => {
+            slides::add_slide(session, layout, *after)
+        }
+        PresentationOperation::DeleteSlide { slide } => slides::delete_slide(session, *slide),
+        PresentationOperation::DuplicateSlide { after, slide } => {
+            slides::duplicate_slide(session, *slide, *after)
+        }
         PresentationOperation::Element(element) => element.apply(session),
+        PresentationOperation::MoveSlide { slide, to } => slides::move_slide(session, *slide, *to),
         PresentationOperation::ReplaceText { end, start, text } => {
             text::replace_text(session, start, end, text)
         }

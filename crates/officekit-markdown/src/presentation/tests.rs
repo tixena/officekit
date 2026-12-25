@@ -724,3 +724,120 @@ fn a_web_picture_is_fetched_and_a_diagram_drawn() {
     assert!(diagram.svg.is_some());
     assert_eq!(images(&pptx).len(), 2);
 }
+
+fn add_picture(
+    source: &str,
+    at: Option<(i64, i64)>,
+    size: Option<(i64, i64)>,
+) -> PresentationOperation {
+    PresentationOperation::AddPicture {
+        at,
+        picture: source.to_owned(),
+        size,
+        slide: 1,
+    }
+}
+
+/// The editor over a slide of 12191695 by 6858000 that holds one shape, and an extension list,
+/// once `operation` is applied to it.
+fn with_picture(operation: PresentationOperation) -> PresentationEditor<PresentationText> {
+    let shapes = [&shape(4, "", 0, &text("Under")), "<p:extLst/>"].concat();
+    let mut pptx = deck("", &[&shapes]);
+    rewrite(
+        &mut pptx,
+        PRESENTATION,
+        r#"cx="12192000""#,
+        r#"cx="12191695""#,
+    );
+    let system = [
+        ("/deck/wide.png", png(400, 200)),
+        ("/deck/large.png", png(4000, 3000)),
+        ("/deck/long.png", png(4000, 100)),
+        ("/deck/drawing.svg", SVG.as_bytes().to_vec()),
+    ]
+    .into_iter()
+    .fold(
+        MemorySystem::new().with_dir("/deck").unwrap(),
+        |system, (name, bytes)| system.with_file(Path::new(name), &bytes).unwrap(),
+    );
+    let mut editor =
+        open(pptx).with_markdown(PresentationText::new().with_folder(Path::new("/deck")));
+    let applied = ready_now(editor.apply(&system, &[operation], false)).unwrap();
+    assert_eq!(editor.findings(), []);
+    let changed: Vec<String> = applied.changed.iter().map(ToString::to_string).collect();
+    let added = format!("{SLIDE} /p:sld[1]/p:cSld[1]/p:spTree[1]/p:pic[1]");
+    assert_eq!(changed, [added]);
+    editor
+}
+
+/// The `p:pic` of the first slide.
+fn picture_xml<M>(editor: &PresentationEditor<M>) -> String
+where
+    M: PresentationMarkdown,
+{
+    let written = xml(editor.pptx(), SLIDE);
+    let (_, rest) = written.split_once("</p:sp>").unwrap();
+    let (found, _) = rest.split_once("<p:extLst/>").unwrap();
+    found.to_owned()
+}
+
+/// The `a:xfrm` of the picture `operation` adds.
+fn place_of(operation: PresentationOperation) -> String {
+    let written = picture_xml(&with_picture(operation));
+    let (_, rest) = written.split_once("<a:xfrm>").unwrap();
+    rest.split_once("</a:xfrm>").unwrap().0.to_owned()
+}
+
+fn place((x, y): (i64, i64), (cx, cy): (i64, i64)) -> String {
+    format!(r#"<a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/>"#)
+}
+
+#[test]
+fn an_added_picture_is_the_last_shape_at_its_own_size_and_centred() {
+    let editor = with_picture(add_picture("wide.png", None, None));
+    let transform = place((4_190_847, 2_476_500), (3_810_000, 1_905_000));
+    assert_eq!(
+        picture_xml(&editor),
+        format!(
+            r#"<p:pic><p:nvPicPr><p:cNvPr id="5" name="Picture 4"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm>{transform}</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>"#
+        )
+    );
+    assert_eq!(images(editor.pptx()), ["/ppt/media/image1.png"]);
+}
+
+#[test]
+fn a_picture_larger_than_the_slide_is_scaled_down_to_fit() {
+    assert_eq!(
+        place_of(add_picture("large.png", None, None)),
+        place((1_523_847, 0), (9_144_000, 6_858_000))
+    );
+    assert_eq!(
+        place_of(add_picture("long.png", None, None)),
+        place((0, 3_276_604), (12_191_695, 304_792))
+    );
+}
+
+#[test]
+fn a_picture_takes_the_place_and_the_size_it_is_given() {
+    let size = (1_000_000, 500_000);
+    assert_eq!(
+        place_of(add_picture("wide.png", Some((-5, 7)), Some(size))),
+        place((-5, 7), size)
+    );
+    assert_eq!(
+        place_of(add_picture("wide.png", None, Some(size))),
+        place((5_595_847, 3_179_000), size)
+    );
+}
+
+#[test]
+fn an_added_svg_names_its_png_and_itself() {
+    let editor = with_picture(add_picture("drawing.svg", None, None));
+    let written = picture_xml(&editor);
+    let blip = r#"<a:blip r:embed="rId2"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId3"/></a:ext></a:extLst></a:blip>"#;
+    assert!(written.contains(blip), "{written}");
+    assert_eq!(
+        images(editor.pptx()),
+        ["/ppt/media/image1.png", "/ppt/media/image1.svg"]
+    );
+}

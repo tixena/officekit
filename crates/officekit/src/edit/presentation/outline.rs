@@ -158,7 +158,7 @@ fn is_chart(element: &Element) -> bool {
 }
 
 /// The name of the layout `root`, else its type, `cust` when it writes none.
-fn layout_name(root: &Element) -> String {
+pub fn layout_name(root: &Element) -> String {
     child(root, P, "cSld")
         .and_then(|slide| slide.attribute(&Namespace::None, "name"))
         .filter(|name| !name.is_empty())

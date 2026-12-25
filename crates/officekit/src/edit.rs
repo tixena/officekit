@@ -140,6 +140,14 @@ pub enum EditError {
     /// The JSON is not an element in the editor's form.
     #[error("not an element: {0}")]
     Json(String),
+    /// No layout has this name.
+    #[error("no layout is called `{name}`; the layouts are {}", .names.join(", "))]
+    Layout {
+        /// The name asked for.
+        name: String,
+        /// The names of the layouts the presentation has.
+        names: Vec<String>,
+    },
     /// The markdown converter failed.
     #[error("markdown: {0}")]
     Markdown(String),

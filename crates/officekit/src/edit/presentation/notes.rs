@@ -9,15 +9,16 @@ use officekit_xml::name::Namespace;
 use officekit_xml::packaging::error::PackageError;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::RelationshipType;
-use officekit_xml::parse::parse;
 use os_shim::System;
 
 use super::PresentationMarkdown;
 use super::markdown::write_text;
-use super::slides::{all, body_of_notes, child, entry, related, shape_tree};
+use super::slides::{
+    TREE_PROPERTIES, add_shape, all, body_of_notes, child, entry, next_shape_id, related, sheet,
+};
 use crate::edit::EditError;
-use crate::edit::session::{Session, drop_bound_declarations};
-use crate::edit::tree::{A, Loc, P, R, at_mut, declare, is_named, locations, qname, uri_of};
+use crate::edit::session::Session;
+use crate::edit::tree::{Loc, P, R, declare, is_named, qname};
 use crate::parts::{notes_master, notes_slide, theme};
 use crate::pptx::Pptx;
 
@@ -59,9 +60,6 @@ const SLIDE_IMAGE: Placeholder = Placeholder {
     offset: (685_800, 1_143_000),
     size: (5_486_400, 3_086_100),
 };
-
-const TREE_PROPERTIES: &str =
-    r#"<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"#;
 
 /// One placeholder of a new notes slide or master.
 struct Placeholder {
@@ -111,18 +109,6 @@ impl Placeholder {
             r#"<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="{name} {label}"/><p:cNvSpPr><a:spLocks {locks}/></p:cNvSpPr><p:nvPr><p:ph {kind}/></p:nvPr></p:nvSpPr><p:spPr>{place}</p:spPr>{text}</p:sp>"#
         )
     }
-}
-
-/// The root `p:{local}` of a part of `class`, holding `content`.
-fn sheet(local: &str, class: ConformanceClass, content: &str) -> Result<Element, EditError> {
-    let [drawing, presentation, relationships] =
-        [A, P, R].map(|uri| uri_of(&Namespace::from_uri(uri), class));
-    let xml = format!(
-        r#"<p:{local} xmlns:a="{drawing}" xmlns:r="{relationships}" xmlns:p="{presentation}">{content}</p:{local}>"#
-    );
-    parse(xml.as_bytes())
-        .map(|document| document.root)
-        .map_err(|error| EditError::Markdown(error.to_string()))
 }
 
 /// The shape tree of a new notes slide or master.
@@ -284,40 +270,12 @@ fn list_notes_master(presentation: &mut Element, class: ConformanceClass, id: St
 
 /// The place of the body placeholder of the notes slide `part`, added when it has none.
 fn notes_body(session: &mut Session<Pptx>, part: &PartName) -> Result<Loc, EditError> {
-    let class = session.class();
     let root = &session.read(part)?.root;
     if let Some(loc) = body_of_notes(root) {
         return Ok(loc);
     }
-    let missing = || EditError::Part(part.clone());
-    let mut loc = shape_tree(root).ok_or_else(missing)?;
-    let id = locations(root)
-        .iter()
-        .filter(|(_, element)| is_named(element, P, "cNvPr"))
-        .filter_map(|(_, element)| element.attribute(&Namespace::None, "id")?.parse().ok())
-        .fold(1_usize, usize::max)
-        + 1;
-    let holder = sheet("notes", class, &BODY.shape(id, None))?;
-    let target = &mut session.tree(part)?.root;
-    let mut added = Vec::new();
-    for node in holder.children {
-        if let Node::Element(mut shape) = node {
-            shape
-                .namespace_declarations
-                .clone_from(&holder.namespace_declarations);
-            drop_bound_declarations(target, &loc, &mut shape);
-            added.push(Node::Element(shape));
-        }
-    }
-    let tree = at_mut(target, &loc).ok_or_else(missing)?;
-    let place = tree
-        .children
-        .iter()
-        .position(|node| matches!(node, Node::Element(found) if is_named(found, P, "extLst")))
-        .unwrap_or(tree.children.len());
-    tree.children.splice(place..place, added);
-    loc.push(place);
-    Ok(loc)
+    let id = next_shape_id(root);
+    add_shape(session, part, &BODY.shape(id, None))
 }
 
 /// The size `p:notesSz` gives the notes page of `presentation`, [`PAGE`] when it gives none.
