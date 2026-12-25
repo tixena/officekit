@@ -884,7 +884,12 @@ pub static ENTRY_CATEGORIZATION_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static TABLE_CELL_DELETION_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+    attributes: &[
+        (NS_W, "id"),
+        (NS_W, "author"),
+        (NS_W, "date"),
+        (NS_W16DU, "dateUtc"),
+    ],
     name: (NS_W, "cellDel"),
     slots: &[],
     text: false,
@@ -892,7 +897,12 @@ pub static TABLE_CELL_DELETION_SHAPE: officekit_markup_base::Shape = officekit_m
 
 pub static TABLE_CELL_INSERTION_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "cellIns"),
         slots: &[],
         text: false,
@@ -1324,7 +1334,12 @@ pub static CUSTOM_XML_MARKUP_DELETION_END_SHAPE: officekit_markup_base::Shape =
 
 pub static CUSTOM_XML_MARKUP_DELETION_START_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "customXmlDelRangeStart"),
         slots: &[],
         text: false,
@@ -1340,7 +1355,12 @@ pub static CUSTOM_XML_MARKUP_INSERTION_END_SHAPE: officekit_markup_base::Shape =
 
 pub static CUSTOM_XML_MARKUP_INSERTION_START_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "customXmlInsRangeStart"),
         slots: &[],
         text: false,
@@ -1356,7 +1376,12 @@ pub static CUSTOM_XML_MARKUP_MOVE_SOURCE_END_SHAPE: officekit_markup_base::Shape
 
 pub static CUSTOM_XML_MARKUP_MOVE_SOURCE_START_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "customXmlMoveFromRangeStart"),
         slots: &[],
         text: false,
@@ -1372,7 +1397,12 @@ pub static CUSTOM_XML_MOVE_TO_RANGE_END_SHAPE: officekit_markup_base::Shape =
 
 pub static CUSTOM_XML_MOVE_TO_RANGE_START_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "customXmlMoveToRangeStart"),
         slots: &[],
         text: false,
@@ -1531,7 +1561,12 @@ pub static DEL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shap
 };
 
 pub static DELETED_RUN_CONTENT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+    attributes: &[
+        (NS_W, "id"),
+        (NS_W, "author"),
+        (NS_W, "date"),
+        (NS_W16DU, "dateUtc"),
+    ],
     name: (NS_W, "del"),
     slots: &[officekit_markup_base::Slot::items(
         &TRACKED_RUN_CONTENT_TAGS,
@@ -1540,7 +1575,12 @@ pub static DELETED_RUN_CONTENT_SHAPE: officekit_markup_base::Shape = officekit_m
 };
 
 pub static DELETED_TABLE_ROW_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+    attributes: &[
+        (NS_W, "id"),
+        (NS_W, "author"),
+        (NS_W, "date"),
+        (NS_W16DU, "dateUtc"),
+    ],
     name: (NS_W, "del"),
     slots: &[],
     text: false,
@@ -3002,7 +3042,12 @@ pub static INSERTED_MATH_CONTROL_CHARACTER_SHAPE: officekit_markup_base::Shape =
 
 pub static INSERTED_RUN_CONTENT_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "ins"),
         slots: &[officekit_markup_base::Slot::items(
             &TRACKED_RUN_CONTENT_TAGS,
@@ -3011,7 +3056,12 @@ pub static INSERTED_RUN_CONTENT_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static INSERTED_TABLE_ROW_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+    attributes: &[
+        (NS_W, "id"),
+        (NS_W, "author"),
+        (NS_W, "date"),
+        (NS_W16DU, "dateUtc"),
+    ],
     name: (NS_W, "ins"),
     slots: &[],
     text: false,
@@ -3563,7 +3613,12 @@ pub static DATE_BLOCK_SHORT_MONTH_FORMAT_SHAPE: officekit_markup_base::Shape =
 
 pub static MOVE_SOURCE_RUN_CONTENT_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "moveFrom"),
         slots: &[officekit_markup_base::Slot::items(
             &TRACKED_RUN_CONTENT_TAGS,
@@ -3573,7 +3628,12 @@ pub static MOVE_SOURCE_RUN_CONTENT_SHAPE: officekit_markup_base::Shape =
 
 pub static MOVE_SOURCE_PARAGRAPH_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "moveFrom"),
         slots: &[],
         text: false,
@@ -3605,7 +3665,12 @@ pub static MOVE_SOURCE_LOCATION_CONTAINER_START_SHAPE: officekit_markup_base::Sh
 
 pub static MOVE_DESTINATION_RUN_CONTENT_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "moveTo"),
         slots: &[officekit_markup_base::Slot::items(
             &TRACKED_RUN_CONTENT_TAGS,
@@ -3615,7 +3680,12 @@ pub static MOVE_DESTINATION_RUN_CONTENT_SHAPE: officekit_markup_base::Shape =
 
 pub static MOVE_DESTINATION_PARAGRAPH_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W, "moveTo"),
         slots: &[],
         text: false,
@@ -11714,6 +11784,8 @@ pub struct CustomXMLMarkupDeletionStartWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -11762,6 +11834,8 @@ pub struct CustomXMLMarkupInsertionStartWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -11810,6 +11884,8 @@ pub struct CustomXMLMarkupMoveSourceStartWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -11880,6 +11956,8 @@ pub struct CustomXmlMoveToRangeStartWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -12559,6 +12637,8 @@ pub struct DeletedRunContentWith<X: UserData> {
     pub content: Vec<TrackedRunContentWith<X>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -12585,6 +12665,8 @@ pub struct DeletedTableRowWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -18186,6 +18268,8 @@ pub struct InsertedRunContentWith<X: UserData> {
     pub content: Vec<TrackedRunContentWith<X>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -18212,6 +18296,8 @@ pub struct InsertedTableRowWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -19676,6 +19762,8 @@ pub struct MoveDestinationParagraphWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -19704,6 +19792,8 @@ pub struct MoveDestinationRunContentWith<X: UserData> {
     pub content: Vec<TrackedRunContentWith<X>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -19788,6 +19878,8 @@ pub struct MoveSourceParagraphWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -19816,6 +19908,8 @@ pub struct MoveSourceRunContentWith<X: UserData> {
     pub content: Vec<TrackedRunContentWith<X>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -27219,6 +27313,8 @@ pub struct TableCellDeletionWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -27245,6 +27341,8 @@ pub struct TableCellInsertionWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -39935,6 +40033,7 @@ impl<X: UserData> CustomXMLMarkupDeletionStartWith<X> {
         CustomXMLMarkupDeletionStartWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -39958,6 +40057,7 @@ impl<X: UserData> CustomXMLMarkupDeletionStartWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -40037,6 +40137,7 @@ impl<X: UserData> CustomXMLMarkupInsertionStartWith<X> {
         CustomXMLMarkupInsertionStartWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -40060,6 +40161,7 @@ impl<X: UserData> CustomXMLMarkupInsertionStartWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -40139,6 +40241,7 @@ impl<X: UserData> CustomXMLMarkupMoveSourceStartWith<X> {
         CustomXMLMarkupMoveSourceStartWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -40162,6 +40265,7 @@ impl<X: UserData> CustomXMLMarkupMoveSourceStartWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -40292,6 +40396,7 @@ impl<X: UserData> CustomXmlMoveToRangeStartWith<X> {
         CustomXmlMoveToRangeStartWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -40315,6 +40420,7 @@ impl<X: UserData> CustomXmlMoveToRangeStartWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -41828,6 +41934,7 @@ impl<X: UserData> DeletedRunContentWith<X> {
                 TrackedRunContentWith::into_user_data,
             ),
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -41851,6 +41958,7 @@ impl<X: UserData> DeletedRunContentWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -41881,6 +41989,7 @@ impl<X: UserData> DeletedTableRowWith<X> {
         DeletedTableRowWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -41904,6 +42013,7 @@ impl<X: UserData> DeletedTableRowWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -54290,6 +54400,7 @@ impl<X: UserData> InsertedRunContentWith<X> {
                 TrackedRunContentWith::into_user_data,
             ),
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -54313,6 +54424,7 @@ impl<X: UserData> InsertedRunContentWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -54343,6 +54455,7 @@ impl<X: UserData> InsertedTableRowWith<X> {
         InsertedTableRowWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -54366,6 +54479,7 @@ impl<X: UserData> InsertedTableRowWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -57851,6 +57965,7 @@ impl<X: UserData> MoveDestinationParagraphWith<X> {
         MoveDestinationParagraphWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -57874,6 +57989,7 @@ impl<X: UserData> MoveDestinationParagraphWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -57908,6 +58024,7 @@ impl<X: UserData> MoveDestinationRunContentWith<X> {
                 TrackedRunContentWith::into_user_data,
             ),
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -57931,6 +58048,7 @@ impl<X: UserData> MoveDestinationRunContentWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -58073,6 +58191,7 @@ impl<X: UserData> MoveSourceParagraphWith<X> {
         MoveSourceParagraphWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -58096,6 +58215,7 @@ impl<X: UserData> MoveSourceParagraphWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -58130,6 +58250,7 @@ impl<X: UserData> MoveSourceRunContentWith<X> {
                 TrackedRunContentWith::into_user_data,
             ),
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -58153,6 +58274,7 @@ impl<X: UserData> MoveSourceRunContentWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -74531,6 +74653,7 @@ impl<X: UserData> TableCellDeletionWith<X> {
         TableCellDeletionWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -74554,6 +74677,7 @@ impl<X: UserData> TableCellDeletionWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -74584,6 +74708,7 @@ impl<X: UserData> TableCellInsertionWith<X> {
         TableCellInsertionWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -74607,6 +74732,7 @@ impl<X: UserData> TableCellInsertionWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }

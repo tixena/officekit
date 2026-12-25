@@ -56,6 +56,19 @@ const WORDML_2010: &str = r#"{
   ]
 }"#;
 
+/// A base with an attribute of `w` and one of `w14`, a type derived from it with a `w14` attribute
+/// of its own, and a type of the same schema type that derives from no base.
+const TRACK_CHANGES: &str = r#"{"Types": [
+  {"Name": "w:CT_TrackChange/", "Attributes": [
+    {"QName": "w:author", "Type": "StringValue"},
+    {"QName": "w14:dateUtc", "Type": "DateTimeValue", "Version": "Office2010"}
+  ]},
+  {"Name": "w:CT_TrackChange/w:cellIns", "IsDerived": true, "Attributes": [
+    {"QName": "w14:own", "Type": "StringValue", "Version": "Office2010"}
+  ]},
+  {"Name": "w:CT_TrackChange/w:alone"}
+]}"#;
+
 const EXCEL_VML: &str = r###"{
   "TargetNamespace": "urn:schemas-microsoft-com:office:excel",
   "Types": [
@@ -506,6 +519,25 @@ fn extension_content_in_ecma_types() {
     assert_eq!(data.extensions_in("w14:CT_Glow/w14:glow").len(), 0);
     assert_eq!(data.extensions_in("w:CT_TblWidth/").len(), 0);
     assert_eq!(data.extensions_in("w:CT_Missing/w:missing").len(), 0);
+}
+
+#[test]
+fn a_derived_type_takes_the_extension_attributes_of_its_base_before_its_own() {
+    let data = read_with(&[("data/schemas/zz_track_changes.json", TRACK_CHANGES)]).unwrap();
+    let in_cell_insertion = data.extensions_in("w:CT_TrackChange/w:cellIns");
+    assert_eq!(
+        named(&in_cell_insertion),
+        [
+            ("w14", "w14:dateUtc", Some(DataVersion::Office2010)),
+            ("w14", "w14:own", Some(DataVersion::Office2010)),
+        ]
+    );
+    assert!(
+        in_cell_insertion
+            .iter()
+            .all(|extension| extension.type_name == "w:CT_TrackChange/w:cellIns")
+    );
+    assert_eq!(data.extensions_in("w:CT_TrackChange/w:alone").len(), 0);
 }
 
 #[test]

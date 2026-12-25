@@ -1958,6 +1958,7 @@ pub fn custom_xml_markup_deletion_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -1990,6 +1991,7 @@ pub fn custom_xml_markup_insertion_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -2022,6 +2024,7 @@ pub fn custom_xml_markup_move_source_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -2054,6 +2057,7 @@ pub fn custom_xml_move_to_range_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -2467,6 +2471,7 @@ pub fn deleted_run_content(node: &super::DeletedRunContent, scope: &mut Scope) -
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -2482,6 +2487,7 @@ pub fn deleted_table_row(node: &super::DeletedTableRow, scope: &mut Scope) -> El
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -5371,6 +5377,7 @@ pub fn inserted_run_content(node: &super::InsertedRunContent, scope: &mut Scope)
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -5386,6 +5393,7 @@ pub fn inserted_table_row(node: &super::InsertedTableRow, scope: &mut Scope) -> 
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -6048,6 +6056,7 @@ pub fn move_destination_paragraph(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -6065,6 +6074,7 @@ pub fn move_destination_run_content(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -6117,6 +6127,7 @@ pub fn move_source_paragraph(node: &super::MoveSourceParagraph, scope: &mut Scop
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -6131,6 +6142,7 @@ pub fn move_source_run_content(node: &super::MoveSourceRunContent, scope: &mut S
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -9780,6 +9792,7 @@ pub fn table_cell_deletion(node: &super::TableCellDeletion, scope: &mut Scope) -
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -9794,6 +9807,7 @@ pub fn table_cell_insertion(node: &super::TableCellInsertion, scope: &mut Scope)
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 

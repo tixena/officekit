@@ -14,14 +14,18 @@ use crate::office_powerpoint_2010_main as p14;
 use crate::office_spreadsheetml_2010_11_main::{self as x15, PivotTableData};
 use crate::office_word_2010_wordml::{self as w14, OnOffMember};
 use crate::wordprocessing::{
-    self, Document, Paragraph, ParagraphContent, ParagraphWith, TextRun, TextWith,
+    self, Document, InsertedRunContent, Paragraph, ParagraphContent, ParagraphWith,
+    TableCellInsertion, TextRun, TextWith,
 };
 use crate::{Read, Unknown, UserData, chart, drawing, spreadsheet, user_data};
 
 const DECLARE_A16: &str = "xmlns:a16=\"http://schemas.microsoft.com/office/drawing/2014/main\"";
 const DECLARE_CX: &str = "xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"";
 const DECLARE_P14: &str = "xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\"";
+const DECLARE_W: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"";
 const DECLARE_W14: &str = "xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\"";
+const DECLARE_W16DU: &str =
+    "xmlns:w16du=\"http://schemas.microsoft.com/office/word/2023/wordml/word16du\"";
 const DECLARE_X15: &str =
     "xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"";
 
@@ -326,6 +330,39 @@ fn an_extension_element_reads_the_attributes_of_its_types_base() {
         assert!(
             has_no_unknown_attribute(creation_id.unknown.as_deref()),
             "{creation_xml}"
+        );
+    }
+}
+
+#[test]
+fn a_tracked_change_reads_the_extension_attribute_of_its_types_base() {
+    for (attribute, expected) in [
+        (
+            " w16du:dateUtc=\"2026-12-25T14:00:00Z\"",
+            Some("2026-12-25T14:00:00Z"),
+        ),
+        ("", None),
+    ] {
+        let attributes = format!(
+            "{DECLARE_W} {DECLARE_W16DU} w:id=\"1\" w:author=\"x\" \
+             w:date=\"2026-12-25T10:00:00Z\"{attribute}"
+        );
+        let run_xml = format!("<w:ins {attributes}/>");
+        let run: InsertedRunContent =
+            read_and_write_back(&run_xml, wordprocessing::write::inserted_run_content);
+        assert_eq!(run.date_utc.as_deref(), expected, "{run_xml}");
+        assert!(
+            has_no_unknown_attribute(run.unknown.as_deref()),
+            "{run_xml}"
+        );
+
+        let cell_xml = format!("<w:cellIns {attributes}/>");
+        let cell: TableCellInsertion =
+            read_and_write_back(&cell_xml, wordprocessing::write::table_cell_insertion);
+        assert_eq!(cell.date_utc.as_deref(), expected, "{cell_xml}");
+        assert!(
+            has_no_unknown_attribute(cell.unknown.as_deref()),
+            "{cell_xml}"
         );
     }
 }

@@ -603,7 +603,8 @@ pub fn conflict_del_run_track_change_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.content),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.content),
             _ => {}
         }
     }
@@ -642,6 +643,7 @@ pub fn conflict_del_track_change_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -679,7 +681,8 @@ pub fn conflict_ins_run_track_change_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.content),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.content),
             _ => {}
         }
     }
@@ -718,6 +721,7 @@ pub fn conflict_ins_track_change_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -888,6 +892,7 @@ pub fn custom_xml_conflict_del_range_start_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -963,6 +968,7 @@ pub fn custom_xml_conflict_ins_range_start_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }

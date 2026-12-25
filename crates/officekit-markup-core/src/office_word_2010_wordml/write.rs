@@ -368,6 +368,7 @@ pub fn conflict_del_run_track_change(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -386,6 +387,7 @@ pub fn conflict_del_track_change(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -403,6 +405,7 @@ pub fn conflict_ins_run_track_change(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -421,6 +424,7 @@ pub fn conflict_ins_track_change(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -493,6 +497,7 @@ pub fn custom_xml_conflict_del_range_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -525,6 +530,7 @@ pub fn custom_xml_conflict_ins_range_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 

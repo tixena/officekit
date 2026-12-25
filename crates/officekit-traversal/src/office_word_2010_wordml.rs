@@ -1532,6 +1532,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictDelRunTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -1622,6 +1623,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictDelTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -1713,6 +1715,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictInsRunTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -1803,6 +1806,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictInsTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -2252,6 +2256,7 @@ impl WriteThrough for office_word_2010_wordml::CustomXmlConflictDelRangeStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -2430,6 +2435,7 @@ impl WriteThrough for office_word_2010_wordml::CustomXmlConflictInsRangeStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 

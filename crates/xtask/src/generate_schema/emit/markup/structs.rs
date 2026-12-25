@@ -582,15 +582,12 @@ impl<'data> Builder<'data> {
             .types
             .get(name)
             .with_context(|| format!("no type {name} in the data"))?;
-        let base = name
-            .split_once('/')
-            .map(|(schema_type, _)| format!("{schema_type}/"))
-            .filter(|base_name| data_type.is_derived && base_name != name)
-            .and_then(|base_name| data.sdk.types.get(&base_name));
         let mut attributes = Vec::new();
-        for attribute in base
+        for attribute in data
+            .sdk
+            .base_of(name)
             .into_iter()
-            .flat_map(|held| &held.attributes)
+            .flat_map(|base| &base.attributes)
             .chain(&data_type.attributes)
         {
             attributes.push(self.data_attribute(attribute)?);

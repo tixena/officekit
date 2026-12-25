@@ -10598,6 +10598,7 @@ impl WriteThrough for wordprocessing::CustomXMLMarkupDeletionStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -10771,6 +10772,7 @@ impl WriteThrough for wordprocessing::CustomXMLMarkupInsertionStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -10945,6 +10947,7 @@ impl WriteThrough for wordprocessing::CustomXMLMarkupMoveSourceStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -11203,6 +11206,7 @@ impl WriteThrough for wordprocessing::CustomXmlMoveToRangeStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -13633,6 +13637,7 @@ impl WriteThrough for wordprocessing::DeletedRunContent {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -13722,6 +13727,7 @@ impl WriteThrough for wordprocessing::DeletedTableRow {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -31034,6 +31040,7 @@ impl WriteThrough for wordprocessing::InsertedRunContent {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -31123,6 +31130,7 @@ impl WriteThrough for wordprocessing::InsertedTableRow {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -34912,6 +34920,7 @@ impl WriteThrough for wordprocessing::MoveDestinationParagraph {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -35002,6 +35011,7 @@ impl WriteThrough for wordprocessing::MoveDestinationRunContent {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -35270,6 +35280,7 @@ impl WriteThrough for wordprocessing::MoveSourceParagraph {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -35360,6 +35371,7 @@ impl WriteThrough for wordprocessing::MoveSourceRunContent {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -56434,6 +56446,7 @@ impl WriteThrough for wordprocessing::TableCellDeletion {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -56521,6 +56534,7 @@ impl WriteThrough for wordprocessing::TableCellInsertion {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 

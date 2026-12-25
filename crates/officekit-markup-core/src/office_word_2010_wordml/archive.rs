@@ -345,6 +345,7 @@ pub struct ConflictDelRunTrackChangeMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::super::wordprocessing::TrackedRunContent>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -356,6 +357,7 @@ pub struct ConflictDelRunTrackChangeMirror {
 pub struct ConflictDelTrackChangeMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -372,6 +374,7 @@ pub struct ConflictInsRunTrackChangeMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::super::wordprocessing::TrackedRunContent>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -383,6 +386,7 @@ pub struct ConflictInsRunTrackChangeMirror {
 pub struct ConflictInsTrackChangeMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -434,6 +438,7 @@ pub struct CustomXmlConflictDelRangeEndMirror {
 pub struct CustomXmlConflictDelRangeStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -454,6 +459,7 @@ pub struct CustomXmlConflictInsRangeEndMirror {
 pub struct CustomXmlConflictInsRangeStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1420,6 +1426,7 @@ impl From<ConflictDelRunTrackChangeMirror> for super::ConflictDelRunTrackChange 
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1465,6 +1472,7 @@ impl From<ConflictDelTrackChangeMirror> for super::ConflictDelTrackChange {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1511,6 +1519,7 @@ impl From<ConflictInsRunTrackChangeMirror> for super::ConflictInsRunTrackChange 
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1556,6 +1565,7 @@ impl From<ConflictInsTrackChangeMirror> for super::ConflictInsTrackChange {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1765,6 +1775,7 @@ impl From<CustomXmlConflictDelRangeStartMirror> for super::CustomXmlConflictDelR
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1853,6 +1864,7 @@ impl From<CustomXmlConflictInsRangeStartMirror> for super::CustomXmlConflictInsR
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,

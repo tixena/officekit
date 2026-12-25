@@ -235,6 +235,7 @@ const NS_A14: Option<NamespaceId> = Some(1);
 const NS_R: Option<NamespaceId> = Some(89);
 const NS_W: Option<NamespaceId> = Some(98);
 const NS_W14: Option<NamespaceId> = Some(100);
+const NS_W16DU: Option<NamespaceId> = Some(105);
 
 pub static C_NV_CONTENT_PART_PR_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
@@ -759,7 +760,12 @@ pub static CUSTOM_XML_CONFLICT_INS_RANGE_END_SHAPE: officekit_markup_base::Shape
 
 pub static CONFLICT_DEL_RUN_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W14, "conflictDel"),
         slots: &[officekit_markup_base::Slot::items(
             &super::wordprocessing::TRACKED_RUN_CONTENT_TAGS,
@@ -769,7 +775,12 @@ pub static CONFLICT_DEL_RUN_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
 
 pub static CONFLICT_INS_RUN_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W14, "conflictIns"),
         slots: &[officekit_markup_base::Slot::items(
             &super::wordprocessing::TRACKED_RUN_CONTENT_TAGS,
@@ -779,7 +790,12 @@ pub static CONFLICT_INS_RUN_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
 
 pub static CONFLICT_DEL_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W14, "conflictDel"),
         slots: &[],
         text: false,
@@ -787,7 +803,12 @@ pub static CONFLICT_DEL_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
 
 pub static CONFLICT_INS_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W14, "conflictIns"),
         slots: &[],
         text: false,
@@ -795,7 +816,12 @@ pub static CONFLICT_INS_TRACK_CHANGE_SHAPE: officekit_markup_base::Shape =
 
 pub static CUSTOM_XML_CONFLICT_DEL_RANGE_START_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W14, "customXmlConflictDelRangeStart"),
         slots: &[],
         text: false,
@@ -803,7 +829,12 @@ pub static CUSTOM_XML_CONFLICT_DEL_RANGE_START_SHAPE: officekit_markup_base::Sha
 
 pub static CUSTOM_XML_CONFLICT_INS_RANGE_START_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+        attributes: &[
+            (NS_W, "id"),
+            (NS_W, "author"),
+            (NS_W, "date"),
+            (NS_W16DU, "dateUtc"),
+        ],
         name: (NS_W14, "customXmlConflictInsRangeStart"),
         slots: &[],
         text: false,
@@ -1271,6 +1302,8 @@ pub struct ConflictDelRunTrackChangeWith<X: UserData> {
     pub content: Vec<super::wordprocessing::TrackedRunContentWith<X>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<super::wordprocessing::DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1297,6 +1330,8 @@ pub struct ConflictDelTrackChangeWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<super::wordprocessing::DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1325,6 +1360,8 @@ pub struct ConflictInsRunTrackChangeWith<X: UserData> {
     pub content: Vec<super::wordprocessing::TrackedRunContentWith<X>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<super::wordprocessing::DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1351,6 +1388,8 @@ pub struct ConflictInsTrackChangeWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<super::wordprocessing::DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1473,6 +1512,8 @@ pub struct CustomXmlConflictDelRangeStartWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<super::wordprocessing::DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1521,6 +1562,8 @@ pub struct CustomXmlConflictInsRangeStartWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<super::wordprocessing::DecimalNumberValue>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -4353,6 +4396,7 @@ impl<X: UserData> ConflictDelRunTrackChangeWith<X> {
                 super::wordprocessing::TrackedRunContentWith::into_user_data,
             ),
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -4376,6 +4420,7 @@ impl<X: UserData> ConflictDelRunTrackChangeWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -4406,6 +4451,7 @@ impl<X: UserData> ConflictDelTrackChangeWith<X> {
         ConflictDelTrackChangeWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -4429,6 +4475,7 @@ impl<X: UserData> ConflictDelTrackChangeWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -4463,6 +4510,7 @@ impl<X: UserData> ConflictInsRunTrackChangeWith<X> {
                 super::wordprocessing::TrackedRunContentWith::into_user_data,
             ),
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -4486,6 +4534,7 @@ impl<X: UserData> ConflictInsRunTrackChangeWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -4516,6 +4565,7 @@ impl<X: UserData> ConflictInsTrackChangeWith<X> {
         ConflictInsTrackChangeWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -4539,6 +4589,7 @@ impl<X: UserData> ConflictInsTrackChangeWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -4779,6 +4830,7 @@ impl<X: UserData> CustomXmlConflictDelRangeStartWith<X> {
         CustomXmlConflictDelRangeStartWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -4802,6 +4854,7 @@ impl<X: UserData> CustomXmlConflictDelRangeStartWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
@@ -4881,6 +4934,7 @@ impl<X: UserData> CustomXmlConflictInsRangeStartWith<X> {
         CustomXmlConflictInsRangeStartWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -4904,6 +4958,7 @@ impl<X: UserData> CustomXmlConflictInsRangeStartWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }
