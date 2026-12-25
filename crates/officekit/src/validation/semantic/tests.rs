@@ -68,6 +68,7 @@ const SPREADSHEET: &str = "xmlns=\"http://schemas.openxmlformats.org/spreadsheet
 const SPREADSHEET_STYLES: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml";
 const TABLE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml";
+const THREADED_COMMENTS: &str = "application/vnd.ms-excel.threadedcomments+xml";
 const TRANSITIONAL: ConformanceClass = ConformanceClass::Transitional;
 /// The cells and the `shapeId` attributes of two comments.
 const TWO_COMMENTS: [(&str, &str); 2] = [("A1", r#"shapeId="1025""#), ("B1", r#"shapeId="1026""#)];
@@ -1639,6 +1640,112 @@ fn a_comments_part_of_no_sheet_or_beside_an_unread_drawing_has_no_missing_shape(
     }
 }
 
+/// The finding on the comment at `place` whose `ref`, `cell`, an earlier comment names.
+fn second_comment(place: usize, cell: &str) -> String {
+    format!(
+        "/xl/comments1.xml /comments[1]/commentList[1]/comment[{place}]: semantic TwoCommentsOnOneCell: the cell {cell} has a comment before this one"
+    )
+}
+
+#[test]
+fn each_comment_after_the_first_on_a_cell_is_reported() {
+    for (cells, expected) in [
+        (&["A1", "A1", "B1"][..], vec![second_comment(2, "A1")]),
+        (
+            &["B1", "B1", "B1"],
+            vec![second_comment(2, "B1"), second_comment(3, "B1")],
+        ),
+        (&["A1", "B1", "A1"], vec![second_comment(3, "A1")]),
+        (&["A1", "a1"], vec![second_comment(2, "a1")]),
+        (&["A1", "B1"], vec![]),
+    ] {
+        let comments: Vec<(&str, &str)> = cells.iter().map(|cell| (*cell, "")).collect();
+        assert_eq!(
+            lines(&commented(TRANSITIONAL, &comments, &[])),
+            expected,
+            "{cells:?}"
+        );
+    }
+}
+
+#[test]
+fn a_strict_workbooks_second_comment_on_a_cell_is_reported() {
+    let drawing = [fallback(1025), fallback(1026)].concat();
+    let comments = [("A1", r#"shapeId="1025""#), ("A1", r#"shapeId="1026""#)];
+    assert_eq!(
+        lines(&commented(STRICT, &comments, &[&drawing])),
+        [second_comment(2, "A1")]
+    );
+}
+
+#[test]
+fn comments_that_name_no_single_cell_are_not_on_one_cell() {
+    for reference in ["A1:B2", "A0", ""] {
+        let found = lines(&commented(
+            TRANSITIONAL,
+            &[(reference, ""), (reference, "")],
+            &[],
+        ));
+        assert!(
+            found
+                .iter()
+                .all(|line| !line.contains("TwoCommentsOnOneCell")),
+            "{reference}: {found:?}"
+        );
+    }
+}
+
+#[test]
+fn comments_on_the_same_cell_of_two_sheets_have_no_finding() {
+    let mut package = workbook(&["<sheetData/>", "<sheetData/>"], "", None, None);
+    for place in 1_u32..=2 {
+        let sheet = PartName::new(&format!("/xl/worksheets/sheet{place}.xml")).unwrap();
+        let comments = PartName::new(&format!("/xl/comments{place}.xml")).unwrap();
+        let xml = format!(
+            r#"<comments {SPREADSHEET}><authors><author>A. Writer</author></authors><commentList><comment ref="A1" authorId="0"><text><t>Check</t></text></comment></commentList></comments>"#
+        );
+        package
+            .set_part_bytes(&comments, COMMENTS, xml.as_bytes())
+            .unwrap();
+        package
+            .relate(
+                Some(&sheet),
+                &comments,
+                RelationshipType::COMMENTS.transitional,
+            )
+            .unwrap();
+    }
+    assert_eq!(lines(&package), [""; 0]);
+}
+
+#[test]
+fn two_threads_on_a_cell_with_one_comment_have_no_finding() {
+    let mut package = commented(TRANSITIONAL, &[("A1", "")], &[]);
+    let sheet = PartName::new("/xl/worksheets/sheet1.xml").unwrap();
+    let threads = PartName::new("/xl/threadedComments/threadedComment1.xml").unwrap();
+    let entries = ["2", "3"]
+        .map(|digit| {
+            format!(
+                r#"<threadedComment ref="A1" dT="2026-12-22T10:00:00.00" personId="{{11111111-1111-4111-8111-111111111111}}" id="{{{digit}2222222-2222-4222-8222-222222222222}}"><text>Why?</text></threadedComment>"#
+            )
+        })
+        .concat();
+    let xml = format!(
+        r#"<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments">{entries}</ThreadedComments>"#
+    );
+    package
+        .set_part_bytes(&threads, THREADED_COMMENTS, xml.as_bytes())
+        .unwrap();
+    package
+        .relate(
+            Some(&sheet),
+            &threads,
+            RelationshipType::THREADED_COMMENT.transitional,
+        )
+        .unwrap();
+    assert_eq!(lines(&package), [""; 0]);
+}
+
 /// A new presentation with two slides, each with the shapes `Title`, whose id is 2, and `Body`,
 /// whose id is `body`, and each related to the blank layout; its slide list has an entry for each
 /// of `listed`, the place of a slide.
@@ -1763,6 +1870,11 @@ fn a_row_inserted_above_a_workbooks_defect_keeps_its_key() {
             ErrorCode::CommentWithoutShape,
             commented(STRICT, &[("A3", r#"shapeId="1027""#)], &[""]),
             commented(STRICT, &[("A4", r#"shapeId="1027""#)], &[""]),
+        ),
+        (
+            ErrorCode::TwoCommentsOnOneCell,
+            commented(TRANSITIONAL, &[("A1", ""), ("A1", "")], &[]),
+            commented(TRANSITIONAL, &[("A3", ""), ("A3", "")], &[]),
         ),
         (
             ErrorCode::CalculationChainCellWithoutFormula,

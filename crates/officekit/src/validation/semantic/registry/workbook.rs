@@ -1,6 +1,6 @@
 //! The checks of a workbook that no row of the constraint table can say: the order and the places
 //! of rows and cells, shared string indices, number cells, merged ranges, the calculation
-//! chain and the shapes of a Strict workbook's comments.
+//! chain, the cells of comments and the shapes of a Strict workbook's comments.
 
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::{String, ToString as _};
@@ -80,6 +80,8 @@ pub(super) struct SheetChecks {
     chain_sheet: Option<i32>,
     /// The columns of the cells met in the row being walked, in its order.
     columns: Vec<u32>,
+    /// The row and the column of each cell a comment met in the part is on.
+    commented: BTreeSet<(u32, u32)>,
     formulas: FormulaCells,
     /// The highest of `columns`.
     highest: u32,
@@ -206,7 +208,8 @@ impl PartChecks<'_, '_> {
         None
     }
 
-    /// Keep the comment for the end of the run; it finds no error here.
+    /// Rule 10: a comment on a cell that an earlier comment of the part is on. The comment is kept
+    /// for rule 9 either way.
     fn comment_entry(&mut self, element: &Element, path: &[Step]) -> Option<Problem> {
         let shown = attribute(element, "ref")?;
         self.run.workbook.comments.push(CommentEntry {
@@ -217,7 +220,14 @@ impl PartChecks<'_, '_> {
                 .filter(|id| *id != 0),
             shown: shown.to_owned(),
         });
-        None
+        let at = cell(shown)?;
+        if self.sheet.commented.insert((at.row, at.column)) {
+            return None;
+        }
+        Some(Problem {
+            arguments: vec![("cell", shown.to_owned())],
+            code: ErrorCode::TwoCommentsOnOneCell,
+        })
     }
 
     /// Rule 6, and the sheet's formula cells kept for rule 8.
