@@ -1,6 +1,6 @@
 //! The slides of a presentation by number, the parts they relate, and the shapes they hold.
 
-use officekit_xml::element::Element;
+use officekit_xml::element::{Element, Node};
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::package::Package;
 use officekit_xml::packaging::part_name::PartName;
@@ -9,7 +9,7 @@ use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use crate::edit::EditError;
 use crate::edit::session::is_type;
 use crate::edit::text::{TextMarkup, paragraphs};
-use crate::edit::tree::{Loc, MC, P, R, at, attribute, find, is_named, is_on};
+use crate::edit::tree::{Loc, MC, P, R, at, attribute, find, is_named, is_on, locations};
 use crate::pptx::Pptx;
 use crate::validation::error::Step;
 
@@ -55,6 +55,17 @@ pub fn all(pptx: &Pptx) -> Result<Vec<Listed>, EditError> {
     let main = pptx.presentation_part();
     let presentation = pptx.package().tree_at(main)?;
     Ok(listed(pptx.package(), main, &presentation.root))
+}
+
+/// The place of the body placeholder of the notes slide `root`.
+pub fn body_of_notes(root: &Element) -> Option<Loc> {
+    locations(root)
+        .into_iter()
+        .find(|(_, element)| {
+            is_named(element, P, "sp")
+                && placeholder(element).is_some_and(|found| placeholder_type(found) == "body")
+        })
+        .map(|(loc, _)| loc)
 }
 
 /// The child `local` of `element` in the namespace `uri`.
@@ -111,6 +122,31 @@ pub fn listed(package: &Package, main: &PartName, presentation: &Element) -> Vec
             }
         })
         .collect()
+}
+
+/// The places under `root` of the [`members`] of the element at `holder`.
+pub fn member_places(root: &Element, holder: &[usize]) -> Vec<Loc> {
+    let mut found = Vec::new();
+    for (index, node) in at(root, holder)
+        .map_or_default(|element| element.children.as_slice())
+        .iter()
+        .enumerate()
+    {
+        let Node::Element(member) = node else {
+            continue;
+        };
+        let place = [holder, &[index]].concat();
+        if !is_named(member, MC, "AlternateContent") {
+            found.push(place);
+            continue;
+        }
+        for (branch, inner) in member.children.iter().enumerate() {
+            if matches!(inner, Node::Element(choice) if is_named(choice, MC, "Choice")) {
+                found.extend(member_places(root, &[&*place, &[branch]].concat()));
+            }
+        }
+    }
+    found
 }
 
 /// The elements `holder` holds, each `mc:AlternateContent` standing for what its choices hold.

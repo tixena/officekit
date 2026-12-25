@@ -637,6 +637,8 @@ fn an_operation_of_another_shape_is_refused() {
         json!({"op": "replace", "target": target, "markdown": "text"}),
         json!({"op": "add_comment", "target": target}),
         json!({"op": "replace_text", "text": "new"}),
+        json!({"op": "set_text", "shape": target}),
+        json!({"op": "set_notes", "slide": -1_i32, "markdown": "text"}),
         json!({"target": target}),
         json!([]),
     ] {
@@ -837,4 +839,81 @@ fn an_invalid_presentation_opens_and_keeps_its_finding_through_a_batch() {
     )
     .unwrap();
     assert_eq!(editor.findings(), held);
+}
+
+#[test]
+fn an_editor_with_no_converter_refuses_markdown_and_applies_the_rest() {
+    let mut editor = one_paragraph(&run("word"));
+    let markdown = "new".to_owned();
+    for operation in [
+        PresentationOperation::SetNotes {
+            markdown: markdown.clone(),
+            slide: 1,
+        },
+        PresentationOperation::SetText {
+            markdown,
+            shape: on_slide(1, "/p:sp[1]"),
+        },
+    ] {
+        let error = refusal(&mut editor, operation);
+        assert!(matches!(error, EditError::NoMarkdown));
+    }
+    let batch = [replace_text(("/a:r[1]", 0), ("/a:r[1]", 4), "new")];
+    apply(&mut editor, &batch).unwrap();
+    assert_eq!(paragraph_xml(&editor), run("new"));
+}
+
+#[test]
+fn text_is_set_on_a_shape_only() {
+    let picture = r#"<p:pic><p:nvPicPr><p:cNvPr id="9" name="Picture"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill/><p:spPr/></p:pic>"#;
+    let mut editor = open(deck(&[slide_of(picture)]));
+    let shape = on_slide(1, "/p:pic[1]");
+    let error = refusal(
+        &mut editor,
+        PresentationOperation::SetText {
+            markdown: "new".to_owned(),
+            shape: shape.clone(),
+        },
+    );
+    assert!(matches!(error, EditError::NotAContainer(found) if found == shape));
+}
+
+#[test]
+fn notes_are_set_on_a_listed_slide_only() {
+    let mut editor = open(dangling());
+    for (slide, message) in [
+        (
+            2,
+            "slide 2 has no part: its relationship `rId99` names none",
+        ),
+        (4, "the presentation has 3 slides, and no slide 4"),
+    ] {
+        let operation = PresentationOperation::SetNotes {
+            markdown: "new".to_owned(),
+            slide,
+        };
+        assert_eq!(refusal(&mut editor, operation).to_string(), message);
+    }
+}
+
+#[test]
+fn set_text_and_set_notes_read_from_json() {
+    let shape = on_slide(1, "/p:sp[1]");
+    let value = json!([
+        {"op": "set_text", "shape": shape.to_string(), "markdown": "a"},
+        {"op": "set_notes", "slide": 2_u32, "markdown": "b"},
+    ]);
+    assert_eq!(
+        PresentationOperation::batch_from_json(&value).unwrap(),
+        [
+            PresentationOperation::SetText {
+                markdown: "a".to_owned(),
+                shape,
+            },
+            PresentationOperation::SetNotes {
+                markdown: "b".to_owned(),
+                slide: 2,
+            },
+        ]
+    );
 }

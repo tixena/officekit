@@ -19,7 +19,8 @@
 //! caller gives with [`Editor::with_markdown`]; the crate `officekit-markdown` has one.
 //!
 //! A [`PresentationEditor`] does the same for a [`Pptx`](crate::pptx::Pptx) with
-//! [`PresentationOperation`]s, and names a slide by its number.
+//! [`PresentationOperation`]s, and names a slide by its number; its markdown goes through a
+//! [`PresentationMarkdown`] converter.
 //!
 //! ```rust
 //! # #[cfg(feature = "transitional")]
@@ -79,7 +80,8 @@ pub use comments::CommentEntry;
 pub use file::EditedFile;
 pub use operation::{Content, ElementOperation, Operation};
 pub use presentation::{
-    PresentationEditor, PresentationOperation, SlideEntry, SlideMatch, SlideRef,
+    AddedPicture, PresentationEditor, PresentationMarkdown, PresentationOperation, SlideEntry,
+    SlideMatch, SlideRef,
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 
@@ -189,7 +191,7 @@ pub enum EditError {
 pub enum Form {
     /// The JSON form of the element tree, as [`json::element_to_json`] writes it.
     Json,
-    /// Markdown, through the editor's [`Markdown`] converter.
+    /// Markdown, through the editor's [`Markdown`] or [`PresentationMarkdown`] converter.
     Markdown,
 }
 
