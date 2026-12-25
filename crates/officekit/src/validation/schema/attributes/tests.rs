@@ -411,6 +411,35 @@ fn a_strict_file_reports_a_chart_s_percentage_with_a_sign() {
     );
 }
 
+// XML input: the spelling is the point, 50000 against 50%, checked on the generic element.
+#[test]
+fn a_bullet_s_size_is_a_number_of_thousandths_or_a_percentage_with_a_sign() {
+    let size = |attributes: &str| {
+        element(&format!(
+            "<a:buSzPct xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" {attributes}/>"
+        ))
+    };
+    let name = "a:CT_TextBulletSizePercent/a:buSzPct";
+    for strict in [false, true] {
+        for value in ["25000", "50000", "400000", "25%", "50%", "100%", "400%"] {
+            let found = codes(&size(&format!("val=\"{value}\"")), name, strict);
+            assert_eq!(found, [], "{value}, strict: {strict}");
+        }
+        for value in ["24%", "401%", "24999", "400001", "abc"] {
+            let found = codes(&size(&format!("val=\"{value}\"")), name, strict);
+            assert_eq!(
+                found,
+                [ErrorCode::ValueNotInUnion],
+                "{value}, strict: {strict}"
+            );
+        }
+        assert_eq!(
+            codes(&size(""), name, strict),
+            [ErrorCode::MissingRequiredAttribute]
+        );
+    }
+}
+
 #[test]
 fn a_strict_file_accepts_the_thousandths_office_writes_on_a_fixed_percentage() {
     let alpha = |value: &str| {

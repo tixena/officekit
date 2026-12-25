@@ -346,7 +346,7 @@
 //   bf519385b6d23eb8b28cd78f23c63a7fa7d6dd7f48bb7de09b8e36ad6e22588e  inputs/open-xml-sdk/data/parts/WorksheetThreadedCommentsPart.json
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   2275494690c79cb5ae9db746ae38f99eeeccb05b87a1069edfee49e77573d050  crates/xtask/data/sdk_corrections.toml
+//   5c2d89ffa4441e7cd7cc61ff79724e85ecfc8d471ba076dcb922583c115253bd  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0
@@ -359,35 +359,36 @@ static PATTERN_3: Pattern = Pattern::new(&["-?[0-9]+(\\.[0-9]+)?%"]);
 static PATTERN_4: Pattern = Pattern::new(&["((100)|([0-9][0-9]?))(\\.[0-9]+)?%"]);
 static PATTERN_5: Pattern = Pattern::new(&["[0-9]+(\\.[0-9]+)?%"]);
 static PATTERN_6: Pattern = Pattern::new(&["-?((100)|([0-9][0-9]?))(\\.[0-9]+)?%"]);
-static PATTERN_7: Pattern = Pattern::new(&[
+static PATTERN_7: Pattern = Pattern::new(&["0*((2[5-9])|([3-9][0-9])|([1-3][0-9][0-9])|400)%"]);
+static PATTERN_8: Pattern = Pattern::new(&[
     "\\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\\}",
 ]);
-static PATTERN_8: Pattern =
+static PATTERN_9: Pattern =
     Pattern::new(&["0x([0-9A-Fa-f][1-9A-Fa-f]|[1-9A-Fa-f][0-9A-Fa-f]|00[0-9A-Fa-f]{32})*"]);
-static PATTERN_9: Pattern = Pattern::new(&["[0-9]+(\\.[0-9]+)?(mm|cm|in|pt|pc|pi)"]);
-static PATTERN_10: Pattern = Pattern::new(&[
+static PATTERN_10: Pattern = Pattern::new(&["[0-9]+(\\.[0-9]+)?(mm|cm|in|pt|pc|pi)"]);
+static PATTERN_11: Pattern = Pattern::new(&[
     "[0-9a-fA-F]{8}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{12}",
 ]);
-static PATTERN_11: Pattern = Pattern::new(&["-?[0-9]+,-?[0-9]+"]);
-static PATTERN_12: Pattern = Pattern::new(&[
+static PATTERN_12: Pattern = Pattern::new(&["-?[0-9]+,-?[0-9]+"]);
+static PATTERN_13: Pattern = Pattern::new(&[
     "\\s*\\{[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\\}\\s*",
 ]);
-static PATTERN_13: Pattern = Pattern::new(&["indefinite"]);
-static PATTERN_14: Pattern = Pattern::new(&["\\s*[0-9]*\\.[0-9]{4}\\s*"]);
-static PATTERN_15: Pattern = Pattern::new(&["0x[0-9A-Fa-f]{8}"]);
-static PATTERN_16: Pattern = Pattern::new(&["[0-9a-fA-F]*"]);
-static PATTERN_17: Pattern = Pattern::new(&["[01]*"]);
-static PATTERN_18: Pattern = Pattern::new(&[
+static PATTERN_14: Pattern = Pattern::new(&["indefinite"]);
+static PATTERN_15: Pattern = Pattern::new(&["\\s*[0-9]*\\.[0-9]{4}\\s*"]);
+static PATTERN_16: Pattern = Pattern::new(&["0x[0-9A-Fa-f]{8}"]);
+static PATTERN_17: Pattern = Pattern::new(&["[0-9a-fA-F]*"]);
+static PATTERN_18: Pattern = Pattern::new(&["[01]*"]);
+static PATTERN_19: Pattern = Pattern::new(&[
     "start|center|end|both|mediumKashida|distribute|numTab|highKashida|lowKashida|thaiDistribute",
 ]);
-static PATTERN_19: Pattern = Pattern::new(&["[^,]*"]);
-static PATTERN_20: Pattern = Pattern::new(&["name|priority|default|font|basedOn|type"]);
-static PATTERN_21: Pattern = Pattern::new(&["clear|start|center|end|decimal|bar|num"]);
-static PATTERN_22: Pattern = Pattern::new(&["center|end|start"]);
-static PATTERN_23: Pattern = Pattern::new(&["tb|rl|lr|tbV|rlV|lrV"]);
-static PATTERN_24: Pattern = Pattern::new(&["0*(600|([0-5]?[0-9]?[0-9]))%"]);
-static PATTERN_25: Pattern = Pattern::new(&["b|d|n|e|s|str|inlineStr"]);
-static PATTERN_26: Pattern = Pattern::new(&["none|normal|data|all|origin|button|topEnd"]);
+static PATTERN_20: Pattern = Pattern::new(&["[^,]*"]);
+static PATTERN_21: Pattern = Pattern::new(&["name|priority|default|font|basedOn|type"]);
+static PATTERN_22: Pattern = Pattern::new(&["clear|start|center|end|decimal|bar|num"]);
+static PATTERN_23: Pattern = Pattern::new(&["center|end|start"]);
+static PATTERN_24: Pattern = Pattern::new(&["tb|rl|lr|tbV|rlV|lrV"]);
+static PATTERN_25: Pattern = Pattern::new(&["0*(600|([0-5]?[0-9]?[0-9]))%"]);
+static PATTERN_26: Pattern = Pattern::new(&["b|d|n|e|s|str|inlineStr"]);
+static PATTERN_27: Pattern = Pattern::new(&["none|normal|data|all|origin|button|topEnd"]);
 
 const CHECKS_1: &[ValueCheck] = &[
     ValueCheck {
@@ -3399,21 +3400,29 @@ const CHECKS_103: &[ValueCheck] = &[
             class: ValueClass::Int32,
             list: false,
         },
-        union: None,
+        union: Some(0),
         versions: Versions(0b11_1111),
     },
     ValueCheck {
-        check: Check::Number {
-            bounds: Bounds {
-                max_exclusive: None,
-                max_inclusive: None,
-                min_exclusive: None,
-                min_inclusive: None,
-                non_negative: false,
-                positive: false,
-            },
-            class: ValueClass::Int32,
-            list: false,
+        check: Check::String {
+            class: None,
+            kind: StringKind::Plain,
+            length: None,
+            max_length: None,
+            min_length: None,
+            pattern: Some(&PATTERN_7),
+        },
+        union: Some(0),
+        versions: Versions(0b11_1111),
+    },
+    ValueCheck {
+        check: Check::String {
+            class: None,
+            kind: StringKind::Plain,
+            length: None,
+            max_length: None,
+            min_length: None,
+            pattern: None,
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -5971,7 +5980,7 @@ const CHECKS_207: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_7),
+            pattern: Some(&PATTERN_8),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -6790,7 +6799,7 @@ const CHECKS_231: &[ValueCheck] = &[
             length: None,
             max_length: Some(1026),
             min_length: Some(2),
-            pattern: Some(&PATTERN_8),
+            pattern: Some(&PATTERN_9),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -10003,7 +10012,7 @@ const CHECKS_350: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_10),
+            pattern: Some(&PATTERN_11),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -10120,7 +10129,7 @@ const CHECKS_354: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_11),
+            pattern: Some(&PATTERN_12),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -10196,7 +10205,7 @@ const CHECKS_356: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_11),
+            pattern: Some(&PATTERN_12),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -11618,7 +11627,7 @@ const CHECKS_424: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_12),
+            pattern: Some(&PATTERN_13),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -14897,7 +14906,7 @@ const CHECKS_548: &[ValueCheck] = &[ValueCheck {
         length: None,
         max_length: None,
         min_length: None,
-        pattern: Some(&PATTERN_12),
+        pattern: Some(&PATTERN_13),
     },
     union: None,
     versions: Versions(0b11_1111),
@@ -14910,7 +14919,7 @@ const CHECKS_549: &[ValueCheck] = &[ValueCheck {
         length: None,
         max_length: None,
         min_length: None,
-        pattern: Some(&PATTERN_14),
+        pattern: Some(&PATTERN_15),
     },
     union: None,
     versions: Versions(0b11_1111),
@@ -14923,7 +14932,7 @@ const CHECKS_550: &[ValueCheck] = &[ValueCheck {
         length: None,
         max_length: None,
         min_length: None,
-        pattern: Some(&PATTERN_15),
+        pattern: Some(&PATTERN_16),
     },
     union: None,
     versions: Versions(0b11_1111),
@@ -16221,7 +16230,7 @@ const CHECKS_599: &[ValueCheck] = &[
             length: None,
             max_length: Some(2),
             min_length: Some(1),
-            pattern: Some(&PATTERN_16),
+            pattern: Some(&PATTERN_17),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -16509,7 +16518,7 @@ const CHECKS_617: &[ValueCheck] = &[
             length: Some(12),
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_17),
+            pattern: Some(&PATTERN_18),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -16630,7 +16639,7 @@ const CHECKS_621: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_9),
+            pattern: Some(&PATTERN_10),
         },
         union: Some(0),
         versions: Versions(0b11_1111),
@@ -17692,7 +17701,7 @@ const CHECKS_673: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_9),
+            pattern: Some(&PATTERN_10),
         },
         union: Some(0),
         versions: Versions(0b11_1111),
@@ -19096,7 +19105,7 @@ const CHECKS_733: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_19),
+            pattern: Some(&PATTERN_20),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -19561,7 +19570,7 @@ const CHECKS_752: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_9),
+            pattern: Some(&PATTERN_10),
         },
         union: Some(0),
         versions: Versions(0b11_1111),
@@ -23874,7 +23883,7 @@ const STRICT_CHECKS_16: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_9),
+            pattern: Some(&PATTERN_10),
         },
         union: Some(1),
         versions: Versions(0b11_1111),
@@ -23930,7 +23939,7 @@ const STRICT_CHECKS_17: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_13),
+            pattern: Some(&PATTERN_14),
         },
         union: Some(1),
         versions: Versions(0b11_1111),
@@ -23978,7 +23987,7 @@ const STRICT_CHECKS_17: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_13),
+            pattern: Some(&PATTERN_14),
         },
         union: Some(3),
         versions: Versions(0b11_1111),
@@ -24037,7 +24046,7 @@ const STRICT_CHECKS_18: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_9),
+            pattern: Some(&PATTERN_10),
         },
         union: Some(1),
         versions: Versions(0b11_1111),
@@ -24083,7 +24092,7 @@ const STRICT_CHECKS_20: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_18),
+            pattern: Some(&PATTERN_19),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -24154,7 +24163,7 @@ const STRICT_CHECKS_23: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_20),
+            pattern: Some(&PATTERN_21),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -24174,7 +24183,7 @@ const STRICT_CHECKS_24: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_21),
+            pattern: Some(&PATTERN_22),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -24194,7 +24203,7 @@ const STRICT_CHECKS_25: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_22),
+            pattern: Some(&PATTERN_23),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -24241,7 +24250,7 @@ const STRICT_CHECKS_27: &[ValueCheck] = &[
             length: None,
             max_length: None,
             min_length: None,
-            pattern: Some(&PATTERN_23),
+            pattern: Some(&PATTERN_24),
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -24260,7 +24269,7 @@ const STRICT_CHECKS_28: &[ValueCheck] = &[ValueCheck {
         length: None,
         max_length: None,
         min_length: None,
-        pattern: Some(&PATTERN_24),
+        pattern: Some(&PATTERN_25),
     },
     union: None,
     versions: Versions(0b11_1111),
@@ -24279,7 +24288,7 @@ const STRICT_CHECKS_30: &[ValueCheck] = &[ValueCheck {
         length: None,
         max_length: None,
         min_length: None,
-        pattern: Some(&PATTERN_25),
+        pattern: Some(&PATTERN_26),
     },
     union: None,
     versions: Versions(0b11_1111),
@@ -24292,7 +24301,7 @@ const STRICT_CHECKS_31: &[ValueCheck] = &[ValueCheck {
         length: None,
         max_length: None,
         min_length: None,
-        pattern: Some(&PATTERN_26),
+        pattern: Some(&PATTERN_27),
     },
     union: None,
     versions: Versions(0b11_1111),
@@ -27661,7 +27670,7 @@ const ATTRIBUTES_143: &[AttributeConstraint] = &[
 
 const ATTRIBUTES_144: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_103,
-    class: ValueClass::Int32,
+    class: ValueClass::String,
     name: "val",
     namespace: None,
     strict_checks: None,

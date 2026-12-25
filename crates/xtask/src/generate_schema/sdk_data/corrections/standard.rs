@@ -7,7 +7,8 @@ use anyhow::{Context as _, Result, bail};
 
 use super::{known, text_field, texts};
 use crate::generate_schema::model::{
-    AttributeUse, ComplexType, Content, Name, Particle, ParticleKind, SchemaSet, TypeRef,
+    AttributeUse, ComplexType, Content, Facets, Name, Particle, ParticleKind, SchemaSet,
+    SimpleType, TypeRef,
 };
 use crate::generate_schema::sdk_data::{
     DataAttribute, DataParticle, DataType, Occurs, SdkData, Validator,
@@ -460,6 +461,32 @@ fn declaration<'set>(
         .complex_types
         .get(&standard_name(data, schema_type)?)
         .with_context(|| format!("the standard has no `{schema_type}`"))
+}
+
+/// The one pattern of the standard's simple type `simple_type`, `a:ST_TextBulletSizePercent`,
+/// which restricts its text by nothing else.
+pub(super) fn pattern(data: &SdkData, standard: &SchemaSet, simple_type: &str) -> Result<String> {
+    let declared = standard
+        .simple_types
+        .get(&standard_name(data, simple_type)?)
+        .with_context(|| format!("the standard has no `{simple_type}`"))?;
+    if let SimpleType::Restriction {
+        base: _base,
+        enumeration,
+        facets,
+        name: _name,
+    } = declared
+        && enumeration.is_empty()
+        && let [only] = facets.patterns.as_slice()
+        && *facets
+            == (Facets {
+                patterns: vec![only.clone()],
+                ..Facets::default()
+            })
+    {
+        return Ok(only.clone());
+    }
+    bail!("`{simple_type}` is not a text of one pattern")
 }
 
 /// Whether the standard's `schema_type`, `wp:CT_TextboxInfo`, declares the element `element`,
