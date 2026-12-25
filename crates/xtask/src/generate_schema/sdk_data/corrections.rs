@@ -10,7 +10,7 @@ use core::slice;
 use anyhow::{Context as _, Result, bail};
 
 use self::requirements::{Kept, require};
-use self::standard::{FromStandard, declares, element_of, place};
+use self::standard::{FromStandard, declares, element_of, holds, insert_before, place};
 use super::{DataParticle, DataType, DataVersion, Facet, Occurs, SdkData};
 use crate::generate_schema::model::SchemaSet;
 
@@ -68,6 +68,13 @@ struct Element {
     parents: Vec<String>,
     standard: Option<String>,
     type_name: String,
+}
+
+/// Types the data has and leaves out of the choice that holds `beside` in each of `parents`.
+struct ChoiceMember {
+    beside: String,
+    parents: Vec<String>,
+    types: Vec<String>,
 }
 
 /// One element the data leaves out of a parent's content, which stands where
@@ -168,6 +175,10 @@ pub(super) fn apply(data: &mut SdkData, text: &str, standard: &SchemaSet) -> Res
     for row in elements(&table)? {
         add_element(data, standard, &row)
             .with_context(|| format!("in the correction adding `{}`", row.type_name))?;
+    }
+    for row in choice_members(&table)? {
+        add_choice_members(data, &row)
+            .with_context(|| format!("in the correction beside `{}`", row.beside))?;
     }
     for row in alternatives(&table)? {
         add_alternative(data, &row)
@@ -383,6 +394,31 @@ fn add_element(data: &mut SdkData, standard: &SchemaSet, row: &Element) -> Resul
             (0, Some(1)),
         )
         .with_context(|| format!("in `{parent}`"))?;
+    }
+    Ok(())
+}
+
+fn add_choice_members(data: &mut SdkData, row: &ChoiceMember) -> Result<()> {
+    for name in &row.types {
+        known(data, name)?;
+    }
+    for parent in &row.parents {
+        let particle = data
+            .types
+            .get_mut(parent)
+            .and_then(|parent_type| parent_type.particle.as_mut())
+            .with_context(|| format!("the data has no content model for `{parent}`"))?;
+        for name in &row.types {
+            if holds(particle, name) {
+                bail!("`{parent}` already holds `{name}`");
+            }
+            if insert_before(particle, &row.beside, name) != 1 {
+                bail!(
+                    "`{parent}` has not exactly one choice holding `{}`",
+                    row.beside
+                );
+            }
+        }
     }
     Ok(())
 }
@@ -704,6 +740,19 @@ fn make_choice(particle: &mut DataParticle, beside: &str, alternative: &str) -> 
         require_filter: false,
     };
     true
+}
+
+fn choice_members(table: &toml::Table) -> Result<Vec<ChoiceMember>> {
+    rows(table, "choice_member")?
+        .into_iter()
+        .map(|row| {
+            Ok(ChoiceMember {
+                beside: text_field(row, "beside")?,
+                parents: texts(row, "parents")?,
+                types: texts(row, "types")?,
+            })
+        })
+        .collect()
 }
 
 fn alternatives(table: &toml::Table) -> Result<Vec<Alternative>> {

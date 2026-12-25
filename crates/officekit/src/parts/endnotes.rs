@@ -337,7 +337,7 @@
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   2275494690c79cb5ae9db746ae38f99eeeccb05b87a1069edfee49e77573d050  crates/xtask/data/sdk_corrections.toml
+//   ae4e16c3064e468754c5a6153ea11a785b945c169a5cb4ce0fb40d72d40b7e26  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The Endnotes Part, defined in ECMA-376 Part 1, section 11.3.4, and restated in Part 4, section

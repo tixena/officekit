@@ -271,6 +271,14 @@ parent = "w:CT_Settings/w:settings"
 beside = "w:CT_Setting/w:setting"
 "#;
 
+/// Two types that join the choice of `w:sdt` in two parents, whose choices are nested.
+const CHOICE_MEMBER_ROW: &str = r#"
+[[choice_member]]
+types = ["w:CT_A/w:a", "w:CT_Setting/w:setting"]
+beside = "w:CT_Sdt/w:sdt"
+parents = ["w:CT_Para/w:para", "w:CT_Custom/w:custom"]
+"#;
+
 const STANDARD_ROW: &str = r#"
 [[from_standard]]
 types = ["w:CT_Tag/w:tag", "w:CT_TagPr/w:tagPr", "w:CT_TagType/w:tagType"]
@@ -820,6 +828,55 @@ fn an_element_row_with_no_like_that_names_what_the_data_lacks_or_a_parent_holds_
                 .is_err(),
             "{to}"
         );
+    }
+}
+
+#[test]
+fn a_choice_member_row_puts_its_types_in_the_choice_that_holds_the_one_beside() {
+    let mut data = read_word();
+    data.correct(CHOICE_MEMBER_ROW, &standard()).unwrap();
+
+    for parent in ["w:CT_Para/w:para", "w:CT_Custom/w:custom"] {
+        let content = data.types[parent].particle.as_ref().unwrap();
+        let choice = &content.items.last().unwrap().items[0];
+        assert_eq!(choice.kind.as_deref(), Some("Choice"));
+        let names: Vec<_> = choice
+            .items
+            .iter()
+            .map(|item| item.name.as_deref())
+            .collect();
+        assert_eq!(
+            names,
+            [
+                Some("w:CT_A/w:a"),
+                Some("w:CT_Setting/w:setting"),
+                Some("w:CT_Sdt/w:sdt"),
+                None
+            ],
+            "{parent}"
+        );
+        assert!(choice.items[..2].iter().all(|item| item.occurs.is_empty()));
+    }
+}
+
+#[test]
+fn a_choice_member_row_the_data_does_not_fit_stops_the_generator() {
+    for (from, to, message) in [
+        ("w:CT_A/w:a", "w:CT_A/w:absent", "the data has no `"),
+        ("w:CT_A/w:a", "w:CT_Custom/w:custom", "already holds"),
+        ("w:CT_Sdt/w:sdt", "w:CT_Level/w:level", "not exactly one"),
+        (
+            "w:CT_Para/w:para",
+            "w:CT_Absent/w:absent",
+            "no content model",
+        ),
+        ("w:CT_Para/w:para", "w:CT_Level/w:level", "no content model"),
+    ] {
+        let mut data = read_word();
+        let error = data
+            .correct(&CHOICE_MEMBER_ROW.replace(from, to), &standard())
+            .unwrap_err();
+        assert!(format!("{error:#}").contains(message), "{error:#}");
     }
 }
 

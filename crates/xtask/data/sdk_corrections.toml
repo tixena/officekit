@@ -326,6 +326,29 @@ parents = ["a14:CT_TextMath/a14:m"]
 type = "m:CT_OMath/m:oMath"
 parents = ["a14:CT_TextMath/a14:m"]
 
+# ECMA-376 lets the run-level elements EG_RunLevelElts, math among them, stand
+# wherever a table's rows or a row's cells stand (wml.xsd): EG_ContentRowContent
+# in a table, a row-level content control and a row-level custom XML element,
+# EG_ContentCellContent in a row, a cell-level content control and a cell-level
+# custom XML element. The data leaves oMathPara and oMath out of those six types.
+[[choice_member]]
+types = ["m:CT_OMathPara/m:oMathPara", "m:CT_OMath/m:oMath"]
+beside = "w:CT_Row/w:tr"
+parents = [
+  "w:CT_Tbl/w:tbl",
+  "w:CT_SdtContentRow/w:sdtContent",
+  "w:CT_CustomXmlRow/w:customXml",
+]
+
+[[choice_member]]
+types = ["m:CT_OMathPara/m:oMathPara", "m:CT_OMath/m:oMath"]
+beside = "w:CT_Tc/w:tc"
+parents = [
+  "w:CT_Row/w:tr",
+  "w:CT_SdtContentCell/w:sdtContent",
+  "w:CT_CustomXmlCell/w:customXml",
+]
+
 # ECMA-376 types defaultTabStop CT_TwipsMeasure (CT_Settings). The data's type
 # for it, CT_NonNegativeShort, also types bookFoldPrintingSheets, which ECMA-376
 # types CT_DecimalNumber, so the type has no one definition in the standard to

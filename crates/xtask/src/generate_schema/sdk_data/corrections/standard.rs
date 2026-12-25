@@ -241,7 +241,7 @@ pub(super) fn element_of(type_name: &str) -> &str {
         .map_or(type_name, |(_, element)| element)
 }
 
-fn holds(particle: &DataParticle, type_name: &str) -> bool {
+pub(super) fn holds(particle: &DataParticle, type_name: &str) -> bool {
     particle.name.as_deref() == Some(type_name)
         || particle.items.iter().any(|item| holds(item, type_name))
 }
@@ -507,8 +507,8 @@ pub(super) fn declares(
     })
 }
 
-/// Point every choice that holds `before` at `member`, ahead of it.
-fn insert_before(particle: &mut DataParticle, before: &str, member: &str) -> usize {
+/// Point every choice that holds `before` at `member`, ahead of it, and count those choices.
+pub(super) fn insert_before(particle: &mut DataParticle, before: &str, member: &str) -> usize {
     let mut found = 0;
     if particle.kind.as_deref() == Some("Choice")
         && let Some(position) = particle

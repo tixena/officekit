@@ -675,3 +675,84 @@ fn an_equation_in_a_drawing_text_is_checked_against_the_math_schema() {
         }
     }
 }
+
+/// The errors of a document of the class `strict` declares whose body holds a table with
+/// `grid` in its grid and `content` after it.
+fn table_findings(
+    strict: bool,
+    target: OfficeVersion,
+    grid: &str,
+    content: &str,
+) -> Vec<(ErrorCode, String)> {
+    let (relationship, w, math) = if strict {
+        (
+            STRICT_OFFICE_DOCUMENT,
+            STRICT_W,
+            "http://purl.oclc.org/ooxml/officeDocument/math",
+        )
+    } else {
+        (
+            OFFICE_DOCUMENT,
+            W,
+            "http://schemas.openxmlformats.org/officeDocument/2006/math",
+        )
+    };
+    let body = format!(
+        "<w:body xmlns:m=\"{math}\"><w:tbl><w:tblPr/><w:tblGrid>{grid}</w:tblGrid>{content}\
+         </w:tbl><w:p/></w:body>"
+    );
+    found(&document(w, relationship, &body, None), target)
+}
+
+#[test]
+fn math_among_a_tables_rows_and_a_rows_cells_gets_no_error_in_either_class_at_any_target() {
+    let cell = "<w:tc><w:p/></w:tc>";
+    let row = format!("<w:tr>{cell}</w:tr>");
+    let inline = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
+    let paragraph = format!("<m:oMathPara>{inline}</m:oMathPara>");
+    for math in [inline, &paragraph] {
+        let rows = format!("{row}{math}{row}{math}");
+        let cells = format!("{cell}{math}{cell}{math}");
+        for content in [
+            rows.clone(),
+            format!("<w:sdt><w:sdtContent>{rows}</w:sdtContent></w:sdt>"),
+            format!("<w:customXml>{rows}</w:customXml>"),
+            format!("<w:tr>{cells}</w:tr>"),
+            format!("<w:tr><w:sdt><w:sdtContent>{cells}</w:sdtContent></w:sdt></w:tr>"),
+            format!("<w:tr><w:customXml>{cells}</w:customXml></w:tr>"),
+        ] {
+            for strict in [false, true] {
+                for target in TARGETS {
+                    assert_eq!(
+                        table_findings(strict, target, "", &content),
+                        [],
+                        "{strict} {target:?} {content}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn math_in_a_tables_grid_or_a_rows_properties_is_reported() {
+    let table = "/word/document.xml /w:document[1]/w:body[1]/w:tbl[1]";
+    for math in ["<m:oMath/>", "<m:oMathPara><m:oMath/></m:oMathPara>"] {
+        let row = format!("<w:tr><w:trPr>{math}</w:trPr><w:tc><w:p/></w:tc></w:tr>");
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    table_findings(strict, target, math, &row),
+                    [
+                        (ErrorCode::InvalidChild, format!("{table}/w:tblGrid[1]")),
+                        (
+                            ErrorCode::InvalidChild,
+                            format!("{table}/w:tr[1]/w:trPr[1]")
+                        ),
+                    ],
+                    "{strict} {target:?} {math}"
+                );
+            }
+        }
+    }
+}
