@@ -1007,7 +1007,7 @@ fn drawing_run(
 
 /// The element `prefix:local` of the namespace `uri`, holding `attributes`, each an unqualified
 /// name and its value, and `children`.
-fn element(
+pub fn element(
     uri: &str,
     prefix: &str,
     local: &str,
@@ -1024,7 +1024,7 @@ fn element(
 }
 
 /// Whether the last of `inlines`, or the last node inside it, is a hard line break.
-fn ends_in_break<E>(inlines: &[Inline<E>]) -> bool
+pub fn ends_in_break<E>(inlines: &[Inline<E>]) -> bool
 where
     E: Extension,
 {

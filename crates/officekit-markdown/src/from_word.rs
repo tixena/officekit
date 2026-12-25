@@ -113,7 +113,7 @@ enum Numbered {
 }
 
 /// What a paragraph's runs give, in order.
-enum Piece {
+pub enum Piece {
     Break,
     Image(Option<usize>, Image),
     Text(Marks, String),
@@ -122,12 +122,12 @@ enum Piece {
 /// A picture a `w:drawing` or a VML `v:shape` holds: the relationship ids its `a:blip` or
 /// `v:imagedata` names, embedded or linked, and of the SVG part its extension names; its alt text
 /// and its title.
-struct Drawing {
-    alt: String,
-    embed: Option<String>,
-    link: Option<String>,
-    svg: Option<String>,
-    title: Option<String>,
+pub struct Drawing {
+    pub alt: String,
+    pub embed: Option<String>,
+    pub link: Option<String>,
+    pub svg: Option<String>,
+    pub title: Option<String>,
 }
 
 /// A complex field open: its instruction so far, whether its result has started, and the link
@@ -152,18 +152,18 @@ struct Lines<'links> {
 
 /// The target and the title of every link met, each once.
 #[derive(Default)]
-struct Links {
+pub struct Links {
     targets: Vec<(String, Option<String>)>,
 }
 
 /// Whether a stretch of text is bold, code, or italic, and the link it is the text of, by its
 /// index in [`Links`].
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-struct Marks {
-    bold: bool,
-    code: bool,
-    italic: bool,
-    link: Option<usize>,
+pub struct Marks {
+    pub bold: bool,
+    pub code: bool,
+    pub italic: bool,
+    pub link: Option<usize>,
 }
 
 /// The numbering part's instances and abstract numberings.
@@ -409,7 +409,7 @@ impl<'links> Lines<'links> {
 
 impl Links {
     /// The index of the link to `target` titled `title`, added when it is new.
-    fn index(&mut self, target: String, title: Option<String>) -> usize {
+    pub fn index(&mut self, target: String, title: Option<String>) -> usize {
         if let Some(found) = self
             .targets
             .iter()
@@ -749,7 +749,7 @@ impl<'package> Parts<'package> {
     /// # Errors
     ///
     /// The errors of [`Package::part_bytes`].
-    fn picture(&mut self, drawing: Drawing) -> Result<Option<Image>, PackageError> {
+    pub fn picture(&mut self, drawing: Drawing) -> Result<Option<Image>, PackageError> {
         let part = drawing
             .svg
             .as_deref()
@@ -1829,7 +1829,7 @@ fn ascii_font(property: &RunPropertiesContent) -> Option<&str> {
 
 /// The value of `element`'s attribute `local` in the namespace the namespace table names
 /// `prefix`.
-fn attribute(element: &Element, prefix: &str, local: &str) -> Option<String> {
+pub fn attribute(element: &Element, prefix: &str, local: &str) -> Option<String> {
     element
         .attributes
         .iter()
@@ -1907,7 +1907,11 @@ fn continues_merge(cell: &TableCell) -> bool {
 
 /// The first element under `element` named `local` in the namespace the namespace table names
 /// `prefix`, in document order, outside a text box's content.
-fn descendant<'tree>(element: &'tree Element, prefix: &str, local: &str) -> Option<&'tree Element> {
+pub fn descendant<'tree>(
+    element: &'tree Element,
+    prefix: &str,
+    local: &str,
+) -> Option<&'tree Element> {
     element.child_elements().find_map(|child| {
         if is_named(child, prefix, local) {
             Some(child)
@@ -2196,7 +2200,7 @@ fn is_head_row(row: &TableRow) -> bool {
 }
 
 /// Whether `element` is named `local` in the namespace the namespace table names `prefix`.
-fn is_named(element: &Element, prefix: &str, local: &str) -> bool {
+pub fn is_named(element: &Element, prefix: &str, local: &str) -> bool {
     &*element.name.local == local && table_prefix(&element.name.namespace) == Some(prefix)
 }
 
@@ -2265,7 +2269,7 @@ fn level_number(value: Option<&DecimalNumberValue>) -> Option<usize> {
 }
 
 /// The lines of `pieces`: each hard line break ends one, and the breaks that end the paragraph go.
-fn lines<I>(pieces: I, links: &Links) -> Vec<Line>
+pub fn lines<I>(pieces: I, links: &Links) -> Vec<Line>
 where
     I: IntoIterator<Item = Piece>,
 {

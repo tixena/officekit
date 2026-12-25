@@ -97,7 +97,7 @@ fn slide_entry(package: &Package, slide: Listed) -> Result<SlideEntry, EditError
         }
     }
     entry.title = if let Some(title) = placeholder_title(tree) {
-        title
+        text_of(title)
     } else {
         let master = layout_part
             .and_then(|name| related(package, &name, &RelationshipType::SLIDE_MASTER))
@@ -105,8 +105,9 @@ fn slide_entry(package: &Package, slide: Listed) -> Result<SlideEntry, EditError
             .transpose()?
             .map(|document| document.root);
         let ancestors: Vec<&Element> = layout.iter().chain(&master).collect();
-        topmost_text(tree, &ancestors)
-    };
+        topmost_text(tree, &ancestors).and_then(text_of)
+    }
+    .unwrap_or_default();
     Ok(entry)
 }
 
@@ -129,7 +130,7 @@ fn has_text(spoken: &Notes) -> bool {
 
 /// The shape of the layout or master `root` that `wanted`, a `p:ph`, inherits from: the one of its
 /// `idx`, else of its `type`.
-fn inherited<'root>(root: &'root Element, wanted: &Element) -> Option<&'root Element> {
+pub fn inherited<'root>(root: &'root Element, wanted: &Element) -> Option<&'root Element> {
     let index = |found: &Element| found.attribute(&Namespace::None, "idx").map(str::to_owned);
     let kind = placeholder_type(wanted);
     let holders: Vec<(&Element, &Element)> = members_of_groups(at(root, &shape_tree(root)?)?)
@@ -157,7 +158,7 @@ fn is_chart(element: &Element) -> bool {
 }
 
 /// The name of the layout `root`, else its type, `cust` when it writes none.
-fn layout_name(root: &Element) -> String {
+pub fn layout_name(root: &Element) -> String {
     child(root, P, "cSld")
         .and_then(|slide| slide.attribute(&Namespace::None, "name"))
         .filter(|name| !name.is_empty())
@@ -166,10 +167,13 @@ fn layout_name(root: &Element) -> String {
         .to_owned()
 }
 
-/// The `y` and `x` of the `a:off` of the shape or group `shape`, in English Metric Units.
+/// The `y` and `x` of the `a:off` of the shape, group or frame `shape`, in English Metric Units.
 fn offset(shape: &Element) -> Option<(i64, i64)> {
-    let properties = child(shape, P, "spPr").or_else(|| child(shape, P, "grpSpPr"))?;
-    let place = child(child(properties, A, "xfrm")?, A, "off")?;
+    let transform = child(shape, P, "xfrm").or_else(|| {
+        let properties = child(shape, P, "spPr").or_else(|| child(shape, P, "grpSpPr"))?;
+        child(properties, A, "xfrm")
+    })?;
+    let place = child(transform, A, "off")?;
     let units = |local: &str| {
         let written = place.attribute(&Namespace::None, local)?.to_owned();
         coordinate(Some(&Coordinate::from(written)))
@@ -177,19 +181,19 @@ fn offset(shape: &Element) -> Option<(i64, i64)> {
     Some((units("y")?, units("x")?))
 }
 
-/// The text of the title placeholder under `tree`; `None` when it has none or it holds no text.
-fn placeholder_title(tree: &Element) -> Option<String> {
+/// The title placeholder under `tree` that holds text.
+pub fn placeholder_title(tree: &Element) -> Option<&Element> {
     members_of_groups(tree)
         .into_iter()
         .filter(|shape| {
             placeholder(shape).is_some_and(|found| family(placeholder_type(found)) == "title")
         })
-        .find_map(text_of)
+        .find(|shape| text_of(shape).is_some())
 }
 
 /// Where `shape` stands: its own `y` and `x`, else those of the placeholder it inherits from in
 /// `ancestors`, the layout before the master.
-fn position(shape: &Element, ancestors: &[&Element]) -> Option<(i64, i64)> {
+pub fn position(shape: &Element, ancestors: &[&Element]) -> Option<(i64, i64)> {
     if let Some(own) = offset(shape) {
         return Some(own);
     }
@@ -219,21 +223,22 @@ fn text_of(shape: &Element) -> Option<String> {
     (!texts.is_empty()).then(|| texts.join(" "))
 }
 
-/// The text of the top-most shape of `tree` that holds text: the smallest `y`, then the smallest
-/// `x`, then the order of the tree. A group stands at its own place with the text of its first
-/// shape that holds some, and a shape with no place comes last.
-fn topmost_text(tree: &Element, ancestors: &[&Element]) -> String {
+/// The top-most shape of `tree` that holds text: the smallest `y`, then the smallest
+/// `x`, then the order of the tree. A group stands at its own place for its first
+/// shape that holds text, and a shape with no place comes last.
+pub fn topmost_text<'tree>(tree: &'tree Element, ancestors: &[&Element]) -> Option<&'tree Element> {
     members(tree)
         .into_iter()
         .filter_map(|member| {
-            let text = if is_named(member, P, "grpSp") {
-                members_of_groups(member).into_iter().find_map(text_of)
+            let holds_text = |shape: &&Element| text_of(shape).is_some();
+            let shape = if is_named(member, P, "grpSp") {
+                members_of_groups(member).into_iter().find(holds_text)
             } else {
-                text_of(member)
+                Some(member).filter(holds_text)
             }?;
             let place = position(member, ancestors);
-            Some(((place.is_none(), place), text))
+            Some(((place.is_none(), place), shape))
         })
         .min_by_key(|(place, _)| *place)
-        .map_or_default(|(_, text)| text)
+        .map(|(_, shape)| shape)
 }

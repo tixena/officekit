@@ -83,6 +83,16 @@ impl PartName {
         })
     }
 
+    /// The name with `{}` in place of the number its file's stem ends with, the template
+    /// [`Package::free_part_name`](crate::packaging::package::Package::free_part_name) takes:
+    /// `/word/media/image3.png` gives `/word/media/image{}.png`. The two hexadecimal digits of a
+    /// percent-encoded octet are part of the name, not of a number.
+    #[must_use = "this only returns the value"]
+    pub fn numbered_template(&self) -> String {
+        let (base, extension) = self.without_number();
+        format!("{base}{{}}{extension}")
+    }
+
     /// The part's file in a package's memory filesystem.
     pub(crate) fn path(&self) -> &Path {
         Path::new(&self.name)
@@ -94,6 +104,23 @@ impl PartName {
     pub fn relationships_part(&self) -> String {
         let (directory, file) = self.name.rsplit_once('/').unwrap_or(("", &self.name));
         format!("{directory}/_rels/{file}.rels")
+    }
+
+    /// The name up to the number its file's stem ends with, and its extension with the `.`, empty
+    /// for none.
+    pub(crate) fn without_number(&self) -> (&str, &str) {
+        let start = self.name.rfind('/').map_or(0, |slash| slash + 1);
+        let stop = self.name[start..]
+            .rfind('.')
+            .map_or(self.name.len(), |dot| start + dot);
+        let stem = &self.name[start..stop];
+        let bare = stem
+            .trim_end_matches(|character: char| character.is_ascii_digit())
+            .len();
+        let kept = stem[..bare]
+            .rfind('%')
+            .map_or(bare, |sign| (sign + "%XX".len()).min(stem.len()).max(bare));
+        (&self.name[..start + kept], &self.name[stop..])
     }
 
     /// The name as a zip entry: the leading `/` dropped.

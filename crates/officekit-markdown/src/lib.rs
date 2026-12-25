@@ -46,6 +46,7 @@ mod from_word;
 mod office_file;
 mod parts;
 mod picture;
+mod presentation;
 #[cfg(test)]
 mod tests;
 mod to_word;
@@ -56,6 +57,7 @@ pub use editor::{
     DiagramRenderer, EditorMarkdown, FetchError, NoFetcher, NoRenderer, PictureFetcher, RenderError,
 };
 pub use office_file::OfficeFileMarkdown;
+pub use presentation::PresentationText;
 pub use workbook::WorkbookCells;
 
 use alloc::boxed::Box;

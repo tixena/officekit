@@ -204,28 +204,15 @@ where
             .iter()
             .filter(|target| picture::is_web_address(target))
         {
-            let bytes = self
-                .fetcher
-                .fetch(target)
-                .await
-                .map_err(|error| EditError::Markdown(format!("{target}: {error}")))?;
+            let bytes = fetched(&self.fetcher, target).await?;
             files.insert(target.clone(), Ok(bytes));
         }
         for (language, source) in to_word::code_blocks(body) {
-            if !DIAGRAM_LANGUAGES.contains(&language.as_str()) {
+            if !is_diagram(&language) {
                 continue;
             }
-            let drawn = self
-                .renderer
-                .render(&language, &source)
-                .await
-                .map_err(|error| {
-                    let first = source.lines().next().unwrap_or_default();
-                    EditError::Markdown(format!(
-                        "the {language} block starting `{first}` does not draw: {error}"
-                    ))
-                })?;
-            files.insert(to_word::diagram_key(&language, &source), Ok(drawn));
+            let bytes = drawn(&self.renderer, &language, &source).await?;
+            files.insert(to_word::diagram_key(&language, &source), Ok(bytes));
         }
         Ok(files)
     }
@@ -410,8 +397,45 @@ fn keep_last_item(document: &mut Document) {
     }
 }
 
-fn conversion_error(error: &MarkdownError) -> EditError {
+pub fn conversion_error(error: &MarkdownError) -> EditError {
     EditError::Markdown(error.to_string())
+}
+
+/// The SVG `renderer` draws of the diagram `source` in `language`.
+///
+/// # Errors
+///
+/// [`EditError::Markdown`] naming the diagram when it does not draw.
+pub async fn drawn<R>(renderer: &R, language: &str, source: &str) -> Result<Vec<u8>, EditError>
+where
+    R: DiagramRenderer,
+{
+    renderer.render(language, source).await.map_err(|error| {
+        let first = source.lines().next().unwrap_or_default();
+        EditError::Markdown(format!(
+            "the {language} block starting `{first}` does not draw: {error}"
+        ))
+    })
+}
+
+/// The bytes `fetcher` gets from the web address `target`.
+///
+/// # Errors
+///
+/// [`EditError::Markdown`] naming the address when they cannot be had.
+pub async fn fetched<F>(fetcher: &F, target: &str) -> Result<Vec<u8>, EditError>
+where
+    F: PictureFetcher,
+{
+    fetcher
+        .fetch(target)
+        .await
+        .map_err(|error| EditError::Markdown(format!("{target}: {error}")))
+}
+
+/// Whether the converter draws a code block of `language` as a picture.
+pub fn is_diagram(language: &str) -> bool {
+    DIAGRAM_LANGUAGES.contains(&language)
 }
 
 /// The style of `element`, a `w:style`: its id, its type, its name in lower case, and whether it

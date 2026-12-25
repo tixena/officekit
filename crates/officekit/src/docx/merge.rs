@@ -202,7 +202,10 @@ impl<'docx> Import<'docx> {
         if let Some(copy) = self.parts.get(&part.folded()) {
             return Ok(copy.clone());
         }
-        let copy = self.target.package.free_part_name(&pattern(part))?;
+        let copy = self
+            .target
+            .package
+            .free_part_name(&part.numbered_template())?;
         let content_type = self
             .source
             .package
@@ -822,20 +825,6 @@ fn new_tree(kind: Kind, source_root: &Element) -> Part {
         );
     }
     Part::new(DECLARATION, root)
-}
-
-/// The template a copy of `part` is named by: its file's trailing digits replaced by `{}`,
-/// `/word/media/image3.png` giving `/word/media/image{}.png`.
-fn pattern(part: &PartName) -> String {
-    let name = part.as_str();
-    let (directory, file) = name.rsplit_once('/').unwrap_or(("", name));
-    let (stem, dotted) = file
-        .rsplit_once('.')
-        .map_or((file, String::new()), |(stem, extension)| {
-            (stem, format!(".{extension}"))
-        });
-    let base = stem.trim_end_matches(|character: char| character.is_ascii_digit());
-    format!("{directory}/{base}{{}}{dotted}")
 }
 
 fn w_attribute<'element>(

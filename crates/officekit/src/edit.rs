@@ -21,7 +21,8 @@
 //! A [`WorkbookEditor`] does the same for a workbook, its cells named as formulas name them.
 //!
 //! A [`PresentationEditor`] does the same for a [`Pptx`](crate::pptx::Pptx) with
-//! [`PresentationOperation`]s, and names a slide by its number.
+//! [`PresentationOperation`]s, and names a slide by its number; its markdown goes through a
+//! [`PresentationMarkdown`] converter.
 //!
 //! ```rust
 //! # #[cfg(feature = "transitional")]
@@ -82,7 +83,8 @@ pub use comments::CommentEntry;
 pub use file::EditedFile;
 pub use operation::{Content, ElementOperation, Operation};
 pub use presentation::{
-    PresentationEditor, PresentationOperation, SlideEntry, SlideMatch, SlideRef,
+    AddedPicture, PresentationEditor, PresentationMarkdown, PresentationOperation, SectionEntry,
+    SlideAnchor, SlideComment, SlideCommentKind, SlideEntry, SlideMatch, SlideRef,
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 pub use workbook::{
@@ -157,6 +159,14 @@ pub enum EditError {
     /// The JSON is not an element in the editor's form.
     #[error("not an element: {0}")]
     Json(String),
+    /// No layout has this name.
+    #[error("no layout is called `{name}`; the layouts are {}", .names.join(", "))]
+    Layout {
+        /// The name asked for.
+        name: String,
+        /// The names of the layouts the presentation has.
+        names: Vec<String>,
+    },
     /// The markdown converter failed.
     #[error("markdown: {0}")]
     Markdown(String),
@@ -189,6 +199,14 @@ pub enum EditError {
     /// The search expression does not compile.
     #[error("the search does not compile: {0}")]
     Query(String),
+    /// The presentation has no section of this number.
+    #[error("the presentation has {count} sections, and no section {number}")]
+    Section {
+        /// How many sections the presentation lists.
+        count: usize,
+        /// The number asked for.
+        number: u32,
+    },
     /// The presentation has no slide of this number.
     #[error("the presentation has {count} slides, and no slide {number}")]
     Slide {
@@ -216,7 +234,7 @@ pub enum EditError {
 pub enum Form {
     /// The JSON form of the element tree, as [`json::element_to_json`] writes it.
     Json,
-    /// Markdown, through the editor's [`Markdown`] converter.
+    /// Markdown, through the editor's [`Markdown`] or [`PresentationMarkdown`] converter.
     Markdown,
 }
 

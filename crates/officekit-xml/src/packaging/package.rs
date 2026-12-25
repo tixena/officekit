@@ -841,19 +841,9 @@ impl Package {
             self.set_part_bytes(name, image.content_type(), image.bytes())?;
             return Ok(name.clone());
         }
-        let file_name = name
-            .as_str()
-            .rsplit_once('/')
-            .map_or(name.as_str(), |(_, file_name)| file_name);
-        let stem = file_name
-            .rsplit_once('.')
-            .map_or(file_name, |(stem, _)| stem)
-            .trim_end_matches(|c: char| c.is_ascii_digit());
-        let new_name = self.free_part_name(&format!(
-            "{}/{stem}{{}}.{}",
-            name.directory(),
-            image.format().extension()
-        ))?;
+        let (base, _) = name.without_number();
+        let new_name =
+            self.free_part_name(&format!("{base}{{}}.{}", image.format().extension()))?;
         self.set_part_bytes(&new_name, image.content_type(), image.bytes())?;
         let folded = name.folded();
         let mut changed = Vec::new();
