@@ -2,7 +2,7 @@
 //! versions that show no threads, and notes. A sheet relates its threads, its notes and the drawing
 //! of its notes' boxes; the workbook relates the persons who wrote the threads.
 
-mod vml;
+pub mod vml;
 
 #[cfg(test)]
 mod tests;

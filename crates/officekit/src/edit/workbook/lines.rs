@@ -1,6 +1,7 @@
 //! Rows and columns inserted into a worksheet or deleted from it, with every reference to its cells
 //! moved. What cannot be moved refuses the operation.
 
+mod boxes;
 mod breaks;
 mod cells;
 pub mod drawn;

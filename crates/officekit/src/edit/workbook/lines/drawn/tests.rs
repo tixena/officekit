@@ -301,6 +301,14 @@ fn a_delete_refuses_no_anchor_that_ends_past_the_sheet() {
 #[test]
 fn the_copies_of_a_comment_box_stop_at_the_last_row() {
     let mut xlsx = excel_strict("");
+    // With no VML shape to follow, each end moves with its own line.
+    xlsx.package_mut()
+        .set_part_bytes(
+            &part(VML),
+            vml_drawing::CONTENT_TYPE,
+            br#"<xml xmlns:v="urn:schemas-microsoft-com:vml"/>"#,
+        )
+        .unwrap();
     for (name, content_type) in [
         (COMMENTS, spreadsheet_comments::CONTENT_TYPE),
         (DRAWING, drawings::CONTENT_TYPE),

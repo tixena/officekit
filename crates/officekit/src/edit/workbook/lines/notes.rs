@@ -279,7 +279,7 @@ fn move_threads(root: &mut Element, change: &Change<'_>) -> bool {
 }
 
 /// The cell of the note whose `x:ClientData` is `data`; `None` when it names none.
-fn note_cell(data: &Element) -> Option<CellReference> {
+pub fn note_cell(data: &Element) -> Option<CellReference> {
     let line = |local: &str| {
         let held = data
             .child_elements()

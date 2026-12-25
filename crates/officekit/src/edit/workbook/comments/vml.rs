@@ -275,8 +275,8 @@ fn next_number(root: &Element, block: u32) -> Option<u32> {
     (highest < last).then(|| highest + 1)
 }
 
-/// The numbers of the shape ids of the drawing `root`.
-fn numbers(root: &Element) -> impl Iterator<Item = u32> {
+/// The numbers of the shape ids of `root`, a drawing or a shape.
+pub fn numbers(root: &Element) -> impl Iterator<Item = u32> {
     locations(root)
         .into_iter()
         .flat_map(|(_, element)| [attribute(element, "", "id"), attribute(element, O, "spid")])

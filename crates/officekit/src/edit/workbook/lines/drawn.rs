@@ -11,6 +11,7 @@ use core::iter;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
 
+use super::boxes::Boxes;
 use super::formats::{X14, outside_cells};
 use super::{Sheets, last_line, shifted};
 use crate::edit::EditError;
@@ -91,6 +92,19 @@ impl End {
     }
 }
 
+/// How the ends of an anchor move.
+#[derive(Clone, Copy)]
+pub enum Moves {
+    /// Each with its line, never past the sheet's last one.
+    Cut,
+    /// Each with its line; one pushed off the sheet refuses the change.
+    Ends,
+    /// The second by as much as the first; one pushed off the sheet refuses the change.
+    OneCell,
+    /// To these zero-based lines, with their offsets.
+    To([u32; 2]),
+}
+
 /// What an element is to hold.
 enum Write {
     /// The value of the attribute of a name.
@@ -99,8 +113,8 @@ enum Write {
 }
 
 /// Move the anchors of the changed sheet, and the formulas of the shapes and the controls of every
-/// sheet. `shape_ids` are the shape ids of the changed sheet's comments, whose hidden copies move
-/// though their anchors are absolute.
+/// sheet. The comments and the VML shapes of their notes have moved: the other copies of a note's
+/// box take its lines. `shape_ids` are the shape ids the changed sheet's comments had.
 ///
 /// # Errors
 ///
@@ -113,11 +127,12 @@ pub fn change(
     shape_ids: &BTreeSet<u32>,
 ) -> Result<(), EditError> {
     let legacy = legacy_drawing(session, &book.changed.part)?.map(|(_, part)| part.folded());
+    let boxes = Boxes::of(session, &book.changed.part, change.axis, shape_ids)?;
     let mut seen = BTreeSet::new();
     for sheet in iter::once(&book.changed).chain(&book.others) {
         let is_changed = sheet.part == book.changed.part;
         let elements = outside_cells(&session.read(&sheet.part)?.root);
-        let anchored = is_changed.then_some(shape_ids);
+        let anchored = is_changed.then_some(&boxes);
         let written = writes(elements, &sheet.part, sheet, anchored, change)?;
         apply(session, &sheet.part, written)?;
         let mut parts = drawn_parts(session, &sheet.part);
@@ -137,7 +152,7 @@ pub fn change(
                 continue;
             }
             let held = locations(&session.read(&part)?.root).into_iter();
-            let copied = is_anchored.then_some(shape_ids);
+            let copied = is_anchored.then_some(&boxes);
             let moved = writes(held, &part, sheet, copied, change)?;
             apply(session, &part, moved)?;
         }
@@ -145,13 +160,11 @@ pub fn change(
     Ok(())
 }
 
-/// What moves `anchor`, which is at `loc`: each end with its line, or, for `is_one_cell`, the
-/// second by as much as the first. An end pushed off the sheet refuses the change, or, when the
-/// anchor `is_copy` of a comment's box, stops at the last line.
+/// What moves `anchor`, which is at `loc`, as `moves` says.
 fn anchor_writes(
     anchor: &Element,
     loc: &[usize],
-    (is_one_cell, is_copy): (bool, bool),
+    moves: Moves,
     sheet: &Sheet,
     change: &Change<'_>,
 ) -> Result<Vec<(Loc, Write)>, EditError> {
@@ -159,27 +172,33 @@ fn anchor_writes(
         return Ok(Vec::new());
     };
     let edge = last_line(change.axis) - 1;
-    let placed = |place: Option<(u32, bool)>| {
-        place
-            .or_else(|| is_copy.then_some((edge, true)))
-            .ok_or_else(|| {
-                let [column, row] = [Axis::Columns, Axis::Rows]
-                    .map(|axis| End::of(anchor, loc, "from", axis).map_or(0, |end| end.line));
-                pushed_off(sheet, column, row)
-            })
+    let placed = |line: u32| {
+        moved_end(line, change).or_else(|| matches!(moves, Moves::Cut).then_some((edge, true)))
+    };
+    let refusal = || {
+        let [column, row] = [Axis::Columns, Axis::Rows]
+            .map(|axis| End::of(anchor, loc, "from", axis).map_or(0, |end| end.line));
+        pushed_off(sheet, column, row)
     };
     let old = from.line;
-    let start = placed(moved_end(old, change))?;
+    let start = match moves {
+        Moves::To([first, _]) => Some((first, true)),
+        Moves::Cut | Moves::Ends | Moves::OneCell => placed(old),
+    }
+    .ok_or_else(refusal)?;
     let mut found = from.writes(start);
     if let Some(to) = End::of(anchor, loc, "to", change.axis) {
-        let stop = if is_one_cell {
-            let line = to.line.saturating_add(start.0).saturating_sub(old);
-            let is_pushed = line > edge && line > to.line;
-            (!is_pushed).then_some((line.min(edge), true))
-        } else {
-            moved_end(to.line, change)
-        };
-        found.extend(to.writes(placed(stop)?));
+        let stop = match moves {
+            Moves::To([_, last]) => Some((last, true)),
+            Moves::OneCell => {
+                let line = to.line.saturating_add(start.0).saturating_sub(old);
+                let is_pushed = line > edge && line > to.line;
+                (!is_pushed).then_some((line.min(edge), true))
+            }
+            Moves::Cut | Moves::Ends => placed(to.line),
+        }
+        .ok_or_else(refusal)?;
+        found.extend(to.writes(stop));
     }
     Ok(found)
 }
@@ -221,15 +240,14 @@ pub fn box_lines(text: &str, axis: Axis) -> Option<[(usize, u32); 2]> {
     ])
 }
 
-/// Whether a shape of the drawing's anchor `anchor` has one of `shape_ids`.
-fn is_comment_copy(anchor: &Element, shape_ids: &BTreeSet<u32>) -> bool {
+/// The ids of the shapes of the drawing's anchor `anchor`.
+fn ids_of(anchor: &Element) -> impl Iterator<Item = u32> {
     anchor
         .child_elements()
         .flat_map(Element::child_elements)
         .flat_map(Element::child_elements)
         .filter(|held| is_named(held, XDR, "cNvPr"))
         .filter_map(|held| number(attribute(held, "", "id")?))
-        .any(|id| shape_ids.contains(&id))
 }
 
 /// Whether `node`, a child of a drawing's root, is the block of a comment's hidden copy: an
@@ -243,7 +261,9 @@ fn is_copy_block(node: &Node, shape_ids: &BTreeSet<u32>) -> bool {
             .child_elements()
             .filter(|branch| is_named(branch, MC, "Fallback"))
             .flat_map(Element::child_elements)
-            .any(|anchor| is_cell_anchor(anchor) && is_comment_copy(anchor, shape_ids))
+            .any(|anchor| {
+                is_cell_anchor(anchor) && ids_of(anchor).any(|id| shape_ids.contains(&id))
+            })
 }
 
 fn is_cell_anchor(element: &Element) -> bool {
@@ -483,13 +503,12 @@ pub fn with_numbers(text: &str, numbers: &[(usize, u32)]) -> String {
 }
 
 /// What `change` writes into `elements` of `part`, which `sheet` holds: the formulas moved, and,
-/// when `copied` is given, the anchors, an absolute one only when it is a comment's hidden copy,
-/// whose shape id `copied` has.
+/// when `boxes` is given, the anchors, an absolute one only when it is a comment's hidden copy.
 fn writes<'tree, I>(
     elements: I,
     part: &PartName,
     sheet: &Sheet,
-    copied: Option<&BTreeSet<u32>>,
+    boxes: Option<&Boxes>,
     change: &Change<'_>,
 ) -> Result<Vec<(Loc, Write)>, EditError>
 where
@@ -501,7 +520,7 @@ where
         })
     };
     let mut found = Vec::new();
-    let mut comment: Option<Loc> = None;
+    let mut comment: Option<(Loc, Moves)> = None;
     for (loc, element) in elements {
         let names = ATTRIBUTES
             .iter()
@@ -520,28 +539,29 @@ where
         {
             found.push((loc.clone(), Write::Text(written)));
         }
-        let Some(shape_ids) = copied else {
+        let Some(notes) = boxes else {
             continue;
         };
         if is_cell_anchor(element) {
-            let resizing = attribute(element, "", "editAs");
-            let is_copy = is_comment_copy(element, shape_ids);
-            // An absolute anchor stays where it is, but for a comment's.
-            if is_copy || resizing != Some("absolute") {
-                let kind = (resizing == Some("oneCell"), is_copy);
-                found.extend(anchor_writes(element, &loc, kind, sheet, change)?);
+            let kind =
+                ids_of(element)
+                    .find_map(|id| notes.of_copy(id))
+                    .or_else(|| match attribute(element, "", "editAs") {
+                        Some("absolute") => None,
+                        Some("oneCell") => Some(Moves::OneCell),
+                        _ => Some(Moves::Ends),
+                    });
+            if let Some(held) = kind {
+                found.extend(anchor_writes(element, &loc, held, sheet, change)?);
             }
-        } else if is_named(element, S, "commentPr") {
-            comment = Some(loc);
+        } else if is_named(element, S, "comment") {
+            comment = Some((loc, notes.of_comment(element)));
         } else if is_named(element, S, "anchor") {
-            let is_copy = comment.as_ref().is_some_and(|above| loc.starts_with(above));
-            found.extend(anchor_writes(
-                element,
-                &loc,
-                (false, is_copy),
-                sheet,
-                change,
-            )?);
+            let kind = comment
+                .as_ref()
+                .filter(|(above, _)| loc.starts_with(above))
+                .map_or(Moves::Ends, |(_, held)| *held);
+            found.extend(anchor_writes(element, &loc, kind, sheet, change)?);
         } else if is_named(element, XVML, "ClientData") && !is_note(element) {
             for (index, node) in element.children.iter().enumerate() {
                 if let Node::Element(held) = node

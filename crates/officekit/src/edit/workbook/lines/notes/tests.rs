@@ -9,6 +9,8 @@ use crate::edit::workbook::lines::tests::{change, changed, data_of, refused, val
 #[cfg(feature = "strict")]
 use crate::edit::workbook::tests::{ABSOLUTE, excel_strict};
 use crate::edit::workbook::tests::{DATA, NAMESPACES, editor, part, root, xml};
+#[cfg(feature = "strict")]
+use crate::parts::drawings;
 use crate::parts::{spreadsheet_comments, vml_drawing, worksheet_threaded_comments};
 use crate::xlsx::Xlsx;
 use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW};
@@ -252,10 +254,10 @@ fn an_insert_that_pushes_a_comment_off_the_sheet_is_refused() {
 }
 
 #[test]
-fn the_anchor_of_a_comment_moves_with_both_its_ends() {
+fn the_anchor_of_a_comment_takes_the_lines_of_its_box() {
     let anchor = r#"<commentPr defaultSize="0"><anchor><from><xdr:col>2</xdr:col><xdr:colOff>3</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>4</xdr:rowOff></from><to><xdr:col>4</xdr:col><xdr:colOff>5</xdr:colOff><xdr:row>5</xdr:row><xdr:rowOff>6</xdr:rowOff></to></anchor></commentPr>"#;
-    let of = || {
-        let mut xlsx = one();
+    let of = |shapes: &str| {
+        let mut xlsx = noted(&["B3"], shapes, "");
         let held = String::from_utf8(xlsx.package().part_bytes(&part(COMMENTS)).unwrap()).unwrap();
         let written = held
             .replace("</text></comment>", &format!("</text>{anchor}</comment>"))
@@ -272,10 +274,24 @@ fn the_anchor_of_a_comment_moves_with_both_its_ends() {
     let ends = |editor: &WorkbookEditor| {
         ["row", "rowOff", "col", "colOff"].map(|local| texts_of(editor, COMMENTS, local).join(" "))
     };
-    let inserted = changed(of(), "insert_rows", &json!(3_i32), 1);
-    assert_eq!(ends(&inserted), ["1 6", "4 6", "2 4", "3 5"]);
-    let deleted = changed(of(), "delete_columns", &json!("E"), 1);
-    assert_eq!(ends(&deleted), ["1 5", "4 6", "2 4", "3 0"]);
+    for (shapes, inserted, deleted) in [
+        (
+            &*shape(2, 1, BOX),
+            ["2 6", "4 6", "2 4", "3 5"],
+            ["1 5", "4 6", "2 4", "3 5"],
+        ),
+        // With no shape each end moves with its own line.
+        (
+            "",
+            ["1 6", "4 6", "2 4", "3 5"],
+            ["1 5", "4 6", "2 4", "3 0"],
+        ),
+    ] {
+        let rows = changed(of(shapes), "insert_rows", &json!(3_i32), 1);
+        assert_eq!(ends(&rows), inserted);
+        let columns = changed(of(shapes), "delete_columns", &json!("E"), 1);
+        assert_eq!(ends(&columns), deleted);
+    }
 }
 
 #[cfg(feature = "strict")]
@@ -304,15 +320,98 @@ fn every_copy_excel_wrote_of_a_box_moves_with_its_note() {
         ("delete_rows", json!(3_i32)),
         ("delete_columns", json!("C")),
     ] {
-        let shrunk = of(op, line, 1);
-        let [comment, copy] = [COMMENTS, COPIES].map(|name| ends(&shrunk, name));
-        for (held, copied) in comment.iter().zip(&copy) {
-            assert!(
-                copied.starts_with(&format!("{held} ")),
-                "{held} in {copied}"
-            );
+        let under = of(op, line, 1);
+        let before = editor(excel_strict(ABSOLUTE));
+        for name in [COMMENTS, COPIES] {
+            assert_eq!(ends(&under, name), ends(&before, name));
         }
-        assert_ne!(copy, ends(&editor(excel_strict(ABSOLUTE)), COPIES));
+    }
+}
+
+/// A Strict workbook with a note on `cell`, whose zero-based row is `line`, every copy of its box
+/// from the row `first` to the row `last`.
+#[cfg(feature = "strict")]
+fn boxed((cell, line): (&str, u32), first: u32, last: u32) -> Xlsx {
+    let mut xlsx = excel_strict("");
+    for (name, content_type) in [
+        (COMMENTS, spreadsheet_comments::CONTENT_TYPE),
+        (COPIES, drawings::CONTENT_TYPE),
+        (VML, vml_drawing::CONTENT_TYPE),
+    ] {
+        let held = String::from_utf8(xlsx.package().part_bytes(&part(name)).unwrap()).unwrap();
+        let written = held
+            .replace(r#"ref="A1""#, &format!(r#"ref="{cell}""#))
+            .replace("<x:Row>0<", &format!("<x:Row>{line}<"))
+            .replace("<xdr:row>0<", &format!("<xdr:row>{first}<"))
+            .replace("<xdr:row>4<", &format!("<xdr:row>{last}<"))
+            .replace(
+                "1, 10, 0, 1, 3, 20, 4, 6",
+                &format!("1, 10, {first}, 1, 3, 20, {last}, 6"),
+            );
+        xlsx.package_mut()
+            .set_part_bytes(&part(name), content_type, written.as_bytes())
+            .unwrap();
+    }
+    xlsx
+}
+
+/// Every copy of the box is on these zero-based rows and columns, with the offsets it had.
+#[cfg(feature = "strict")]
+fn assert_copies(editor: &WorkbookEditor, [top, bottom]: [u32; 2], [left, right]: [u32; 2]) {
+    assert_eq!(
+        texts(editor, "Anchor"),
+        [format!("{left}, 10, {top}, 1, {right}, 20, {bottom}, 6")]
+    );
+    for name in [COMMENTS, COPIES] {
+        assert_eq!(
+            ["row", "rowOff", "col", "colOff"].map(|local| texts_of(editor, name, local).join(" ")),
+            [
+                format!("{top} {bottom}"),
+                "12700 57150".to_owned(),
+                format!("{left} {right}"),
+                "95250 196850".to_owned(),
+            ],
+            "{name}"
+        );
+    }
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn every_copy_of_a_box_has_the_lines_of_its_shape() {
+    let first = || boxed(("A1", 0), 0, 4);
+    let under = changed(first(), "insert_rows", &json!(3_i32), 1);
+    assert_copies(&under, [0, 4], [1, 3]);
+    let beside = changed(first(), "insert_columns", &json!("C"), 2);
+    assert_copies(&beside, [0, 4], [1, 3]);
+    let right = changed(first(), "insert_columns", &json!("A"), 2);
+    assert_copies(&right, [0, 4], [3, 5]);
+
+    let low = boxed(("A1", 0), LAST_ROW - 6, LAST_ROW - 3);
+    let edge = changed(low, "insert_rows", &json!(1_i32), 3);
+    assert_copies(&edge, [LAST_ROW - 4, LAST_ROW - 1], [1, 3]);
+
+    let above = changed(boxed(("A9", 8), 7, 11), "delete_rows", &json!(2_i32), 3);
+    assert_copies(&above, [4, 8], [1, 3]);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_comment_that_names_no_shape_takes_the_box_on_its_cell() {
+    for id in ["0", "7"] {
+        let mut xlsx = excel_strict("");
+        let held = String::from_utf8(xlsx.package().part_bytes(&part(COMMENTS)).unwrap()).unwrap();
+        let written = held.replace(r#"shapeId="1025""#, &format!(r#"shapeId="{id}""#));
+        assert_ne!(written, held);
+        xlsx.package_mut()
+            .set_part_bytes(
+                &part(COMMENTS),
+                spreadsheet_comments::CONTENT_TYPE,
+                written.as_bytes(),
+            )
+            .unwrap();
+        let editor = changed(xlsx, "insert_rows", &json!(3_i32), 1);
+        assert_eq!(texts_of(&editor, COMMENTS, "row"), ["0", "4"]);
     }
 }
 
