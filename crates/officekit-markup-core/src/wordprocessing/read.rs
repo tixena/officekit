@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::wordprocessing`: each struct read from its generic
@@ -4270,6 +4270,7 @@ pub fn custom_xml_markup_deletion_start_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -4343,6 +4344,7 @@ pub fn custom_xml_markup_insertion_start_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -4418,6 +4420,7 @@ pub fn custom_xml_markup_move_source_start_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -4489,6 +4492,7 @@ pub fn custom_xml_move_to_range_start_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -5478,7 +5482,8 @@ pub fn deleted_run_content_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.content),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.content),
             _ => {}
         }
     }
@@ -5514,6 +5519,7 @@ pub fn deleted_table_row_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -12367,7 +12373,8 @@ pub fn inserted_run_content_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.content),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.content),
             _ => {}
         }
     }
@@ -12404,6 +12411,7 @@ pub fn inserted_table_row_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -13966,6 +13974,7 @@ pub fn move_destination_paragraph_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -14003,7 +14012,8 @@ pub fn move_destination_run_content_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.content),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.content),
             _ => {}
         }
     }
@@ -14124,6 +14134,7 @@ pub fn move_source_paragraph_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -14160,7 +14171,8 @@ pub fn move_source_run_content_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.content),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.content),
             _ => {}
         }
     }
@@ -22421,6 +22433,7 @@ pub fn table_cell_deletion_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }
@@ -22456,6 +22469,7 @@ pub fn table_cell_insertion_from_item(
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
+            3 => field.attribute(&mut node.date_utc),
             _ => {}
         }
     }

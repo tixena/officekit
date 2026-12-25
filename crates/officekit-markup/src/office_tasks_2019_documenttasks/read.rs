@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_tasks_2019_documenttasks`: each struct read from its generic
@@ -267,11 +267,18 @@ pub fn assign_from_events(
 /// Read `t:Assign` into a `Assign` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn assign_from_item(item: officekit_markup_base::Item<'_>) -> super::Assign {
-    let reader = officekit_markup_base::Reader::of(item, &super::ASSIGN_SHAPE);
-    super::Assign {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Assign::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ASSIGN_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.user_id),
+            1 => field.attribute(&mut node.user_name),
+            2 => field.attribute(&mut node.user_provider),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `t:Attribution` into a `Attribution`.
@@ -293,11 +300,18 @@ pub fn attribution_from_events(
 /// Read `t:Attribution` into a `Attribution` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn attribution_from_item(item: officekit_markup_base::Item<'_>) -> super::Attribution {
-    let reader = officekit_markup_base::Reader::of(item, &super::ATTRIBUTION_SHAPE);
-    super::Attribution {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Attribution::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ATTRIBUTION_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.user_id),
+            1 => field.attribute(&mut node.user_name),
+            2 => field.attribute(&mut node.user_provider),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `t:Comment` into a `Comment`.
@@ -681,11 +695,18 @@ pub fn unassign_from_events(
 /// Read `t:Unassign` into a `Unassign` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn unassign_from_item(item: officekit_markup_base::Item<'_>) -> super::Unassign {
-    let reader = officekit_markup_base::Reader::of(item, &super::UNASSIGN_SHAPE);
-    super::Unassign {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Unassign::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::UNASSIGN_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.user_id),
+            1 => field.attribute(&mut node.user_name),
+            2 => field.attribute(&mut node.user_provider),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `t:UnassignAll` into a `UnassignAll`.

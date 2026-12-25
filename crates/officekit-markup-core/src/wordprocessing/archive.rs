@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::wordprocessing` through: the archived
@@ -1435,6 +1435,7 @@ pub struct CustomXMLMarkupDeletionEndMirror {
 pub struct CustomXMLMarkupDeletionStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1455,6 +1456,7 @@ pub struct CustomXMLMarkupInsertionEndMirror {
 pub struct CustomXMLMarkupInsertionStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1475,6 +1477,7 @@ pub struct CustomXMLMarkupMoveSourceEndMirror {
 pub struct CustomXMLMarkupMoveSourceStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1505,6 +1508,7 @@ pub struct CustomXmlMoveToRangeEndMirror {
 pub struct CustomXmlMoveToRangeStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1780,6 +1784,7 @@ pub struct DeletedRunContentMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::TrackedRunContent>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1791,6 +1796,7 @@ pub struct DeletedRunContentMirror {
 pub struct DeletedTableRowMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -3846,6 +3852,7 @@ pub struct InsertedRunContentMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::TrackedRunContent>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -3857,6 +3864,7 @@ pub struct InsertedRunContentMirror {
 pub struct InsertedTableRowMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -4319,6 +4327,7 @@ pub struct MoveDestinationLocationContainerStartMirror {
 pub struct MoveDestinationParagraphMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -4335,6 +4344,7 @@ pub struct MoveDestinationRunContentMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::TrackedRunContent>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -4371,6 +4381,7 @@ pub struct MoveSourceLocationContainerStartMirror {
 pub struct MoveSourceParagraphMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -4387,6 +4398,7 @@ pub struct MoveSourceRunContentMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::TrackedRunContent>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -7037,6 +7049,7 @@ pub struct TableCellBordersMirror {
 pub struct TableCellDeletionMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -7048,6 +7061,7 @@ pub struct TableCellDeletionMirror {
 pub struct TableCellInsertionMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -13574,6 +13588,7 @@ impl From<CustomXMLMarkupDeletionStartMirror> for super::CustomXMLMarkupDeletion
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -13662,6 +13677,7 @@ impl From<CustomXMLMarkupInsertionStartMirror> for super::CustomXMLMarkupInserti
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -13750,6 +13766,7 @@ impl From<CustomXMLMarkupMoveSourceStartMirror> for super::CustomXMLMarkupMoveSo
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -13878,6 +13895,7 @@ impl From<CustomXmlMoveToRangeStartMirror> for super::CustomXmlMoveToRangeStart 
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -15071,6 +15089,7 @@ impl From<DeletedRunContentMirror> for super::DeletedRunContent {
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -15112,6 +15131,7 @@ impl From<DeletedTableRowMirror> for super::DeletedTableRow {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -23188,6 +23208,7 @@ impl From<InsertedRunContentMirror> for super::InsertedRunContent {
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -23229,6 +23250,7 @@ impl From<InsertedTableRowMirror> for super::InsertedTableRow {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -25115,6 +25137,7 @@ impl From<MoveDestinationParagraphMirror> for super::MoveDestinationParagraph {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -25161,6 +25184,7 @@ impl From<MoveDestinationRunContentMirror> for super::MoveDestinationRunContent 
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -25299,6 +25323,7 @@ impl From<MoveSourceParagraphMirror> for super::MoveSourceParagraph {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -25344,6 +25369,7 @@ impl From<MoveSourceRunContentMirror> for super::MoveSourceRunContent {
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -35080,6 +35106,7 @@ impl From<TableCellDeletionMirror> for super::TableCellDeletion {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -35121,6 +35148,7 @@ impl From<TableCellInsertionMirror> for super::TableCellInsertion {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,

@@ -337,7 +337,7 @@
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The Theme Override Part, defined in ECMA-376 Part 1, section 14.2.8, and restated in Part 4,

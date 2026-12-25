@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_drawing_2013_main_command`: each struct read from its generic
@@ -1550,11 +1550,19 @@ pub fn fill_rect_from_events(
 /// Read `oac:fillRect` into a `FillRect` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn fill_rect_from_item(item: officekit_markup_base::Item<'_>) -> super::FillRect {
-    let reader = officekit_markup_base::Reader::of(item, &super::FILL_RECT_SHAPE);
-    super::FillRect {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::FillRect::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::FILL_RECT_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.l),
+            1 => field.attribute(&mut node.t),
+            2 => field.attribute(&mut node.r),
+            3 => field.attribute(&mut node.b),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `oac:fillRef` into a `FillRef`.
@@ -2023,8 +2031,16 @@ pub fn hlink_click_hyperlink_props_from_item(
     let mut reader =
         officekit_markup_base::Reader::of(item, &super::HLINK_CLICK_HYPERLINK_PROPS_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.snd_data);
+        match index {
+            0 => field.attribute(&mut node.source),
+            1 => field.attribute(&mut node.action),
+            2 => field.attribute(&mut node.tgt_frame),
+            3 => field.attribute(&mut node.tooltip),
+            4 => field.attribute(&mut node.highlight_click),
+            5 => field.attribute(&mut node.end_snd),
+            6 => field.attribute(&mut node.snd_name),
+            7 => field.child(&mut node.snd_data),
+            _ => {}
         }
     }
     node.unknown = reader.finish();
@@ -2086,8 +2102,16 @@ pub fn hlink_hover_hyperlink_props_from_item(
     let mut reader =
         officekit_markup_base::Reader::of(item, &super::HLINK_HOVER_HYPERLINK_PROPS_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.snd_data);
+        match index {
+            0 => field.attribute(&mut node.source),
+            1 => field.attribute(&mut node.action),
+            2 => field.attribute(&mut node.tgt_frame),
+            3 => field.attribute(&mut node.tooltip),
+            4 => field.attribute(&mut node.highlight_click),
+            5 => field.attribute(&mut node.end_snd),
+            6 => field.attribute(&mut node.snd_name),
+            7 => field.child(&mut node.snd_data),
+            _ => {}
         }
     }
     node.unknown = reader.finish();
@@ -3305,12 +3329,20 @@ pub fn src_rect_relative_rect_props_from_events(
 pub fn src_rect_relative_rect_props_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::SrcRectRelativeRectProps {
-    let reader =
+    let mut node = super::SrcRectRelativeRectProps::default();
+    let mut reader =
         officekit_markup_base::Reader::of(item, &super::SRC_RECT_RELATIVE_RECT_PROPS_SHAPE);
-    super::SrcRectRelativeRectProps {
-        user_data: (),
-        unknown: reader.finish(),
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.l),
+            1 => field.attribute(&mut node.t),
+            2 => field.attribute(&mut node.r),
+            3 => field.attribute(&mut node.b),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `oac:stCxn` into a `StCxnConnection`.

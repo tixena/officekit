@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_powerpoint_2010_main`: each struct read from its generic
@@ -431,11 +431,15 @@ pub fn conveyor_from_events(
 /// Read `p14:conveyor` into a `Conveyor` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn conveyor_from_item(item: officekit_markup_base::Item<'_>) -> super::Conveyor {
-    let reader = officekit_markup_base::Reader::of(item, &super::CONVEYOR_SHAPE);
-    super::Conveyor {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Conveyor::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::CONVEYOR_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.dir);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:creationId` into a `CreationId`.
@@ -457,11 +461,15 @@ pub fn creation_id_from_events(
 /// Read `p14:creationId` into a `CreationId` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn creation_id_from_item(item: officekit_markup_base::Item<'_>) -> super::CreationId {
-    let reader = officekit_markup_base::Reader::of(item, &super::CREATION_ID_SHAPE);
-    super::CreationId {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::CreationId::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::CREATION_ID_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:defaultImageDpi` into a `DefaultImageDpi`.
@@ -679,11 +687,15 @@ pub fn ferris_from_events(
 /// Read `p14:ferris` into a `Ferris` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn ferris_from_item(item: officekit_markup_base::Item<'_>) -> super::Ferris {
-    let reader = officekit_markup_base::Reader::of(item, &super::FERRIS_SHAPE);
-    super::Ferris {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Ferris::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::FERRIS_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.dir);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:flash` into a `Flash`.
@@ -729,11 +741,15 @@ pub fn flip_from_events(
 /// Read `p14:flip` into a `Flip` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn flip_from_item(item: officekit_markup_base::Item<'_>) -> super::Flip {
-    let reader = officekit_markup_base::Reader::of(item, &super::FLIP_SHAPE);
-    super::Flip {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Flip::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::FLIP_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.dir);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:flythrough` into a `Flythrough`.
@@ -786,11 +802,15 @@ pub fn gallery_from_events(
 /// Read `p14:gallery` into a `Gallery` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn gallery_from_item(item: officekit_markup_base::Item<'_>) -> super::Gallery {
-    let reader = officekit_markup_base::Reader::of(item, &super::GALLERY_SHAPE);
-    super::Gallery {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Gallery::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::GALLERY_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.dir);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:glitter` into a `Glitter`.
@@ -964,11 +984,15 @@ pub fn mod_id_from_events(
 /// Read `p14:modId` into a `ModId` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn mod_id_from_item(item: officekit_markup_base::Item<'_>) -> super::ModId {
-    let reader = officekit_markup_base::Reader::of(item, &super::MOD_ID_SHAPE);
-    super::ModId {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::ModId::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::MOD_ID_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:nullEvt` into a `NullEvt`.
@@ -1120,11 +1144,17 @@ pub fn pause_evt_from_events(
 /// Read `p14:pauseEvt` into a `PauseEvt` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn pause_evt_from_item(item: officekit_markup_base::Item<'_>) -> super::PauseEvt {
-    let reader = officekit_markup_base::Reader::of(item, &super::PAUSE_EVT_SHAPE);
-    super::PauseEvt {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::PauseEvt::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::PAUSE_EVT_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.time),
+            1 => field.attribute(&mut node.obj_id),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:playEvt` into a `PlayEvt`.
@@ -1145,11 +1175,17 @@ pub fn play_evt_from_events(
 /// Read `p14:playEvt` into a `PlayEvt` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn play_evt_from_item(item: officekit_markup_base::Item<'_>) -> super::PlayEvt {
-    let reader = officekit_markup_base::Reader::of(item, &super::PLAY_EVT_SHAPE);
-    super::PlayEvt {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::PlayEvt::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::PLAY_EVT_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.time),
+            1 => field.attribute(&mut node.obj_id),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:prism` into a `Prism`.
@@ -1203,11 +1239,17 @@ pub fn resume_evt_from_events(
 /// Read `p14:resumeEvt` into a `ResumeEvt` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn resume_evt_from_item(item: officekit_markup_base::Item<'_>) -> super::ResumeEvt {
-    let reader = officekit_markup_base::Reader::of(item, &super::RESUME_EVT_SHAPE);
-    super::ResumeEvt {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::ResumeEvt::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::RESUME_EVT_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.time),
+            1 => field.attribute(&mut node.obj_id),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:reveal` into a `Reveal`.
@@ -1610,11 +1652,17 @@ pub fn stop_evt_from_events(
 /// Read `p14:stopEvt` into a `StopEvt` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn stop_evt_from_item(item: officekit_markup_base::Item<'_>) -> super::StopEvt {
-    let reader = officekit_markup_base::Reader::of(item, &super::STOP_EVT_SHAPE);
-    super::StopEvt {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::StopEvt::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::STOP_EVT_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.time),
+            1 => field.attribute(&mut node.obj_id),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:switch` into a `Switch`.
@@ -1635,11 +1683,15 @@ pub fn switch_from_events(
 /// Read `p14:switch` into a `Switch` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn switch_from_item(item: officekit_markup_base::Item<'_>) -> super::Switch {
-    let reader = officekit_markup_base::Reader::of(item, &super::SWITCH_SHAPE);
-    super::Switch {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Switch::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SWITCH_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.dir);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p14:tracePt` into a `TracePt`.

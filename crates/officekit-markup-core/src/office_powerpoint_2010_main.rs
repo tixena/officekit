@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/powerpoint/2010/main`, which files write with the prefix `p14`.
@@ -352,35 +352,35 @@ pub static TRACE_PT_SHAPE: officekit_markup_base::Shape = officekit_markup_base:
 };
 
 pub static CONVEYOR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_P14, "conveyor"),
     slots: &[],
     text: false,
 };
 
 pub static FERRIS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_P14, "ferris"),
     slots: &[],
     text: false,
 };
 
 pub static FLIP_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_P14, "flip"),
     slots: &[],
     text: false,
 };
 
 pub static GALLERY_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_P14, "gallery"),
     slots: &[],
     text: false,
 };
 
 pub static SWITCH_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_P14, "switch"),
     slots: &[],
     text: false,
@@ -427,28 +427,28 @@ pub static FADE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sha
 };
 
 pub static PAUSE_EVT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "time"), (None, "objId")],
     name: (NS_P14, "pauseEvt"),
     slots: &[],
     text: false,
 };
 
 pub static PLAY_EVT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "time"), (None, "objId")],
     name: (NS_P14, "playEvt"),
     slots: &[],
     text: false,
 };
 
 pub static RESUME_EVT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "time"), (None, "objId")],
     name: (NS_P14, "resumeEvt"),
     slots: &[],
     text: false,
 };
 
 pub static STOP_EVT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "time"), (None, "objId")],
     name: (NS_P14, "stopEvt"),
     slots: &[],
     text: false,
@@ -483,14 +483,14 @@ pub static PRISM_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sh
 };
 
 pub static CREATION_ID_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_P14, "creationId"),
     slots: &[],
     text: false,
 };
 
 pub static MOD_ID_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_P14, "modId"),
     slots: &[],
     text: false,
@@ -842,6 +842,8 @@ officekit_markup_base::unwind_safe!(CNvPrWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct ConveyorWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<TransitionLeftRightDirectionType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -867,6 +869,8 @@ pub struct CreationIdWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficePowerpoint2010MainCreationId,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `p14:creationId` element of the tree a read gives: [`CreationIdWith`] holding nothing in
@@ -1016,6 +1020,8 @@ officekit_markup_base::unwind_safe!(FadeWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct FerrisWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<TransitionLeftRightDirectionType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1055,6 +1061,8 @@ officekit_markup_base::unwind_safe!(FlashWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct FlipWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<TransitionLeftRightDirectionType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1098,6 +1106,8 @@ officekit_markup_base::unwind_safe!(FlythroughWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct GalleryWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<TransitionLeftRightDirectionType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1242,6 +1252,8 @@ pub struct ModIdWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficePowerpoint2010MainModId,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `p14:modId` element of the tree a read gives: [`ModIdWith`] holding nothing in `user_data`.
@@ -1359,6 +1371,10 @@ officekit_markup_base::unwind_safe!(PanWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct PauseEvtWith<X: UserData> {
+    /// The attribute `objId`, when the element has it.
+    pub obj_id: Option<Box<str>>,
+    /// The attribute `time`, when the element has it.
+    pub time: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1379,6 +1395,10 @@ officekit_markup_base::unwind_safe!(PauseEvtWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct PlayEvtWith<X: UserData> {
+    /// The attribute `objId`, when the element has it.
+    pub obj_id: Option<Box<str>>,
+    /// The attribute `time`, when the element has it.
+    pub time: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1424,6 +1444,10 @@ officekit_markup_base::unwind_safe!(PrismWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct ResumeEvtWith<X: UserData> {
+    /// The attribute `objId`, when the element has it.
+    pub obj_id: Option<Box<str>>,
+    /// The attribute `time`, when the element has it.
+    pub time: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1624,15 +1648,15 @@ pub enum ShowEventRecordListContentWith<X: UserData> {
     /// An element or node the schemas do not declare at this position.
     Other(Box<Node>),
     /// The element `p14:pauseEvt`, a `PauseEvt`.
-    PauseEvt(PauseEvtWith<X>),
+    PauseEvt(Box<PauseEvtWith<X>>),
     /// The element `p14:playEvt`, a `PlayEvt`.
-    PlayEvt(PlayEvtWith<X>),
+    PlayEvt(Box<PlayEvtWith<X>>),
     /// The element `p14:resumeEvt`, a `ResumeEvt`.
-    ResumeEvt(ResumeEvtWith<X>),
+    ResumeEvt(Box<ResumeEvtWith<X>>),
     /// The element `p14:seekEvt`, a `SeekEvt`.
     SeekEvt(Box<SeekEvtWith<X>>),
     /// The element `p14:stopEvt`, a `StopEvt`.
-    StopEvt(StopEvtWith<X>),
+    StopEvt(Box<StopEvtWith<X>>),
     /// The element `p14:triggerEvt`, a `TriggerEvt`.
     TriggerEvt(Box<TriggerEvtWith<X>>),
 }
@@ -1760,6 +1784,10 @@ officekit_markup_base::unwind_safe!(SldIdLstWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct StopEvtWith<X: UserData> {
+    /// The attribute `objId`, when the element has it.
+    pub obj_id: Option<Box<str>>,
+    /// The attribute `time`, when the element has it.
+    pub time: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1780,6 +1808,8 @@ officekit_markup_base::unwind_safe!(StopEvtWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SwitchWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<TransitionLeftRightDirectionType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -2413,6 +2443,7 @@ impl<X: UserData> ConveyorWith<X> {
         Y: UserData,
     {
         ConveyorWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -2432,7 +2463,10 @@ impl<X: UserData> ConveyorWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            dir: self.dir.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -2460,6 +2494,7 @@ impl<X: UserData> CreationIdWith<X> {
         CreationIdWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -2477,7 +2512,10 @@ impl<X: UserData> CreationIdWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -2803,6 +2841,7 @@ impl<X: UserData> FerrisWith<X> {
         Y: UserData,
     {
         FerrisWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -2822,7 +2861,10 @@ impl<X: UserData> FerrisWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            dir: self.dir.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -2893,6 +2935,7 @@ impl<X: UserData> FlipWith<X> {
         Y: UserData,
     {
         FlipWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -2912,7 +2955,10 @@ impl<X: UserData> FlipWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            dir: self.dir.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -2989,6 +3035,7 @@ impl<X: UserData> GalleryWith<X> {
         Y: UserData,
     {
         GalleryWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -3008,7 +3055,10 @@ impl<X: UserData> GalleryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            dir: self.dir.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3297,6 +3347,7 @@ impl<X: UserData> ModIdWith<X> {
         ModIdWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -3314,7 +3365,10 @@ impl<X: UserData> ModIdWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3564,6 +3618,8 @@ impl<X: UserData> PauseEvtWith<X> {
         Y: UserData,
     {
         PauseEvtWith {
+            obj_id: self.obj_id,
+            time: self.time,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -3583,7 +3639,11 @@ impl<X: UserData> PauseEvtWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            obj_id: self.obj_id.clone(),
+            time: self.time.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3609,6 +3669,8 @@ impl<X: UserData> PlayEvtWith<X> {
         Y: UserData,
     {
         PlayEvtWith {
+            obj_id: self.obj_id,
+            time: self.time,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -3628,7 +3690,11 @@ impl<X: UserData> PlayEvtWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            obj_id: self.obj_id.clone(),
+            time: self.time.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3707,6 +3773,8 @@ impl<X: UserData> ResumeEvtWith<X> {
         Y: UserData,
     {
         ResumeEvtWith {
+            obj_id: self.obj_id,
+            time: self.time,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -3726,7 +3794,11 @@ impl<X: UserData> ResumeEvtWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            obj_id: self.obj_id.clone(),
+            time: self.time.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -4122,15 +4194,21 @@ impl<X: UserData> ShowEventRecordListContentWith<X> {
                 ShowEventRecordListContentWith::NullEvt(Box::new((*node).into_user_data()))
             }
             Self::Other(node) => ShowEventRecordListContentWith::Other(node),
-            Self::PauseEvt(node) => ShowEventRecordListContentWith::PauseEvt(node.into_user_data()),
-            Self::PlayEvt(node) => ShowEventRecordListContentWith::PlayEvt(node.into_user_data()),
+            Self::PauseEvt(node) => {
+                ShowEventRecordListContentWith::PauseEvt(Box::new((*node).into_user_data()))
+            }
+            Self::PlayEvt(node) => {
+                ShowEventRecordListContentWith::PlayEvt(Box::new((*node).into_user_data()))
+            }
             Self::ResumeEvt(node) => {
-                ShowEventRecordListContentWith::ResumeEvt(node.into_user_data())
+                ShowEventRecordListContentWith::ResumeEvt(Box::new((*node).into_user_data()))
             }
             Self::SeekEvt(node) => {
                 ShowEventRecordListContentWith::SeekEvt(Box::new((*node).into_user_data()))
             }
-            Self::StopEvt(node) => ShowEventRecordListContentWith::StopEvt(node.into_user_data()),
+            Self::StopEvt(node) => {
+                ShowEventRecordListContentWith::StopEvt(Box::new((*node).into_user_data()))
+            }
             Self::TriggerEvt(node) => {
                 ShowEventRecordListContentWith::TriggerEvt(Box::new((*node).into_user_data()))
             }
@@ -4146,11 +4224,11 @@ impl officekit_markup_base::Read for ShowEventRecordListContent {
     fn read_item(item: officekit_markup_base::Item<'_>) -> Self {
         match item.name() {
             Some((NS_P14, "nullEvt")) => Self::NullEvt(Box::new(item.read())),
-            Some((NS_P14, "pauseEvt")) => Self::PauseEvt(item.read()),
-            Some((NS_P14, "playEvt")) => Self::PlayEvt(item.read()),
-            Some((NS_P14, "resumeEvt")) => Self::ResumeEvt(item.read()),
+            Some((NS_P14, "pauseEvt")) => Self::PauseEvt(Box::new(item.read())),
+            Some((NS_P14, "playEvt")) => Self::PlayEvt(Box::new(item.read())),
+            Some((NS_P14, "resumeEvt")) => Self::ResumeEvt(Box::new(item.read())),
             Some((NS_P14, "seekEvt")) => Self::SeekEvt(Box::new(item.read())),
-            Some((NS_P14, "stopEvt")) => Self::StopEvt(item.read()),
+            Some((NS_P14, "stopEvt")) => Self::StopEvt(Box::new(item.read())),
             Some((NS_P14, "triggerEvt")) => Self::TriggerEvt(Box::new(item.read())),
             _ => Self::Other(Box::new(item.into_node())),
         }
@@ -4180,19 +4258,19 @@ impl<X: UserData> From<NullEvtWith<X>> for ShowEventRecordListContentWith<X> {
 
 impl<X: UserData> From<PauseEvtWith<X>> for ShowEventRecordListContentWith<X> {
     fn from(arm: PauseEvtWith<X>) -> Self {
-        Self::PauseEvt(arm)
+        Self::PauseEvt(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<PlayEvtWith<X>> for ShowEventRecordListContentWith<X> {
     fn from(arm: PlayEvtWith<X>) -> Self {
-        Self::PlayEvt(arm)
+        Self::PlayEvt(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<ResumeEvtWith<X>> for ShowEventRecordListContentWith<X> {
     fn from(arm: ResumeEvtWith<X>) -> Self {
-        Self::ResumeEvt(arm)
+        Self::ResumeEvt(Box::new(arm))
     }
 }
 
@@ -4204,7 +4282,7 @@ impl<X: UserData> From<SeekEvtWith<X>> for ShowEventRecordListContentWith<X> {
 
 impl<X: UserData> From<StopEvtWith<X>> for ShowEventRecordListContentWith<X> {
     fn from(arm: StopEvtWith<X>) -> Self {
-        Self::StopEvt(arm)
+        Self::StopEvt(Box::new(arm))
     }
 }
 
@@ -4475,6 +4553,8 @@ impl<X: UserData> StopEvtWith<X> {
         Y: UserData,
     {
         StopEvtWith {
+            obj_id: self.obj_id,
+            time: self.time,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -4494,7 +4574,11 @@ impl<X: UserData> StopEvtWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            obj_id: self.obj_id.clone(),
+            time: self.time.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -4520,6 +4604,7 @@ impl<X: UserData> SwitchWith<X> {
         Y: UserData,
     {
         SwitchWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -4539,7 +4624,10 @@ impl<X: UserData> SwitchWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            dir: self.dir.clone(),
+            ..Self::default()
+        }
     }
 }
 

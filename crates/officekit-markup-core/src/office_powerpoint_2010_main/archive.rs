@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::office_powerpoint_2010_main` through: the archived
@@ -288,6 +288,7 @@ pub struct CNvPrMirror {
 #[rkyv(remote = super::Conveyor)]
 #[rkyv(attr(non_exhaustive))]
 pub struct ConveyorMirror {
+    pub dir: Option<super::TransitionLeftRightDirectionType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -298,6 +299,7 @@ pub struct ConveyorMirror {
 pub struct CreationIdMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -360,6 +362,7 @@ pub struct FadeMirror {
 #[rkyv(remote = super::Ferris)]
 #[rkyv(attr(non_exhaustive))]
 pub struct FerrisMirror {
+    pub dir: Option<super::TransitionLeftRightDirectionType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -376,6 +379,7 @@ pub struct FlashMirror {
 #[rkyv(remote = super::Flip)]
 #[rkyv(attr(non_exhaustive))]
 pub struct FlipMirror {
+    pub dir: Option<super::TransitionLeftRightDirectionType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -394,6 +398,7 @@ pub struct FlythroughMirror {
 #[rkyv(remote = super::Gallery)]
 #[rkyv(attr(non_exhaustive))]
 pub struct GalleryMirror {
+    pub dir: Option<super::TransitionLeftRightDirectionType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -454,6 +459,7 @@ pub struct MediaMirror {
 pub struct ModIdMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -504,6 +510,8 @@ pub struct PanMirror {
 #[rkyv(remote = super::PauseEvt)]
 #[rkyv(attr(non_exhaustive))]
 pub struct PauseEvtMirror {
+    pub obj_id: Option<Box<str>>,
+    pub time: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -512,6 +520,8 @@ pub struct PauseEvtMirror {
 #[rkyv(remote = super::PlayEvt)]
 #[rkyv(attr(non_exhaustive))]
 pub struct PlayEvtMirror {
+    pub obj_id: Option<Box<str>>,
+    pub time: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -531,6 +541,8 @@ pub struct PrismMirror {
 #[rkyv(remote = super::ResumeEvt)]
 #[rkyv(attr(non_exhaustive))]
 pub struct ResumeEvtMirror {
+    pub obj_id: Option<Box<str>>,
+    pub time: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -657,6 +669,8 @@ pub struct SldIdLstMirror {
 #[rkyv(remote = super::StopEvt)]
 #[rkyv(attr(non_exhaustive))]
 pub struct StopEvtMirror {
+    pub obj_id: Option<Box<str>>,
+    pub time: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -665,6 +679,7 @@ pub struct StopEvtMirror {
 #[rkyv(remote = super::Switch)]
 #[rkyv(attr(non_exhaustive))]
 pub struct SwitchMirror {
+    pub dir: Option<super::TransitionLeftRightDirectionType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -765,11 +780,11 @@ pub struct XfrmMirror {
 pub enum ShowEventRecordListContent {
     NullEvt(Box<super::NullEvt>),
     Other(Box<Node>),
-    PauseEvt(super::PauseEvt),
-    PlayEvt(super::PlayEvt),
-    ResumeEvt(super::ResumeEvt),
+    PauseEvt(Box<super::PauseEvt>),
+    PlayEvt(Box<super::PlayEvt>),
+    ResumeEvt(Box<super::ResumeEvt>),
     SeekEvt(Box<super::SeekEvt>),
-    StopEvt(super::StopEvt),
+    StopEvt(Box<super::StopEvt>),
     TriggerEvt(Box<super::TriggerEvt>),
 }
 
@@ -1021,6 +1036,7 @@ where
 impl From<ConveyorMirror> for super::Conveyor {
     fn from(item: ConveyorMirror) -> Self {
         Self {
+            dir: item.dir,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -1061,6 +1077,7 @@ impl From<CreationIdMirror> for super::CreationId {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1343,6 +1360,7 @@ where
 impl From<FerrisMirror> for super::Ferris {
     fn from(item: FerrisMirror) -> Self {
         Self {
+            dir: item.dir,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -1419,6 +1437,7 @@ where
 impl From<FlipMirror> for super::Flip {
     fn from(item: FlipMirror) -> Self {
         Self {
+            dir: item.dir,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -1497,6 +1516,7 @@ where
 impl From<GalleryMirror> for super::Gallery {
     fn from(item: GalleryMirror) -> Self {
         Self {
+            dir: item.dir,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -1737,6 +1757,7 @@ impl From<ModIdMirror> for super::ModId {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1937,6 +1958,8 @@ where
 impl From<PauseEvtMirror> for super::PauseEvt {
     fn from(item: PauseEvtMirror) -> Self {
         Self {
+            obj_id: item.obj_id,
+            time: item.time,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -1975,6 +1998,8 @@ where
 impl From<PlayEvtMirror> for super::PlayEvt {
     fn from(item: PlayEvtMirror) -> Self {
         Self {
+            obj_id: item.obj_id,
+            time: item.time,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -2054,6 +2079,8 @@ where
 impl From<ResumeEvtMirror> for super::ResumeEvt {
     fn from(item: ResumeEvtMirror) -> Self {
         Self {
+            obj_id: item.obj_id,
+            time: item.time,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -2570,6 +2597,8 @@ where
 impl From<StopEvtMirror> for super::StopEvt {
     fn from(item: StopEvtMirror) -> Self {
         Self {
+            obj_id: item.obj_id,
+            time: item.time,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -2608,6 +2637,7 @@ where
 impl From<SwitchMirror> for super::Switch {
     fn from(item: SwitchMirror) -> Self {
         Self {
+            dir: item.dir,
             unknown: item.unknown,
             user_data: item.user_data,
         }

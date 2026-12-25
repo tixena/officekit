@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.openxmlformats.org/presentationml/2006/main`, which files write with the prefix `p`.
@@ -9117,7 +9117,7 @@ pub enum SlideTransitionContentWith<X: UserData> {
     /// The element `p:comb`, a `CombSlideTransition`.
     CombSlideTransition(Box<CombSlideTransitionWith<X>>),
     /// The element `p14:conveyor`, a `Conveyor`.
-    Conveyor(super::office_powerpoint_2010_main::ConveyorWith<X>),
+    Conveyor(Box<super::office_powerpoint_2010_main::ConveyorWith<X>>),
     /// The element `p:cover`, a `CoverSlideTransition`.
     CoverSlideTransition(Box<CoverSlideTransitionWith<X>>),
     /// The element `p:cut`, a `CutSlideTransition`.
@@ -9131,15 +9131,15 @@ pub enum SlideTransitionContentWith<X: UserData> {
     /// The element `p:fade`, a `FadeSlideTransition`.
     FadeSlideTransition(Box<FadeSlideTransitionWith<X>>),
     /// The element `p14:ferris`, a `Ferris`.
-    Ferris(super::office_powerpoint_2010_main::FerrisWith<X>),
+    Ferris(Box<super::office_powerpoint_2010_main::FerrisWith<X>>),
     /// The element `p14:flash`, a `Flash`.
     Flash(super::office_powerpoint_2010_main::FlashWith<X>),
     /// The element `p14:flip`, a `Flip`.
-    Flip(super::office_powerpoint_2010_main::FlipWith<X>),
+    Flip(Box<super::office_powerpoint_2010_main::FlipWith<X>>),
     /// The element `p14:flythrough`, a `Flythrough`.
     Flythrough(Box<super::office_powerpoint_2010_main::FlythroughWith<X>>),
     /// The element `p14:gallery`, a `Gallery`.
-    Gallery(super::office_powerpoint_2010_main::GalleryWith<X>),
+    Gallery(Box<super::office_powerpoint_2010_main::GalleryWith<X>>),
     /// The element `p14:glitter`, a `Glitter`.
     Glitter(Box<super::office_powerpoint_2010_main::GlitterWith<X>>),
     /// The element `p14:honeycomb`, a `Honeycomb`.
@@ -9175,7 +9175,7 @@ pub enum SlideTransitionContentWith<X: UserData> {
     /// The element `p:strips`, a `StripsSlideTransition`.
     StripsSlideTransition(Box<StripsSlideTransitionWith<X>>),
     /// The element `p14:switch`, a `Switch`.
-    Switch(super::office_powerpoint_2010_main::SwitchWith<X>),
+    Switch(Box<super::office_powerpoint_2010_main::SwitchWith<X>>),
     /// The element `p14:vortex`, a `Vortex`.
     Vortex(Box<super::office_powerpoint_2010_main::VortexWith<X>>),
     /// The element `p14:warp`, a `Warp`.
@@ -25162,17 +25162,17 @@ impl<X: UserData> SlideTransitionContentWith<X> {
     {
         officekit_markup_base::into_user_data_match!(self, SlideTransitionContentWith;
             plain [
-                CircleSlideTransition, Conveyor, DiamondSlideTransition, DissolveSlideTransition,
-                Ferris, Flash, Flip, Gallery, Honeycomb, NewsflashSlideTransition,
-                PlusSlideTransition, RandomSlideTransition, Switch, WedgeSlideTransition,
+                CircleSlideTransition, DiamondSlideTransition, DissolveSlideTransition, Flash,
+                Honeycomb, NewsflashSlideTransition, PlusSlideTransition, RandomSlideTransition,
+                WedgeSlideTransition,
             ]
             boxed [
-                BlindsSlideTransition, CheckerSlideTransition, CombSlideTransition,
-                CoverSlideTransition, CutSlideTransition, Doors, FadeSlideTransition, Flythrough,
-                Glitter, Pan, Prism, PrstTrans, PullSlideTransition, PushSlideTransition,
-                RandomBarSlideTransition, Reveal, Ripple, Shred, SplitSlideTransition,
-                StripsSlideTransition, Vortex, Warp, WheelReverse, WheelSlideTransition, Window,
-                WipeSlideTransition, ZoomSlideTransition,
+                BlindsSlideTransition, CheckerSlideTransition, CombSlideTransition, Conveyor,
+                CoverSlideTransition, CutSlideTransition, Doors, FadeSlideTransition, Ferris, Flip,
+                Flythrough, Gallery, Glitter, Pan, Prism, PrstTrans, PullSlideTransition,
+                PushSlideTransition, RandomBarSlideTransition, Reveal, Ripple, Shred,
+                SplitSlideTransition, StripsSlideTransition, Switch, Vortex, Warp, WheelReverse,
+                WheelSlideTransition, Window, WipeSlideTransition, ZoomSlideTransition,
             ]
         )
     }
@@ -25189,18 +25189,18 @@ impl officekit_markup_base::Read for SlideTransitionContent {
             Some((NS_P, "checker")) => Self::CheckerSlideTransition(Box::new(item.read())),
             Some((NS_P, "circle")) => Self::CircleSlideTransition(item.read()),
             Some((NS_P, "comb")) => Self::CombSlideTransition(Box::new(item.read())),
-            Some((NS_P14, "conveyor")) => Self::Conveyor(item.read()),
+            Some((NS_P14, "conveyor")) => Self::Conveyor(Box::new(item.read())),
             Some((NS_P, "cover")) => Self::CoverSlideTransition(Box::new(item.read())),
             Some((NS_P, "cut")) => Self::CutSlideTransition(Box::new(item.read())),
             Some((NS_P, "diamond")) => Self::DiamondSlideTransition(item.read()),
             Some((NS_P, "dissolve")) => Self::DissolveSlideTransition(item.read()),
             Some((NS_P14, "doors")) => Self::Doors(Box::new(item.read())),
             Some((NS_P, "fade")) => Self::FadeSlideTransition(Box::new(item.read())),
-            Some((NS_P14, "ferris")) => Self::Ferris(item.read()),
+            Some((NS_P14, "ferris")) => Self::Ferris(Box::new(item.read())),
             Some((NS_P14, "flash")) => Self::Flash(item.read()),
-            Some((NS_P14, "flip")) => Self::Flip(item.read()),
+            Some((NS_P14, "flip")) => Self::Flip(Box::new(item.read())),
             Some((NS_P14, "flythrough")) => Self::Flythrough(Box::new(item.read())),
-            Some((NS_P14, "gallery")) => Self::Gallery(item.read()),
+            Some((NS_P14, "gallery")) => Self::Gallery(Box::new(item.read())),
             Some((NS_P14, "glitter")) => Self::Glitter(Box::new(item.read())),
             Some((NS_P14, "honeycomb")) => Self::Honeycomb(item.read()),
             Some((NS_P, "newsflash")) => Self::NewsflashSlideTransition(item.read()),
@@ -25217,7 +25217,7 @@ impl officekit_markup_base::Read for SlideTransitionContent {
             Some((NS_P14, "shred")) => Self::Shred(Box::new(item.read())),
             Some((NS_P, "split")) => Self::SplitSlideTransition(Box::new(item.read())),
             Some((NS_P, "strips")) => Self::StripsSlideTransition(Box::new(item.read())),
-            Some((NS_P14, "switch")) => Self::Switch(item.read()),
+            Some((NS_P14, "switch")) => Self::Switch(Box::new(item.read())),
             Some((NS_P14, "vortex")) => Self::Vortex(Box::new(item.read())),
             Some((NS_P14, "warp")) => Self::Warp(Box::new(item.read())),
             Some((NS_P, "wedge")) => Self::WedgeSlideTransition(item.read()),
@@ -25308,7 +25308,7 @@ impl<X: UserData> From<super::office_powerpoint_2010_main::ConveyorWith<X>>
     for SlideTransitionContentWith<X>
 {
     fn from(arm: super::office_powerpoint_2010_main::ConveyorWith<X>) -> Self {
-        Self::Conveyor(arm)
+        Self::Conveyor(Box::new(arm))
     }
 }
 
@@ -25354,7 +25354,7 @@ impl<X: UserData> From<super::office_powerpoint_2010_main::FerrisWith<X>>
     for SlideTransitionContentWith<X>
 {
     fn from(arm: super::office_powerpoint_2010_main::FerrisWith<X>) -> Self {
-        Self::Ferris(arm)
+        Self::Ferris(Box::new(arm))
     }
 }
 
@@ -25370,7 +25370,7 @@ impl<X: UserData> From<super::office_powerpoint_2010_main::FlipWith<X>>
     for SlideTransitionContentWith<X>
 {
     fn from(arm: super::office_powerpoint_2010_main::FlipWith<X>) -> Self {
-        Self::Flip(arm)
+        Self::Flip(Box::new(arm))
     }
 }
 
@@ -25386,7 +25386,7 @@ impl<X: UserData> From<super::office_powerpoint_2010_main::GalleryWith<X>>
     for SlideTransitionContentWith<X>
 {
     fn from(arm: super::office_powerpoint_2010_main::GalleryWith<X>) -> Self {
-        Self::Gallery(arm)
+        Self::Gallery(Box::new(arm))
     }
 }
 
@@ -25506,7 +25506,7 @@ impl<X: UserData> From<super::office_powerpoint_2010_main::SwitchWith<X>>
     for SlideTransitionContentWith<X>
 {
     fn from(arm: super::office_powerpoint_2010_main::SwitchWith<X>) -> Self {
-        Self::Switch(arm)
+        Self::Switch(Box::new(arm))
     }
 }
 

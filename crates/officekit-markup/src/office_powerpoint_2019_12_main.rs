@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/powerpoint/2019/12/main`, which files write with the prefix `p1912`.
@@ -252,21 +252,21 @@ pub static ANCHR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sh
 };
 
 pub static ASGN_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "authorId")],
     name: (NS_P1912, "asgn"),
     slots: &[],
     text: false,
 };
 
 pub static ATRBTN_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "authorId")],
     name: (NS_P1912, "atrbtn"),
     slots: &[],
     text: false,
 };
 
 pub static UN_ASGN_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "authorId")],
     name: (NS_P1912, "unAsgn"),
     slots: &[],
     text: false,
@@ -430,6 +430,8 @@ officekit_markup_base::unwind_safe!(AnchrWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct AsgnWith<X: UserData> {
+    /// The attribute `authorId`, when the element has it.
+    pub author_id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -449,6 +451,8 @@ officekit_markup_base::unwind_safe!(AsgnWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct AtrbtnWith<X: UserData> {
+    /// The attribute `authorId`, when the element has it.
+    pub author_id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -982,7 +986,7 @@ pub enum TaskHistoryEventContentWith<X: UserData> {
     /// The element `p1912:add`, a `Add`.
     Add(AddWith<X>),
     /// The element `p1912:asgn`, a `Asgn`.
-    Asgn(AsgnWith<X>),
+    Asgn(Box<AsgnWith<X>>),
     /// The element `p1912:date`, a `Date`.
     Date(Box<DateWith<X>>),
     /// An element or node the schemas do not declare at this position.
@@ -994,7 +998,7 @@ pub enum TaskHistoryEventContentWith<X: UserData> {
     /// The element `p1912:title`, a `Title`.
     Title(Box<TitleWith<X>>),
     /// The element `p1912:unAsgn`, a `UnAsgn`.
-    UnAsgn(UnAsgnWith<X>),
+    UnAsgn(Box<UnAsgnWith<X>>),
     /// The element `p1912:unasgnAll`, a `UnasgnAll`.
     UnasgnAll(UnasgnAllWith<X>),
     /// The element `p1912:undo`, a `Undo`.
@@ -1038,6 +1042,8 @@ officekit_markup_base::unwind_safe!(TitleWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct UnAsgnWith<X: UserData> {
+    /// The attribute `authorId`, when the element has it.
+    pub author_id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1328,6 +1334,7 @@ impl<X: UserData> AsgnWith<X> {
         Y: UserData,
     {
         AsgnWith {
+            author_id: self.author_id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -1347,7 +1354,10 @@ impl<X: UserData> AsgnWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            author_id: self.author_id.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -1373,6 +1383,7 @@ impl<X: UserData> AtrbtnWith<X> {
         Y: UserData,
     {
         AtrbtnWith {
+            author_id: self.author_id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -1392,7 +1403,10 @@ impl<X: UserData> AtrbtnWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            author_id: self.author_id.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -1838,7 +1852,9 @@ impl<X: UserData> TaskHistoryEventContentWith<X> {
     {
         match self {
             Self::Add(node) => TaskHistoryEventContentWith::Add(node.into_user_data()),
-            Self::Asgn(node) => TaskHistoryEventContentWith::Asgn(node.into_user_data()),
+            Self::Asgn(node) => {
+                TaskHistoryEventContentWith::Asgn(Box::new((*node).into_user_data()))
+            }
             Self::Date(node) => {
                 TaskHistoryEventContentWith::Date(Box::new((*node).into_user_data()))
             }
@@ -1850,7 +1866,9 @@ impl<X: UserData> TaskHistoryEventContentWith<X> {
             Self::Title(node) => {
                 TaskHistoryEventContentWith::Title(Box::new((*node).into_user_data()))
             }
-            Self::UnAsgn(node) => TaskHistoryEventContentWith::UnAsgn(node.into_user_data()),
+            Self::UnAsgn(node) => {
+                TaskHistoryEventContentWith::UnAsgn(Box::new((*node).into_user_data()))
+            }
             Self::UnasgnAll(node) => TaskHistoryEventContentWith::UnasgnAll(node.into_user_data()),
             Self::Undo(node) => {
                 TaskHistoryEventContentWith::Undo(Box::new((*node).into_user_data()))
@@ -1868,12 +1886,12 @@ impl officekit_markup_base::Read for TaskHistoryEventContent {
     fn read_item(item: officekit_markup_base::Item<'_>) -> Self {
         match item.name() {
             Some((NS_P1912, "add")) => Self::Add(item.read()),
-            Some((NS_P1912, "asgn")) => Self::Asgn(item.read()),
+            Some((NS_P1912, "asgn")) => Self::Asgn(Box::new(item.read())),
             Some((NS_P1912, "date")) => Self::Date(Box::new(item.read())),
             Some((NS_P1912, "pcntCmplt")) => Self::PcntCmplt(Box::new(item.read())),
             Some((NS_P1912, "pri")) => Self::Pri(Box::new(item.read())),
             Some((NS_P1912, "title")) => Self::Title(Box::new(item.read())),
-            Some((NS_P1912, "unAsgn")) => Self::UnAsgn(item.read()),
+            Some((NS_P1912, "unAsgn")) => Self::UnAsgn(Box::new(item.read())),
             Some((NS_P1912, "unasgnAll")) => Self::UnasgnAll(item.read()),
             Some((NS_P1912, "undo")) => Self::Undo(Box::new(item.read())),
             Some((NS_P1912, "unknown")) => Self::Unknown(item.read()),
@@ -1908,7 +1926,7 @@ impl<X: UserData> From<AddWith<X>> for TaskHistoryEventContentWith<X> {
 
 impl<X: UserData> From<AsgnWith<X>> for TaskHistoryEventContentWith<X> {
     fn from(arm: AsgnWith<X>) -> Self {
-        Self::Asgn(arm)
+        Self::Asgn(Box::new(arm))
     }
 }
 
@@ -1938,7 +1956,7 @@ impl<X: UserData> From<TitleWith<X>> for TaskHistoryEventContentWith<X> {
 
 impl<X: UserData> From<UnAsgnWith<X>> for TaskHistoryEventContentWith<X> {
     fn from(arm: UnAsgnWith<X>) -> Self {
-        Self::UnAsgn(arm)
+        Self::UnAsgn(Box::new(arm))
     }
 }
 
@@ -2023,6 +2041,7 @@ impl<X: UserData> UnAsgnWith<X> {
         Y: UserData,
     {
         UnAsgnWith {
+            author_id: self.author_id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -2042,7 +2061,10 @@ impl<X: UserData> UnAsgnWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            author_id: self.author_id.clone(),
+            ..Self::default()
+        }
     }
 }
 

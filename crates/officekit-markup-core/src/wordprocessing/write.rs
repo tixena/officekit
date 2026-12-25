@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::wordprocessing`: each struct written as its generic
@@ -1958,6 +1958,7 @@ pub fn custom_xml_markup_deletion_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -1990,6 +1991,7 @@ pub fn custom_xml_markup_insertion_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -2022,6 +2024,7 @@ pub fn custom_xml_markup_move_source_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -2054,6 +2057,7 @@ pub fn custom_xml_move_to_range_start(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -2467,6 +2471,7 @@ pub fn deleted_run_content(node: &super::DeletedRunContent, scope: &mut Scope) -
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -2482,6 +2487,7 @@ pub fn deleted_table_row(node: &super::DeletedTableRow, scope: &mut Scope) -> El
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -5371,6 +5377,7 @@ pub fn inserted_run_content(node: &super::InsertedRunContent, scope: &mut Scope)
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -5386,6 +5393,7 @@ pub fn inserted_table_row(node: &super::InsertedTableRow, scope: &mut Scope) -> 
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -6048,6 +6056,7 @@ pub fn move_destination_paragraph(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -6065,6 +6074,7 @@ pub fn move_destination_run_content(
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -6117,6 +6127,7 @@ pub fn move_source_paragraph(node: &super::MoveSourceParagraph, scope: &mut Scop
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -6131,6 +6142,7 @@ pub fn move_source_run_content(node: &super::MoveSourceRunContent, scope: &mut S
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.content);
     writer.finish()
 }
@@ -9780,6 +9792,7 @@ pub fn table_cell_deletion(node: &super::TableCellDeletion, scope: &mut Scope) -
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 
@@ -9794,6 +9807,7 @@ pub fn table_cell_insertion(node: &super::TableCellInsertion, scope: &mut Scope)
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.finish()
 }
 

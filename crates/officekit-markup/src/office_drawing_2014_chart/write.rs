@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::office_drawing_2014_chart`: each struct written as its generic
@@ -481,18 +481,20 @@ pub fn str_cache(node: &super::StrCache, scope: &mut Scope) -> Element {
 /// Write a `UniqueID` as its element, `c16:uniqueID`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn unique_id(node: &super::UniqueID, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::UNIQUE_ID_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `UniqueId` as its element, `c16:uniqueId`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn unique_id_2(node: &super::UniqueId, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::UNIQUE_ID_2_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }

@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The traversals of `officekit_markup::office_drawing_2007_8_2_chart`: each node's `Transform`, `Visit`,
@@ -272,11 +272,12 @@ impl WriteThrough for office_drawing_2007_8_2_chart::DropZoneCategories {
                 office_drawing_2007_8_2_chart::write::drop_zone_categories(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2007_8_2_chart::DROP_ZONE_CATEGORIES_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -356,11 +357,12 @@ impl WriteThrough for office_drawing_2007_8_2_chart::DropZoneData {
             let element = office_drawing_2007_8_2_chart::write::drop_zone_data(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2007_8_2_chart::DROP_ZONE_DATA_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -440,11 +442,12 @@ impl WriteThrough for office_drawing_2007_8_2_chart::DropZoneFilter {
             let element = office_drawing_2007_8_2_chart::write::drop_zone_filter(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2007_8_2_chart::DROP_ZONE_FILTER_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -524,11 +527,12 @@ impl WriteThrough for office_drawing_2007_8_2_chart::DropZoneSeries {
             let element = office_drawing_2007_8_2_chart::write::drop_zone_series(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2007_8_2_chart::DROP_ZONE_SERIES_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -609,11 +613,12 @@ impl WriteThrough for office_drawing_2007_8_2_chart::DropZonesVisible {
                 office_drawing_2007_8_2_chart::write::drop_zones_visible(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2007_8_2_chart::DROP_ZONES_VISIBLE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -693,11 +698,12 @@ impl WriteThrough for office_drawing_2007_8_2_chart::InSketchMode {
             let element = office_drawing_2007_8_2_chart::write::in_sketch_mode(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2007_8_2_chart::IN_SKETCH_MODE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 

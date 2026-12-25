@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_2009_07_customui`: each struct read from its generic
@@ -2509,11 +2509,18 @@ pub fn item_backstage_item_from_events(
 pub fn item_backstage_item_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::ItemBackstageItem {
-    let reader = officekit_markup_base::Reader::of(item, &super::ITEM_BACKSTAGE_ITEM_SHAPE);
-    super::ItemBackstageItem {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::ItemBackstageItem::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ITEM_BACKSTAGE_ITEM_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.id),
+            1 => field.attribute(&mut node.label),
+            2 => field.attribute(&mut node.get_label),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `mso14:item` into a `ItemItem`.
@@ -3260,11 +3267,18 @@ pub fn radio_button_from_events(
 /// Read `mso14:radioButton` into a `RadioButton` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn radio_button_from_item(item: officekit_markup_base::Item<'_>) -> super::RadioButton {
-    let reader = officekit_markup_base::Reader::of(item, &super::RADIO_BUTTON_SHAPE);
-    super::RadioButton {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::RadioButton::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::RADIO_BUTTON_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.id),
+            1 => field.attribute(&mut node.label),
+            2 => field.attribute(&mut node.get_label),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `mso14:radioGroup` into a `RadioGroup`.

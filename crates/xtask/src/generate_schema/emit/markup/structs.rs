@@ -572,6 +572,9 @@ impl<'data> Builder<'data> {
         })
     }
 
+    /// The attributes, body and children of a type of the data: a derived type
+    /// takes the attributes of its schema type's base (`w14:CT_OnOff/`) before
+    /// its own, as the validator's tables have them.
     fn data_content(&mut self, name: &str) -> Result<(Vec<Attribute>, Body, Vec<Slot>)> {
         let data = self.data;
         let data_type: &DataType = data
@@ -580,7 +583,13 @@ impl<'data> Builder<'data> {
             .get(name)
             .with_context(|| format!("no type {name} in the data"))?;
         let mut attributes = Vec::new();
-        for attribute in &data_type.attributes {
+        for attribute in data
+            .sdk
+            .base_of(name)
+            .into_iter()
+            .flat_map(|base| &base.attributes)
+            .chain(&data_type.attributes)
+        {
             attributes.push(self.data_attribute(attribute)?);
         }
         if data_type.is_leaf_text {

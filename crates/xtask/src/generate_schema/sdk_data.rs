@@ -262,8 +262,21 @@ impl SdkData {
         Ok(())
     }
 
+    /// The abstract base a derived type of the data takes its attributes from
+    /// (`w:CT_TrackChange/` for `w:CT_TrackChange/w:cellIns`); `None` for a
+    /// type that derives from none.
+    #[must_use = "this only returns the value"]
+    pub fn base_of(&self, name: &str) -> Option<&DataType> {
+        let data_type = self.types.get(name)?;
+        let (schema_type, _) = name.split_once('/')?;
+        let base_name = format!("{schema_type}/");
+        (data_type.is_derived && base_name != name)
+            .then(|| self.types.get(&base_name))
+            .flatten()
+    }
+
     /// Replace each type the table of corrections names with what it gives,
-    /// by every row kind but `[[attribute]]` and `[[base_attributes]]`.
+    /// by every row kind but `[[attribute]]`.
     ///
     /// # Errors
     ///
@@ -275,13 +288,12 @@ impl SdkData {
     }
 
     /// Replace each attribute the table's `[[attribute]]` rows name with what
-    /// it gives, and give each type its `[[base_attributes]]` rows name the
-    /// attributes of its base.
+    /// it gives.
     ///
     /// # Errors
     ///
-    /// Text that is not TOML, a row missing a field, a row naming a type or an
-    /// attribute the data does not have, or a type that derives from no base.
+    /// Text that is not TOML, a row missing a field, or a row naming a type or
+    /// an attribute the data does not have.
     pub fn correct_attributes(&mut self, text: &str) -> Result<()> {
         corrections::apply_attributes(self, text)
     }
@@ -310,7 +322,8 @@ impl SdkData {
 
     /// The extension content the data places in a type: each attribute and
     /// particle element of a namespace dated Office 2010 to Microsoft 365
-    /// other than the type's own.
+    /// other than the type's own. A derived type takes its base's attributes
+    /// before its own.
     #[must_use = "this only returns the value"]
     pub fn extensions_in(&self, ecma_type: &str) -> Vec<Extension<'_>> {
         let Some((type_name, data_type)) = self.types.get_key_value(ecma_type) else {
@@ -324,9 +337,11 @@ impl SdkData {
                     .iter()
                     .any(|known| known.prefix == namespace && is_extension(known.version))
         };
-        let mut found: Vec<Extension<'_>> = data_type
-            .attributes
-            .iter()
+        let mut found: Vec<Extension<'_>> = self
+            .base_of(type_name)
+            .into_iter()
+            .flat_map(|base| &base.attributes)
+            .chain(&data_type.attributes)
             .filter(|attribute| placed(prefix(&attribute.qname)))
             .map(|attribute| Extension {
                 content: ExtensionContent::Attribute(attribute),

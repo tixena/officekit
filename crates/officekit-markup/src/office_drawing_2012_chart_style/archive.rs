@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::office_drawing_2012_chart_style` through: the archived
@@ -231,6 +231,7 @@ pub struct AxisTitleMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -272,8 +273,15 @@ pub struct BodyPrMirror {
 #[rkyv(remote = super::CategoryAxisAxisProps)]
 #[rkyv(attr(non_exhaustive))]
 pub struct CategoryAxisAxisPropsMirror {
+    pub label_position: Option<super::TickLabelPosition>,
+    pub major_gridlines: Option<super::Boolean>,
+    pub major_tick: Option<super::TickMark>,
+    pub minor_gridlines: Option<super::Boolean>,
+    pub minor_tick: Option<super::TickMark>,
+    pub title: Option<super::Boolean>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub visible: Option<super::Boolean>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -288,6 +296,7 @@ pub struct CategoryAxisStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -305,6 +314,7 @@ pub struct ChartAreaMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -376,6 +386,7 @@ pub struct DataLabelMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -393,6 +404,7 @@ pub struct DataLabelCalloutMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -424,6 +436,7 @@ pub struct DataPointMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -441,6 +454,7 @@ pub struct DataPoint3DMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -457,6 +471,7 @@ pub struct DataPointLineMirror {
     pub fill_ref: Box<super::FillRef>,
     pub font_ref: Box<super::FontRef>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -475,6 +490,7 @@ pub struct DataPointMarkerMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -502,6 +518,7 @@ pub struct DataPointWireframeMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -547,6 +564,7 @@ pub struct DataTableStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -605,6 +623,7 @@ pub struct DownBarMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -621,6 +640,7 @@ pub struct DropLineMirror {
     pub fill_ref: Box<super::FillRef>,
     pub font_ref: Box<super::FontRef>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -632,6 +652,8 @@ pub struct DropLineMirror {
 #[rkyv(attr(non_exhaustive))]
 pub struct EffectRefMirror {
     pub content: Option<Box<drawing::ColorContent>>,
+    pub idx: Option<Box<str>>,
+    pub mods: Option<Box<str>>,
     pub style_clr: Option<Box<super::StyleClr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -649,6 +671,7 @@ pub struct ErrorBarMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -668,6 +691,8 @@ pub struct ExtLstMirror {
 #[rkyv(attr(non_exhaustive))]
 pub struct FillRefMirror {
     pub content: Option<Box<drawing::ColorContent>>,
+    pub idx: Option<Box<str>>,
+    pub mods: Option<Box<str>>,
     pub style_clr: Option<Box<super::StyleClr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -685,6 +710,7 @@ pub struct FloorMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -714,6 +740,7 @@ pub struct GridlineMajorMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -731,6 +758,7 @@ pub struct GridlineMinorMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -747,6 +775,7 @@ pub struct HiLoLineMirror {
     pub fill_ref: Box<super::FillRef>,
     pub font_ref: Box<super::FontRef>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -764,6 +793,7 @@ pub struct LeaderLineMirror {
     pub fill_ref: Box<super::FillRef>,
     pub font_ref: Box<super::FontRef>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -793,6 +823,7 @@ pub struct LegendStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -812,6 +843,8 @@ pub struct LineWidthScaleMirror {
 #[rkyv(attr(non_exhaustive))]
 pub struct LnRefMirror {
     pub content: Option<Box<drawing::ColorContent>>,
+    pub idx: Option<Box<str>>,
+    pub mods: Option<Box<str>>,
     pub style_clr: Option<Box<super::StyleClr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -829,6 +862,7 @@ pub struct PlotAreaMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -846,6 +880,7 @@ pub struct PlotArea3DMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -855,8 +890,15 @@ pub struct PlotArea3DMirror {
 #[rkyv(remote = super::SeriesAxisAxisProps)]
 #[rkyv(attr(non_exhaustive))]
 pub struct SeriesAxisAxisPropsMirror {
+    pub label_position: Option<super::TickLabelPosition>,
+    pub major_gridlines: Option<super::Boolean>,
+    pub major_tick: Option<super::TickMark>,
+    pub minor_gridlines: Option<super::Boolean>,
+    pub minor_tick: Option<super::TickMark>,
+    pub title: Option<super::Boolean>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub visible: Option<super::Boolean>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -871,6 +913,7 @@ pub struct SeriesAxisStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -887,6 +930,7 @@ pub struct SeriesLineMirror {
     pub fill_ref: Box<super::FillRef>,
     pub font_ref: Box<super::FontRef>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -932,6 +976,7 @@ pub struct TitleStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -958,6 +1003,7 @@ pub struct TrendlineLabelMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -975,6 +1021,7 @@ pub struct TrendlineStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1003,6 +1050,7 @@ pub struct UpBarMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1012,8 +1060,15 @@ pub struct UpBarMirror {
 #[rkyv(remote = super::ValueAxisAxisProps)]
 #[rkyv(attr(non_exhaustive))]
 pub struct ValueAxisAxisPropsMirror {
+    pub label_position: Option<super::TickLabelPosition>,
+    pub major_gridlines: Option<super::Boolean>,
+    pub major_tick: Option<super::TickMark>,
+    pub minor_gridlines: Option<super::Boolean>,
+    pub minor_tick: Option<super::TickMark>,
+    pub title: Option<super::Boolean>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub visible: Option<super::Boolean>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -1028,6 +1083,7 @@ pub struct ValueAxisStyleEntryMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1068,6 +1124,7 @@ pub struct WallMirror {
     pub font_ref: Box<super::FontRef>,
     pub line_width_scale: Option<Box<super::LineWidthScale>>,
     pub ln_ref: Box<super::LnRef>,
+    pub mods: Option<Box<str>>,
     pub sp_pr: Option<Box<super::SpPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -1084,6 +1141,7 @@ impl From<AxisTitleMirror> for super::AxisTitle {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1185,8 +1243,15 @@ where
 impl From<CategoryAxisAxisPropsMirror> for super::CategoryAxisAxisProps {
     fn from(item: CategoryAxisAxisPropsMirror) -> Self {
         Self {
+            label_position: item.label_position,
+            major_gridlines: item.major_gridlines,
+            major_tick: item.major_tick,
+            minor_gridlines: item.minor_gridlines,
+            minor_tick: item.minor_tick,
+            title: item.title,
             unknown: item.unknown,
             user_data: item.user_data,
+            visible: item.visible,
         }
     }
 }
@@ -1235,6 +1300,7 @@ impl From<CategoryAxisStyleEntryMirror> for super::CategoryAxisStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1286,6 +1352,7 @@ impl From<ChartAreaMirror> for super::ChartArea {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1447,6 +1514,7 @@ impl From<DataLabelMirror> for super::DataLabel {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1494,6 +1562,7 @@ impl From<DataLabelCalloutMirror> for super::DataLabelCallout {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1585,6 +1654,7 @@ impl From<DataPointMirror> for super::DataPoint {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1632,6 +1702,7 @@ impl From<DataPoint3DMirror> for super::DataPoint3D {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1678,6 +1749,7 @@ impl From<DataPointLineMirror> for super::DataPointLine {
             fill_ref: item.fill_ref,
             font_ref: item.font_ref,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1726,6 +1798,7 @@ impl From<DataPointMarkerMirror> for super::DataPointMarker {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1817,6 +1890,7 @@ impl From<DataPointWireframeMirror> for super::DataPointWireframe {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1956,6 +2030,7 @@ impl From<DataTableStyleEntryMirror> for super::DataTableStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2077,6 +2152,7 @@ impl From<DownBarMirror> for super::DownBar {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2123,6 +2199,7 @@ impl From<DropLineMirror> for super::DropLine {
             fill_ref: item.fill_ref,
             font_ref: item.font_ref,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2164,6 +2241,8 @@ impl From<EffectRefMirror> for super::EffectRef {
     fn from(item: EffectRefMirror) -> Self {
         Self {
             content: item.content,
+            idx: item.idx,
+            mods: item.mods,
             style_clr: item.style_clr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2211,6 +2290,7 @@ impl From<ErrorBarMirror> for super::ErrorBar {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2290,6 +2370,8 @@ impl From<FillRefMirror> for super::FillRef {
     fn from(item: FillRefMirror) -> Self {
         Self {
             content: item.content,
+            idx: item.idx,
+            mods: item.mods,
             style_clr: item.style_clr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2337,6 +2419,7 @@ impl From<FloorMirror> for super::Floor {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2426,6 +2509,7 @@ impl From<GridlineMajorMirror> for super::GridlineMajor {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2473,6 +2557,7 @@ impl From<GridlineMinorMirror> for super::GridlineMinor {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2519,6 +2604,7 @@ impl From<HiLoLineMirror> for super::HiLoLine {
             fill_ref: item.fill_ref,
             font_ref: item.font_ref,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2566,6 +2652,7 @@ impl From<LeaderLineMirror> for super::LeaderLine {
             fill_ref: item.fill_ref,
             font_ref: item.font_ref,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2655,6 +2742,7 @@ impl From<LegendStyleEntryMirror> for super::LegendStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2734,6 +2822,8 @@ impl From<LnRefMirror> for super::LnRef {
     fn from(item: LnRefMirror) -> Self {
         Self {
             content: item.content,
+            idx: item.idx,
+            mods: item.mods,
             style_clr: item.style_clr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2781,6 +2871,7 @@ impl From<PlotAreaMirror> for super::PlotArea {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2828,6 +2919,7 @@ impl From<PlotArea3DMirror> for super::PlotArea3D {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2867,8 +2959,15 @@ where
 impl From<SeriesAxisAxisPropsMirror> for super::SeriesAxisAxisProps {
     fn from(item: SeriesAxisAxisPropsMirror) -> Self {
         Self {
+            label_position: item.label_position,
+            major_gridlines: item.major_gridlines,
+            major_tick: item.major_tick,
+            minor_gridlines: item.minor_gridlines,
+            minor_tick: item.minor_tick,
+            title: item.title,
             unknown: item.unknown,
             user_data: item.user_data,
+            visible: item.visible,
         }
     }
 }
@@ -2916,6 +3015,7 @@ impl From<SeriesAxisStyleEntryMirror> for super::SeriesAxisStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -2965,6 +3065,7 @@ impl From<SeriesLineMirror> for super::SeriesLine {
             fill_ref: item.fill_ref,
             font_ref: item.font_ref,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -3100,6 +3201,7 @@ impl From<TitleStyleEntryMirror> for super::TitleStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -3186,6 +3288,7 @@ impl From<TrendlineLabelMirror> for super::TrendlineLabel {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -3233,6 +3336,7 @@ impl From<TrendlineStyleEntryMirror> for super::TrendlineStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -3328,6 +3432,7 @@ impl From<UpBarMirror> for super::UpBar {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -3367,8 +3472,15 @@ where
 impl From<ValueAxisAxisPropsMirror> for super::ValueAxisAxisProps {
     fn from(item: ValueAxisAxisPropsMirror) -> Self {
         Self {
+            label_position: item.label_position,
+            major_gridlines: item.major_gridlines,
+            major_tick: item.major_tick,
+            minor_gridlines: item.minor_gridlines,
+            minor_tick: item.minor_tick,
+            title: item.title,
             unknown: item.unknown,
             user_data: item.user_data,
+            visible: item.visible,
         }
     }
 }
@@ -3413,6 +3525,7 @@ impl From<ValueAxisStyleEntryMirror> for super::ValueAxisStyleEntry {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -3546,6 +3659,7 @@ impl From<WallMirror> for super::Wall {
             font_ref: item.font_ref,
             line_width_scale: item.line_width_scale,
             ln_ref: item.ln_ref,
+            mods: item.mods,
             sp_pr: item.sp_pr,
             unknown: item.unknown,
             user_data: item.user_data,

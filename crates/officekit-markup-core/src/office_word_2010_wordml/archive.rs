@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::office_word_2010_wordml` through: the archived
@@ -226,6 +226,7 @@ use rkyv::with::{ArchiveWith as _, DeserializeWith as _, SerializeWith as _};
 pub struct AlphaMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -240,16 +241,22 @@ pub struct BevelMirror {
 #[rkyv(remote = super::BevelB)]
 #[rkyv(attr(non_exhaustive))]
 pub struct BevelBMirror {
+    pub h: Option<Box<str>>,
+    pub prst: Option<super::BevelPresetType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub w: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::BevelT)]
 #[rkyv(attr(non_exhaustive))]
 pub struct BevelTMirror {
+    pub h: Option<Box<str>>,
+    pub prst: Option<super::BevelPresetType>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub w: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -305,14 +312,17 @@ pub struct CheckboxMirror {
 pub struct CheckedMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<super::OnOff>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::CheckedState)]
 #[rkyv(attr(non_exhaustive))]
 pub struct CheckedStateMirror {
+    pub font: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -321,6 +331,7 @@ pub struct CheckedStateMirror {
 pub struct CntxtAltsMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<super::OnOff>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -334,6 +345,7 @@ pub struct ConflictDelRunTrackChangeMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::super::wordprocessing::TrackedRunContent>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -345,6 +357,7 @@ pub struct ConflictDelRunTrackChangeMirror {
 pub struct ConflictDelTrackChangeMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -361,6 +374,7 @@ pub struct ConflictInsRunTrackChangeMirror {
     #[rkyv(omit_bounds)]
     pub content: Vec<super::super::wordprocessing::TrackedRunContent>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -372,6 +386,7 @@ pub struct ConflictInsRunTrackChangeMirror {
 pub struct ConflictInsTrackChangeMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -383,6 +398,7 @@ pub struct ConflictInsTrackChangeMirror {
 pub struct ConflictModeMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<super::OnOff>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -422,6 +438,7 @@ pub struct CustomXmlConflictDelRangeEndMirror {
 pub struct CustomXmlConflictDelRangeStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -442,6 +459,7 @@ pub struct CustomXmlConflictInsRangeEndMirror {
 pub struct CustomXmlConflictInsRangeStartMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::super::wordprocessing::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::super::wordprocessing::DecimalNumberValue>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -462,6 +480,7 @@ pub struct DefaultImageDpiMirror {
 pub struct DiscardImageEditingDataMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<super::OnOff>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -595,6 +614,7 @@ pub struct LinMirror {
 pub struct LumMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -603,6 +623,7 @@ pub struct LumMirror {
 pub struct LumModMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -611,6 +632,7 @@ pub struct LumModMirror {
 pub struct LumOffMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -738,6 +760,7 @@ pub struct RoundMirror {
 pub struct SatMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -746,6 +769,7 @@ pub struct SatMirror {
 pub struct SatModMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -754,6 +778,7 @@ pub struct SatModMirror {
 pub struct SatOffMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -782,6 +807,7 @@ pub struct SchemeClrMirror {
 pub struct ShadeMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -869,14 +895,17 @@ pub struct TextOutlineMirror {
 pub struct TintMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::UncheckedState)]
 #[rkyv(attr(non_exhaustive))]
 pub struct UncheckedStateMirror {
+    pub font: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -905,17 +934,17 @@ pub enum ColorContent {
 #[rkyv(remote = super::ColorTransformContent)]
 #[rkyv(attr(non_exhaustive))]
 pub enum ColorTransformContent {
-    Alpha(super::Alpha),
+    Alpha(Box<super::Alpha>),
     HueMod(Box<super::HueMod>),
-    Lum(super::Lum),
-    LumMod(super::LumMod),
-    LumOff(super::LumOff),
+    Lum(Box<super::Lum>),
+    LumMod(Box<super::LumMod>),
+    LumOff(Box<super::LumOff>),
     Other(Box<Node>),
-    Sat(super::Sat),
-    SatMod(super::SatMod),
-    SatOff(super::SatOff),
-    Shade(super::Shade),
-    Tint(super::Tint),
+    Sat(Box<super::Sat>),
+    SatMod(Box<super::SatMod>),
+    SatOff(Box<super::SatOff>),
+    Shade(Box<super::Shade>),
+    Tint(Box<super::Tint>),
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -952,6 +981,7 @@ impl From<AlphaMirror> for super::Alpha {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1026,8 +1056,11 @@ where
 impl From<BevelBMirror> for super::BevelB {
     fn from(item: BevelBMirror) -> Self {
         Self {
+            h: item.h,
+            prst: item.prst,
             unknown: item.unknown,
             user_data: item.user_data,
+            w: item.w,
         }
     }
 }
@@ -1064,8 +1097,11 @@ where
 impl From<BevelTMirror> for super::BevelT {
     fn from(item: BevelTMirror) -> Self {
         Self {
+            h: item.h,
+            prst: item.prst,
             unknown: item.unknown,
             user_data: item.user_data,
+            w: item.w,
         }
     }
 }
@@ -1271,6 +1307,7 @@ impl From<CheckedMirror> for super::Checked {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1307,8 +1344,10 @@ where
 impl From<CheckedStateMirror> for super::CheckedState {
     fn from(item: CheckedStateMirror) -> Self {
         Self {
+            font: item.font,
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1347,6 +1386,7 @@ impl From<CntxtAltsMirror> for super::CntxtAlts {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1386,6 +1426,7 @@ impl From<ConflictDelRunTrackChangeMirror> for super::ConflictDelRunTrackChange 
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1431,6 +1472,7 @@ impl From<ConflictDelTrackChangeMirror> for super::ConflictDelTrackChange {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1477,6 +1519,7 @@ impl From<ConflictInsRunTrackChangeMirror> for super::ConflictInsRunTrackChange 
             author: item.author,
             content: item.content,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1522,6 +1565,7 @@ impl From<ConflictInsTrackChangeMirror> for super::ConflictInsTrackChange {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1567,6 +1611,7 @@ impl From<ConflictModeMirror> for super::ConflictMode {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1730,6 +1775,7 @@ impl From<CustomXmlConflictDelRangeStartMirror> for super::CustomXmlConflictDelR
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1818,6 +1864,7 @@ impl From<CustomXmlConflictInsRangeStartMirror> for super::CustomXmlConflictInsR
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,
@@ -1902,6 +1949,7 @@ impl From<DiscardImageEditingDataMirror> for super::DiscardImageEditingData {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -2459,6 +2507,7 @@ impl From<LumMirror> for super::Lum {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -2497,6 +2546,7 @@ impl From<LumModMirror> for super::LumMod {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -2535,6 +2585,7 @@ impl From<LumOffMirror> for super::LumOff {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -3022,6 +3073,7 @@ impl From<SatMirror> for super::Sat {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -3060,6 +3112,7 @@ impl From<SatModMirror> for super::SatMod {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -3098,6 +3151,7 @@ impl From<SatOffMirror> for super::SatOff {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -3216,6 +3270,7 @@ impl From<ShadeMirror> for super::Shade {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -3543,6 +3598,7 @@ impl From<TintMirror> for super::Tint {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -3579,8 +3635,10 @@ where
 impl From<UncheckedStateMirror> for super::UncheckedState {
     fn from(item: UncheckedStateMirror) -> Self {
         Self {
+            font: item.font,
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }

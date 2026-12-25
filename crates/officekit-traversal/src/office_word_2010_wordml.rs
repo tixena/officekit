@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The traversals of `officekit_markup::office_word_2010_wordml`: each node's `Transform`, `Visit`,
@@ -271,11 +271,12 @@ impl WriteThrough for office_word_2010_wordml::Alpha {
             let element = office_word_2010_wordml::write::alpha(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::ALPHA_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -439,11 +440,14 @@ impl WriteThrough for office_word_2010_wordml::BevelB {
             let element = office_word_2010_wordml::write::bevel_b(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::BEVEL_B_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.w);
+        through.attribute(1, &self.h);
+        through.attribute(2, &self.prst);
         through.finish(ctx)
     }
 
@@ -523,11 +527,14 @@ impl WriteThrough for office_word_2010_wordml::BevelT {
             let element = office_word_2010_wordml::write::bevel_t(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::BEVEL_T_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.w);
+        through.attribute(1, &self.h);
+        through.attribute(2, &self.prst);
         through.finish(ctx)
     }
 
@@ -978,11 +985,12 @@ impl WriteThrough for office_word_2010_wordml::Checked {
             let element = office_word_2010_wordml::write::checked(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::CHECKED_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -1062,11 +1070,13 @@ impl WriteThrough for office_word_2010_wordml::CheckedState {
             let element = office_word_2010_wordml::write::checked_state(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::CHECKED_STATE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.font);
+        through.attribute(1, &self.val);
         through.finish(ctx)
     }
 
@@ -1146,11 +1156,12 @@ impl WriteThrough for office_word_2010_wordml::CntxtAlts {
             let element = office_word_2010_wordml::write::cntxt_alts(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::CNTXT_ALTS_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -1324,27 +1335,27 @@ impl super::Transform for office_word_2010_wordml::ColorTransformContent {
 
     fn transform_children(&self, ctx: &mut dyn officekit_markup::Context) -> Self {
         if let Self::Alpha(arm) = self {
-            Self::Alpha(arm.transform(ctx))
+            Self::Alpha(Box::new(arm.transform(ctx)))
         } else if let Self::HueMod(arm) = self {
             Self::HueMod(Box::new(arm.transform(ctx)))
         } else if let Self::Lum(arm) = self {
-            Self::Lum(arm.transform(ctx))
+            Self::Lum(Box::new(arm.transform(ctx)))
         } else if let Self::LumMod(arm) = self {
-            Self::LumMod(arm.transform(ctx))
+            Self::LumMod(Box::new(arm.transform(ctx)))
         } else if let Self::LumOff(arm) = self {
-            Self::LumOff(arm.transform(ctx))
+            Self::LumOff(Box::new(arm.transform(ctx)))
         } else if let Self::Other(node) = self {
             Self::Other(Box::new(node.transform(ctx)))
         } else if let Self::Sat(arm) = self {
-            Self::Sat(arm.transform(ctx))
+            Self::Sat(Box::new(arm.transform(ctx)))
         } else if let Self::SatMod(arm) = self {
-            Self::SatMod(arm.transform(ctx))
+            Self::SatMod(Box::new(arm.transform(ctx)))
         } else if let Self::SatOff(arm) = self {
-            Self::SatOff(arm.transform(ctx))
+            Self::SatOff(Box::new(arm.transform(ctx)))
         } else if let Self::Shade(arm) = self {
-            Self::Shade(arm.transform(ctx))
+            Self::Shade(Box::new(arm.transform(ctx)))
         } else if let Self::Tint(arm) = self {
-            Self::Tint(arm.transform(ctx))
+            Self::Tint(Box::new(arm.transform(ctx)))
         } else {
             self.clone()
         }
@@ -1521,6 +1532,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictDelRunTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -1611,6 +1623,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictDelTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -1702,6 +1715,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictInsRunTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.scan(&self.content);
         through.items(&self.content, ctx)?;
         through.finish(ctx)
@@ -1792,6 +1806,7 @@ impl WriteThrough for office_word_2010_wordml::ConflictInsTrackChange {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -1871,11 +1886,12 @@ impl WriteThrough for office_word_2010_wordml::ConflictMode {
             let element = office_word_2010_wordml::write::conflict_mode(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::CONFLICT_MODE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -2240,6 +2256,7 @@ impl WriteThrough for office_word_2010_wordml::CustomXmlConflictDelRangeStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -2418,6 +2435,7 @@ impl WriteThrough for office_word_2010_wordml::CustomXmlConflictInsRangeStart {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.finish(ctx)
     }
 
@@ -2583,11 +2601,12 @@ impl WriteThrough for office_word_2010_wordml::DiscardImageEditingData {
                 office_word_2010_wordml::write::discard_image_editing_data(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::DISCARD_IMAGE_EDITING_DATA_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -4124,11 +4143,12 @@ impl WriteThrough for office_word_2010_wordml::Lum {
             let element = office_word_2010_wordml::write::lum(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::LUM_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -4208,11 +4228,12 @@ impl WriteThrough for office_word_2010_wordml::LumMod {
             let element = office_word_2010_wordml::write::lum_mod(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::LUM_MOD_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -4292,11 +4313,12 @@ impl WriteThrough for office_word_2010_wordml::LumOff {
             let element = office_word_2010_wordml::write::lum_off(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::LUM_OFF_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -5348,11 +5370,12 @@ impl WriteThrough for office_word_2010_wordml::Sat {
             let element = office_word_2010_wordml::write::sat(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::SAT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -5432,11 +5455,12 @@ impl WriteThrough for office_word_2010_wordml::SatMod {
             let element = office_word_2010_wordml::write::sat_mod(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::SAT_MOD_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -5516,11 +5540,12 @@ impl WriteThrough for office_word_2010_wordml::SatOff {
             let element = office_word_2010_wordml::write::sat_off(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::SAT_OFF_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -5781,11 +5806,12 @@ impl WriteThrough for office_word_2010_wordml::Shade {
             let element = office_word_2010_wordml::write::shade(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::SHADE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -6505,11 +6531,12 @@ impl WriteThrough for office_word_2010_wordml::Tint {
             let element = office_word_2010_wordml::write::tint(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::TINT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -6589,11 +6616,13 @@ impl WriteThrough for office_word_2010_wordml::UncheckedState {
             let element = office_word_2010_wordml::write::unchecked_state(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_word_2010_wordml::UNCHECKED_STATE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.font);
+        through.attribute(1, &self.val);
         through.finish(ctx)
     }
 

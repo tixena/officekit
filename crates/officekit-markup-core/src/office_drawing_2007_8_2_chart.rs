@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/drawing/2007/8/2/chart`, which files write with the prefix `c14`.
@@ -245,42 +245,42 @@ pub static SP_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sh
 
 pub static DROP_ZONE_CATEGORIES_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "val")],
         name: (NS_C14, "dropZoneCategories"),
         slots: &[],
         text: false,
     };
 
 pub static DROP_ZONE_DATA_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_C14, "dropZoneData"),
     slots: &[],
     text: false,
 };
 
 pub static DROP_ZONE_FILTER_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_C14, "dropZoneFilter"),
     slots: &[],
     text: false,
 };
 
 pub static DROP_ZONE_SERIES_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_C14, "dropZoneSeries"),
     slots: &[],
     text: false,
 };
 
 pub static DROP_ZONES_VISIBLE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_C14, "dropZonesVisible"),
     slots: &[],
     text: false,
 };
 
 pub static IN_SKETCH_MODE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "val")],
     name: (NS_C14, "inSketchMode"),
     slots: &[],
     text: false,
@@ -341,6 +341,8 @@ pub struct DropZoneCategoriesWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing200782ChartDropZoneCategories,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `c14:dropZoneCategories` element of the tree a read gives: [`DropZoneCategoriesWith`]
@@ -361,6 +363,8 @@ pub struct DropZoneDataWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing200782ChartDropZoneData,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `c14:dropZoneData` element of the tree a read gives: [`DropZoneDataWith`] holding nothing in
@@ -381,6 +385,8 @@ pub struct DropZoneFilterWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing200782ChartDropZoneFilter,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `c14:dropZoneFilter` element of the tree a read gives: [`DropZoneFilterWith`] holding
@@ -401,6 +407,8 @@ pub struct DropZoneSeriesWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing200782ChartDropZoneSeries,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `c14:dropZoneSeries` element of the tree a read gives: [`DropZoneSeriesWith`] holding
@@ -421,6 +429,8 @@ pub struct DropZonesVisibleWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing200782ChartDropZonesVisible,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `c14:dropZonesVisible` element of the tree a read gives: [`DropZonesVisibleWith`] holding
@@ -441,6 +451,8 @@ pub struct InSketchModeWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing200782ChartInSketchMode,
+    /// The attribute `val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `c14:inSketchMode` element of the tree a read gives: [`InSketchModeWith`] holding nothing in
@@ -618,6 +630,7 @@ impl<X: UserData> DropZoneCategoriesWith<X> {
         DropZoneCategoriesWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -635,7 +648,10 @@ impl<X: UserData> DropZoneCategoriesWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -663,6 +679,7 @@ impl<X: UserData> DropZoneDataWith<X> {
         DropZoneDataWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -680,7 +697,10 @@ impl<X: UserData> DropZoneDataWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -708,6 +728,7 @@ impl<X: UserData> DropZoneFilterWith<X> {
         DropZoneFilterWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -725,7 +746,10 @@ impl<X: UserData> DropZoneFilterWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -753,6 +777,7 @@ impl<X: UserData> DropZoneSeriesWith<X> {
         DropZoneSeriesWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -770,7 +795,10 @@ impl<X: UserData> DropZoneSeriesWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -798,6 +826,7 @@ impl<X: UserData> DropZonesVisibleWith<X> {
         DropZonesVisibleWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -815,7 +844,10 @@ impl<X: UserData> DropZonesVisibleWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -843,6 +875,7 @@ impl<X: UserData> InSketchModeWith<X> {
         InSketchModeWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -860,7 +893,10 @@ impl<X: UserData> InSketchModeWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 

@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_spreadsheetml_2010_11_main`: each struct read from its generic
@@ -307,11 +307,17 @@ pub fn bounds_from_events(
 /// Read `x15:bounds` into a `Bounds` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn bounds_from_item(item: officekit_markup_base::Item<'_>) -> super::Bounds {
-    let reader = officekit_markup_base::Reader::of(item, &super::BOUNDS_SHAPE);
-    super::Bounds {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Bounds::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::BOUNDS_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.start_date),
+            1 => field.attribute(&mut node.end_date),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `x15:c` into a `C`.
@@ -734,8 +740,17 @@ pub fn description_pr_from_item(item: officekit_markup_base::Item<'_>) -> super:
     let mut node = super::DescriptionPr::default();
     let mut reader = officekit_markup_base::Reader::of(item, &super::DESCRIPTION_PR_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.ext_lst);
+        match index {
+            0 => field.attribute(&mut node.css_class),
+            1 => field.attribute(&mut node.bottom),
+            2 => field.attribute(&mut node.top),
+            3 => field.attribute(&mut node.left),
+            4 => field.attribute(&mut node.right),
+            5 => field.attribute(&mut node.width),
+            6 => field.attribute(&mut node.height),
+            7 => field.attribute(&mut node.position),
+            8 => field.child(&mut node.ext_lst),
+            _ => {}
         }
     }
     node.unknown = reader.finish();
@@ -1536,8 +1551,17 @@ pub fn question_pr_from_item(item: officekit_markup_base::Item<'_>) -> super::Qu
     let mut node = super::QuestionPr::default();
     let mut reader = officekit_markup_base::Reader::of(item, &super::QUESTION_PR_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.ext_lst);
+        match index {
+            0 => field.attribute(&mut node.css_class),
+            1 => field.attribute(&mut node.bottom),
+            2 => field.attribute(&mut node.top),
+            3 => field.attribute(&mut node.left),
+            4 => field.attribute(&mut node.right),
+            5 => field.attribute(&mut node.width),
+            6 => field.attribute(&mut node.height),
+            7 => field.attribute(&mut node.position),
+            8 => field.child(&mut node.ext_lst),
+            _ => {}
         }
     }
     node.unknown = reader.finish();
@@ -1599,8 +1623,17 @@ pub fn questions_pr_from_item(item: officekit_markup_base::Item<'_>) -> super::Q
     let mut node = super::QuestionsPr::default();
     let mut reader = officekit_markup_base::Reader::of(item, &super::QUESTIONS_PR_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.ext_lst);
+        match index {
+            0 => field.attribute(&mut node.css_class),
+            1 => field.attribute(&mut node.bottom),
+            2 => field.attribute(&mut node.top),
+            3 => field.attribute(&mut node.left),
+            4 => field.attribute(&mut node.right),
+            5 => field.attribute(&mut node.width),
+            6 => field.attribute(&mut node.height),
+            7 => field.attribute(&mut node.position),
+            8 => field.child(&mut node.ext_lst),
+            _ => {}
         }
     }
     node.unknown = reader.finish();
@@ -1655,11 +1688,17 @@ pub fn selection_from_events(
 /// Read `x15:selection` into a `Selection` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn selection_from_item(item: officekit_markup_base::Item<'_>) -> super::Selection {
-    let reader = officekit_markup_base::Reader::of(item, &super::SELECTION_SHAPE);
-    super::Selection {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Selection::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SELECTION_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.start_date),
+            1 => field.attribute(&mut node.end_date),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `x15:serverFormat` into a `ServerFormat`.
@@ -1937,8 +1976,17 @@ pub fn survey_pr_from_item(item: officekit_markup_base::Item<'_>) -> super::Surv
     let mut node = super::SurveyPr::default();
     let mut reader = officekit_markup_base::Reader::of(item, &super::SURVEY_PR_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.ext_lst);
+        match index {
+            0 => field.attribute(&mut node.css_class),
+            1 => field.attribute(&mut node.bottom),
+            2 => field.attribute(&mut node.top),
+            3 => field.attribute(&mut node.left),
+            4 => field.attribute(&mut node.right),
+            5 => field.attribute(&mut node.width),
+            6 => field.attribute(&mut node.height),
+            7 => field.attribute(&mut node.position),
+            8 => field.child(&mut node.ext_lst),
+            _ => {}
         }
     }
     node.unknown = reader.finish();
@@ -2495,8 +2543,17 @@ pub fn title_pr_from_item(item: officekit_markup_base::Item<'_>) -> super::Title
     let mut node = super::TitlePr::default();
     let mut reader = officekit_markup_base::Reader::of(item, &super::TITLE_PR_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.child(&mut node.ext_lst);
+        match index {
+            0 => field.attribute(&mut node.css_class),
+            1 => field.attribute(&mut node.bottom),
+            2 => field.attribute(&mut node.top),
+            3 => field.attribute(&mut node.left),
+            4 => field.attribute(&mut node.right),
+            5 => field.attribute(&mut node.width),
+            6 => field.attribute(&mut node.height),
+            7 => field.attribute(&mut node.position),
+            8 => field.child(&mut node.ext_lst),
+            _ => {}
         }
     }
     node.unknown = reader.finish();

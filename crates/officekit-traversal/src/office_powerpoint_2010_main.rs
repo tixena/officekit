@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The traversals of `officekit_markup::office_powerpoint_2010_main`: each node's `Transform`, `Visit`,
@@ -809,11 +809,12 @@ impl WriteThrough for office_powerpoint_2010_main::Conveyor {
             let element = office_powerpoint_2010_main::write::conveyor(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::CONVEYOR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.dir);
         through.finish(ctx)
     }
 
@@ -893,11 +894,12 @@ impl WriteThrough for office_powerpoint_2010_main::CreationId {
             let element = office_powerpoint_2010_main::write::creation_id(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::CREATION_ID_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -1500,11 +1502,12 @@ impl WriteThrough for office_powerpoint_2010_main::Ferris {
             let element = office_powerpoint_2010_main::write::ferris(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::FERRIS_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.dir);
         through.finish(ctx)
     }
 
@@ -1668,11 +1671,12 @@ impl WriteThrough for office_powerpoint_2010_main::Flip {
             let element = office_powerpoint_2010_main::write::flip(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::FLIP_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.dir);
         through.finish(ctx)
     }
 
@@ -1838,11 +1842,12 @@ impl WriteThrough for office_powerpoint_2010_main::Gallery {
             let element = office_powerpoint_2010_main::write::gallery(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::GALLERY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.dir);
         through.finish(ctx)
     }
 
@@ -2369,11 +2374,12 @@ impl WriteThrough for office_powerpoint_2010_main::ModId {
             let element = office_powerpoint_2010_main::write::mod_id(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::MOD_ID_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.val);
         through.finish(ctx)
     }
 
@@ -2819,11 +2825,13 @@ impl WriteThrough for office_powerpoint_2010_main::PauseEvt {
             let element = office_powerpoint_2010_main::write::pause_evt(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::PAUSE_EVT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.time);
+        through.attribute(1, &self.obj_id);
         through.finish(ctx)
     }
 
@@ -2903,11 +2911,13 @@ impl WriteThrough for office_powerpoint_2010_main::PlayEvt {
             let element = office_powerpoint_2010_main::write::play_evt(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::PLAY_EVT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.time);
+        through.attribute(1, &self.obj_id);
         through.finish(ctx)
     }
 
@@ -3074,11 +3084,13 @@ impl WriteThrough for office_powerpoint_2010_main::ResumeEvt {
             let element = office_powerpoint_2010_main::write::resume_evt(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::RESUME_EVT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.time);
+        through.attribute(1, &self.obj_id);
         through.finish(ctx)
     }
 
@@ -3777,15 +3789,15 @@ impl super::Transform for office_powerpoint_2010_main::ShowEventRecordListConten
         } else if let Self::Other(node) = self {
             Self::Other(Box::new(node.transform(ctx)))
         } else if let Self::PauseEvt(arm) = self {
-            Self::PauseEvt(arm.transform(ctx))
+            Self::PauseEvt(Box::new(arm.transform(ctx)))
         } else if let Self::PlayEvt(arm) = self {
-            Self::PlayEvt(arm.transform(ctx))
+            Self::PlayEvt(Box::new(arm.transform(ctx)))
         } else if let Self::ResumeEvt(arm) = self {
-            Self::ResumeEvt(arm.transform(ctx))
+            Self::ResumeEvt(Box::new(arm.transform(ctx)))
         } else if let Self::SeekEvt(arm) = self {
             Self::SeekEvt(Box::new(arm.transform(ctx)))
         } else if let Self::StopEvt(arm) = self {
-            Self::StopEvt(arm.transform(ctx))
+            Self::StopEvt(Box::new(arm.transform(ctx)))
         } else if let Self::TriggerEvt(arm) = self {
             Self::TriggerEvt(Box::new(arm.transform(ctx)))
         } else {
@@ -4370,11 +4382,13 @@ impl WriteThrough for office_powerpoint_2010_main::StopEvt {
             let element = office_powerpoint_2010_main::write::stop_evt(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::STOP_EVT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.time);
+        through.attribute(1, &self.obj_id);
         through.finish(ctx)
     }
 
@@ -4454,11 +4468,12 @@ impl WriteThrough for office_powerpoint_2010_main::Switch {
             let element = office_powerpoint_2010_main::write::switch(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_powerpoint_2010_main::SWITCH_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.dir);
         through.finish(ctx)
     }
 

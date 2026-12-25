@@ -261,11 +261,6 @@ type = "w:CT_OnOffOnly/w:bidi"
 like = "w:CT_OnOff/w:bold"
 "#;
 
-const BASE_ATTRIBUTES_ROW: &str = r#"
-[[base_attributes]]
-type = "w:CT_OnOff/w:bold"
-"#;
-
 const ELEMENT_ROW: &str = r#"
 [[element]]
 type = "w:CT_OnOff/w:flag"
@@ -452,34 +447,6 @@ fn the_attribute_rows_are_left_to_correct_attributes() {
         data.types["x:CT_Inner/x:inner"].attributes[0].qname,
         "x:val"
     );
-}
-
-#[test]
-fn a_row_gives_a_derived_type_the_attributes_of_its_own_base() {
-    let mut data = read_word();
-    data.correct_attributes(BASE_ATTRIBUTES_ROW).unwrap();
-    let bold = &data.types["w:CT_OnOff/w:bold"];
-    assert!(!bold.is_derived);
-    assert_eq!(bold.attributes, data.types["w:CT_OnOff/"].attributes);
-    assert_eq!(data.types["w:CT_OnOff/w:extra"].attributes.len(), 0);
-}
-
-#[test]
-fn a_base_attributes_row_naming_a_type_with_no_base_stops_the_generator() {
-    for (type_name, message) in [
-        (
-            "w:CT_OnOff/w:missing",
-            "the data has no `w:CT_OnOff/w:missing`",
-        ),
-        ("w:CT_Sdt/w:sdt", "the data has no base of `w:CT_Sdt/w:sdt`"),
-        ("w:CT_OnOff/", "derives from no base"),
-    ] {
-        let mut data = read_word();
-        let error = data
-            .correct_attributes(&BASE_ATTRIBUTES_ROW.replace("w:CT_OnOff/w:bold", type_name))
-            .unwrap_err();
-        assert!(format!("{error:#}").contains(message), "{error:#}");
-    }
 }
 
 #[test]

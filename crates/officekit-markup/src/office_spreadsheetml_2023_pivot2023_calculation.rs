@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/spreadsheetml/2023/pivot2023Calculation`, which files write with the prefix `xlpcalc`.
@@ -269,14 +269,14 @@ pub static PIVOT_FIELD_SUBTOTALS_SHAPE: officekit_markup_base::Shape =
 
 pub static SUBTOTAL_PIVOT_ITEM_SUBTOTAL_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "subtotalType"), (None, "itemLocation")],
         name: (NS_XLPCALC, "subtotal"),
         slots: &[],
         text: false,
     };
 
 pub static SUBTOTAL_LINE_ITEM_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "subtotalType"), (None, "itemLocation")],
     name: (NS_XLPCALC, "subtotalLineItem"),
     slots: &[],
     text: false,
@@ -634,6 +634,10 @@ officekit_markup_base::unwind_safe!(PivotFieldSubtotalsWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SubtotalLineItemWith<X: UserData> {
+    /// The attribute `itemLocation`, when the element has it.
+    pub item_location: Option<Box<str>>,
+    /// The attribute `subtotalType`, when the element has it.
+    pub subtotal_type: Option<AggregationType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -654,6 +658,10 @@ officekit_markup_base::unwind_safe!(SubtotalLineItemWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SubtotalPivotItemSubtotalWith<X: UserData> {
+    /// The attribute `itemLocation`, when the element has it.
+    pub item_location: Option<Box<str>>,
+    /// The attribute `subtotalType`, when the element has it.
+    pub subtotal_type: Option<AggregationType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -1128,6 +1136,8 @@ impl<X: UserData> SubtotalLineItemWith<X> {
         Y: UserData,
     {
         SubtotalLineItemWith {
+            item_location: self.item_location,
+            subtotal_type: self.subtotal_type,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -1147,7 +1157,11 @@ impl<X: UserData> SubtotalLineItemWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            item_location: self.item_location.clone(),
+            subtotal_type: self.subtotal_type.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -1173,6 +1187,8 @@ impl<X: UserData> SubtotalPivotItemSubtotalWith<X> {
         Y: UserData,
     {
         SubtotalPivotItemSubtotalWith {
+            item_location: self.item_location,
+            subtotal_type: self.subtotal_type,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -1192,7 +1208,11 @@ impl<X: UserData> SubtotalPivotItemSubtotalWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            item_location: self.item_location.clone(),
+            subtotal_type: self.subtotal_type.clone(),
+            ..Self::default()
+        }
     }
 }
 

@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::office_spreadsheetml_2010_11_main`: each struct written as its generic
@@ -254,8 +254,10 @@ pub fn auto_filter(node: &super::AutoFilter, scope: &mut Scope) -> Element {
 /// Write a `Bounds` as its element, `x15:bounds`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn bounds(node: &super::Bounds, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::BOUNDS_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.start_date);
+    writer.attribute(1, &node.end_date);
     writer.finish()
 }
 
@@ -429,6 +431,14 @@ pub fn description_pr(node: &super::DescriptionPr, scope: &mut Scope) -> Element
         &super::DESCRIPTION_PR_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.css_class);
+    writer.attribute(1, &node.bottom);
+    writer.attribute(2, &node.top);
+    writer.attribute(3, &node.left);
+    writer.attribute(4, &node.right);
+    writer.attribute(5, &node.width);
+    writer.attribute(6, &node.height);
+    writer.attribute(7, &node.position);
     writer.child(&node.ext_lst);
     writer.finish()
 }
@@ -739,6 +749,14 @@ pub fn question_pr(node: &super::QuestionPr, scope: &mut Scope) -> Element {
         &super::QUESTION_PR_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.css_class);
+    writer.attribute(1, &node.bottom);
+    writer.attribute(2, &node.top);
+    writer.attribute(3, &node.left);
+    writer.attribute(4, &node.right);
+    writer.attribute(5, &node.width);
+    writer.attribute(6, &node.height);
+    writer.attribute(7, &node.position);
     writer.child(&node.ext_lst);
     writer.finish()
 }
@@ -761,6 +779,14 @@ pub fn questions_pr(node: &super::QuestionsPr, scope: &mut Scope) -> Element {
         &super::QUESTIONS_PR_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.css_class);
+    writer.attribute(1, &node.bottom);
+    writer.attribute(2, &node.top);
+    writer.attribute(3, &node.left);
+    writer.attribute(4, &node.right);
+    writer.attribute(5, &node.width);
+    writer.attribute(6, &node.height);
+    writer.attribute(7, &node.position);
     writer.child(&node.ext_lst);
     writer.finish()
 }
@@ -777,8 +803,10 @@ pub fn range_pr(node: &super::RangePr, scope: &mut Scope) -> Element {
 /// Write a `Selection` as its element, `x15:selection`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn selection(node: &super::Selection, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::SELECTION_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.start_date);
+    writer.attribute(1, &node.end_date);
     writer.finish()
 }
 
@@ -896,6 +924,14 @@ pub fn survey(node: &super::Survey, scope: &mut Scope) -> Element {
 pub fn survey_pr(node: &super::SurveyPr, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::SURVEY_PR_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.css_class);
+    writer.attribute(1, &node.bottom);
+    writer.attribute(2, &node.top);
+    writer.attribute(3, &node.left);
+    writer.attribute(4, &node.right);
+    writer.attribute(5, &node.width);
+    writer.attribute(6, &node.height);
+    writer.attribute(7, &node.position);
     writer.child(&node.ext_lst);
     writer.finish()
 }
@@ -1124,6 +1160,14 @@ pub fn timelines(node: &super::Timelines, scope: &mut Scope) -> Element {
 pub fn title_pr(node: &super::TitlePr, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::TITLE_PR_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.css_class);
+    writer.attribute(1, &node.bottom);
+    writer.attribute(2, &node.top);
+    writer.attribute(3, &node.left);
+    writer.attribute(4, &node.right);
+    writer.attribute(5, &node.width);
+    writer.attribute(6, &node.height);
+    writer.attribute(7, &node.position);
     writer.child(&node.ext_lst);
     writer.finish()
 }

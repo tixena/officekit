@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The traversals of `officekit_markup::office_spreadsheetml_2010_11_main`: each node's `Transform`, `Visit`,
@@ -456,11 +456,13 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::Bounds {
             let element = office_spreadsheetml_2010_11_main::write::bounds(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_spreadsheetml_2010_11_main::BOUNDS_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.start_date);
+        through.attribute(1, &self.end_date);
         through.finish(ctx)
     }
 
@@ -1726,6 +1728,14 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::DescriptionPr {
             &office_spreadsheetml_2010_11_main::DESCRIPTION_PR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.css_class);
+        through.attribute(1, &self.bottom);
+        through.attribute(2, &self.top);
+        through.attribute(3, &self.left);
+        through.attribute(4, &self.right);
+        through.attribute(5, &self.width);
+        through.attribute(6, &self.height);
+        through.attribute(7, &self.position);
         through.child(&self.ext_lst, ctx)?;
         through.finish(ctx)
     }
@@ -3865,6 +3875,14 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::QuestionPr {
             &office_spreadsheetml_2010_11_main::QUESTION_PR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.css_class);
+        through.attribute(1, &self.bottom);
+        through.attribute(2, &self.top);
+        through.attribute(3, &self.left);
+        through.attribute(4, &self.right);
+        through.attribute(5, &self.width);
+        through.attribute(6, &self.height);
+        through.attribute(7, &self.position);
         through.child(&self.ext_lst, ctx)?;
         through.finish(ctx)
     }
@@ -4044,6 +4062,14 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::QuestionsPr {
             &office_spreadsheetml_2010_11_main::QUESTIONS_PR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.css_class);
+        through.attribute(1, &self.bottom);
+        through.attribute(2, &self.top);
+        through.attribute(3, &self.left);
+        through.attribute(4, &self.right);
+        through.attribute(5, &self.width);
+        through.attribute(6, &self.height);
+        through.attribute(7, &self.position);
         through.child(&self.ext_lst, ctx)?;
         through.finish(ctx)
     }
@@ -4209,11 +4235,13 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::Selection {
             let element = office_spreadsheetml_2010_11_main::write::selection(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_spreadsheetml_2010_11_main::SELECTION_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.start_date);
+        through.attribute(1, &self.end_date);
         through.finish(ctx)
     }
 
@@ -4960,6 +4988,14 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::SurveyPr {
             &office_spreadsheetml_2010_11_main::SURVEY_PR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.css_class);
+        through.attribute(1, &self.bottom);
+        through.attribute(2, &self.top);
+        through.attribute(3, &self.left);
+        through.attribute(4, &self.right);
+        through.attribute(5, &self.width);
+        through.attribute(6, &self.height);
+        through.attribute(7, &self.position);
         through.child(&self.ext_lst, ctx)?;
         through.finish(ctx)
     }
@@ -6420,6 +6456,14 @@ impl WriteThrough for office_spreadsheetml_2010_11_main::TitlePr {
             &office_spreadsheetml_2010_11_main::TITLE_PR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.css_class);
+        through.attribute(1, &self.bottom);
+        through.attribute(2, &self.top);
+        through.attribute(3, &self.left);
+        through.attribute(4, &self.right);
+        through.attribute(5, &self.width);
+        through.attribute(6, &self.height);
+        through.attribute(7, &self.position);
         through.child(&self.ext_lst, ctx)?;
         through.finish(ctx)
     }

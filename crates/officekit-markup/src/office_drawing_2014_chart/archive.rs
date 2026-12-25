@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::office_drawing_2014_chart` through: the archived
@@ -433,6 +433,7 @@ pub struct StrCacheMirror {
 pub struct UniqueIDMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -441,6 +442,7 @@ pub struct UniqueIDMirror {
 pub struct UniqueIdMirror {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub val: Option<Box<str>>,
 }
 
 impl From<Bubble3DMirror> for super::Bubble3D {
@@ -1288,6 +1290,7 @@ impl From<UniqueIDMirror> for super::UniqueID {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
@@ -1326,6 +1329,7 @@ impl From<UniqueIdMirror> for super::UniqueId {
         Self {
             unknown: item.unknown,
             user_data: item.user_data,
+            val: item.val,
         }
     }
 }
