@@ -843,7 +843,7 @@ fn copy_part(session: &mut Session<Pptx>, part: &PartName) -> Result<PartName, E
         .content_type(part)
         .unwrap_or("application/octet-stream")
         .to_owned();
-    let copy = package.free_part_name(&numbered_template(part))?;
+    let copy = package.free_part_name(&part.numbered_template())?;
     session
         .file_mut()
         .package_mut()
@@ -852,19 +852,4 @@ fn copy_part(session: &mut Session<Pptx>, part: &PartName) -> Result<PartName, E
         take_marks(&mut session.tree(&copy)?.root);
     }
     Ok(copy)
-}
-
-/// The name of `part` with `{}` in place of the digits its file name ends with.
-fn numbered_template(part: &PartName) -> String {
-    let name = part.as_str();
-    let stop = name
-        .rfind('.')
-        .filter(|&dot| dot > part.directory().len())
-        .unwrap_or(name.len());
-    let (stem, extension) = name.split_at(stop);
-    let bare = stem.trim_end_matches(|character: char| character.is_ascii_digit());
-    // The digits of a percent-encoded character are not a number.
-    let is_encoded = bare.rfind('%').is_some_and(|sign| bare.len() - sign < 3);
-    let kept = if is_encoded { stem } else { bare };
-    format!("{kept}{{}}{extension}")
 }

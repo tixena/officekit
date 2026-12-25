@@ -1,8 +1,9 @@
 //! The gate: a batch works on a copy of the file, and the copy is kept when it adds no finding.
 
 use alloc::collections::{BTreeMap, BTreeSet};
+use core::slice;
 
-use officekit_xml::element::{Document, Element};
+use officekit_xml::element::{Document, Element, Node};
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::package::Package;
 use officekit_xml::packaging::part_name::PartName;
@@ -10,21 +11,64 @@ use officekit_xml::packaging::part_name::PartName;
 use super::address::Address;
 use super::file::EditedFile;
 use super::session::Session;
-use super::tree::{MC, at, find};
+use super::tree::{Loc, MC, at, find};
 use super::{Applied, Refused};
-use crate::validation::error::{Finding, Severity, ValidationError};
+use crate::validation::error::{Finding, Severity, Step, ValidationError};
 use crate::validation::validator::Validator;
 
 #[cfg(test)]
 mod tests;
 
+/// The places of an element's child elements, by their local name and namespace, in order.
+type ByName = BTreeMap<(String, Namespace), Vec<usize>>;
+
 /// The names of an element's children, in order, an `mc:AlternateContent` with its branches'.
 type ChildNames = Vec<(Namespace, String)>;
+
+/// A part's tree, and the children of each element a path went through.
+struct Read {
+    children: BTreeMap<Loc, ByName>,
+    document: Document,
+}
+
+impl Read {
+    /// The place [`find`] gives for `path`, each element's children looked through once whatever
+    /// the number of paths.
+    fn find(&mut self, path: &[Step]) -> Option<Loc> {
+        let (first, rest) = path.split_first()?;
+        let mut element = &self.document.root;
+        let mut loc = find(element, slice::from_ref(first))?;
+        for step in rest {
+            let index = if step.namespace.is_empty() {
+                let own = Step::new(&element.name.prefix, "", &element.name.local, 1);
+                *find(element, &[own, step.clone()])?.first()?
+            } else {
+                let places = self
+                    .children
+                    .entry(loc.clone())
+                    .or_insert_with(|| by_name(element));
+                let name = (step.local.clone(), Namespace::from_uri(&step.namespace));
+                let before = usize::try_from(step.index).ok()?.checked_sub(1)?;
+                *places.get(&name)?.get(before)?
+            };
+            element = at(element, &[index])?;
+            loc.push(index);
+        }
+        Some(loc)
+    }
+
+    const fn new(document: Document) -> Self {
+        Self {
+            children: BTreeMap::new(),
+            document,
+        }
+    }
+}
 
 /// The trees of the parts findings are on, each read once.
 struct Trees<R> {
     read: R,
-    seen: BTreeMap<String, Option<Document>>,
+    seen: BTreeMap<String, Option<Read>>,
 }
 
 impl<R> Trees<R>
@@ -35,14 +79,14 @@ where
     fn children_of(&mut self, finding: &ValidationError) -> Option<ChildNames> {
         let part = finding.part.as_ref()?;
         let read = &mut self.read;
-        let document = self
+        let tree = self
             .seen
             .entry(part.folded())
-            .or_insert_with(|| read(part))
-            .as_ref()?;
-        let loc = find(&document.root, finding.path.as_ref()?)?;
+            .or_insert_with(|| read(part).map(Read::new))
+            .as_mut()?;
+        let loc = tree.find(finding.path.as_ref()?)?;
         let mut names = ChildNames::new();
-        child_names(at(&document.root, &loc)?, &mut names);
+        child_names(at(&tree.document.root, &loc)?, &mut names);
         Some(names)
     }
 
@@ -223,6 +267,19 @@ where
     left.into_iter()
         .map(|(_, finding)| finding.clone())
         .collect()
+}
+
+fn by_name(element: &Element) -> ByName {
+    let mut places = ByName::new();
+    for (index, node) in element.children.iter().enumerate() {
+        if let Node::Element(child) = node {
+            places
+                .entry((child.name.local.to_string(), child.name.namespace.clone()))
+                .or_default()
+                .push(index);
+        }
+    }
+    places
 }
 
 fn child_names(element: &Element, names: &mut ChildNames) {

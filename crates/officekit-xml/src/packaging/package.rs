@@ -841,20 +841,9 @@ impl Package {
             self.set_part_bytes(name, image.content_type(), image.bytes())?;
             return Ok(name.clone());
         }
-        let file_name = name
-            .as_str()
-            .rsplit_once('/')
-            .map_or(name.as_str(), |(_, file_name)| file_name);
-        let stem = without_number(
-            file_name
-                .rsplit_once('.')
-                .map_or(file_name, |(stem, _)| stem),
-        );
-        let new_name = self.free_part_name(&format!(
-            "{}/{stem}{{}}.{}",
-            name.directory(),
-            image.format().extension()
-        ))?;
+        let (base, _) = name.without_number();
+        let new_name =
+            self.free_part_name(&format!("{base}{{}}.{}", image.format().extension()))?;
         self.set_part_bytes(&new_name, image.content_type(), image.bytes())?;
         let folded = name.folded();
         let mut changed = Vec::new();
@@ -1138,14 +1127,4 @@ fn source_key(source: Option<&PartName>) -> String {
 fn targets(item: &Relationship, directory: &str, folded: &str) -> bool {
     item.target_mode == TargetMode::Internal
         && relationship::resolve(directory, &item.target).is_ok_and(|part| part.folded() == folded)
-}
-
-/// `stem` without the number it ends with. The two hexadecimal digits of a percent-encoded octet
-/// are part of the name, not of a number.
-fn without_number(stem: &str) -> &str {
-    let name = stem.trim_end_matches(|character: char| character.is_ascii_digit());
-    let end = name.rfind('%').map_or(name.len(), |sign| {
-        (sign + "%XX".len()).min(stem.len()).max(name.len())
-    });
-    &stem[..end]
 }

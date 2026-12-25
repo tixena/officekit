@@ -116,6 +116,23 @@ fn extension_is_the_last_segments_lowercased() {
 }
 
 #[test]
+fn a_numbered_template_takes_the_number_and_keeps_percent_encoded_characters() {
+    for (name, template) in [
+        ("/word/media/image3.png", "/word/media/image{}.png"),
+        ("/word/media/image.png", "/word/media/image{}.png"),
+        ("/word/media/%C3%B3.png", "/word/media/%C3%B3{}.png"),
+        ("/word/media/a%20.png", "/word/media/a%20{}.png"),
+        ("/word/media/%C3%B37.png", "/word/media/%C3%B3{}.png"),
+        ("/word/media/a%207.png", "/word/media/a%20{}.png"),
+        ("/customXml/item12", "/customXml/item{}"),
+        ("/folder.d/item12", "/folder.d/item{}"),
+        ("/image3.png", "/image{}.png"),
+    ] {
+        assert_eq!(PartName::new(name).unwrap().numbered_template(), template);
+    }
+}
+
+#[test]
 fn relationships_part_sits_in_the_folders_rels_folder() {
     assert_eq!(
         PartName::new("/word/document.xml")

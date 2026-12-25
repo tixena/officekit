@@ -10,13 +10,13 @@ use os_shim::System as _;
 use os_shim::mock::MemorySystem;
 use serde_json::{Value, json};
 
-use super::{Gate, unaccounted};
+use super::{ChildNames, Gate, Trees, child_names, unaccounted};
 use crate::docx::Docx;
 use crate::edit::file::EditedFile;
 use crate::edit::json::element_to_json;
 use crate::edit::operation::{ElementOperation, remove};
 use crate::edit::session::{Session, resolve};
-use crate::edit::tree::at;
+use crate::edit::tree::{at, find};
 use crate::edit::{Address, EditError, scope_at};
 use crate::parts::kinds::{PresentationKind, SpreadsheetKind, WordprocessingKind};
 use crate::parts::{header, slide_layout};
@@ -647,4 +647,96 @@ fn a_finding_whose_element_cannot_be_read_is_left() {
     gate.findings[1].path = None;
     let (left, _, _) = compare(&gate, &gate, &[]);
     assert_eq!(left, gate.findings[..2]);
+}
+
+/// How many elements `trees` looked through the children of.
+fn indexed<R>(trees: &Trees<R>) -> usize {
+    trees
+        .seen
+        .values()
+        .flatten()
+        .map(|tree| tree.children.len())
+        .sum()
+}
+
+/// The child names of the element `finding` is on, by a scan from the root of its part.
+fn scanned(gate: &Gate<Docx>, finding: &ValidationError) -> Option<ChildNames> {
+    let document = gate.file.package().tree_at(finding.part.as_ref()?).unwrap();
+    let loc = find(&document.root, finding.path.as_ref()?)?;
+    let mut names = ChildNames::new();
+    child_names(at(&document.root, &loc)?, &mut names);
+    Some(names)
+}
+
+#[test]
+fn many_broken_lists_under_one_element_look_through_its_children_once() {
+    let paragraphs: Vec<String> = (1..=50)
+        .map(|runs| format!("<w:p><w:bogus/>{}</w:p>", "<w:r/>".repeat(runs)))
+        .collect();
+    let gate = document(&paragraphs.concat(), None);
+    assert_eq!(gate.findings.len(), 50);
+    let mut trees = Trees::new(|name: &PartName| gate.file.package().tree_at(name).ok());
+    for (finding, runs) in gate.findings.iter().zip(1..) {
+        let names = trees.children_of(finding);
+        assert_eq!(names.as_ref().map(Vec::len), Some(runs + 1));
+        assert_eq!(names, scanned(&gate, finding));
+    }
+    assert_eq!(indexed(&trees), 2);
+}
+
+#[test]
+fn broken_lists_at_several_depths_have_the_child_names_a_scan_gives() {
+    let cell = format!("<w:tc>{BROKEN_PARAGRAPH}<w:p><w:r/><w:bogus/></w:p></w:tc>");
+    let table = format!("<w:tbl><w:tblPr/><w:tblGrid/><w:tr>{cell}{cell}</w:tr></w:tbl>");
+    let body = format!("<w:p/>{table}<w:p><w:r><w:bogus/></w:r></w:p>{BROKEN_PARAGRAPH}<w:bogus/>");
+    let gate = document(&body, Some(&format!("<w:p/>{BROKEN_PARAGRAPH}")));
+    let depths: Vec<usize> = gate
+        .findings
+        .iter()
+        .filter(|finding| finding.code.is_on_children())
+        .filter_map(|finding| Some(finding.path.as_ref()?.len()))
+        .collect();
+    for depth in [2, 3, 4, 6] {
+        assert!(depths.contains(&depth), "{depth} is not in {depths:?}");
+    }
+    let mut trees = Trees::new(|name: &PartName| gate.file.package().tree_at(name).ok());
+    for finding in &gate.findings {
+        let names = trees.children_of(finding);
+        assert!(names.is_some());
+        assert_eq!(names, scanned(&gate, finding));
+    }
+}
+
+#[test]
+fn a_finding_on_a_place_the_tree_has_not_has_no_child_names() {
+    let gate = document(&BROKEN_PARAGRAPH.repeat(3), None);
+    let mut trees = Trees::new(|name: &PartName| gate.file.package().tree_at(name).ok());
+    for index in [0, 4, 99] {
+        let mut finding = gate.findings[0].clone();
+        finding.path.as_mut().unwrap()[2].index = index;
+        assert_eq!(trees.children_of(&finding), None);
+    }
+}
+
+#[test]
+fn a_step_with_no_namespace_is_found_by_its_prefix() {
+    let gate = document(
+        "<w:p/><w:p><w:r/><w:bogus/></w:p><w:p><w:bogus/></w:p>",
+        None,
+    );
+    assert_eq!(gate.findings.len(), 2);
+    let mut trees = Trees::new(|name: &PartName| gate.file.package().tree_at(name).ok());
+    for held in &gate.findings {
+        let wanted = trees.children_of(held);
+        assert!(wanted.is_some());
+        for step in 0..3 {
+            let mut finding = held.clone();
+            finding.path.as_mut().unwrap()[step].namespace.clear();
+            assert_eq!(trees.children_of(&finding), wanted);
+            assert_eq!(scanned(&gate, &finding), wanted);
+            "other".clone_into(&mut finding.path.as_mut().unwrap()[step].prefix);
+            assert_eq!(trees.children_of(&finding), None);
+            assert_eq!(scanned(&gate, &finding), None);
+        }
+    }
 }
