@@ -1,11 +1,14 @@
 //! Rows and columns inserted into a worksheet or deleted from it, with every reference to its cells
 //! moved. What cannot be moved refuses the operation.
 
+mod breaks;
 mod cells;
 mod formats;
 mod formulas;
 mod ranges;
+mod references;
 mod refusals;
+mod tables;
 #[cfg(test)]
 mod tests;
 mod unmoved;
@@ -74,6 +77,9 @@ pub fn change_lines(
     formulas::change(session, &book, &change)?;
     cells::change(session, &book, &change)?;
     ranges::change(session, &book, &change)?;
+    references::change(session, &book, &change)?;
+    breaks::change(session, &book, &change)?;
+    tables::change(session, &book, &change)?;
     formats::change(session, &book, &change, now)
 }
 

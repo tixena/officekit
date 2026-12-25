@@ -52,7 +52,7 @@ pub fn change(
 
 /// The cell `from` of a view after `change`; the first one left after the deleted lines when it is
 /// deleted, and the last one of the sheet when it is pushed off.
-fn left_cell(from: CellReference, change: &Change<'_>) -> CellReference {
+pub fn left_cell(from: CellReference, change: &Change<'_>) -> CellReference {
     change.place(from).unwrap_or_else(|| {
         let (Edit::Delete { at, count } | Edit::Insert { at, count }) = change.edit;
         let line = if change.edit == (Edit::Delete { at, count }) {
@@ -192,7 +192,7 @@ fn move_selection(selection: &mut Element, change: &Change<'_>) {
 }
 
 /// Move the cells `view` names.
-fn move_view(view: &mut Element, change: &Change<'_>) {
+pub fn move_view(view: &mut Element, change: &Change<'_>) {
     move_cell(view, "topLeftCell", change);
     for node in &mut view.children {
         if let Node::Element(held) = node {

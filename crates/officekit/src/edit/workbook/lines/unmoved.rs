@@ -1,5 +1,5 @@
-//! What an insert or a delete would have to move and does not: tables, filters, page breaks and the
-//! other ranges; comments and what is drawn over the cells. Each refuses the operation.
+//! What an insert or a delete would have to move and does not: comments and what is drawn over the
+//! cells. Each refuses the operation.
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
@@ -10,54 +10,33 @@ use super::{Sheets, parts_of_type, shifted};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
-use crate::edit::tree::{R, S, attribute, is_named, locations};
+use crate::edit::tree::{S, attribute, is_named, locations};
 use crate::edit::workbook::related_parts;
 use crate::parts::{
-    chart_drawing, control_properties, drawings, named_sheet_views, single_cell_table_definitions,
-    spreadsheet_comments, table_definition, vml_drawing, worksheet_threaded_comments,
+    chart_drawing, control_properties, drawings, spreadsheet_comments, vml_drawing,
+    worksheet_threaded_comments,
 };
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::shift::Change;
 
 const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
 const X14: &str = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
-const XM: &str = "http://schemas.microsoft.com/office/excel/2006/main";
 const XVML: &str = "urn:schemas-microsoft-com:office:excel";
 
-/// The elements of the changed sheet that are not moved: ranges, then what is drawn.
-const ELEMENTS: [(&str, &str); 18] = [
-    (S, "autoFilter"),
-    (S, "cellWatches"),
-    (S, "colBreaks"),
-    (S, "customSheetViews"),
-    (S, "dataConsolidate"),
-    (S, "ignoredErrors"),
-    (S, "protectedRanges"),
-    (S, "rowBreaks"),
-    (S, "scenarios"),
-    (S, "smartTags"),
-    (S, "sortState"),
-    (S, "webPublishItems"),
-    (XM, "f"),
-    (XM, "sqref"),
+/// The elements of the changed sheet that are not moved.
+const ELEMENTS: [(&str, &str); 4] = [
     (S, "controls"),
     (S, "drawing"),
     (S, "legacyDrawing"),
     (S, "oleObjects"),
 ];
 
-/// The parts of the changed sheet that are not moved: ranges, then what is drawn.
-const PARTS: [RelationshipType; 6] = [
-    named_sheet_views::RELATIONSHIP_TYPE,
-    single_cell_table_definitions::RELATIONSHIP_TYPE,
-    table_definition::RELATIONSHIP_TYPE,
+/// The parts of the changed sheet that are not moved.
+const PARTS: [RelationshipType; 3] = [
     drawings::RELATIONSHIP_TYPE,
     spreadsheet_comments::RELATIONSHIP_TYPE,
     worksheet_threaded_comments::RELATIONSHIP_TYPE,
 ];
-
-/// The elements of a sheet whose text is a formula: the extension list's.
-const SHEET_TEXTS: [(&str, &str); 1] = [(XM, "f")];
 
 /// The attributes of a sheet's elements that hold a formula: controls and objects.
 const SHEET_ATTRIBUTES: [(&str, &str, &str); 4] = [
@@ -109,30 +88,13 @@ pub fn check(
         let root = &session.read(&sheet.part)?.root;
         for element in kept_elements(root) {
             stays(
-                &formulas(element, &SHEET_TEXTS, &SHEET_ATTRIBUTES),
+                &formulas(element, &[], &SHEET_ATTRIBUTES),
                 &sheet.name,
                 change,
             )?;
-            data_reference(element, &sheet.name, change)?;
         }
     }
     parts(session, change)
-}
-
-/// Refuse the source range `element`, a `dataRef` of the sheet `holder`, when it would move.
-fn data_reference(element: &Element, holder: &str, change: &Change<'_>) -> Result<(), EditError> {
-    if is_named(element, S, "dataRef")
-        && attribute(element, R, "id").is_none()
-        && let Some(range) = attribute(element, "", "ref")
-        && let Some(sheet) = attribute(element, "", "sheet")
-        && shifted(range, Some(sheet), change, || holder.to_owned())?.is_some()
-    {
-        return Err(unmoved(
-            holder,
-            &format!("a `dataRef` to `{sheet}`, {range}"),
-        ));
-    }
-    Ok(())
 }
 
 /// The formulas `element` holds: its text when it is one of `texts`, and those of `attributes` it
@@ -156,9 +118,6 @@ fn formulas(
 /// The name of the first element of the worksheet `root` that is not moved.
 fn held_element(root: &Element) -> Option<String> {
     kept_elements(root).into_iter().find_map(|element| {
-        if is_named(element, S, "sheetPr") && attribute(element, "", "syncRef").is_some() {
-            return Some("syncRef".to_owned());
-        }
         ELEMENTS
             .iter()
             .any(|(uri, local)| is_named(element, uri, local))
@@ -187,14 +146,8 @@ fn kept_elements(root: &Element) -> Vec<&Element> {
     found
 }
 
-/// Refuse when a formula of a table, a control or a shape of any sheet names cells that would move.
+/// Refuse when a formula of a control or a shape of any sheet names cells that would move.
 fn parts(session: &mut Session<Xlsx>, change: &Change<'_>) -> Result<(), EditError> {
-    for part in parts_of_type(session, table_definition::CONTENT_TYPE)? {
-        let texts = [(S, "calculatedColumnFormula"), (S, "totalsRowFormula")];
-        part_stays(session, &part, change, |element| {
-            formulas(element, &texts, &[])
-        })?;
-    }
     for part in parts_of_type(session, control_properties::CONTENT_TYPE)? {
         part_stays(session, &part, change, |element| {
             formulas(element, &[], &CONTROL_ATTRIBUTES)

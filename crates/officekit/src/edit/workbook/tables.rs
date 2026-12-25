@@ -14,113 +14,26 @@ use crate::edit::text::child_text;
 use crate::edit::tree::{Loc, S, at, at_mut, attribute, is_named, locations, set_attribute};
 use crate::parts::table_definition;
 use crate::xlsx::Xlsx;
-use crate::xlsx::formula::same_column;
 use crate::xlsx::formula::shift::renamed_column;
+use crate::xlsx::formula::{ParseError, same_column};
 use crate::xlsx::reference::{Area, area};
 use crate::xlsx::value::{escape, unescape};
 
 /// The elements of a table column that hold a formula.
-const COLUMN_FORMULAS: [&str; 2] = ["calculatedColumnFormula", "totalsRowFormula"];
+pub const COLUMN_FORMULAS: [&str; 2] = ["calculatedColumnFormula", "totalsRowFormula"];
 
 /// A table of a sheet.
-struct Table {
-    area: Area,
+pub struct Table {
+    pub area: Area,
     /// The names of its columns, in order.
-    columns: Vec<String>,
+    pub columns: Vec<String>,
+    /// How many of its first rows are headers.
+    pub header_rows: u32,
     /// The name a formula calls it by.
-    name: String,
-    part: PartName,
-}
-
-/// A column's new name, to write into the formulas that name it.
-struct Rename<'names> {
-    new: &'names str,
-    old: &'names str,
-    sheet: &'names Sheet,
-    table: &'names Table,
-}
-
-impl Rename<'_> {
-    /// Rewrite each formula of `part` that names the column: the elements `chosen` gives, each
-    /// with whether it belongs to the table and what a refusal calls it.
-    fn rewrite<P>(
-        &self,
-        session: &mut Session<Xlsx>,
-        part: &PartName,
-        chosen: P,
-    ) -> Result<(), EditError>
-    where
-        P: Fn(&Element) -> Vec<(Loc, bool, String)>,
-    {
-        let root = &session.read(part)?.root;
-        let mut changed = Vec::new();
-        for (loc, own, shown) in chosen(root) {
-            let Some(formula) = at(root, &loc) else {
-                continue;
-            };
-            let text = child_text(formula);
-            let written = renamed_column(&text, &self.table.name, own, self.old, self.new)
-                .map_err(|error| EditError::Blocked {
-                    range: shown,
-                    reason: format!("holds a formula that cannot be read: {error}"),
-                })?;
-            if written != text {
-                changed.push((loc, written));
-            }
-        }
-        if changed.is_empty() {
-            return Ok(());
-        }
-        let tree = &mut session.tree(part)?.root;
-        for (loc, text) in changed {
-            if let Some(formula) = at_mut(tree, &loc) {
-                formula.children = vec![Node::Text(text)];
-            }
-        }
-        Ok(())
-    }
-
-    /// Rewrite the formulas of every sheet, of every table's columns and of the defined names.
-    fn run(&self, session: &mut Session<Xlsx>) -> Result<(), EditError> {
-        for sheet in worksheets(session)? {
-            let is_own = sheet.part.folded() == self.sheet.part.folded();
-            self.rewrite(session, &sheet.part, |root| {
-                let Some(data) = child_place(root, "sheetData") else {
-                    return Vec::new();
-                };
-                cells(root)
-                    .filter_map(|(place, [row, column], held)| {
-                        let index = held.children.iter().position(|node| {
-                            matches!(node, Node::Element(formula)
-                                if is_named(formula, S, "f") && may_name(formula))
-                        })?;
-                        Some((
-                            vec![data, row, column, index],
-                            is_own && contains(self.table.area, place),
-                            sheet.shown(one(place)),
-                        ))
-                    })
-                    .collect()
-            })?;
-            for part in table_parts(session, &sheet.part) {
-                let own = part.folded() == self.table.part.folded();
-                self.rewrite(session, &part, |root| {
-                    picked(root, &COLUMN_FORMULAS)
-                        .map(|(loc, _)| (loc, own, part.to_string()))
-                        .collect()
-                })?;
-            }
-        }
-        let main = session.file().workbook_part().clone();
-        self.rewrite(session, &main, |root| {
-            picked(root, &["definedName"])
-                .map(|(loc, element)| {
-                    let name = attribute(element, "", "name").unwrap_or_default();
-                    (loc, false, name.to_owned())
-                })
-                .collect()
-        })
-    }
+    pub name: String,
+    pub part: PartName,
+    /// How many of its last rows are totals.
+    pub totals_rows: u32,
 }
 
 /// Rename the table column of each header cell `inputs` gives a text.
@@ -136,7 +49,7 @@ pub fn write_headers(
     inputs: &Inputs<'_>,
 ) -> Result<(), EditError> {
     for part in table_parts(session, &sheet.part) {
-        let Some(mut table) = read(session, &part)? else {
+        let Some(mut table) = read(session, &part)?.filter(|table| table.header_rows > 0) else {
             continue;
         };
         let row = table.area.first_row;
@@ -171,13 +84,9 @@ pub fn write_headers(
             {
                 return Err(refused(&format!("which has another column `{new}`")));
             }
-            Rename {
-                new,
-                old: &old,
-                sheet,
-                table: &table,
-            }
-            .run(session)?;
+            rewrite_formulas(session, &sheet.part, &table, |text, own| {
+                renamed_column(text, &table.name, own, &old, new)
+            })?;
             name_column(&mut session.tree(&part)?.root, index, new);
             new.clone_into(&mut table.columns[index]);
         }
@@ -214,24 +123,127 @@ fn picked<'tree>(
     })
 }
 
-/// The table `part` holds; `None` for one with no header row or no range.
-fn read(session: &mut Session<Xlsx>, part: &PartName) -> Result<Option<Table>, EditError> {
+/// The table `part` holds; `None` for one with no range.
+pub fn read(session: &mut Session<Xlsx>, part: &PartName) -> Result<Option<Table>, EditError> {
     let root = &session.read(part)?.root;
     let Some(range) = attribute(root, "", "ref").and_then(area) else {
         return Ok(None);
     };
-    if attribute(root, "", "headerRowCount").is_some_and(|count| count.trim() == "0") {
-        return Ok(None);
-    }
+    let rows = |local: &str, absent: u32| {
+        attribute(root, "", local)
+            .and_then(|count| count.trim().parse().ok())
+            .unwrap_or(absent)
+    };
     Ok(Some(Table {
         area: range,
         columns: sheet_children(root, "tableColumns")
             .filter(|column| is_named(column, S, "tableColumn"))
             .map(|column| unescape(attribute(column, "", "name").unwrap_or_default()).into_owned())
             .collect(),
+        header_rows: rows("headerRowCount", 1),
         name: unescape(attribute(root, "", "displayName").unwrap_or_default()).into_owned(),
         part: part.clone(),
+        totals_rows: rows("totalsRowCount", 0),
     }))
+}
+
+/// Give each formula of `part` that may name a column the text `rewritten` makes of it and of
+/// whether it belongs to the table: the elements `chosen` gives, each with that and with what a
+/// refusal calls it.
+fn rewrite<P, R>(
+    session: &mut Session<Xlsx>,
+    part: &PartName,
+    chosen: P,
+    rewritten: &R,
+) -> Result<(), EditError>
+where
+    P: Fn(&Element) -> Vec<(Loc, bool, String)>,
+    R: Fn(&str, bool) -> Result<String, ParseError>,
+{
+    let root = &session.read(part)?.root;
+    let mut changed = Vec::new();
+    for (loc, own, shown) in chosen(root) {
+        let Some(formula) = at(root, &loc) else {
+            continue;
+        };
+        let text = child_text(formula);
+        let written = rewritten(&text, own).map_err(|error| EditError::Blocked {
+            range: shown,
+            reason: format!("holds a formula that cannot be read: {error}"),
+        })?;
+        if written != text {
+            changed.push((loc, written));
+        }
+    }
+    if changed.is_empty() {
+        return Ok(());
+    }
+    let tree = &mut session.tree(part)?.root;
+    for (loc, text) in changed {
+        if let Some(formula) = at_mut(tree, &loc) {
+            formula.children = vec![Node::Text(text)];
+        }
+    }
+    Ok(())
+}
+
+/// Rewrite with `rewritten` the formulas that may name a column of `table`, which stands on the
+/// sheet `part`: those of every sheet's cells, of every table's columns and of the defined names.
+/// `rewritten` takes a formula and whether it belongs to the table.
+///
+/// # Errors
+///
+/// [`EditError::Blocked`], naming the place of a formula that cannot be read.
+pub fn rewrite_formulas<R>(
+    session: &mut Session<Xlsx>,
+    part: &PartName,
+    table: &Table,
+    rewritten: R,
+) -> Result<(), EditError>
+where
+    R: Fn(&str, bool) -> Result<String, ParseError>,
+{
+    for sheet in worksheets(session)? {
+        let is_own = sheet.part.folded() == part.folded();
+        let of_cells = |root: &Element| {
+            let Some(data) = child_place(root, "sheetData") else {
+                return Vec::new();
+            };
+            cells(root)
+                .filter_map(|(place, [row, column], held)| {
+                    let index = held.children.iter().position(|node| {
+                        matches!(node, Node::Element(formula)
+                            if is_named(formula, S, "f") && may_name(formula))
+                    })?;
+                    Some((
+                        vec![data, row, column, index],
+                        is_own && contains(table.area, place),
+                        sheet.shown(one(place)),
+                    ))
+                })
+                .collect()
+        };
+        rewrite(session, &sheet.part, of_cells, &rewritten)?;
+        for other in table_parts(session, &sheet.part) {
+            let own = other.folded() == table.part.folded();
+            let of_columns = |root: &Element| {
+                picked(root, &COLUMN_FORMULAS)
+                    .map(|(loc, _)| (loc, own, other.to_string()))
+                    .collect()
+            };
+            rewrite(session, &other, of_columns, &rewritten)?;
+        }
+    }
+    let main = session.file().workbook_part().clone();
+    let of_names = |root: &Element| {
+        picked(root, &["definedName"])
+            .map(|(loc, element)| {
+                let name = attribute(element, "", "name").unwrap_or_default();
+                (loc, false, name.to_owned())
+            })
+            .collect()
+    };
+    rewrite(session, &main, of_names, &rewritten)
 }
 
 /// The parts of the tables of the sheet `sheet`.

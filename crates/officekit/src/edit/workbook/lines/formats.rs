@@ -27,8 +27,8 @@ use crate::xlsx::formula::same_name;
 use crate::xlsx::formula::shift::{Axis, Change, Edit, Refusal, moved_text, named_lines, shift};
 use crate::xlsx::reference::{Area, CellReference, area, cell};
 
-const X14: &str = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
-const XM: &str = "http://schemas.microsoft.com/office/excel/2006/main";
+pub const X14: &str = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
+pub const XM: &str = "http://schemas.microsoft.com/office/excel/2006/main";
 const XR: &str = "http://schemas.microsoft.com/office/spreadsheetml/2014/revision";
 
 /// The elements that go with the last rule they hold.
@@ -384,7 +384,7 @@ fn folded(id: &str) -> String {
 
 /// The formula `element` of a rule holds: its text, or the value of a threshold; `None` for an
 /// element that holds none.
-fn formula_of(element: &Element) -> Option<String> {
+pub fn formula_of(element: &Element) -> Option<String> {
     let text = if is_named(element, S, "cfvo") {
         attribute(element, "", "val")?.to_owned()
     } else if TEXTS
@@ -493,7 +493,7 @@ fn join(areas: &mut Vec<Area>, from: usize, cells: Area) {
 }
 
 /// Every element under the sheet `root` but its cells, with its place, in document order.
-fn outside_cells(root: &Element) -> impl Iterator<Item = (Loc, &Element)> {
+pub fn outside_cells(root: &Element) -> impl Iterator<Item = (Loc, &Element)> {
     root.children
         .iter()
         .enumerate()
@@ -779,6 +779,15 @@ fn write(
     Ok(())
 }
 
+/// Give `element` of a rule the formula `text` where [`formula_of`] reads it.
+pub fn write_formula(element: &mut Element, text: &str) {
+    if is_named(element, S, "cfvo") {
+        set_attribute(element, "", "", "val", text);
+    } else {
+        element.children = vec![Node::Text(text.to_owned())];
+    }
+}
+
 /// Give the rule `element` the cells and the formulas of `piece`.
 fn write_piece(element: &mut Element, piece: &Piece) {
     let stated = range_of(element).unwrap_or_default();
@@ -813,13 +822,8 @@ fn write_piece(element: &mut Element, piece: &Piece) {
         .map(|(loc, _)| loc)
         .collect();
     for (loc, text) in places.iter().zip(&piece.formulas) {
-        let Some(held) = at_mut(element, loc) else {
-            continue;
-        };
-        if is_named(held, S, "cfvo") {
-            set_attribute(held, "", "", "val", text);
-        } else {
-            held.children = vec![Node::Text(text.clone())];
+        if let Some(held) = at_mut(element, loc) {
+            write_formula(held, text);
         }
     }
 }

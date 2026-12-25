@@ -235,7 +235,7 @@ fn text_in(element: &Element, local: &str) -> Option<String> {
 }
 
 /// What the cell `reference` of the part `name` holds: its `t`, `s`, `f` and `v`.
-fn held(editor: &WorkbookEditor, name: &str, reference: &str) -> [Option<String>; 4] {
+pub fn held(editor: &WorkbookEditor, name: &str, reference: &str) -> [Option<String>; 4] {
     let sheet = root(editor, name);
     let (_, _, cell) = cells::cells(&sheet)
         .find(|(_, _, cell)| attribute(cell, "", "r") == Some(reference))

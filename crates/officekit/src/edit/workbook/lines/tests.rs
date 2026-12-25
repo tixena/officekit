@@ -12,15 +12,14 @@ use crate::edit::text::child_text;
 use crate::edit::tree::{attribute, locations};
 use crate::edit::workbook::tests::{
     DATA, MAIN, NAMESPACES, OTHER, STRINGS, editor, formula, has_chain, part, put, refusal, relate,
-    root, run, sales, value, with_chain, with_strings, workbook, workbook_of, xml,
+    root, run, value, with_chain, with_strings, workbook, workbook_of, xml,
 };
 use crate::edit::workbook::{WorkbookEditor, WorkbookOperation};
 use crate::edit::{Applied, EditError};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::{
     chart, chartsheet, control_properties, drawings, extended_chart, pivot_table,
-    pivot_table_cache_definition, spreadsheet_comments, table_definition, vml_drawing, worksheet,
-    worksheet_sort_map,
+    pivot_table_cache_definition, spreadsheet_comments, vml_drawing, worksheet, worksheet_sort_map,
 };
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
@@ -103,7 +102,7 @@ fn operation(op: &str, line: &Value, count: u32) -> Value {
     json!({"op": op, "sheet": "Data", key: line, "count": count})
 }
 
-fn change(editor: &mut WorkbookEditor, op: &str, line: &Value, count: u32) -> Applied {
+pub fn change(editor: &mut WorkbookEditor, op: &str, line: &Value, count: u32) -> Applied {
     let applied = run(editor, &json!([operation(op, line, count)]), false).unwrap();
     assert_eq!(editor.findings(), []);
     applied
@@ -129,7 +128,7 @@ pub fn values(editor: &WorkbookEditor, of: &str, local: &str, name: &str) -> Vec
         .collect()
 }
 
-fn assert_formulas(editor: &WorkbookEditor, of: &str, expected: &[(&str, &str)]) {
+pub fn assert_formulas(editor: &WorkbookEditor, of: &str, expected: &[(&str, &str)]) {
     for (reference, text) in expected {
         assert_eq!(
             formula(editor, of, reference).as_deref(),
@@ -146,7 +145,7 @@ fn total(editor: &WorkbookEditor) -> String {
 }
 
 /// `xlsx` with the part `name`, whose XML is `content`, related from `source`.
-fn with_part(
+pub fn with_part(
     mut xlsx: Xlsx,
     (source, name): (&str, &str),
     (content_type, kind): (&str, &RelationshipType),
@@ -196,7 +195,7 @@ fn with_chart(text: &str) -> Xlsx {
 }
 
 /// The refusal of an insert before row 4 of `Data` by `xlsx`, whatever the validator says of it.
-fn refused_as_it_is(xlsx: Xlsx) -> String {
+pub fn refused_as_it_is(xlsx: Xlsx) -> String {
     let mut opened = WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false);
     refusal(&mut opened, &operation("insert_rows", &json!(4_i32), 1))
 }
@@ -754,17 +753,7 @@ fn a_sheet_with_a_sort_map_is_refused() {
 
 #[test]
 fn what_the_changed_sheet_holds_and_is_not_moved_is_refused() {
-    let x14 = r#"<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">"#;
     for (content, named) in [
-        (r#"<sheetData/><autoFilter ref="A1:B2"/>"#.to_owned(), "autoFilter"),
-        (
-            r#"<sheetPr syncRef="A1"/><sheetData/>"#.to_owned(),
-            "syncRef",
-        ),
-        (
-            format!("<sheetData/>{x14}<x14:sparklineGroups><x14:sparklineGroup><x14:sparklines><x14:sparkline><xm:f>Other!A1</xm:f></x14:sparkline></x14:sparklines></x14:sparklineGroup></x14:sparklineGroups></ext></extLst>"),
-            "f",
-        ),
         (
             r#"<sheetData/><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Fallback><controls/></mc:Fallback></mc:AlternateContent>"#.to_owned(),
             "controls",
@@ -776,10 +765,6 @@ fn what_the_changed_sheet_holds_and_is_not_moved_is_refused() {
             format!("Data holds `{named}`, which officekit does not move yet")
         );
     }
-    assert_eq!(
-        refused(sales(), "insert_rows", &json!(9_i32), 1),
-        "Data holds the part /xl/tables/table1.xml, which officekit does not move yet"
-    );
     let comments = with_part(
         workbook(""),
         (DATA, "/xl/comments1.xml"),
@@ -795,19 +780,6 @@ fn what_the_changed_sheet_holds_and_is_not_moved_is_refused() {
 #[test]
 fn a_formula_elsewhere_that_is_not_moved_is_refused() {
     let end = "which officekit does not move yet";
-    let table = "/xl/tables/table1.xml";
-    let content = format!(
-        r#"<table {NAMESPACES} id="1" name="T" displayName="T" ref="A1:A3"><tableColumns count="1"><tableColumn id="1" name="Item"><calculatedColumnFormula>Data!$C$9</calculatedColumnFormula></tableColumn></tableColumns></table>"#
-    );
-    let kind = (
-        table_definition::CONTENT_TYPE,
-        &table_definition::RELATIONSHIP_TYPE,
-    );
-    assert_eq!(
-        refused_as_it_is(with_part(workbook(""), (OTHER, table), kind, &content)),
-        format!("{table} holds the formula `Data!$C$9`, {end}")
-    );
-
     let drawing = r#"<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"><xdr:absoluteAnchor><xdr:sp macro="" textlink="Data!$C$9"/></xdr:absoluteAnchor></xdr:wsDr>"#;
     let control = r#"<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Drop" fmlaLink="$C$9" fmlaRange="Data!$C$9"/>"#;
     let shape = r#"<xml xmlns:x="urn:schemas-microsoft-com:office:excel"><x:ClientData ObjectType="Drop"><x:FmlaRange>Data!$C$9</x:FmlaRange></x:ClientData></xml>"#;
@@ -842,17 +814,6 @@ fn a_formula_elsewhere_that_is_not_moved_is_refused() {
             format!("{name} holds the formula `Data!$C$9`, {end}")
         );
     }
-
-    let consolidated = workbook_of(
-        SpreadsheetKind::Workbook,
-        "<sheetData/>",
-        r#"<sheetData/><dataConsolidate><dataRefs count="1"><dataRef ref="A1:B9" sheet="Data"/></dataRefs></dataConsolidate>"#,
-        "",
-    );
-    assert_eq!(
-        refused_as_it_is(consolidated),
-        format!("Other holds a `dataRef` to `Data`, A1:B9, {end}")
-    );
 }
 
 #[test]
