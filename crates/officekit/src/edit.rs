@@ -85,7 +85,10 @@ pub use presentation::{
     PresentationEditor, PresentationOperation, SlideEntry, SlideMatch, SlideRef,
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
-pub use workbook::{CellInput, CellRange, WorkbookEditor, WorkbookOperation};
+pub use workbook::{
+    CellInput, CellMatch, CellPage, CellRange, CellRead, DrawnEntry, DrawnKind, NameEntry,
+    SheetOutline, TableEntry, WorkbookEditor, WorkbookOperation, WorkbookOutline,
+};
 
 use core::future;
 use std::io;

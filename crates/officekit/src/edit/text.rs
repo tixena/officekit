@@ -7,7 +7,7 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::part_name::PartName;
-use regex::RegexBuilder;
+use regex::{Regex, RegexBuilder};
 use serde_json::{Value, json};
 
 use super::EditError;
@@ -23,6 +23,8 @@ const WORDPROCESSING_DRAWING: &str =
 pub struct Query {
     /// Whether upper and lower case differ.
     pub case_sensitive: bool,
+    /// Whether a workbook's formulas are searched too; a Word document has none.
+    pub formulas: bool,
     /// Whether `text` is a regular expression, in the syntax of the `regex` crate.
     pub regex: bool,
     /// The text or the expression.
@@ -108,11 +110,29 @@ pub struct ParagraphText {
 }
 
 impl Query {
+    /// The expression that finds the query's matches.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Query`] for a regular expression that does not compile.
+    pub(super) fn expression(&self) -> Result<Regex, EditError> {
+        let pattern = if self.regex {
+            self.text.clone()
+        } else {
+            regex::escape(&self.text)
+        };
+        RegexBuilder::new(&pattern)
+            .case_insensitive(!self.case_sensitive)
+            .build()
+            .map_err(|error| EditError::Query(error.to_string()))
+    }
+
     /// A search for `text`, case-insensitive and not a regular expression.
     #[must_use = "this only builds the value"]
     pub fn new(text: &str) -> Self {
         Self {
             case_sensitive: false,
+            formulas: false,
             regex: false,
             text: text.to_owned(),
         }
@@ -123,6 +143,13 @@ impl Query {
     pub const fn with(mut self, case_sensitive: bool, regex: bool) -> Self {
         self.case_sensitive = case_sensitive;
         self.regex = regex;
+        self
+    }
+
+    /// The same search, reading formulas too when `formulas` is set.
+    #[must_use = "this only builds the value"]
+    pub const fn with_formulas(mut self, formulas: bool) -> Self {
+        self.formulas = formulas;
         self
     }
 }
@@ -355,28 +382,15 @@ fn walk_paragraphs(markup: TextMarkup, element: &Element, loc: &mut Loc, found: 
     }
 }
 
-/// Every match of `query` in the paragraph `text`, as `char` ranges.
-///
-/// # Errors
-///
-/// [`EditError::Query`] for a regular expression that does not compile.
-pub fn find_all(query: &Query, text: &str) -> Result<Vec<(usize, usize)>, EditError> {
-    let pattern = if query.regex {
-        query.text.clone()
-    } else {
-        regex::escape(&query.text)
-    };
-    let expression = RegexBuilder::new(&pattern)
-        .case_insensitive(!query.case_sensitive)
-        .build()
-        .map_err(|error| EditError::Query(error.to_string()))?;
+/// Every match of `expression` in `text`, as `char` ranges.
+pub fn find_all(expression: &Regex, text: &str) -> Vec<(usize, usize)> {
     let starts: Vec<usize> = text.char_indices().map(|(byte, _)| byte).collect();
     let char_at = |byte: usize| starts.partition_point(|start| *start < byte);
-    Ok(expression
+    expression
         .find_iter(text)
         .filter(|found| !found.is_empty())
         .map(|found| (char_at(found.start()), char_at(found.end())))
-        .collect())
+        .collect()
 }
 
 /// Every match of `query` in the paragraph at `paragraph` under `root`, the root of `part`.
@@ -392,7 +406,7 @@ pub fn matches(
 ) -> Result<Vec<Match>, EditError> {
     let shown = paragraph_text(markup, root, paragraph);
     let address = |loc: &[usize]| Address::new(part.clone(), path_of(root, loc, class));
-    Ok(find_all(query, &shown.text)?
+    Ok(find_all(&query.expression()?, &shown.text)
         .into_iter()
         .filter_map(|(start, end)| {
             let (start_run, start_offset) = shown.position_at(start, false)?;

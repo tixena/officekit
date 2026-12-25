@@ -11,6 +11,7 @@ use crate::xlsx::Xlsx;
 use crate::xlsx::formula::same_name;
 use crate::xlsx::formula::shift::needs_quotes;
 use crate::xlsx::reference::{Area, LAST_COLUMN, LAST_ROW, area, column_name};
+use crate::xlsx::sheets::SheetEntry;
 
 /// Cells of one sheet, as `Data!C5`, `'Q1 sales'!A1:D20` or `Data!` names them.
 ///
@@ -63,6 +64,15 @@ impl CellRange {
     }
 }
 
+impl From<SheetEntry> for Sheet {
+    fn from(entry: SheetEntry) -> Self {
+        Self {
+            name: entry.name,
+            part: entry.part,
+        }
+    }
+}
+
 impl Sheet {
     /// `cells` of this sheet as a formula names them.
     pub fn shown(&self, cells: Area) -> String {
@@ -90,13 +100,12 @@ pub fn area_text(cells: Area) -> String {
     }
 }
 
-/// The worksheet called `name`, in any case.
+/// The one of `sheets`, the workbook's worksheets, called `name`, in any case.
 ///
 /// # Errors
 ///
-/// [`EditError::NoSheet`] when no worksheet has the name, a sheet of another kind among them.
-pub fn find_sheet(session: &mut Session<Xlsx>, name: &str) -> Result<Sheet, EditError> {
-    let sheets = worksheets(session)?;
+/// [`EditError::NoSheet`] when none has the name.
+pub fn called(sheets: Vec<Sheet>, name: &str) -> Result<Sheet, EditError> {
     sheets
         .iter()
         .find(|sheet| same_name(&sheet.name, name))
@@ -105,6 +114,15 @@ pub fn find_sheet(session: &mut Session<Xlsx>, name: &str) -> Result<Sheet, Edit
             name: name.to_owned(),
             sheets: sheets.into_iter().map(|sheet| sheet.name).collect(),
         })
+}
+
+/// The worksheet called `name`, in any case.
+///
+/// # Errors
+///
+/// [`EditError::NoSheet`] when no worksheet has the name, a sheet of another kind among them.
+pub fn find_sheet(session: &mut Session<Xlsx>, name: &str) -> Result<Sheet, EditError> {
+    called(worksheets(session)?, name)
 }
 
 /// The name `written` before the `!` gives; `None` when it is no sheet's name.

@@ -7,9 +7,14 @@
 //! the application to calculate it on opening when a formula is left that officekit does not work
 //! out.
 //!
+//! It lists the workbook's [outline](WorkbookEditor::outline), [searches](WorkbookEditor::search)
+//! the text Excel shows, and [reads](WorkbookEditor::read) a range by pages of rows, as JSON or as
+//! a markdown table.
+//!
 //! ```rust
 //! # #[cfg(feature = "transitional")]
 //! # fn main() -> Result<(), Box<dyn core::error::Error>> {
+//! use officekit::edit::{CellPage, CellRange, Form, Page, Query};
 //! use officekit::edit::{WorkbookEditor, WorkbookOperation};
 //! use officekit::parts::{kinds::SpreadsheetKind, worksheet};
 //! use officekit::validation::validator::Validator;
@@ -31,6 +36,12 @@
 //!     "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[3]"
 //! );
 //!
+//! let found = editor.search(&Query::new("net 30"))?;
+//! assert_eq!(found[0].cell, "Sheet1!A1");
+//! let read = editor.read(&CellRange::parse("Sheet1!")?, Form::Markdown, Page::new(0, 50))?;
+//! let table = "|   | A      | B | C |\n|---|--------|---|---|\n| 1 | Net 30 | 2 | 4 |\n";
+//! assert_eq!(read.page, CellPage::Markdown(table.to_owned()));
+//!
 //! let xlsx = editor.into_xlsx();
 //! let part = PartName::new("/xl/worksheets/sheet1.xml")?;
 //! let sheet = worksheet::load(xlsx.package(), &part, xlsx.options())?;
@@ -43,14 +54,22 @@
 //! ```
 
 mod cells;
+mod grid;
+mod outline;
+mod read;
 mod reference;
+mod search;
+mod shown;
 mod strings;
 mod tables;
 #[cfg(test)]
 mod tests;
 mod value;
 
+pub use outline::{DrawnEntry, DrawnKind, NameEntry, SheetOutline, TableEntry, WorkbookOutline};
+pub use read::{CellPage, CellRead};
 pub use reference::CellRange;
+pub use search::CellMatch;
 pub use value::CellInput;
 
 use alloc::collections::BTreeSet;
@@ -69,7 +88,7 @@ use super::gate::Gate;
 use super::operation::ElementOperation;
 use super::session::Session;
 use super::tree::{S, is_named, qname};
-use super::{Applied, EditError, NoMarkdown, Refused};
+use super::{Address, Applied, EditError, Form, NoMarkdown, Page, Query, Read, Refused};
 use crate::validation::error::ValidationError;
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
@@ -148,6 +167,42 @@ impl<M> WorkbookEditor<M> {
         self.gate.file
     }
 
+    /// The sheets, the tables, the defined names, and the charts and pivot tables of the workbook.
+    ///
+    /// # Errors
+    ///
+    /// The errors of reading the workbook, sheet, table, drawing and pivot table parts.
+    pub fn outline(&self) -> Result<WorkbookOutline, EditError> {
+        outline::outline(&self.gate.file)
+    }
+
+    /// The rows of `range` in `page`, in `form`, with the number of rows the range holds. A whole
+    /// sheet, whole columns and whole rows are cut to the rows and columns the sheet stores cells
+    /// in.
+    ///
+    /// In JSON a cell has `ref`, `type` (`blank`, `boolean`, `date`, `error`, `number` or `text`),
+    /// `value`, `shown`, the text Excel shows, `formula` when it holds one, and `style`, the index
+    /// of its cell format. In markdown the page is a table of the shown text, which needs no
+    /// converter.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::NoSheet`] for a sheet the workbook has not, and the errors of reading the
+    /// workbook, sheet, styles and shared strings parts.
+    pub fn read(&self, range: &CellRange, form: Form, page: Page) -> Result<CellRead, EditError> {
+        read::cells(&self.gate.file, range, form, page)
+    }
+
+    /// The child elements of the element `address` names, in any part, in `page`, in the JSON
+    /// form.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::NotFound`] for an address nothing has, and the errors of reading the part.
+    pub fn read_element(&self, address: &Address, page: Page) -> Result<Read, EditError> {
+        read::element(&self.gate.file, address, page)
+    }
+
     /// The work of [`apply`](Self::apply).
     fn run(&mut self, batch: &[WorkbookOperation], dry_run: bool) -> Result<Applied, Box<Refused>> {
         let mut session = self.gate.begin()?;
@@ -157,6 +212,17 @@ impl<M> WorkbookEditor<M> {
                 .map_err(|error| Refused::at(index, error))?;
         }
         self.gate.finish(session, dry_run)
+    }
+
+    /// Every match of `query` in the text Excel shows in the cells, and in their formulas when the
+    /// query asks for them, sheet by sheet, then by row and column.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Query`] for a regular expression that does not compile, and the errors of
+    /// reading the workbook, sheet, styles and shared strings parts.
+    pub fn search(&self, query: &Query) -> Result<Vec<CellMatch>, EditError> {
+        search::search(&self.gate.file, query)
     }
 
     /// The editor whose recalculation uses the locale and the moment of `given`.

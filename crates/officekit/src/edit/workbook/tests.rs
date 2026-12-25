@@ -1,5 +1,7 @@
 #![cfg(feature = "transitional")]
 
+mod reads;
+
 use officekit_xml::element::Element;
 use officekit_xml::name::OfficeVersion;
 #[cfg(feature = "strict")]
