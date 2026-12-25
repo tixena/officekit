@@ -15,6 +15,7 @@ use officekit_xml::write::{Scope, WriteOptions};
 use crate::validation::error::{ErrorCode, ValidationError};
 use crate::validation::validator::Validator;
 
+const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
 const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
@@ -589,4 +590,88 @@ fn a_relative_width_is_a_percentage_in_a_strict_file() {
         relative_width(false, "36%"),
         [ErrorCode::InvalidElementValue]
     );
+}
+
+/// The errors at `target` in the text of a locked canvas's shape whose one paragraph holds
+/// `content`, in a file of the class `strict` declares, each path from the paragraph.
+fn math_findings(strict: bool, target: OfficeVersion, content: &str) -> Vec<(ErrorCode, String)> {
+    let (relationship, w, base) = if strict {
+        (
+            STRICT_OFFICE_DOCUMENT,
+            STRICT_W,
+            "http://purl.oclc.org/ooxml",
+        )
+    } else {
+        (OFFICE_DOCUMENT, W, "http://schemas.openxmlformats.org")
+    };
+    let year = if strict { "" } else { "2006/" };
+    let canvas = format!("{base}/drawingml/{year}lockedCanvas");
+    let body = format!(
+        "<w:body xmlns:wp=\"{base}/drawingml/{year}wordprocessingDrawing\" \
+         xmlns:a=\"{base}/drawingml/{year}main\" xmlns:lc=\"{canvas}\" \
+         xmlns:m=\"{base}/officeDocument/{year}math\" xmlns:a14=\"{A14}\">\
+         <w:p><w:r><w:drawing><wp:inline><a:graphic><a:graphicData uri=\"{canvas}\">\
+         <lc:lockedCanvas><a:sp><a:txSp><a:txBody><a:bodyPr/><a:p>{content}</a:p>\
+         </a:txBody></a:txSp></a:sp></lc:lockedCanvas></a:graphicData></a:graphic></wp:inline>\
+         </w:drawing></w:r></w:p></w:body>"
+    );
+    found(&document(w, relationship, &body, None), target)
+        .into_iter()
+        .filter_map(|(code, path)| {
+            path.split_once("/a:p[1]/")
+                .map(|(_, inside)| (code, inside.to_owned()))
+        })
+        .collect()
+}
+
+#[test]
+fn an_equation_in_a_drawing_text_gets_no_error_in_either_class_at_any_target() {
+    let inline = "<a14:m><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></a14:m>";
+    let paragraph =
+        "<a14:m><m:oMathPara><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara></a14:m>";
+    let block = format!(
+        "<mc:AlternateContent><mc:Choice Requires=\"a14\">{paragraph}</mc:Choice>\
+         <mc:Fallback><a:r><a:t>x</a:t></a:r></mc:Fallback></mc:AlternateContent>"
+    );
+    for strict in [false, true] {
+        for target in TARGETS {
+            for content in [inline, paragraph, &block] {
+                assert_eq!(
+                    math_findings(strict, target, content),
+                    [],
+                    "{strict} {target:?} {content}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn another_element_in_the_place_of_an_equation_is_reported() {
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                math_findings(strict, target, "<a14:m><a:r><a:t>x</a:t></a:r></a14:m>"),
+                [(ErrorCode::InvalidChild, "a14:m[1]".to_owned())],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_equation_in_a_drawing_text_is_checked_against_the_math_schema() {
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                math_findings(
+                    strict,
+                    target,
+                    "<a14:m><m:oMath><m:t>x</m:t></m:oMath></a14:m>"
+                ),
+                [(ErrorCode::InvalidChild, "a14:m[1]/m:oMath[1]".to_owned())],
+                "{strict} {target:?}"
+            );
+        }
+    }
 }

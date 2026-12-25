@@ -252,6 +252,17 @@ parents = ["w:CT_Settings/w:settings", "w:CT_Own/w:own"]
 standard = "w:CT_Settings"
 "#;
 
+/// Two types placed in `wps:CT_Text`, which the data has with no content and the standard lacks.
+const LEAF_ROWS: &str = r#"
+[[element]]
+type = "w:CT_A/w:a"
+parents = ["wps:CT_Text/wps:text"]
+
+[[element]]
+type = "w:CT_Sdt/w:sdt"
+parents = ["wps:CT_Text/wps:text"]
+"#;
+
 const ALTERNATIVE_ROW: &str = r#"
 [[alternative]]
 type = "w:CT_OnOff/w:alt"
@@ -757,6 +768,35 @@ fn an_element_row_with_no_neighbour_ends_a_sequence_and_makes_a_sequence_of_a_ch
             "w:CT_OnOff/w:flag"
         ]
     );
+}
+
+#[test]
+fn element_rows_make_a_leaf_the_standard_lacks_hold_one_of_their_types() {
+    let mut data = read_word();
+    data.correct(LEAF_ROWS, &standard()).unwrap();
+
+    let parent = "wps:CT_Text/wps:text";
+    assert_eq!(item_names(&data, parent), ["w:CT_A/w:a", "w:CT_Sdt/w:sdt"]);
+    let choice = data.types[parent].particle.as_ref().unwrap();
+    assert_eq!(choice.kind.as_deref(), Some("Choice"));
+    assert_eq!((choice.occurs[0].min, choice.occurs[0].max), (0, 1));
+    assert!(choice.items.iter().all(|item| item.occurs.is_empty()));
+}
+
+#[test]
+fn an_element_row_whose_parent_the_standard_lacks_stops_the_generator_unless_it_adds_to_a_choice() {
+    for (from, to) in [
+        ("w:CT_Sdt/w:sdt", "w:CT_A/w:a"),
+        ("wps:CT_Text/wps:text", "wps:CT_Shape/wps:shape"),
+        ("wps:CT_Text/wps:text", "wps:CT_Absent/wps:absent"),
+    ] {
+        let mut data = read_word();
+        assert!(
+            data.correct(&LEAF_ROWS.replace(from, to), &standard())
+                .is_err(),
+            "{to}"
+        );
+    }
 }
 
 #[test]

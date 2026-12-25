@@ -96,7 +96,8 @@ impl FromStandard {
 /// between the elements the standard orders it between, occurring `occurs.0`
 /// to `occurs.1` times. The standard's order is the declaration of
 /// `declared_by`, else of the parent's own type; the data's items are matched
-/// by element name at any depth.
+/// by element name at any depth. A parent of a type the standard does not
+/// declare, with no `declared_by`, takes them as `place_in_choice` does.
 pub(super) fn place(
     data: &mut SdkData,
     standard: &SchemaSet,
@@ -114,6 +115,9 @@ pub(super) fn place(
                 .0
         }
     };
+    if declared_by.is_none() && !in_standard(data, standard, schema_type)? {
+        return place_in_choice(data, parent, new, occurs);
+    }
     let declared = declaration(data, standard, schema_type)?;
     let Content::Particle(content) = &declared.content else {
         bail!("`{parent}` has no content model in the standard");
@@ -161,6 +165,39 @@ pub(super) fn place(
             once(name, occurs.0, occurs.1),
         )
         .with_context(|| format!("in the content of `{parent}`"))?;
+    }
+    Ok(())
+}
+
+/// Put each of `new` in the one choice that is `parent`'s content model, made
+/// here, occurring `occurs.0` to `occurs.1` times, when the parent is a leaf.
+fn place_in_choice(
+    data: &mut SdkData,
+    parent: &str,
+    new: &[String],
+    occurs: (u32, Option<u32>),
+) -> Result<()> {
+    let target = data
+        .types
+        .get_mut(parent)
+        .with_context(|| format!("the data has no `{parent}`"))?;
+    let choice = target.particle.get_or_insert_with(|| DataParticle {
+        initial_version: None,
+        items: Vec::new(),
+        kind: Some("Choice".to_owned()),
+        name: None,
+        namespace: None,
+        occurs: occurrences(occurs.0, occurs.1),
+        require_filter: false,
+    });
+    if choice.kind.as_deref() != Some("Choice") {
+        bail!("the standard does not declare `{parent}`, whose content model is not a choice");
+    }
+    for name in new {
+        if holds(choice, name) {
+            bail!("`{parent}` already holds `{name}`");
+        }
+        choice.items.push(once(name, 1, Some(1)));
     }
     Ok(())
 }
@@ -395,11 +432,14 @@ fn convert(
     }
 }
 
-fn declaration<'set>(
-    data: &SdkData,
-    standard: &'set SchemaSet,
-    schema_type: &str,
-) -> Result<&'set ComplexType> {
+/// Whether the standard declares the complex type `schema_type`, `w:CT_Settings`.
+fn in_standard(data: &SdkData, standard: &SchemaSet, schema_type: &str) -> Result<bool> {
+    let name = standard_name(data, schema_type)?;
+    Ok(standard.complex_types.contains_key(&name))
+}
+
+/// The standard's name of `schema_type`, `w:CT_Settings`.
+fn standard_name(data: &SdkData, schema_type: &str) -> Result<Name> {
     let (prefix, local) = schema_type
         .split_once(':')
         .with_context(|| format!("`{schema_type}` has no `:`"))?;
@@ -408,9 +448,17 @@ fn declaration<'set>(
         .iter()
         .find(|namespace| namespace.prefix == prefix)
         .with_context(|| format!("the data has no namespace `{prefix}`"))?;
+    Ok(Name::new(&namespace.uri, local))
+}
+
+fn declaration<'set>(
+    data: &SdkData,
+    standard: &'set SchemaSet,
+    schema_type: &str,
+) -> Result<&'set ComplexType> {
     standard
         .complex_types
-        .get(&Name::new(&namespace.uri, local))
+        .get(&standard_name(data, schema_type)?)
         .with_context(|| format!("the standard has no `{schema_type}`"))
 }
 
@@ -479,7 +527,20 @@ fn insert_before(particle: &mut DataParticle, before: &str, member: &str) -> usi
 
 /// An element item that occurs `min` to `max` times, unbounded for `None`.
 fn once(name: &str, min: u32, max: Option<u32>) -> DataParticle {
-    let occurs = match (min, max) {
+    DataParticle {
+        initial_version: None,
+        items: Vec::new(),
+        kind: None,
+        name: Some(name.to_owned()),
+        namespace: None,
+        occurs: occurrences(min, max),
+        require_filter: false,
+    }
+}
+
+/// The data's form of `min` to `max` times, unbounded for `None`; empty for exactly once.
+fn occurrences(min: u32, max: Option<u32>) -> Vec<Occurs> {
+    match (min, max) {
         (1, Some(1)) => Vec::new(),
         _ => vec![Occurs {
             include_version: false,
@@ -487,15 +548,6 @@ fn once(name: &str, min: u32, max: Option<u32>) -> DataParticle {
             min,
             version: None,
         }],
-    };
-    DataParticle {
-        initial_version: None,
-        items: Vec::new(),
-        kind: None,
-        name: Some(name.to_owned()),
-        namespace: None,
-        occurs,
-        require_filter: false,
     }
 }
 
