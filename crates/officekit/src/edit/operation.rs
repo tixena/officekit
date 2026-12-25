@@ -11,10 +11,12 @@ use os_shim::System;
 use serde_json::Value;
 
 use super::address::{Address, Position};
+use super::file::EditedFile;
 use super::session::{Session, drop_bound_declarations, resolve};
 use super::text::paragraph_text;
 use super::tree::{Loc, R, W, XML, at, at_mut, is_w, mark, new_w, set_attribute};
 use super::{EditError, Markdown, carry, comments, json};
+use crate::docx::Docx;
 
 /// What an insert or a replace writes.
 #[derive(Clone, Debug, PartialEq)]
@@ -105,6 +107,45 @@ pub enum Operation {
         id: u32,
         /// Whether it is resolved.
         resolved: bool,
+    },
+}
+
+/// One of the five operations every file kind has, its content in the JSON form.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum ElementOperation {
+    /// Delete an element, with everything under it and nothing else.
+    Delete {
+        /// The element.
+        target: Address,
+    },
+    /// Insert content after an element, as its next siblings.
+    InsertAfter {
+        /// One element or an array of elements.
+        json: Value,
+        /// The element.
+        target: Address,
+    },
+    /// Insert content before an element, as its previous siblings.
+    InsertBefore {
+        /// One element or an array of elements.
+        json: Value,
+        /// The element.
+        target: Address,
+    },
+    /// Move an element before another.
+    Move {
+        /// The element it goes before.
+        before: Address,
+        /// The element moved.
+        target: Address,
+    },
+    /// Replace an element with content.
+    Replace {
+        /// One element or an array of elements.
+        json: Value,
+        /// The element.
+        target: Address,
     },
 }
 
@@ -235,9 +276,78 @@ impl Operation {
     }
 }
 
+impl ElementOperation {
+    /// Apply the operation to the session's trees.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::NotFound`] for an address no element has, [`EditError::Position`] for a part's
+    /// root, and [`EditError::Json`] for content that is no element.
+    pub fn apply<F>(&self, session: &mut Session<F>) -> Result<(), EditError>
+    where
+        F: EditedFile,
+    {
+        match self {
+            Self::Delete { target } => remove(session, target),
+            Self::InsertAfter { json, target } => {
+                insert(session, target, json_elements(json)?, Place::After)
+            }
+            Self::InsertBefore { json, target } => {
+                insert(session, target, json_elements(json)?, Place::Before)
+            }
+            Self::Move { before, target } => move_before(session, target, before),
+            Self::Replace { json, target } => {
+                insert(session, target, json_elements(json)?, Place::Instead)
+            }
+        }
+    }
+
+    /// The element operation `value` gives, by the names and fields of
+    /// [`Operation::from_json`]; `None` when its `op` names none of the five.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Batch`] for one of the five without its fields, `markdown` in place of `json`
+    /// among them, and [`EditError::Address`] for an address that does not parse.
+    pub fn from_json(value: &Value) -> Result<Option<Self>, EditError> {
+        let missing = |key: &str| EditError::Batch(format!("`{key}` is missing in {value}"));
+        let address = |key: &str| {
+            Address::parse(
+                value
+                    .get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| missing(key))?,
+            )
+        };
+        let content = || value.get("json").cloned().ok_or_else(|| missing("json"));
+        Ok(Some(match value.get("op").and_then(Value::as_str) {
+            Some("delete") => Self::Delete {
+                target: address("target")?,
+            },
+            Some("insert_after") => Self::InsertAfter {
+                json: content()?,
+                target: address("target")?,
+            },
+            Some("insert_before") => Self::InsertBefore {
+                json: content()?,
+                target: address("target")?,
+            },
+            Some("move") => Self::Move {
+                before: address("before")?,
+                target: address("target")?,
+            },
+            Some("replace") => Self::Replace {
+                json: content()?,
+                target: address("target")?,
+            },
+            _ => return Ok(None),
+        }))
+    }
+}
+
 /// Apply `operation` to the session's trees.
 pub async fn apply<M, S>(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     markdown: &M,
     system: &S,
     operation: &Operation,
@@ -291,7 +401,7 @@ where
 /// The paragraphs of a comment's text: the converter's blocks for the comments part, or, with no
 /// converter, one paragraph per line.
 async fn comment_paragraphs<M, S>(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     markdown: &M,
     system: &S,
     text: &str,
@@ -301,7 +411,7 @@ where
     S: System + ?Sized,
 {
     session.flush()?;
-    match markdown.write(system, session.docx_mut(), text).await {
+    match markdown.write(system, session.file_mut(), text).await {
         Ok(blocks) => {
             let part = comments::comments_part(session)?;
             relate_from(session, &part, blocks)
@@ -324,7 +434,7 @@ where
 
 /// The elements `content` gives, for the part `part`.
 async fn elements<M, S>(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     markdown: &M,
     system: &S,
     content: &Content,
@@ -335,14 +445,10 @@ where
     S: System + ?Sized,
 {
     match content {
-        Content::Json(Value::Array(items)) => items
-            .iter()
-            .map(|item| json::element_from_json(item, &json::Scope::new()))
-            .collect(),
-        Content::Json(item) => Ok(vec![json::element_from_json(item, &json::Scope::new())?]),
+        Content::Json(value) => json_elements(value),
         Content::Markdown(text) => {
             session.flush()?;
-            let blocks = markdown.write(system, session.docx_mut(), text).await?;
+            let blocks = markdown.write(system, session.file_mut(), text).await?;
             relate_from(session, part, blocks)
         }
     }
@@ -350,12 +456,15 @@ where
 
 /// Put `elements` beside or instead of the element `target` names, each marked, each dropping the
 /// declarations the scope there already makes; the place of the first.
-pub fn insert(
-    session: &mut Session,
+pub fn insert<F>(
+    session: &mut Session<F>,
     target: &Address,
     elements: Vec<Element>,
     place: Place,
-) -> Result<(), EditError> {
+) -> Result<(), EditError>
+where
+    F: EditedFile,
+{
     let document = session.tree(&target.part)?;
     let loc = resolve(document, target)?;
     let Some((index, parent)) = loc.split_last() else {
@@ -383,8 +492,29 @@ pub fn insert(
     Ok(())
 }
 
+/// The elements `value` gives in the JSON form: one element, or an array of them.
+pub fn json_elements(value: &Value) -> Result<Vec<Element>, EditError> {
+    let scope = json::Scope::new();
+    value.as_array().map_or_else(
+        || Ok(vec![json::element_from_json(value, &scope)?]),
+        |items| {
+            items
+                .iter()
+                .map(|item| json::element_from_json(item, &scope))
+                .collect()
+        },
+    )
+}
+
 /// Move the element `target` names before the one `before` names.
-fn move_before(session: &mut Session, target: &Address, before: &Address) -> Result<(), EditError> {
+pub fn move_before<F>(
+    session: &mut Session<F>,
+    target: &Address,
+    before: &Address,
+) -> Result<(), EditError>
+where
+    F: EditedFile,
+{
     let target_loc = resolve(session.read(&target.part)?, target)?;
     let mut before_loc = resolve(session.read(&before.part)?, before)?;
     let same_part = target.part.folded() == before.part.folded();
@@ -419,18 +549,35 @@ fn move_before(session: &mut Session, target: &Address, before: &Address) -> Res
     Ok(())
 }
 
+/// Remove the element `target` names, with everything under it and nothing else.
+pub fn remove<F>(session: &mut Session<F>, target: &Address) -> Result<(), EditError>
+where
+    F: EditedFile,
+{
+    let document = session.tree(&target.part)?;
+    let loc = resolve(document, target)?;
+    let Some((index, parent)) = loc.split_last() else {
+        return Err(EditError::Position(format!("{target} is the part's root")));
+    };
+    at_mut(&mut document.root, parent)
+        .ok_or_else(|| EditError::NotFound(target.clone()))?
+        .children
+        .remove(*index);
+    Ok(())
+}
+
 /// Relate from `part` what each relationship attribute of `blocks` names from the main part, when
 /// `part` is not the main part: the converter relates everything from the main part.
 fn relate_from(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     part: &PartName,
     mut blocks: Vec<Element>,
 ) -> Result<Vec<Element>, EditError> {
-    let main = session.docx().main_document_part().clone();
+    let main = session.file().main_document_part().clone();
     if part.folded() == main.folded() {
         return Ok(blocks);
     }
-    let related = session.docx().package().related(Some(&main))?;
+    let related = session.file().package().related(Some(&main))?;
     let mut mapped: BTreeMap<String, String> = BTreeMap::new();
     let namespace = Namespace::from_uri(R);
     for block in &mut blocks {
@@ -448,12 +595,12 @@ fn relate_from(
                     continue;
                 };
                 let id = match &found.target {
-                    Target::Part(name) => session.docx_mut().package_mut().relate(
+                    Target::Part(name) => session.file_mut().package_mut().relate(
                         Some(part),
                         name,
                         &found.type_uri,
                     )?,
-                    Target::External(uri) => session.docx_mut().package_mut().relate_external(
+                    Target::External(uri) => session.file_mut().package_mut().relate_external(
                         Some(part),
                         uri,
                         &found.type_uri,
@@ -489,7 +636,7 @@ fn paragraph_of(root: &Element, loc: &[usize]) -> Option<Loc> {
 
 /// Replace the text from `start` to `end` with `text`.
 fn replace_text(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     start: &Position,
     end: &Position,
     text: &str,

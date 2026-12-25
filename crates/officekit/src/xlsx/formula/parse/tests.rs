@@ -656,10 +656,6 @@ fn an_error_says_where_reading_stopped() {
         Err(ParseError::new(6, ParseErrorReason::UnexpectedCharacter))
     );
     assert_eq!(
-        parse("A1\t+1"),
-        Err(ParseError::new(2, ParseErrorReason::UnexpectedCharacter))
-    );
-    assert_eq!(
         ParseError::new(4, ParseErrorReason::UnclosedParenthesis).to_string(),
         "the formula cannot be read at byte 4: an unclosed parenthesis"
     );
@@ -1050,22 +1046,20 @@ fn a_bare_exclamation_mark_with_nothing_to_prefix_is_an_error() {
 }
 
 #[test]
-fn a_line_break_between_tokens_is_refused_where_only_a_space_is_white_space() {
-    assert_eq!(
-        parse("SUM(\n1,2\n)"),
-        Err(ParseError::new(4, ParseErrorReason::UnexpectedCharacter))
+fn a_line_break_or_a_tab_between_tokens_is_white_space() {
+    let sum = call(
+        "SUM",
+        vec![Some(Expression::Number(1.0)), Some(Expression::Number(2.0))],
     );
-    assert_eq!(
-        parse("SUM(\r\n1,2\r\n)"),
-        Err(ParseError::new(4, ParseErrorReason::UnexpectedCharacter))
-    );
-    assert_eq!(
-        parse("SUM( 1, 2 )"),
-        Ok(call(
-            "SUM",
-            vec![Some(Expression::Number(1.0)), Some(Expression::Number(2.0))]
-        ))
-    );
+    for text in [
+        "SUM(\n1,2\n)",
+        "SUM(\r\n1,2\r\n)",
+        "SUM(\t1,\t2\t)",
+        "SUM( 1, 2 )",
+    ] {
+        assert_eq!(parse(text), Ok(sum.clone()), "{text:?}");
+    }
+    assert_eq!(parse("A1\t+1"), parse("A1+1"));
 }
 
 #[test]

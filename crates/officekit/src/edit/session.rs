@@ -1,19 +1,21 @@
-//! One batch's work on a copy of the document: the parts it reads as element trees, the parts
+//! One batch's work on a copy of the file: the parts it reads as element trees, the parts
 //! it changes, and the parts a Word document's stories live in.
 
 use alloc::collections::{BTreeMap, BTreeSet};
+use std::time::SystemTime;
 
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Document, Element, NamespaceDeclaration, Node};
 use officekit_xml::name::Namespace;
-use officekit_xml::packaging::package::Package;
+use officekit_xml::packaging::package::{DECLARATION, Package};
 use officekit_xml::packaging::part_name::PartName;
-use officekit_xml::packaging::relationship::{RelationshipType, Target};
+use officekit_xml::packaging::relationship::{RelatedPart, RelationshipType, Target};
 use officekit_xml::write::{Layout, WriteOptions};
 
-use super::EditError;
 use super::address::Address;
+use super::file::EditedFile;
 use super::tree::{Loc, find, path_of, take_marks};
+use super::{EditError, stamp};
 use crate::docx::Docx;
 
 /// The relationship types of the parts that hold a Word document's text besides its main part.
@@ -25,16 +27,42 @@ const STORIES: [RelationshipType; 5] = [
     RelationshipType::COMMENTS,
 ];
 
-/// A copy of the document with the element trees of the parts read so far.
+/// A copy of the file with the element trees of the parts read so far.
 #[derive(Debug)]
-pub struct Session {
+pub struct Session<F> {
     changed: BTreeSet<String>,
-    docx: Docx,
+    file: F,
+    /// The GUIDs given out in this batch.
+    issued: BTreeSet<String>,
     touched: BTreeMap<String, PartName>,
     trees: BTreeMap<String, (PartName, Document)>,
 }
 
-impl Session {
+impl<F> Session<F>
+where
+    F: EditedFile,
+{
+    /// Add a part with the root `root`, related from `source` with `kind`: named by the first free
+    /// number of `template`, such as `/ppt/slides/slide{}.xml`. Its name and its relationship's id.
+    pub fn add_numbered_part(
+        &mut self,
+        source: &PartName,
+        kind: &RelationshipType,
+        content_type: &str,
+        template: &str,
+        root: Element,
+    ) -> Result<(PartName, String), EditError> {
+        let bytes = Document::new(DECLARATION, root).to_xml(write_options());
+        let class = self.class();
+        Ok(self.file.file_package_mut().add_part(
+            Some(source),
+            kind.in_class(class),
+            content_type,
+            template,
+            &bytes,
+        )?)
+    }
+
     /// Add a part with the root `root`, related from the main part with `kind`: named as
     /// `template` without its number when no part has that name, else by the first free name
     /// `template` gives.
@@ -45,7 +73,7 @@ impl Session {
         template: &str,
         root: Element,
     ) -> Result<PartName, EditError> {
-        let main = self.docx.main_document_part().clone();
+        let main = self.file.main_part().clone();
         let class = self.class();
         let document = Document::new(
             r#"xml version="1.0" encoding="UTF-8" standalone="yes""#,
@@ -53,7 +81,7 @@ impl Session {
         );
         let bytes = document.to_xml(write_options());
         let plain = PartName::new(&template.replace("{}", ""))?;
-        let package = self.docx.package_mut();
+        let package = self.file.file_package_mut();
         if package.contains(&plain) {
             let (name, _) = package.add_part(
                 Some(&main),
@@ -103,19 +131,19 @@ impl Session {
     }
 
     /// The class the copy is written in.
-    pub const fn class(&self) -> ConformanceClass {
-        self.docx.conformance_class()
+    pub fn class(&self) -> ConformanceClass {
+        self.file.file_class()
     }
 
     /// The copy, its changed trees not yet stored.
-    pub const fn docx(&self) -> &Docx {
-        &self.docx
+    pub const fn file(&self) -> &F {
+        &self.file
     }
 
     /// The copy, to change directly; call [`flush`](Self::flush) first, so that no tree read
     /// before goes stale.
-    pub const fn docx_mut(&mut self) -> &mut Docx {
-        &mut self.docx
+    pub const fn file_mut(&mut self) -> &mut F {
+        &mut self.file
     }
 
     /// Store every changed tree back into the copy's package, and forget every tree read.
@@ -129,42 +157,82 @@ impl Session {
                 continue;
             }
             let content_type = self
-                .docx
-                .package()
+                .file
+                .file_package()
                 .content_type(part)
                 .unwrap_or("application/xml")
                 .to_owned();
-            self.docx
-                .package_mut()
-                .store_tree(part, &content_type, document, write_options())?;
+            self.file.file_package_mut().store_tree(
+                part,
+                &content_type,
+                document,
+                write_options(),
+            )?;
         }
         self.trees.clear();
         self.changed.clear();
         Ok(())
     }
 
+    /// Whether this batch gave out `id`, or an XML part of the copy holds it.
+    fn holds(&self, id: &str) -> Result<bool, EditError> {
+        if self.issued.contains(id) {
+            return Ok(true);
+        }
+        let package = self.file.file_package();
+        for name in package.part_names()? {
+            if package
+                .content_type(&name)
+                .is_some_and(|content_type| content_type.ends_with("xml"))
+                && package
+                    .part_bytes(&name)?
+                    .windows(id.len())
+                    .any(|window| window == id.as_bytes())
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     /// The copy, every changed tree stored.
-    pub fn into_docx(mut self) -> Result<Docx, EditError> {
+    pub fn into_file(mut self) -> Result<F, EditError> {
         self.flush()?;
-        Ok(self.docx)
+        Ok(self.file)
     }
 
     fn load(&mut self, part: &PartName) -> Result<(), EditError> {
         let key = part.folded();
         if !self.trees.contains_key(&key) {
-            let document = self.docx.package().tree_at(part)?;
+            let document = self.file.file_package().tree_at(part)?;
             self.trees.insert(key, (part.clone(), document));
         }
         Ok(())
     }
 
-    /// A session over `docx`.
-    pub const fn new(docx: Docx) -> Self {
+    /// A session over `file`.
+    pub const fn new(file: F) -> Self {
         Self {
             changed: BTreeSet::new(),
-            docx,
+            file,
+            issued: BTreeSet::new(),
             touched: BTreeMap::new(),
             trees: BTreeMap::new(),
+        }
+    }
+
+    /// A GUID for `purpose` (the cell or slide, the author, the text), written `{8-4-4-4-12}` in
+    /// upper case, that neither the file nor this batch holds.
+    pub fn new_guid(&mut self, now: SystemTime, purpose: &str) -> Result<String, EditError> {
+        let time = stamp::instant(now);
+        let mut count = 0_u32;
+        loop {
+            let id = stamp::guid(&time, purpose, count);
+            if !self.holds(&id)? {
+                self.issued.insert(id.clone());
+                return Ok(id);
+            }
+            count += 1;
         }
     }
 
@@ -179,12 +247,86 @@ impl Session {
 
     /// The part the main part relates with `kind`.
     pub fn related(&self, kind: &RelationshipType) -> Result<Option<PartName>, EditError> {
-        related_part(self.docx.package(), self.docx.main_document_part(), kind)
+        related_part(self.file.file_package(), self.file.main_part(), kind)
     }
 
-    /// The parts holding the document's stories.
-    pub fn stories(&self) -> Result<Vec<PartName>, EditError> {
-        stories(&self.docx)
+    /// The part `source` relates with `kind`.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Part`] when the copy has no part `source`.
+    pub fn related_from(
+        &self,
+        source: &PartName,
+        kind: &RelationshipType,
+    ) -> Result<Option<PartName>, EditError> {
+        Ok(self
+            .relationships_from(source)?
+            .into_iter()
+            .find_map(|related| match related.target {
+                Target::Part(name) if is_type(&related.type_uri, kind) => Some(name),
+                Target::Part(_) | Target::External(_) | _ => None,
+            }))
+    }
+
+    /// The relationships of `source`, passing over one whose target is no valid part name.
+    fn relationships_from(&self, source: &PartName) -> Result<Vec<RelatedPart>, EditError> {
+        let package = self.file.file_package();
+        if !package.contains(source) {
+            return Err(EditError::Part(source.clone()));
+        }
+        Ok(package
+            .relationships_of(Some(source))
+            .into_iter()
+            .filter_map(Result::ok)
+            .collect())
+    }
+
+    /// Remove `part` from the copy with every relationship to it, then each part it related that
+    /// nothing left relates. The elements that named those relationships are the caller's to
+    /// remove.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Part`] when the copy has no such part.
+    pub fn remove_part(&mut self, part: &PartName) -> Result<(), EditError> {
+        if !self.file.file_package().contains(part) {
+            return Err(EditError::Part(part.clone()));
+        }
+        self.flush()?;
+        let mut doomed = vec![part.clone()];
+        while let Some(next) = doomed.pop() {
+            let package = self.file.file_package_mut();
+            if !package.contains(&next) {
+                continue;
+            }
+            let own = parts_of(package, Some(&next));
+            package.remove_part(&next)?;
+            self.touched.remove(&next.folded());
+            for name in own {
+                if !is_related(self.file.file_package(), &name)? {
+                    doomed.push(name);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The part the relationship `id` of `source` names; `None` for an id it has not, or one that
+    /// names something outside the package.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::Part`] when the copy has no part `source`.
+    pub fn target_of(&self, source: &PartName, id: &str) -> Result<Option<PartName>, EditError> {
+        Ok(self
+            .relationships_from(source)?
+            .into_iter()
+            .find(|related| related.id == id)
+            .and_then(|related| match related.target {
+                Target::Part(name) => Some(name),
+                Target::External(_) | _ => None,
+            }))
     }
 
     /// The tree of `part`, read on first use, to change; the part is stored back by
@@ -198,6 +340,13 @@ impl Session {
             .get_mut(&key)
             .map(|(_, document)| document)
             .ok_or_else(|| EditError::Part(part.clone()))
+    }
+}
+
+impl Session<Docx> {
+    /// The parts holding the document's stories.
+    pub fn stories(&self) -> Result<Vec<PartName>, EditError> {
+        stories(&self.file)
     }
 }
 
@@ -223,9 +372,33 @@ pub fn drop_bound_declarations(root: &Element, loc: &[usize], element: &mut Elem
     });
 }
 
+/// Whether the package itself or any part of it relates `part`.
+fn is_related(package: &Package, part: &PartName) -> Result<bool, EditError> {
+    let folded = part.folded();
+    let relates = |source: Option<&PartName>| {
+        parts_of(package, source)
+            .iter()
+            .any(|name| name.folded() == folded)
+    };
+    Ok(relates(None) || package.part_names()?.iter().any(|name| relates(Some(name))))
+}
+
 /// Whether the relationship type `type_uri` is `kind`, in either class's spelling.
 pub fn is_type(type_uri: &str, kind: &RelationshipType) -> bool {
     type_uri == kind.transitional || type_uri == kind.strict
+}
+
+/// The parts `source` relates (`None`: the package), passing over a target that is no valid part
+/// name.
+fn parts_of(package: &Package, source: Option<&PartName>) -> Vec<PartName> {
+    package
+        .relationships_of(source)
+        .into_iter()
+        .filter_map(|related| match related.ok()?.target {
+            Target::Part(name) => Some(name),
+            Target::External(_) | _ => None,
+        })
+        .collect()
 }
 
 /// The part `source` relates with a relationship of type `kind`; `None` when it relates none.

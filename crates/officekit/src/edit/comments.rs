@@ -225,7 +225,7 @@ fn anchors(docx: &Docx) -> Result<BTreeMap<u32, (Position, Position)>, EditError
 }
 
 /// The comments part, added with an empty `w:comments` root when the document has none.
-pub fn comments_part(session: &mut Session) -> Result<PartName, EditError> {
+pub fn comments_part(session: &mut Session<Docx>) -> Result<PartName, EditError> {
     if let Some(part) = session.related(&RelationshipType::COMMENTS)? {
         return Ok(part);
     }
@@ -245,7 +245,7 @@ pub fn comments_part(session: &mut Session) -> Result<PartName, EditError> {
 
 /// The `commentsExtended.xml` part, added with an empty `w15:commentsEx` root when the document
 /// has none.
-fn extended_part(session: &mut Session) -> Result<PartName, EditError> {
+fn extended_part(session: &mut Session<Docx>) -> Result<PartName, EditError> {
     if let Some(part) = session.related(&RelationshipType::COMMENTS_EXTENDED)? {
         return Ok(part);
     }
@@ -261,7 +261,7 @@ fn extended_part(session: &mut Session) -> Result<PartName, EditError> {
 }
 
 /// The next `w14:paraId` no paragraph of the document's stories uses.
-fn paragraph_ids(session: &mut Session) -> Result<u32, EditError> {
+fn paragraph_ids(session: &mut Session<Docx>) -> Result<u32, EditError> {
     let mut used = BTreeSet::new();
     for part in session.stories()? {
         for (_, element) in locations(&session.read(&part)?.root) {
@@ -284,7 +284,7 @@ fn paragraph_ids(session: &mut Session) -> Result<u32, EditError> {
 /// The `w:comment` `id` with `paragraphs`, each given a fresh `w14:paraId`, the first starting with
 /// the annotation reference; the comments root gets the `w14` declaration it needs.
 fn comment_element(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     part: &PartName,
     id: u32,
     author: &str,
@@ -329,7 +329,7 @@ fn comment_element(
 }
 
 /// The next comment id the comments part does not use.
-fn next_id(session: &mut Session, part: &PartName) -> Result<u32, EditError> {
+fn next_id(session: &mut Session<Docx>, part: &PartName) -> Result<u32, EditError> {
     Ok(session
         .read(part)?
         .root
@@ -379,7 +379,7 @@ fn reference_run(prefix: &str, id: u32) -> Element {
 
 /// Add a comment with `paragraphs` on the text from `start` to `end`.
 pub fn add(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     start: &Position,
     end: &Position,
     author: &str,
@@ -433,7 +433,11 @@ pub fn add(
 
 /// The `w:comment` `id` of the comments part, and the paragraph id of its last paragraph, given
 /// one when it has none.
-fn last_paragraph(session: &mut Session, part: &PartName, id: u32) -> Result<String, EditError> {
+fn last_paragraph(
+    session: &mut Session<Docx>,
+    part: &PartName,
+    id: u32,
+) -> Result<String, EditError> {
     let next = paragraph_ids(session)?;
     let class = session.class();
     let document = session.tree(part)?;
@@ -473,7 +477,10 @@ fn last_paragraph(session: &mut Session, part: &PartName, id: u32) -> Result<Str
 }
 
 /// The `w15:commentEx` of the paragraph id `paragraph`, added when absent; the place of the entry.
-fn thread_entry(session: &mut Session, paragraph: &str) -> Result<(PartName, usize), EditError> {
+fn thread_entry(
+    session: &mut Session<Docx>,
+    paragraph: &str,
+) -> Result<(PartName, usize), EditError> {
     let part = extended_part(session)?;
     let document = session.tree(&part)?;
     let root = &mut document.root;
@@ -492,7 +499,7 @@ fn thread_entry(session: &mut Session, paragraph: &str) -> Result<(PartName, usi
 
 /// Set the attribute `local` of the thread entry at `place`.
 fn set_thread(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     part: &PartName,
     place: usize,
     local: &str,
@@ -511,7 +518,7 @@ fn set_thread(
 /// Answer the comment `parent` with `paragraphs`: a comment anchored on the parent's range and
 /// threaded under it.
 pub fn reply(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     parent: u32,
     author: &str,
     initials: &str,
@@ -565,7 +572,7 @@ pub fn reply(
 }
 
 /// Mark the comment `id` resolved, or open again.
-pub fn resolve(session: &mut Session, id: u32, resolved: bool) -> Result<(), EditError> {
+pub fn resolve(session: &mut Session<Docx>, id: u32, resolved: bool) -> Result<(), EditError> {
     let part = session
         .related(&RelationshipType::COMMENTS)?
         .ok_or(EditError::Comment(id))?;
@@ -581,7 +588,7 @@ pub fn resolve(session: &mut Session, id: u32, resolved: bool) -> Result<(), Edi
 }
 
 /// Remove the comment `id`, its range markers and references, its thread entry, and its replies.
-pub fn remove(session: &mut Session, id: u32) -> Result<(), EditError> {
+pub fn remove(session: &mut Session<Docx>, id: u32) -> Result<(), EditError> {
     let Some(part) = session.related(&RelationshipType::COMMENTS)? else {
         return Ok(());
     };

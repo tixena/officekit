@@ -8,6 +8,7 @@ use officekit_xml::packaging::relationship::RelationshipType;
 use super::EditError;
 use super::session::Session;
 use super::tree::{W, declare, is_w, new_w, set_attribute, w_prefix};
+use crate::docx::Docx;
 use crate::parts::document_settings;
 
 /// The children of `w:settings` that come after `w:updateFields` in its schema sequence.
@@ -36,7 +37,7 @@ const AFTER: [&str; 21] = [
 ];
 
 /// Set `<w:updateFields w:val="true"/>` in the settings part, made when the document has none.
-pub fn refresh_fields(session: &mut Session) -> Result<(), EditError> {
+pub fn refresh_fields(session: &mut Session<Docx>) -> Result<(), EditError> {
     let class = session.class();
     let part = if let Some(part) = session.related(&RelationshipType::SETTINGS)? {
         part

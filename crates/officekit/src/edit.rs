@@ -55,10 +55,13 @@
 mod address;
 mod carry;
 mod comments;
+mod file;
+mod gate;
 pub mod json;
 mod operation;
 mod session;
 mod settings;
+mod stamp;
 #[cfg(test)]
 mod tests;
 mod text;
@@ -66,12 +69,14 @@ mod tree;
 
 pub use address::{Address, Position};
 pub use comments::CommentEntry;
-pub use operation::{Content, Operation};
+pub use file::EditedFile;
+pub use operation::{Content, ElementOperation, Operation};
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 
 use core::future;
 use std::io;
 
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Element, NamespaceDeclaration, Node};
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::error::PackageError;
@@ -81,19 +86,18 @@ use os_shim::System;
 use serde_json::{Value, json};
 
 use crate::docx::Docx;
-use crate::validation::error::{Severity, ValidationError};
+use crate::validation::error::ValidationError;
 use crate::validation::fix::Validation;
 use crate::validation::validator::Validator;
-use session::{Session, related_part, resolve};
+use gate::Gate;
+use session::{related_part, resolve};
 use tree::{W, is_w, path_of};
 
 /// A Word document open for editing.
 #[derive(Debug)]
 pub struct Editor<M = NoMarkdown> {
-    docx: Docx,
-    fail_on_warnings: bool,
+    gate: Gate<Docx>,
     markdown: M,
-    validator: Validator,
 }
 
 /// Why an editor function could not run, or why an operation could not be applied.
@@ -118,6 +122,9 @@ pub enum EditError {
     /// The document has no comment with this id.
     #[error("no comment has the id {0}")]
     Comment(u32),
+    /// The file has no comment with this name.
+    #[error("no comment is called `{0}`")]
+    CommentName(String),
     /// The JSON is not an element in the editor's form.
     #[error("not an element: {0}")]
     Json(String),
@@ -287,6 +294,15 @@ impl Applied {
 }
 
 impl Refused {
+    /// A refusal of the operation `index`.
+    fn at(index: usize, error: EditError) -> Box<Self> {
+        Box::new(Self {
+            error: None,
+            findings: Vec::new(),
+            operation: Some((index, error)),
+        })
+    }
+
     /// A refusal for an error that belongs to no operation.
     fn of(error: EditError) -> Box<Self> {
         Box::new(Self {
@@ -336,10 +352,13 @@ impl Editor<NoMarkdown> {
             return Err(validation);
         }
         Ok(Self {
-            docx,
-            fail_on_warnings,
+            gate: Gate {
+                fail_on_warnings,
+                file: docx,
+                given: (),
+                validator,
+            },
             markdown: NoMarkdown,
-            validator,
         })
     }
 }
@@ -365,53 +384,13 @@ where
     where
         S: System + ?Sized,
     {
-        let copy = self
-            .docx
-            .package()
-            .duplicate()
-            .and_then(|package| Docx::from_package(package, self.docx.options()))
-            .map_err(|error| Refused::of(error.into()))?;
-        let mut session = Session::new(copy);
+        let mut session = self.gate.begin()?;
         for (index, operation) in batch.iter().enumerate() {
-            if let Err(error) =
-                operation::apply(&mut session, &self.markdown, system, operation).await
-            {
-                return Err(Box::new(Refused {
-                    error: None,
-                    findings: Vec::new(),
-                    operation: Some((index, error)),
-                }));
-            }
+            operation::apply(&mut session, &self.markdown, system, operation)
+                .await
+                .map_err(|error| Refused::at(index, error))?;
         }
-        settings::refresh_fields(&mut session).map_err(Refused::of)?;
-        let changed = session.changed_addresses().map_err(Refused::of)?;
-        let result = session.into_docx().map_err(Refused::of)?;
-        let validation = self
-            .validator
-            .validate(result.package(), self.fail_on_warnings);
-        if !validation.passed {
-            let fail_on_warnings = self.fail_on_warnings;
-            return Err(Box::new(Refused {
-                error: None,
-                findings: validation
-                    .errors
-                    .into_iter()
-                    .filter(|error| fail_on_warnings || error.code.severity() == Severity::Error)
-                    .collect(),
-                operation: None,
-            }));
-        }
-        if !dry_run {
-            self.docx = result;
-        }
-        Ok(Applied {
-            changed,
-            warnings: validation
-                .errors
-                .into_iter()
-                .filter(|error| error.code.severity() == Severity::Warning)
-                .collect(),
-        })
+        self.gate.finish(session, dry_run)
     }
 
     /// Every comment, each top-level one with its replies under it, in the order of the comments
@@ -421,19 +400,19 @@ where
     ///
     /// The errors of reading the comments part and the stories.
     pub fn comments(&self) -> Result<Vec<CommentEntry>, EditError> {
-        comments::list(&self.docx)
+        comments::list(&self.gate.file)
     }
 
     /// The document the editor holds.
     #[must_use = "this only returns the value"]
     pub const fn docx(&self) -> &Docx {
-        &self.docx
+        &self.gate.file
     }
 
     /// The document the editor holds, given back.
     #[must_use = "this only returns the value"]
     pub fn into_docx(self) -> Docx {
-        self.docx
+        self.gate.file
     }
 
     /// Every heading, table, picture and section break of the main document, in document order.
@@ -442,8 +421,8 @@ where
     ///
     /// The errors of reading the main document and styles parts.
     pub fn outline(&self) -> Result<Vec<OutlineEntry>, EditError> {
-        let package = self.docx.package();
-        let main = self.docx.main_document_part();
+        let package = self.gate.file.package();
+        let main = self.gate.file.main_document_part();
         let document = package.tree_at(main)?;
         let styles = related_part(package, main, &RelationshipType::STYLES)?
             .map(|part| package.tree_at(&part))
@@ -457,7 +436,7 @@ where
         else {
             return Ok(Vec::new());
         };
-        let class = self.docx.conformance_class();
+        let class = self.gate.file.conformance_class();
         Ok(text::outline(&document.root, &[body], &levels)
             .into_iter()
             .map(|(loc, kind, text)| OutlineEntry {
@@ -478,7 +457,7 @@ where
     /// [`EditError::NotFound`] for an address no element has, [`EditError::NotAContainer`] for an
     /// element that holds no blocks, and the errors of the markdown converter.
     pub fn read(&self, container: &Address, form: Form, page: Page) -> Result<Read, EditError> {
-        let document = self.docx.package().tree_at(&container.part)?;
+        let document = self.gate.file.package().tree_at(&container.part)?;
         let loc = resolve(&document, container)?;
         let element =
             tree::at(&document.root, &loc).ok_or_else(|| EditError::NotFound(container.clone()))?;
@@ -507,17 +486,11 @@ where
             .skip(page.offset)
             .take(page.limit)
             .collect();
-        let class = self.docx.conformance_class();
-        let scope = json::Scope::new();
-        let contents: Vec<String> = match form {
-            Form::Json => chosen
-                .iter()
-                .map(|(index, block)| {
-                    let mut inner = loc.clone();
-                    inner.push(*index);
-                    element_to_json_in(&document.root, &inner, block, &scope).to_string()
-                })
-                .collect(),
+        let class = self.gate.file.conformance_class();
+        let places: Vec<usize> = chosen.iter().map(|&(index, _)| index).collect();
+        let source = (&container.part, &document.root, class);
+        let read = match form {
+            Form::Json => json_blocks(source, &loc, &places),
             Form::Markdown => {
                 let elements: Vec<Vec<Element>> = chosen
                     .iter()
@@ -538,25 +511,18 @@ where
                             .collect()
                     })
                     .collect();
-                self.markdown.read(&self.docx, &container.part, &elements)?
+                places
+                    .iter()
+                    .map(|&index| child_address(source, &loc, index))
+                    .zip(
+                        self.markdown
+                            .read(&self.gate.file, &container.part, &elements)?,
+                    )
+                    .collect()
             }
         };
         Ok(Read {
-            blocks: chosen
-                .iter()
-                .zip(contents)
-                .map(|((index, _), content)| {
-                    let mut inner = loc.clone();
-                    inner.push(*index);
-                    (
-                        Address::new(
-                            container.part.clone(),
-                            path_of(&document.root, &inner, class),
-                        ),
-                        content,
-                    )
-                })
-                .collect(),
+            blocks: read,
             total,
         })
     }
@@ -570,10 +536,10 @@ where
     /// [`EditError::Query`] for a regular expression that does not compile, and the errors of
     /// reading the parts.
     pub fn search(&self, query: &Query) -> Result<Vec<Match>, EditError> {
-        let class = self.docx.conformance_class();
+        let class = self.gate.file.conformance_class();
         let mut found = Vec::new();
-        for part in session::stories(&self.docx)? {
-            let document = self.docx.package().tree_at(&part)?;
+        for part in session::stories(&self.gate.file)? {
+            let document = self.gate.file.package().tree_at(&part)?;
             let root = &document.root;
             for paragraph in text::paragraphs(root) {
                 let paragraph_text = text::paragraph_text(root, &paragraph);
@@ -616,10 +582,8 @@ where
         N: Markdown,
     {
         Editor {
-            docx: self.docx,
-            fail_on_warnings: self.fail_on_warnings,
+            gate: self.gate,
             markdown,
-            validator: self.validator,
         }
     }
 }
@@ -651,11 +615,36 @@ fn scope_at(root: &Element, loc: &[usize]) -> json::Scope {
     scope
 }
 
-/// The JSON of `block`, the element at `loc` under `root`, declaring every prefix it uses.
-fn element_to_json_in(root: &Element, loc: &[usize], block: &Element, base: &json::Scope) -> Value {
-    let mut scope = base.clone();
-    scope.extend(scope_at(root, loc));
-    json::element_to_json(block, &scope)
+/// The address in `part` of the child `index` of the element at `loc` under `root`.
+fn child_address(
+    (part, root, class): (&PartName, &Element, ConformanceClass),
+    loc: &[usize],
+    index: usize,
+) -> Address {
+    let mut inner = loc.to_vec();
+    inner.push(index);
+    Address::new(part.clone(), path_of(root, &inner, class))
+}
+
+/// The children of the element at `loc` under `root` whose places are `chosen`, each with its
+/// address in `part` and its JSON.
+fn json_blocks(
+    (part, root, class): (&PartName, &Element, ConformanceClass),
+    loc: &[usize],
+    chosen: &[usize],
+) -> Vec<(Address, String)> {
+    chosen
+        .iter()
+        .filter_map(|&index| {
+            let mut inner = loc.to_vec();
+            inner.push(index);
+            let block = tree::at(root, &inner)?;
+            Some((
+                child_address((part, root, class), loc, index),
+                json::element_to_json(block, &scope_at(root, &inner)).to_string(),
+            ))
+        })
+        .collect()
 }
 
 /// A copy of `block`, the element at `loc` under `root`, that declares every namespace its
