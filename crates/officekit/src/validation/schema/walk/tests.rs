@@ -1121,3 +1121,35 @@ fn a_custom_xml_element_and_its_attribute_refuse_the_same_name() {
         }
     }
 }
+
+#[test]
+fn a_smart_tag_with_a_wrong_name_or_none_gets_one_error_and_with_a_right_one_none() {
+    let path = "/word/document.xml /w:document[1]/w:body[1]/w:p[1]/w:smartTag[1]";
+    for (attributes, code) in [
+        (
+            " w:uri=\"urn:x\" w:element=\"1 x\"",
+            Some(ErrorCode::InvalidAttributeValue),
+        ),
+        (" w:uri=\"urn:x\" w:element=\"y\"", None),
+        (" w:uri=\"1 x\" w:element=\"y\"", None),
+        (
+            " w:uri=\"urn:x\"",
+            Some(ErrorCode::MissingRequiredAttribute),
+        ),
+    ] {
+        let content = format!("<w:p><w:smartTag{attributes}><w:r/></w:smartTag></w:p>");
+        let expected: Vec<_> = code
+            .map(|error| (error, path.to_owned()))
+            .into_iter()
+            .collect();
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    body_findings(strict, target, &content),
+                    expected,
+                    "{strict} {target:?} {attributes}"
+                );
+            }
+        }
+    }
+}

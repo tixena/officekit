@@ -119,6 +119,7 @@ const SLIDE_PART: &str = r#"{
 const STANDARD: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:w" targetNamespace="urn:w" elementFormDefault="qualified" attributeFormDefault="qualified">
   <xsd:simpleType name="ST_String"><xsd:restriction base="xsd:string"/></xsd:simpleType>
   <xsd:simpleType name="ST_Percent"><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]+%"/></xsd:restriction></xsd:simpleType>
+  <xsd:simpleType name="ST_XmlName"><xsd:restriction base="xsd:NCName"><xsd:minLength value="1"/><xsd:maxLength value="255"/></xsd:restriction></xsd:simpleType>
   <xsd:group name="EG_Content"><xsd:choice><xsd:element name="para" type="CT_Para"/></xsd:choice></xsd:group>
   <xsd:complexType name="CT_Para"/>
   <xsd:complexType name="CT_Tag">
@@ -133,6 +134,12 @@ const STANDARD: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchem
     <xsd:sequence><xsd:element name="attr" type="CT_Attr" minOccurs="0" maxOccurs="unbounded"/></xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="CT_TagType"><xsd:attribute name="url" type="ST_String"/></xsd:complexType>
+  <xsd:complexType name="CT_Named">
+    <xsd:attribute name="text" type="ST_String"/>
+    <xsd:attribute name="label" type="ST_String" use="required"/>
+    <xsd:attribute name="alias" type="ST_XmlName"/>
+    <xsd:attribute name="element" type="ST_XmlName" use="required"/>
+  </xsd:complexType>
   <xsd:complexType name="CT_Attr"/>
   <xsd:complexType name="CT_Settings">
     <xsd:sequence>
@@ -1089,6 +1096,50 @@ fn an_alternative_row_that_names_what_the_data_lacks_stops_the_generator() {
             "{to}"
         );
     }
+}
+
+#[test]
+fn an_xml_name_of_a_type_built_from_the_standard_is_checked_as_one_and_a_string_is_not() {
+    let mut data = read_word();
+    let row = STANDARD_ROW.replace(
+        "\"w:CT_TagType/w:tagType\"",
+        "\"w:CT_TagType/w:tagType\", \"w:CT_Named/w:named\"",
+    );
+    data.correct(&row, &standard()).unwrap();
+
+    let attributes = &data.types["w:CT_Named/w:named"].attributes;
+    let checks: Vec<(&str, Vec<&str>)> = attributes
+        .iter()
+        .map(|attribute| {
+            let names = attribute.validators.iter().map(|v| v.name.as_str());
+            (attribute.qname.as_str(), names.collect())
+        })
+        .collect();
+    assert_eq!(
+        checks,
+        [
+            ("w:text", vec![]),
+            ("w:label", vec!["RequiredValidator"]),
+            ("w:alias", vec!["StringValidator"]),
+            ("w:element", vec!["RequiredValidator", "StringValidator"]),
+        ]
+    );
+    let name_check = &attributes[2].validators[0];
+    assert_eq!(attributes[3].validators[1], *name_check);
+    assert!(name_check.is_initial_version);
+    let arguments: Vec<_> = name_check
+        .arguments
+        .iter()
+        .map(|(kind, name, value)| (kind.as_str(), name.as_deref(), value.as_str()))
+        .collect();
+    assert_eq!(
+        arguments,
+        [
+            ("Boolean", Some("IsToken"), "True"),
+            ("Boolean", Some("IsNcName"), "True"),
+            ("Long", Some("MaxLength"), "255"),
+        ]
+    );
 }
 
 #[test]

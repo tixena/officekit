@@ -338,8 +338,9 @@ fn attribute(data: &SdkData, attribute: &AttributeUse, schema_type: &str) -> Res
         );
     }
     let prefix = prefix_of(data, &attribute.name.namespace)?;
-    let validators = if attribute.required {
-        vec![Validator {
+    let mut validators = Vec::new();
+    if attribute.required {
+        validators.push(Validator {
             arguments: Vec::new(),
             is_initial_version: false,
             is_list: false,
@@ -347,10 +348,11 @@ fn attribute(data: &SdkData, attribute: &AttributeUse, schema_type: &str) -> Res
             type_name: None,
             union_id: None,
             version: None,
-        }]
-    } else {
-        Vec::new()
-    };
+        });
+    }
+    if name.local == "ST_XmlName" {
+        validators.push(xml_name_check());
+    }
     Ok(DataAttribute {
         property_name: String::new(),
         qname: format!("{prefix}:{}", attribute.name.local),
@@ -606,5 +608,26 @@ fn resolve(data: &SdkData, element: &Name, candidates: &[String]) -> Result<Stri
         (Some(only), None) => Ok(only.clone()),
         (None, _) => bail!("the data has no type for the element {element}"),
         (Some(_), Some(_)) => bail!("the data has several types for the element {element}"),
+    }
+}
+
+/// The check of an `ST_XmlName`, an `NCName` of at most 255 characters, as the data spells it on
+/// `w:attr`'s `w:name`.
+fn xml_name_check() -> Validator {
+    let argument = |kind: &str, name: &str, value: &str| {
+        (kind.to_owned(), Some(name.to_owned()), value.to_owned())
+    };
+    Validator {
+        arguments: vec![
+            argument("Boolean", "IsToken", "True"),
+            argument("Boolean", "IsNcName", "True"),
+            argument("Long", "MaxLength", "255"),
+        ],
+        is_initial_version: true,
+        is_list: false,
+        name: "StringValidator".to_owned(),
+        type_name: None,
+        union_id: None,
+        version: None,
     }
 }
