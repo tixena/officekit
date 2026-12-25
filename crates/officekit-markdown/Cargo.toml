@@ -42,3 +42,7 @@ base64 = { workspace = true, features = ["alloc"] }
 image-webp.workspace = true
 png.workspace = true
 resvg = { workspace = true, features = ["raster-images"] }
+
+[dev-dependencies]
+# Tests save presentations in the Strict class
+officekit = { workspace = true, features = ["strict", "transitional"] }
