@@ -13,6 +13,7 @@ use officekit::parts::{slide, slide_layout};
 use officekit::pptx::Pptx;
 use officekit::validation::validator::Validator;
 use officekit_xml::name::OfficeVersion;
+use officekit_xml::packaging::package::OpenOptions;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use officekit_xml::ready::ready_now;
@@ -38,6 +39,14 @@ const PRESENTATION: &str = "/ppt/presentation.xml";
 const SAMPLE: &str = "Tonight\n\n- Plans\n  - Round **one**\n\nThen\n\n3. Third\n4. Fourth";
 
 const SLIDE: &str = "/ppt/slides/slide1.xml";
+
+const STRICT_DRAWING: &str = "http://purl.oclc.org/ooxml/drawingml/main";
+
+const STRICT_PRESENTATION: &str = "http://purl.oclc.org/ooxml/presentationml/main";
+
+/// Markdown with one paragraph of each form the Strict tests write.
+const STRICT_SAMPLE: &str =
+    "Plan for **2027**\n\n- One\n  - Two\n\n1. Three\n\n[site](https://example.com)";
 
 /// A master's text styles, each with indents of its own.
 const STYLES: &str = r#"<p:txStyles><p:titleStyle><a:lvl1pPr marL="11" indent="-11"><a:buNone/></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr marL="342900" indent="-342900"><a:buChar char="&#8226;"/></a:lvl1pPr><a:lvl2pPr marL="742950" indent="-285750"><a:buChar char="&#8211;"/></a:lvl2pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr marL="22" indent="-22"/><a:lvl2pPr marL="33" indent="-33"/></p:otherStyle></p:txStyles>"#;
@@ -163,6 +172,11 @@ fn deck(styles: &str, slides: &[&str]) -> Pptx {
     rewrite(&mut pptx, MASTER, "</p:sldMaster>", &ending);
     declare(&mut pptx, MASTER, "<p:sldMaster");
     pptx
+}
+
+/// `pptx` saved in the Strict class and opened again.
+fn strict(pptx: &Pptx) -> Pptx {
+    Pptx::from_bytes(pptx.to_bytes_strict().unwrap(), OpenOptions::default()).unwrap()
 }
 
 fn open(pptx: Pptx) -> PresentationEditor<PresentationText> {
@@ -840,4 +854,102 @@ fn an_added_svg_names_its_png_and_itself() {
         images(editor.pptx()),
         ["/ppt/media/image1.png", "/ppt/media/image1.svg"]
     );
+}
+
+/// The editor over a Strict presentation of one slide that holds one text box, then `others`.
+fn strict_editor(others: &str) -> PresentationEditor<PresentationText> {
+    let shapes = [&shape(2, "", 100, &text("Old")), others].concat();
+    open(strict(&deck("", &[&shapes])))
+}
+
+/// Check that the part `name` declares each of `namespaces` and no Transitional namespace.
+fn assert_strict(pptx: &Pptx, name: &str, namespaces: &[&str]) {
+    let content = xml(pptx, name);
+    for namespace in namespaces {
+        assert!(content.contains(namespace), "{name}: {content}");
+    }
+    assert!(
+        !content.contains("http://schemas.openxmlformats.org/"),
+        "{name}: {content}"
+    );
+}
+
+/// The types of the relationships of `source` to the part `target`, as the package spells them.
+fn types_to(pptx: &Pptx, source: &str, target: &str) -> Vec<String> {
+    let held = Target::Part(part(target));
+    pptx.package()
+        .related(Some(&part(source)))
+        .unwrap()
+        .into_iter()
+        .filter(|related| related.target == held)
+        .map(|related| related.type_uri)
+        .collect()
+}
+
+#[test]
+fn markdown_in_a_strict_presentation_is_written_in_its_class() {
+    let mut editor = strict_editor("");
+    apply(&mut editor, set_text(STRICT_SAMPLE)).unwrap();
+    assert_strict(editor.pptx(), SLIDE, &[STRICT_PRESENTATION, STRICT_DRAWING]);
+    let site = Target::External("https://example.com".to_owned());
+    let related = editor.pptx().package().related(Some(&part(SLIDE))).unwrap();
+    let link = related.iter().find(|held| held.target == site).unwrap();
+    assert_eq!(link.type_uri, RelationshipType::HYPERLINK.strict);
+    let item = |place: &str, bullet: &str, content: &str| {
+        let run = format!("<a:r><a:t>{content}</a:t></a:r>");
+        format!("<a:p><a:pPr {place}>{bullet}</a:pPr>{run}</a:p>")
+    };
+    let top = r#"marL="342900" lvl="0" indent="-342900""#;
+    let nested = r#"marL="800100" lvl="1" indent="-342900""#;
+    let bullet = "<a:buChar char=\"\u{2022}\"/>";
+    let plain = "<a:pPr><a:buNone/></a:pPr>";
+    let year = r#"<a:r><a:rPr b="1"/><a:t>2027</a:t></a:r>"#;
+    let click = format!(r#"<a:rPr><a:hlinkClick r:id="{}"/></a:rPr>"#, link.id);
+    let declared = r#"xmlns:r="http://purl.oclc.org/ooxml/officeDocument/relationships""#;
+    assert_eq!(
+        paragraphs(&editor, SLIDE),
+        [
+            format!("<a:p>{plain}<a:r><a:t>Plan for </a:t></a:r>{year}</a:p>"),
+            item(top, bullet, "One"),
+            item(nested, bullet, "Two"),
+            item(top, r#"<a:buAutoNum type="arabicPeriod"/>"#, "Three"),
+            format!("<a:p {declared}>{plain}<a:r>{click}<a:t>site</a:t></a:r></a:p>"),
+        ]
+    );
+    assert_eq!(editor.findings(), []);
+}
+
+#[test]
+fn notes_on_a_strict_presentation_add_the_notes_master_in_its_class() {
+    let mut editor = strict_editor("");
+    apply(&mut editor, set_notes(1, "Speaker text")).unwrap();
+    let result = editor.pptx();
+    let master = "/ppt/notesMasters/notesMaster1.xml";
+    let theme = "/ppt/theme/theme2.xml";
+    assert_strict(result, NOTES, &[STRICT_PRESENTATION, STRICT_DRAWING]);
+    assert_strict(result, master, &[STRICT_PRESENTATION, STRICT_DRAWING]);
+    assert_strict(result, theme, &[STRICT_DRAWING]);
+    for (source, target, kind) in [
+        (SLIDE, NOTES, RelationshipType::NOTES_SLIDE),
+        (NOTES, master, RelationshipType::NOTES_MASTER),
+        (NOTES, SLIDE, RelationshipType::SLIDE),
+        (PRESENTATION, master, RelationshipType::NOTES_MASTER),
+        (master, theme, RelationshipType::THEME),
+    ] {
+        let types = types_to(result, source, target);
+        assert_eq!(types, [kind.strict], "{source} to {target}");
+    }
+    assert_eq!(editor.findings(), []);
+}
+
+#[test]
+fn a_slide_of_a_strict_presentation_reads_as_markdown() {
+    let mut editor = strict_editor(&shape(3, r#"<p:ph type="title"/>"#, 0, &text("Title")));
+    apply(&mut editor, set_text(STRICT_SAMPLE)).unwrap();
+    apply(&mut editor, set_notes(1, "Speaker text")).unwrap();
+    assert_eq!(
+        read(&editor),
+        ["# Title", STRICT_SAMPLE, "## Notes\n\nSpeaker text"]
+    );
+    assert_eq!(editor.findings(), []);
 }
