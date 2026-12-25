@@ -49,12 +49,14 @@ mod picture;
 #[cfg(test)]
 mod tests;
 mod to_word;
+mod workbook;
 
 pub use docx::DocxMarkdown;
 pub use editor::{
     DiagramRenderer, EditorMarkdown, FetchError, NoFetcher, NoRenderer, PictureFetcher, RenderError,
 };
 pub use office_file::OfficeFileMarkdown;
+pub use workbook::WorkbookCells;
 
 use alloc::boxed::Box;
 use alloc::string::String;

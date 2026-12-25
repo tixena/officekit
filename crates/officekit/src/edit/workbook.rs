@@ -9,7 +9,9 @@
 //!
 //! It lists the workbook's [outline](WorkbookEditor::outline), [searches](WorkbookEditor::search)
 //! the text Excel shows, and [reads](WorkbookEditor::read) a range by pages of rows, as JSON or as
-//! a markdown table.
+//! a markdown table. The operation `set_markdown` writes markdown into the cells, such a table back
+//! into the cells it names, through the [`WorkbookMarkdown`] converter the caller gives with
+//! [`WorkbookEditor::with_markdown`]; the crate `officekit-markdown` has one.
 //!
 //! ```rust
 //! # #[cfg(feature = "transitional")]
@@ -55,6 +57,8 @@
 
 mod cells;
 mod grid;
+mod hyperlinks;
+mod markdown;
 mod outline;
 mod read;
 mod reference;
@@ -66,6 +70,7 @@ mod tables;
 mod tests;
 mod value;
 
+pub use markdown::{MarkdownCell, MarkdownRow, MarkdownRun, WorkbookMarkdown};
 pub use outline::{DrawnEntry, DrawnKind, NameEntry, SheetOutline, TableEntry, WorkbookOutline};
 pub use read::{CellPage, CellRead};
 pub use reference::CellRange;
@@ -120,6 +125,14 @@ pub enum WorkbookOperation {
         /// The rows of values.
         values: Vec<Vec<CellInput>>,
     },
+    /// Write markdown's blocks into the cells from `at` down, a read's own table back into the
+    /// cells it names.
+    SetMarkdown {
+        /// The cell the first block goes into.
+        at: CellRange,
+        /// The markdown.
+        markdown: String,
+    },
 }
 
 impl WorkbookEditor<NoMarkdown> {
@@ -133,7 +146,10 @@ impl WorkbookEditor<NoMarkdown> {
     }
 }
 
-impl<M> WorkbookEditor<M> {
+impl<M> WorkbookEditor<M>
+where
+    M: WorkbookMarkdown,
+{
     /// Apply `batch` to a copy of the workbook, recalculate it, validate the copy once, and keep
     /// it when it adds no finding, unless `dry_run`. Operations apply in order, each addressing the
     /// workbook as the ones before it left it. [`Applied::changed`] names each cell an operation
@@ -155,6 +171,19 @@ impl<M> WorkbookEditor<M> {
         future::poll_fn(move |_context| Poll::Ready(self.run(batch, dry_run)))
     }
 
+    /// The work of [`apply`](Self::apply).
+    fn run(&mut self, batch: &[WorkbookOperation], dry_run: bool) -> Result<Applied, Box<Refused>> {
+        let mut session = self.gate.begin()?;
+        for (index, operation) in batch.iter().enumerate() {
+            operation
+                .apply(&mut session, &self.markdown)
+                .map_err(|error| Refused::at(index, error))?;
+        }
+        self.gate.finish(session, dry_run)
+    }
+}
+
+impl<M> WorkbookEditor<M> {
     /// The findings the file had when it was opened, or after the last committed batch.
     #[must_use = "this only returns the value"]
     pub fn findings(&self) -> &[ValidationError] {
@@ -203,17 +232,6 @@ impl<M> WorkbookEditor<M> {
         read::element(&self.gate.file, address, page)
     }
 
-    /// The work of [`apply`](Self::apply).
-    fn run(&mut self, batch: &[WorkbookOperation], dry_run: bool) -> Result<Applied, Box<Refused>> {
-        let mut session = self.gate.begin()?;
-        for (index, operation) in batch.iter().enumerate() {
-            operation
-                .apply(&mut session)
-                .map_err(|error| Refused::at(index, error))?;
-        }
-        self.gate.finish(session, dry_run)
-    }
-
     /// Every match of `query` in the text Excel shows in the cells, and in their formulas when the
     /// query asks for them, sheet by sheet, then by row and column.
     ///
@@ -233,6 +251,18 @@ impl<M> WorkbookEditor<M> {
         Self { gate, markdown }
     }
 
+    /// The same editor, reading markdown with `markdown`.
+    #[must_use = "this only builds the value"]
+    pub fn with_markdown<N>(self, markdown: N) -> WorkbookEditor<N>
+    where
+        N: WorkbookMarkdown,
+    {
+        WorkbookEditor {
+            gate: self.gate,
+            markdown,
+        }
+    }
+
     /// The workbook the editor holds.
     #[must_use = "this only returns the value"]
     pub const fn xlsx(&self) -> &Xlsx {
@@ -241,11 +271,15 @@ impl<M> WorkbookEditor<M> {
 }
 
 impl WorkbookOperation {
-    fn apply(&self, session: &mut Session<Xlsx>) -> Result<(), EditError> {
+    fn apply<M>(&self, session: &mut Session<Xlsx>, converter: &M) -> Result<(), EditError>
+    where
+        M: WorkbookMarkdown,
+    {
         match self {
             Self::ClearCells { range } => cells::clear(session, range),
             Self::Element(operation) => operation.apply(session),
             Self::SetCells { at, values } => cells::set(session, at, values),
+            Self::SetMarkdown { at, markdown } => markdown::set(session, converter, at, markdown),
         }
     }
 
@@ -265,11 +299,13 @@ impl WorkbookOperation {
     }
 
     /// The operation an object gives: `op` names it, one of the five of
-    /// [`ElementOperation::from_json`], `set_cells` or `clear_cells`.
+    /// [`ElementOperation::from_json`], `set_cells`, `set_markdown` or `clear_cells`.
     ///
     /// `set_cells` has `at`, one cell, and `values`, an array of rows; each value is a string, a
     /// number, a boolean, `null` to clear the cell, `{"formula": "SUM(B1:B3)"}`, or
     /// `{"date": "2026-12-17"}`, with a time after a `T`. `clear_cells` has `range`.
+    /// `set_markdown` has `at`, one cell, and `markdown`: a table takes a row for each of its own,
+    /// any other block one cell, and an empty cell is left as it is.
     ///
     /// # Errors
     ///
@@ -305,6 +341,10 @@ impl WorkbookOperation {
                             .collect()
                     })
                     .collect::<Result<_, _>>()?,
+            }),
+            "set_markdown" => Ok(Self::SetMarkdown {
+                at: CellRange::parse(text("at")?)?,
+                markdown: text("markdown")?.to_owned(),
             }),
             other => Err(EditError::Batch(format!(
                 "no operation is called `{other}`"

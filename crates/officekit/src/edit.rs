@@ -86,8 +86,9 @@ pub use presentation::{
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 pub use workbook::{
-    CellInput, CellMatch, CellPage, CellRange, CellRead, DrawnEntry, DrawnKind, NameEntry,
-    SheetOutline, TableEntry, WorkbookEditor, WorkbookOperation, WorkbookOutline,
+    CellInput, CellMatch, CellPage, CellRange, CellRead, DrawnEntry, DrawnKind, MarkdownCell,
+    MarkdownRow, MarkdownRun, NameEntry, SheetOutline, TableEntry, WorkbookEditor,
+    WorkbookMarkdown, WorkbookOperation, WorkbookOutline,
 };
 
 use core::future;

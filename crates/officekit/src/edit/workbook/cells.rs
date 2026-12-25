@@ -29,6 +29,9 @@ pub type Place = (u32, u32);
 /// What each cell of an operation is given.
 pub type Inputs<'input> = BTreeMap<Place, &'input CellInput>;
 
+/// The runs of each text of an operation that has formatting.
+pub type Runs = BTreeMap<Place, Vec<StringRun>>;
+
 /// A cell found in a sheet: its row and column, the places of its row and of itself among their
 /// parent's children, and its element.
 type Found<'tree> = (Place, [usize; 2], &'tree Element);
@@ -62,90 +65,45 @@ struct Written {
     value: Option<String>,
 }
 
-/// The cells an operation names: an area, or the cells its rows of values reach.
-struct Targets {
+/// The cells an operation names.
+struct Targets<'input> {
+    /// The smallest area that holds them.
     area: Area,
-    /// How many cells each row of the area takes; `None` for all of them.
-    lengths: Option<Vec<u32>>,
+    /// The cells named, when they are not every cell of the area.
+    cells: Option<&'input Inputs<'input>>,
 }
 
-impl Targets {
+impl Targets<'_> {
     /// Whether every cell of `other` is one of the targets.
     fn covers(&self, other: Area) -> bool {
-        (other.first_row..=other.last_row).all(|row| {
-            self.span(row).is_some_and(|(first, last)| {
-                first <= other.first_column && other.last_column <= last
+        let size = u64::from(other.last_row - other.first_row + 1)
+            * u64::from(other.last_column - other.first_column + 1);
+        contains(self.area, (other.first_row, other.first_column))
+            && contains(self.area, (other.last_row, other.last_column))
+            && self.cells.is_none_or(|named| {
+                u64::try_from(inside(named, other).count()).is_ok_and(|count| count == size)
             })
-        })
     }
 
     /// Whether a cell of `other` is one of the targets.
     fn meets(&self, other: Area) -> bool {
-        let first_row = self.area.first_row.max(other.first_row);
-        let last_row = self.area.last_row.min(other.last_row);
-        (first_row..=last_row).any(|row| {
-            self.span(row).is_some_and(|(first, last)| {
-                first <= other.last_column && other.first_column <= last
-            })
-        })
+        self.area.first_row <= other.last_row
+            && other.first_row <= self.area.last_row
+            && self.area.first_column <= other.last_column
+            && other.first_column <= self.area.last_column
+            && self
+                .cells
+                .is_none_or(|named| inside(named, other).next().is_some())
     }
+}
 
-    /// The cells `values` reach from the one cell `at` of `sheet`; `None` when they reach none.
-    fn of_values(
-        sheet: &Sheet,
-        at: Area,
-        values: &[Vec<CellInput>],
-    ) -> Result<Option<Self>, EditError> {
-        if (at.first_row, at.first_column) != (at.last_row, at.last_column) {
-            return Err(blocked(sheet, at, "is not one cell"));
-        }
-        let past = || {
-            blocked(
-                sheet,
-                at,
-                "is too near the sheet's last row or column for the values",
-            )
-        };
-        let lengths = values
-            .iter()
-            .map(|line| u32::try_from(line.len()))
-            .collect::<Result<Vec<u32>, _>>()
-            .map_err(|_too_long| past())?;
-        let widest = lengths.iter().copied().max().unwrap_or(0);
-        if widest == 0 {
-            return Ok(None);
-        }
-        let height = u32::try_from(lengths.len()).map_err(|_too_many| past())?;
-        let last = |first: u32, count: u32, edge: u32| {
-            first
-                .checked_add(count - 1)
-                .filter(|line| *line <= edge)
-                .ok_or_else(past)
-        };
-        Ok(Some(Self {
-            area: Area::new(
-                at.first_column,
-                at.first_row,
-                last(at.first_column, widest, LAST_COLUMN)?,
-                last(at.first_row, height, LAST_ROW)?,
-            ),
-            lengths: Some(lengths),
-        }))
-    }
-
-    /// The first and the last target column of `row`.
-    fn span(&self, row: u32) -> Option<(u32, u32)> {
-        let first = self.area.first_column;
-        if !(self.area.first_row..=self.area.last_row).contains(&row) {
-            return None;
-        }
-        let Some(lengths) = &self.lengths else {
-            return Some((first, self.area.last_column));
-        };
-        let index = usize::try_from(row - self.area.first_row).ok()?;
-        let length = *lengths.get(index)?;
-        (length > 0).then(|| (first, first + length - 1))
-    }
+/// The refusal of a write from the cell `at` of `sheet` that goes past the sheet's edge.
+pub fn beyond(sheet: &Sheet, at: Area) -> EditError {
+    blocked(
+        sheet,
+        at,
+        "is too near the sheet's last row or column for the values",
+    )
 }
 
 /// The refusal of `cells` of `sheet`, for `reason`.
@@ -184,13 +142,34 @@ pub fn clear(session: &mut Session<Xlsx>, range: &CellRange) -> Result<(), EditE
     let sheet = find_sheet(session, &range.sheet)?;
     let targets = Targets {
         area: range.area,
-        lengths: None,
+        cells: None,
     };
     let inputs: Inputs<'_> = cells(&session.read(&sheet.part)?.root)
         .filter(|(place, ..)| contains(range.area, *place))
         .map(|(place, ..)| (place, &CellInput::Clear))
         .collect();
-    write(session, &sheet, &targets, &inputs)
+    write(session, &sheet, &targets, &inputs, &Runs::new())
+}
+
+/// `cells`, grown to take in the cell at `place`.
+fn grown(cells: Area, (row, column): Place) -> Area {
+    Area::new(
+        cells.first_column.min(column),
+        cells.first_row.min(row),
+        cells.last_column.max(column),
+        cells.last_row.max(row),
+    )
+}
+
+/// The cells of `inputs` that are in `cells`.
+fn inside<'found>(
+    inputs: &'found Inputs<'_>,
+    cells: Area,
+) -> impl Iterator<Item = (&'found Place, &'found CellInput)> {
+    inputs
+        .range((cells.first_row, 0)..=(cells.last_row, u32::MAX))
+        .filter(move |(place, _)| contains(cells, **place))
+        .map(|(place, input)| (place, *input))
 }
 
 /// The area of the one cell at `place`.
@@ -206,6 +185,62 @@ pub const fn contains(cells: Area, (row, column): Place) -> bool {
         && column <= cells.last_column
 }
 
+/// The one cell `at` names.
+///
+/// # Errors
+///
+/// [`EditError::Blocked`] when it names more than one.
+pub fn one_cell(sheet: &Sheet, at: Area) -> Result<Place, EditError> {
+    if (at.first_row, at.first_column) == (at.last_row, at.last_column) {
+        Ok((at.first_row, at.first_column))
+    } else {
+        Err(blocked(sheet, at, "is not one cell"))
+    }
+}
+
+/// Write each of `inputs` into its cell of `sheet`, a text that `runs` holds with its formatting.
+pub fn place(
+    session: &mut Session<Xlsx>,
+    sheet: &Sheet,
+    inputs: &Inputs<'_>,
+    runs: &Runs,
+) -> Result<(), EditError> {
+    let Some(area) = inputs
+        .keys()
+        .map(|place| one(*place))
+        .reduce(|whole, cell| grown(whole, (cell.first_row, cell.first_column)))
+    else {
+        return Ok(());
+    };
+    let targets = Targets {
+        area,
+        cells: Some(inputs),
+    };
+    write(session, sheet, &targets, inputs, runs)
+}
+
+/// The area `values` reach from the one cell `at` of `sheet`; `None` when they reach no cell.
+fn reach(sheet: &Sheet, at: Area, values: &[Vec<CellInput>]) -> Result<Option<Area>, EditError> {
+    let (row, column) = one_cell(sheet, at)?;
+    let widest = values.iter().map(Vec::len).max().unwrap_or(0);
+    if widest == 0 {
+        return Ok(None);
+    }
+    let last = |first: u32, count: usize, edge: u32| {
+        u32::try_from(count)
+            .ok()
+            .and_then(|lines| first.checked_add(lines - 1))
+            .filter(|line| *line <= edge)
+            .ok_or_else(|| beyond(sheet, at))
+    };
+    Ok(Some(Area::new(
+        column,
+        row,
+        last(column, widest, LAST_COLUMN)?,
+        last(row, values.len(), LAST_ROW)?,
+    )))
+}
+
 /// Write `values` into the cells from the one cell `at`, row by row.
 pub fn set(
     session: &mut Session<Xlsx>,
@@ -213,7 +248,7 @@ pub fn set(
     values: &[Vec<CellInput>],
 ) -> Result<(), EditError> {
     let sheet = find_sheet(session, &at.sheet)?;
-    let Some(targets) = Targets::of_values(&sheet, at.area, values)? else {
+    let Some(area) = reach(&sheet, at.area, values)? else {
         return Ok(());
     };
     let mut inputs = Inputs::new();
@@ -222,7 +257,11 @@ pub fn set(
             inputs.insert((row, column), input);
         }
     }
-    write(session, &sheet, &targets, &inputs)
+    let targets = Targets {
+        area,
+        cells: Some(&inputs),
+    };
+    write(session, &sheet, &targets, &inputs, &Runs::new())
 }
 
 /// Give each row and cell of the worksheet `root` that has no `r` the one its place implies, so
@@ -251,13 +290,13 @@ fn number_explicitly(root: &mut Element) {
     }
 }
 
-/// What the cell at `place`, which holds `held`, is to hold for `input`. The shared string or the
-/// cell format it needs is added.
+/// What the cell at `place`, which holds `held`, is to hold for `input`, a text in `runs` when they
+/// are given. The shared string or the cell format it needs is added.
 fn prepared(
     session: &mut Session<Xlsx>,
     sheet: &Sheet,
     place: Place,
-    input: &CellInput,
+    (input, runs): (&CellInput, Option<&Vec<StringRun>>),
     held: &Held,
 ) -> Result<Written, EditError> {
     let refused = |reason: String| blocked(sheet, one(place), reason);
@@ -296,12 +335,13 @@ fn prepared(
             written.value = Some(number_text(*number));
         }
         CellInput::Text(text) => {
-            let run = StringRun {
+            let plain = [StringRun {
                 text: text.clone(),
                 ..StringRun::default()
-            };
+            }];
+            let given = runs.map_or(plain.as_slice(), Vec::as_slice);
             written.kind = Some("s");
-            written.value = Some(shared_string(session, &[run])?.to_string());
+            written.value = Some(shared_string(session, given)?.to_string());
         }
     }
     Ok(written)
@@ -313,13 +353,9 @@ fn check_merged(root: &Element, sheet: &Sheet, inputs: &Inputs<'_>) -> Result<()
         let Some(range) = attribute(merged, "", "ref").and_then(area) else {
             continue;
         };
-        let hidden = inputs
-            .range((range.first_row, 0)..=(range.last_row, u32::MAX))
-            .any(|(place, input)| {
-                contains(range, *place)
-                    && *place != (range.first_row, range.first_column)
-                    && **input != CellInput::Clear
-            });
+        let hidden = inside(inputs, range).any(|(place, input)| {
+            *place != (range.first_row, range.first_column) && *input != CellInput::Clear
+        });
         if hidden {
             return Err(blocked(
                 sheet,
@@ -332,7 +368,7 @@ fn check_merged(root: &Element, sheet: &Sheet, inputs: &Inputs<'_>) -> Result<()
 }
 
 /// Refuse to change a part of the range of an array formula or of a data table.
-fn check_ranges(root: &Element, sheet: &Sheet, targets: &Targets) -> Result<(), EditError> {
+fn check_ranges(root: &Element, sheet: &Sheet, targets: &Targets<'_>) -> Result<(), EditError> {
     for (place, _, held) in cells(root) {
         let Some(formula) = child(held, "f") else {
             continue;
@@ -373,19 +409,12 @@ fn grow_dimension(root: &mut Element, inputs: &Inputs<'_>) {
     let Some(stated) = attribute(dimension, "", "ref").and_then(area) else {
         return;
     };
-    let grown = inputs
+    let whole = inputs
         .iter()
         .filter(|(_, input)| ***input != CellInput::Clear)
-        .fold(stated, |whole, (&(row, column), _)| {
-            Area::new(
-                whole.first_column.min(column),
-                whole.first_row.min(row),
-                whole.last_column.max(column),
-                whole.last_row.max(row),
-            )
-        });
-    if grown != stated {
-        set_attribute(dimension, "", "", "ref", &area_text(grown));
+        .fold(stated, |area, (place, _)| grown(area, *place));
+    if whole != stated {
+        set_attribute(dimension, "", "", "ref", &area_text(whole));
     }
 }
 
@@ -675,12 +704,14 @@ fn take_over(root: &mut Element, handoff: Handoff) {
     formula.children = vec![Node::Text(handoff.text)];
 }
 
-/// Give each cell of `inputs`, the cells of `targets`, what it is to hold.
+/// Give each cell of `inputs`, the cells of `targets`, what it is to hold, a text that `runs` holds
+/// with its formatting.
 fn write(
     session: &mut Session<Xlsx>,
     sheet: &Sheet,
-    targets: &Targets,
+    targets: &Targets<'_>,
     inputs: &Inputs<'_>,
+    runs: &Runs,
 ) -> Result<(), EditError> {
     let root = &session.read(&sheet.part)?.root;
     if child(root, "sheetData").is_none() {
@@ -704,7 +735,7 @@ fn write(
         if own.loc.is_none() && **input == CellInput::Clear {
             continue;
         }
-        let written = prepared(session, sheet, place, input, &own)?;
+        let written = prepared(session, sheet, place, (*input, runs.get(&place)), &own)?;
         strings += usize::from(written.kind == Some("s"));
         dropped += usize::from(own.string);
         if let Some(loc) = own.loc {

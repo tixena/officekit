@@ -4,6 +4,7 @@ use core::fmt::Write as _;
 use core::iter;
 
 use officekit_xml::element::Node;
+use officekit_xml::packaging::part_name::PartName;
 use serde_json::{Map, Number, Value, json};
 
 use super::cells::{Place, one};
@@ -93,6 +94,36 @@ impl Source {
         Value::Object(object)
     }
 
+    /// The markdown table of the text the cells of `columns` show in each of `rows`.
+    fn markdown<C, R>(&mut self, columns: &C, rows: R) -> String
+    where
+        C: Iterator<Item = u32> + Clone,
+        R: Iterator<Item = u32>,
+    {
+        let header = iter::once(String::new())
+            .chain(columns.clone().filter_map(column_name))
+            .collect();
+        let lines = rows.map(|row| {
+            iter::once(row.to_string())
+                .chain(
+                    columns
+                        .clone()
+                        .map(|column| escaped(&self.shown((row, column)))),
+                )
+                .collect()
+        });
+        table(&iter::once(header).chain(lines).collect::<Vec<_>>())
+    }
+
+    /// The cells of the worksheet `part`.
+    fn of(xlsx: &Xlsx, part: &PartName) -> Result<Self, EditError> {
+        Ok(Self {
+            formats: Formats::of(xlsx)?,
+            grid: Grid::of(xlsx, part)?,
+            strings: xlsx.string_table()?,
+        })
+    }
+
     /// The text the cell at `place` shows.
     fn shown(&mut self, place: Place) -> String {
         let style = self.grid.style(place);
@@ -115,11 +146,7 @@ pub fn cells(
         .map(Sheet::from)
         .collect();
     let sheet = called(sheets, &range.sheet)?;
-    let mut source = Source {
-        formats: Formats::of(xlsx)?,
-        grid: Grid::of(xlsx, &sheet.part)?,
-        strings: xlsx.string_table()?,
-    };
+    let mut source = Source::of(xlsx, &sheet.part)?;
     let Some(area) = source.grid.cut(range.area) else {
         return Ok(CellRead {
             page: match form {
@@ -144,23 +171,20 @@ pub fn cells(
                 })
                 .collect(),
         ),
-        Form::Markdown => {
-            let header = iter::once(String::new())
-                .chain(columns.clone().filter_map(column_name))
-                .collect();
-            let lines = chosen.map(|row| {
-                iter::once(row.to_string())
-                    .chain(
-                        columns
-                            .clone()
-                            .map(|column| escaped(&source.shown((row, column)))),
-                    )
-                    .collect()
-            });
-            CellPage::Markdown(table(&iter::once(header).chain(lines).collect::<Vec<_>>()))
-        }
+        Form::Markdown => CellPage::Markdown(source.markdown(&columns, chosen)),
     };
     Ok(CellRead { page: read, total })
+}
+
+/// The markdown table a read gives of `columns` in `rows` of the worksheet `part`.
+pub fn lines(
+    xlsx: &Xlsx,
+    part: &PartName,
+    columns: &[u32],
+    rows: &[u32],
+) -> Result<String, EditError> {
+    let mut source = Source::of(xlsx, part)?;
+    Ok(source.markdown(&columns.iter().copied(), rows.iter().copied()))
 }
 
 /// The child elements of the element `address` names, in `page`.
@@ -195,19 +219,28 @@ pub fn element(xlsx: &Xlsx, address: &Address, page: Page) -> Result<Read, EditE
     })
 }
 
-/// The place in `text` of the character that makes its start a heading, a list item or a heading's
-/// underline in markdown; `None` for any other text, a negative number and a decimal among them.
+/// The place in `text` of the character that makes its start a heading, a list item, a heading's
+/// underline or a thematic break in markdown; `None` for any other text, a negative number and a
+/// decimal among them. The spaces before it do not count: a table's cell is read without them.
 fn block_marker(text: &str) -> Option<usize> {
-    if !text.is_empty() && text.bytes().all(|byte| byte == b'=') {
-        return Some(0);
+    const SPACES: [char; 2] = [' ', '\t'];
+    let shown = text.trim_start_matches(SPACES);
+    let start = text.len() - shown.len();
+    let is_break = shown.chars().all(|c| c == '-' || SPACES.contains(&c))
+        && shown.bytes().filter(|byte| *byte == b'-').count() >= 3;
+    let is_underline = !shown.is_empty() && shown.bytes().all(|byte| byte == b'=');
+    if is_break || is_underline {
+        return Some(start);
     }
-    let digits = text.bytes().take_while(u8::is_ascii_digit).count();
-    let rest = match digits {
-        0 => text.strip_prefix(['#', '+', '-']),
-        1..=9 => text[digits..].strip_prefix(['.', ')']),
+    let digits = shown.bytes().take_while(u8::is_ascii_digit).count();
+    let hashes = shown.bytes().take_while(|byte| *byte == b'#').count();
+    let rest = match (digits, hashes) {
+        (0, 0) => shown.strip_prefix(['+', '-']),
+        (0, 1..=6) => Some(&shown[hashes..]),
+        (1..=9, _) => shown[digits..].strip_prefix(['.', ')']),
         _ => None,
     }?;
-    (rest.is_empty() || rest.starts_with(' ')).then_some(digits)
+    (rest.is_empty() || rest.starts_with(SPACES)).then_some(start + digits)
 }
 
 /// `text` as a table's cell holds it, so that it reads back as the same text and not as markdown.
