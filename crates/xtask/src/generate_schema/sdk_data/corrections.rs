@@ -32,6 +32,15 @@ struct AttributeUnion {
     type_name: String,
 }
 
+/// One attribute the standard declares on each of `types` and the data on none, with the value
+/// class and the checks of the attribute `like_attribute` of `like_type`.
+struct DeclaredAttribute {
+    attribute: String,
+    like_attribute: String,
+    like_type: String,
+    types: Vec<String>,
+}
+
 /// What an attribute's value is read as instead.
 enum Class {
     Enumeration(String),
@@ -178,6 +187,10 @@ pub(super) fn apply(data: &mut SdkData, text: &str, standard: &SchemaSet) -> Res
                 row.attribute, row.type_name
             )
         })?;
+    }
+    for row in declared_attributes(&table)? {
+        declare_attribute(data, &row)
+            .with_context(|| format!("in the correction declaring `{}`", row.attribute))?;
     }
     for row in enumeration_values(&table)? {
         add_values(data, &row)
@@ -335,6 +348,37 @@ fn unite_attribute(data: &mut SdkData, standard: &SchemaSet, row: &AttributeUnio
         version: None,
     });
     "StringValue".clone_into(&mut attribute.type_name);
+    Ok(())
+}
+
+fn declare_attribute(data: &mut SdkData, row: &DeclaredAttribute) -> Result<()> {
+    let mut declared = known(data, &row.like_type)?
+        .attributes
+        .iter()
+        .find(|attribute| attribute.qname == row.like_attribute)
+        .with_context(|| {
+            format!(
+                "`{}` has no attribute `{}`",
+                row.like_type, row.like_attribute
+            )
+        })?
+        .clone();
+    declared.property_name.clear();
+    declared.qname.clone_from(&row.attribute);
+    for type_name in &row.types {
+        let data_type = data
+            .types
+            .get_mut(type_name)
+            .with_context(|| format!("the data has no `{type_name}`"))?;
+        if data_type
+            .attributes
+            .iter()
+            .any(|attribute| attribute.qname == row.attribute)
+        {
+            bail!("`{type_name}` already declares `{}`", row.attribute);
+        }
+        data_type.attributes.push(declared.clone());
+    }
     Ok(())
 }
 
@@ -1008,6 +1052,23 @@ fn attribute_unions(table: &toml::Table) -> Result<Vec<AttributeUnion>> {
                 attribute: text_field(row, "attribute")?,
                 pattern_of: text_field(row, "pattern_of")?,
                 type_name: text_field(row, "type")?,
+            })
+        })
+        .collect()
+}
+
+fn declared_attributes(table: &toml::Table) -> Result<Vec<DeclaredAttribute>> {
+    rows(table, "declared_attribute")?
+        .into_iter()
+        .map(|row| {
+            let Ok([like_type, like_attribute]) = <[String; 2]>::try_from(texts(row, "as")?) else {
+                bail!("`as` of a `declared_attribute` row is not a type and an attribute");
+            };
+            Ok(DeclaredAttribute {
+                attribute: text_field(row, "attribute")?,
+                like_attribute,
+                like_type,
+                types: texts(row, "types")?,
             })
         })
         .collect()

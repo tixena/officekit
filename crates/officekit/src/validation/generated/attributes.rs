@@ -347,7 +347,7 @@
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   d4dbc2d7472e7a9de99908cdad18cd87e21151713053217465f792b17f2e33f5  crates/xtask/data/extra_namespaces.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   837b8a904b5e61eb34139d6eddbea783a4ffcda14f8c9781eb03a515e24e9d2b  crates/xtask/data/sdk_corrections.toml
+//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0
@@ -16755,6 +16755,38 @@ const CHECKS_625: &[ValueCheck] = &[
         versions: Versions(0b11_1111),
     },
     ValueCheck {
+        check: Check::String {
+            class: None,
+            kind: StringKind::NcName,
+            length: None,
+            max_length: Some(255),
+            min_length: None,
+            pattern: None,
+        },
+        union: None,
+        versions: Versions(0b11_1111),
+    },
+    ValueCheck {
+        check: Check::String {
+            class: None,
+            kind: StringKind::Plain,
+            length: None,
+            max_length: None,
+            min_length: None,
+            pattern: None,
+        },
+        union: None,
+        versions: Versions(0b11_1111),
+    },
+];
+
+const CHECKS_626: &[ValueCheck] = &[
+    ValueCheck {
+        check: Check::Required,
+        union: None,
+        versions: Versions(0b11_1111),
+    },
+    ValueCheck {
         check: Check::Number {
             bounds: Bounds {
                 max_exclusive: None,
@@ -16800,7 +16832,7 @@ const CHECKS_625: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_626: &[ValueCheck] = &[ValueCheck {
+const CHECKS_627: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_DocGrid"),
     },
@@ -16808,7 +16840,7 @@ const CHECKS_626: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_627: &[ValueCheck] = &[
+const CHECKS_628: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -16823,7 +16855,7 @@ const CHECKS_627: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_628: &[ValueCheck] = &[
+const CHECKS_629: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -16838,7 +16870,7 @@ const CHECKS_628: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_629: &[ValueCheck] = &[
+const CHECKS_630: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -16853,7 +16885,7 @@ const CHECKS_629: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_630: &[ValueCheck] = &[ValueCheck {
+const CHECKS_631: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_DocProtect"),
     },
@@ -16861,7 +16893,7 @@ const CHECKS_630: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_631: &[ValueCheck] = &[ValueCheck {
+const CHECKS_632: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_CryptProv"),
     },
@@ -16869,7 +16901,7 @@ const CHECKS_631: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_632: &[ValueCheck] = &[ValueCheck {
+const CHECKS_633: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_AlgClass"),
     },
@@ -16877,7 +16909,7 @@ const CHECKS_632: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_633: &[ValueCheck] = &[ValueCheck {
+const CHECKS_634: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_AlgType"),
     },
@@ -16885,7 +16917,7 @@ const CHECKS_633: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_634: &[ValueCheck] = &[
+const CHECKS_635: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -16920,7 +16952,7 @@ const CHECKS_634: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_635: &[ValueCheck] = &[
+const CHECKS_636: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -16951,7 +16983,7 @@ const CHECKS_635: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_636: &[ValueCheck] = &[
+const CHECKS_637: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -16966,7 +16998,7 @@ const CHECKS_636: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_637: &[ValueCheck] = &[
+const CHECKS_638: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -16998,7 +17030,7 @@ const CHECKS_637: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_638: &[ValueCheck] = &[
+const CHECKS_639: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17030,7 +17062,7 @@ const CHECKS_638: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_639: &[ValueCheck] = &[ValueCheck {
+const CHECKS_640: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_DocumentConformance"),
     },
@@ -17038,7 +17070,7 @@ const CHECKS_639: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_640: &[ValueCheck] = &[ValueCheck {
+const CHECKS_641: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_CombineBrackets"),
     },
@@ -17046,7 +17078,7 @@ const CHECKS_640: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_641: &[ValueCheck] = &[
+const CHECKS_642: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17061,7 +17093,7 @@ const CHECKS_641: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_642: &[ValueCheck] = &[
+const CHECKS_643: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17076,7 +17108,7 @@ const CHECKS_642: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_643: &[ValueCheck] = &[ValueCheck {
+const CHECKS_644: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_InfoTextType"),
     },
@@ -17084,7 +17116,7 @@ const CHECKS_643: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_644: &[ValueCheck] = &[
+const CHECKS_645: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -17111,7 +17143,7 @@ const CHECKS_644: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_645: &[ValueCheck] = &[
+const CHECKS_646: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -17138,7 +17170,7 @@ const CHECKS_645: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_646: &[ValueCheck] = &[
+const CHECKS_647: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -17177,7 +17209,7 @@ const CHECKS_646: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_647: &[ValueCheck] = &[
+const CHECKS_648: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17192,7 +17224,7 @@ const CHECKS_647: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_648: &[ValueCheck] = &[
+const CHECKS_649: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17207,7 +17239,7 @@ const CHECKS_648: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_649: &[ValueCheck] = &[
+const CHECKS_650: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17222,7 +17254,7 @@ const CHECKS_649: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_650: &[ValueCheck] = &[
+const CHECKS_651: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17258,7 +17290,7 @@ const CHECKS_650: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_651: &[ValueCheck] = &[ValueCheck {
+const CHECKS_652: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Hint"),
     },
@@ -17266,7 +17298,7 @@ const CHECKS_651: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_652: &[ValueCheck] = &[
+const CHECKS_653: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -17293,7 +17325,7 @@ const CHECKS_652: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_653: &[ValueCheck] = &[ValueCheck {
+const CHECKS_654: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Theme"),
     },
@@ -17301,7 +17333,7 @@ const CHECKS_653: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_654: &[ValueCheck] = &[
+const CHECKS_655: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17316,7 +17348,7 @@ const CHECKS_654: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_655: &[ValueCheck] = &[ValueCheck {
+const CHECKS_656: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_DropCap"),
     },
@@ -17324,7 +17356,7 @@ const CHECKS_655: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_656: &[ValueCheck] = &[
+const CHECKS_657: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -17359,7 +17391,7 @@ const CHECKS_656: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_657: &[ValueCheck] = &[
+const CHECKS_658: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -17394,7 +17426,7 @@ const CHECKS_657: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_658: &[ValueCheck] = &[ValueCheck {
+const CHECKS_659: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Wrap"),
     },
@@ -17402,7 +17434,7 @@ const CHECKS_658: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_659: &[ValueCheck] = &[ValueCheck {
+const CHECKS_660: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_HAnchor"),
     },
@@ -17410,7 +17442,7 @@ const CHECKS_659: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_660: &[ValueCheck] = &[ValueCheck {
+const CHECKS_661: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_VAnchor"),
     },
@@ -17418,7 +17450,7 @@ const CHECKS_660: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_661: &[ValueCheck] = &[
+const CHECKS_662: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -17477,7 +17509,7 @@ const CHECKS_661: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_662: &[ValueCheck] = &[ValueCheck {
+const CHECKS_663: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_XAlign"),
     },
@@ -17485,7 +17517,7 @@ const CHECKS_662: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_663: &[ValueCheck] = &[ValueCheck {
+const CHECKS_664: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_YAlign"),
     },
@@ -17493,7 +17525,7 @@ const CHECKS_663: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_664: &[ValueCheck] = &[ValueCheck {
+const CHECKS_665: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_HeightRule"),
     },
@@ -17501,7 +17533,7 @@ const CHECKS_664: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_665: &[ValueCheck] = &[
+const CHECKS_666: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17516,7 +17548,7 @@ const CHECKS_665: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_666: &[ValueCheck] = &[ValueCheck {
+const CHECKS_667: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_FtnEdn"),
     },
@@ -17524,7 +17556,7 @@ const CHECKS_666: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_667: &[ValueCheck] = &[
+const CHECKS_668: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17564,7 +17596,7 @@ const CHECKS_667: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_668: &[ValueCheck] = &[
+const CHECKS_669: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17579,7 +17611,7 @@ const CHECKS_668: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_669: &[ValueCheck] = &[ValueCheck {
+const CHECKS_670: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Merge"),
     },
@@ -17587,7 +17619,7 @@ const CHECKS_669: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_670: &[ValueCheck] = &[
+const CHECKS_671: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17602,7 +17634,7 @@ const CHECKS_670: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_671: &[ValueCheck] = &[
+const CHECKS_672: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17617,7 +17649,7 @@ const CHECKS_671: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_672: &[ValueCheck] = &[
+const CHECKS_673: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17657,7 +17689,7 @@ const CHECKS_672: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_673: &[ValueCheck] = &[
+const CHECKS_674: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17721,7 +17753,7 @@ const CHECKS_673: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_674: &[ValueCheck] = &[
+const CHECKS_675: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17745,7 +17777,7 @@ const CHECKS_674: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_675: &[ValueCheck] = &[
+const CHECKS_676: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -17772,7 +17804,7 @@ const CHECKS_675: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_676: &[ValueCheck] = &[
+const CHECKS_677: &[ValueCheck] = &[
     ValueCheck {
         check: Check::OfficeVersion,
         union: None,
@@ -17836,7 +17868,7 @@ const CHECKS_676: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_677: &[ValueCheck] = &[
+const CHECKS_678: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -17845,38 +17877,6 @@ const CHECKS_677: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Enum {
             class: ValueClass::Enum("w:ST_Jc"),
-        },
-        union: None,
-        versions: Versions(0b11_1111),
-    },
-];
-
-const CHECKS_678: &[ValueCheck] = &[
-    ValueCheck {
-        check: Check::Required,
-        union: None,
-        versions: Versions(0b11_1111),
-    },
-    ValueCheck {
-        check: Check::String {
-            class: None,
-            kind: StringKind::Plain,
-            length: None,
-            max_length: Some(84),
-            min_length: None,
-            pattern: None,
-        },
-        union: None,
-        versions: Versions(0b11_1111),
-    },
-    ValueCheck {
-        check: Check::String {
-            class: None,
-            kind: StringKind::Plain,
-            length: None,
-            max_length: None,
-            min_length: None,
-            pattern: None,
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -17894,7 +17894,7 @@ const CHECKS_679: &[ValueCheck] = &[
             class: None,
             kind: StringKind::Plain,
             length: None,
-            max_length: Some(50),
+            max_length: Some(84),
             min_length: None,
             pattern: None,
         },
@@ -17926,7 +17926,7 @@ const CHECKS_680: &[ValueCheck] = &[
             class: None,
             kind: StringKind::Plain,
             length: None,
-            max_length: Some(100),
+            max_length: Some(50),
             min_length: None,
             pattern: None,
         },
@@ -17948,6 +17948,38 @@ const CHECKS_680: &[ValueCheck] = &[
 ];
 
 const CHECKS_681: &[ValueCheck] = &[
+    ValueCheck {
+        check: Check::Required,
+        union: None,
+        versions: Versions(0b11_1111),
+    },
+    ValueCheck {
+        check: Check::String {
+            class: None,
+            kind: StringKind::Plain,
+            length: None,
+            max_length: Some(100),
+            min_length: None,
+            pattern: None,
+        },
+        union: None,
+        versions: Versions(0b11_1111),
+    },
+    ValueCheck {
+        check: Check::String {
+            class: None,
+            kind: StringKind::Plain,
+            length: None,
+            max_length: None,
+            min_length: None,
+            pattern: None,
+        },
+        union: None,
+        versions: Versions(0b11_1111),
+    },
+];
+
+const CHECKS_682: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -17974,7 +18006,7 @@ const CHECKS_681: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_682: &[ValueCheck] = &[
+const CHECKS_683: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -18009,7 +18041,7 @@ const CHECKS_682: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_683: &[ValueCheck] = &[
+const CHECKS_684: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18024,7 +18056,7 @@ const CHECKS_683: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_684: &[ValueCheck] = &[
+const CHECKS_685: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -18059,7 +18091,7 @@ const CHECKS_684: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_685: &[ValueCheck] = &[
+const CHECKS_686: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -18094,7 +18126,7 @@ const CHECKS_685: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_686: &[ValueCheck] = &[ValueCheck {
+const CHECKS_687: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_LineNumberRestart"),
     },
@@ -18102,7 +18134,7 @@ const CHECKS_686: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_687: &[ValueCheck] = &[ValueCheck {
+const CHECKS_688: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Lock"),
     },
@@ -18110,7 +18142,7 @@ const CHECKS_687: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_688: &[ValueCheck] = &[
+const CHECKS_689: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18142,7 +18174,7 @@ const CHECKS_688: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_689: &[ValueCheck] = &[
+const CHECKS_690: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18157,7 +18189,7 @@ const CHECKS_689: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_690: &[ValueCheck] = &[
+const CHECKS_691: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18172,7 +18204,7 @@ const CHECKS_690: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_691: &[ValueCheck] = &[
+const CHECKS_692: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18187,7 +18219,7 @@ const CHECKS_691: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_692: &[ValueCheck] = &[
+const CHECKS_693: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18202,7 +18234,7 @@ const CHECKS_692: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_693: &[ValueCheck] = &[
+const CHECKS_694: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18217,7 +18249,7 @@ const CHECKS_693: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_694: &[ValueCheck] = &[
+const CHECKS_695: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18232,7 +18264,7 @@ const CHECKS_694: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_695: &[ValueCheck] = &[
+const CHECKS_696: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18272,7 +18304,7 @@ const CHECKS_695: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_696: &[ValueCheck] = &[
+const CHECKS_697: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18312,7 +18344,7 @@ const CHECKS_696: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_697: &[ValueCheck] = &[
+const CHECKS_698: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18327,7 +18359,7 @@ const CHECKS_697: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_698: &[ValueCheck] = &[
+const CHECKS_699: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18342,7 +18374,7 @@ const CHECKS_698: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_699: &[ValueCheck] = &[
+const CHECKS_700: &[ValueCheck] = &[
     ValueCheck {
         check: Check::OfficeVersion,
         union: None,
@@ -18378,7 +18410,7 @@ const CHECKS_699: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_700: &[ValueCheck] = &[ValueCheck {
+const CHECKS_701: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_ObjectDrawAspect"),
     },
@@ -18386,7 +18418,7 @@ const CHECKS_700: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_701: &[ValueCheck] = &[
+const CHECKS_702: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18401,7 +18433,7 @@ const CHECKS_701: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_702: &[ValueCheck] = &[ValueCheck {
+const CHECKS_703: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_OnOffOnly"),
     },
@@ -18409,7 +18441,7 @@ const CHECKS_702: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_703: &[ValueCheck] = &[
+const CHECKS_704: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18424,7 +18456,7 @@ const CHECKS_703: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_704: &[ValueCheck] = &[
+const CHECKS_705: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18439,7 +18471,7 @@ const CHECKS_704: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_705: &[ValueCheck] = &[
+const CHECKS_706: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18454,7 +18486,7 @@ const CHECKS_705: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_706: &[ValueCheck] = &[ValueCheck {
+const CHECKS_707: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_PageBorderZOrder"),
     },
@@ -18462,7 +18494,7 @@ const CHECKS_706: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_707: &[ValueCheck] = &[ValueCheck {
+const CHECKS_708: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_PageBorderDisplay"),
     },
@@ -18470,7 +18502,7 @@ const CHECKS_707: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_708: &[ValueCheck] = &[ValueCheck {
+const CHECKS_709: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_PageBorderOffset"),
     },
@@ -18478,7 +18510,7 @@ const CHECKS_708: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_709: &[ValueCheck] = &[
+const CHECKS_710: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -18518,7 +18550,7 @@ const CHECKS_709: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_710: &[ValueCheck] = &[
+const CHECKS_711: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -18558,7 +18590,7 @@ const CHECKS_710: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_711: &[ValueCheck] = &[ValueCheck {
+const CHECKS_712: &[ValueCheck] = &[ValueCheck {
     check: Check::Number {
         bounds: Bounds {
             max_exclusive: None,
@@ -18575,7 +18607,7 @@ const CHECKS_711: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_712: &[ValueCheck] = &[ValueCheck {
+const CHECKS_713: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_PageOrientation"),
     },
@@ -18583,7 +18615,7 @@ const CHECKS_712: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_713: &[ValueCheck] = &[ValueCheck {
+const CHECKS_714: &[ValueCheck] = &[ValueCheck {
     check: Check::Number {
         bounds: Bounds {
             max_exclusive: None,
@@ -18600,7 +18632,7 @@ const CHECKS_713: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_714: &[ValueCheck] = &[
+const CHECKS_715: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18636,7 +18668,7 @@ const CHECKS_714: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_715: &[ValueCheck] = &[ValueCheck {
+const CHECKS_716: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_EdGrp"),
     },
@@ -18644,7 +18676,7 @@ const CHECKS_715: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_716: &[ValueCheck] = &[
+const CHECKS_717: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18659,7 +18691,7 @@ const CHECKS_716: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_717: &[ValueCheck] = &[
+const CHECKS_718: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18699,7 +18731,7 @@ const CHECKS_717: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_718: &[ValueCheck] = &[ValueCheck {
+const CHECKS_719: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Proof"),
     },
@@ -18707,7 +18739,7 @@ const CHECKS_718: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_719: &[ValueCheck] = &[
+const CHECKS_720: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18722,7 +18754,7 @@ const CHECKS_719: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_720: &[ValueCheck] = &[
+const CHECKS_721: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18737,7 +18769,7 @@ const CHECKS_720: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_721: &[ValueCheck] = &[
+const CHECKS_722: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18829,7 +18861,7 @@ const CHECKS_721: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_722: &[ValueCheck] = &[
+const CHECKS_723: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18844,7 +18876,7 @@ const CHECKS_722: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_723: &[ValueCheck] = &[ValueCheck {
+const CHECKS_724: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_SdtDateMappingType"),
     },
@@ -18852,7 +18884,7 @@ const CHECKS_723: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_724: &[ValueCheck] = &[
+const CHECKS_725: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18867,7 +18899,7 @@ const CHECKS_724: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_725: &[ValueCheck] = &[
+const CHECKS_726: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18882,7 +18914,7 @@ const CHECKS_725: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_726: &[ValueCheck] = &[
+const CHECKS_727: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18922,7 +18954,7 @@ const CHECKS_726: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_727: &[ValueCheck] = &[
+const CHECKS_728: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -18986,7 +19018,7 @@ const CHECKS_727: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_728: &[ValueCheck] = &[ValueCheck {
+const CHECKS_729: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_LineSpacingRule"),
     },
@@ -18994,7 +19026,7 @@ const CHECKS_728: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_729: &[ValueCheck] = &[
+const CHECKS_730: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19026,7 +19058,7 @@ const CHECKS_729: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_730: &[ValueCheck] = &[
+const CHECKS_731: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19058,7 +19090,7 @@ const CHECKS_730: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_731: &[ValueCheck] = &[ValueCheck {
+const CHECKS_732: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_StyleType"),
     },
@@ -19066,7 +19098,7 @@ const CHECKS_731: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_732: &[ValueCheck] = &[
+const CHECKS_733: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -19093,7 +19125,7 @@ const CHECKS_732: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_733: &[ValueCheck] = &[
+const CHECKS_734: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19125,7 +19157,7 @@ const CHECKS_733: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_734: &[ValueCheck] = &[
+const CHECKS_735: &[ValueCheck] = &[
     ValueCheck {
         check: Check::String {
             class: None,
@@ -19156,7 +19188,7 @@ const CHECKS_734: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_735: &[ValueCheck] = &[
+const CHECKS_736: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19195,7 +19227,7 @@ const CHECKS_735: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_736: &[ValueCheck] = &[
+const CHECKS_737: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19210,7 +19242,7 @@ const CHECKS_736: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_737: &[ValueCheck] = &[ValueCheck {
+const CHECKS_738: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_TabTlc"),
     },
@@ -19218,7 +19250,7 @@ const CHECKS_737: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_738: &[ValueCheck] = &[
+const CHECKS_739: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19233,7 +19265,7 @@ const CHECKS_738: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_739: &[ValueCheck] = &[
+const CHECKS_740: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19248,7 +19280,7 @@ const CHECKS_739: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_740: &[ValueCheck] = &[ValueCheck {
+const CHECKS_741: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_TblLayoutType"),
     },
@@ -19256,7 +19288,7 @@ const CHECKS_740: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_741: &[ValueCheck] = &[
+const CHECKS_742: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19271,7 +19303,7 @@ const CHECKS_741: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_742: &[ValueCheck] = &[
+const CHECKS_743: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -19306,7 +19338,7 @@ const CHECKS_742: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_743: &[ValueCheck] = &[
+const CHECKS_744: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19321,7 +19353,7 @@ const CHECKS_743: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_744: &[ValueCheck] = &[
+const CHECKS_745: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -19408,7 +19440,7 @@ const CHECKS_744: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_745: &[ValueCheck] = &[ValueCheck {
+const CHECKS_746: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_TblWidth"),
     },
@@ -19416,7 +19448,7 @@ const CHECKS_745: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_746: &[ValueCheck] = &[
+const CHECKS_747: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19431,7 +19463,7 @@ const CHECKS_746: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_747: &[ValueCheck] = &[
+const CHECKS_748: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19446,7 +19478,7 @@ const CHECKS_747: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_748: &[ValueCheck] = &[
+const CHECKS_749: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19461,7 +19493,7 @@ const CHECKS_748: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_749: &[ValueCheck] = &[
+const CHECKS_750: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19476,7 +19508,7 @@ const CHECKS_749: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_750: &[ValueCheck] = &[
+const CHECKS_751: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Number {
             bounds: Bounds {
@@ -19511,7 +19543,7 @@ const CHECKS_750: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_751: &[ValueCheck] = &[
+const CHECKS_752: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19526,7 +19558,7 @@ const CHECKS_751: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_752: &[ValueCheck] = &[
+const CHECKS_753: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19590,7 +19622,7 @@ const CHECKS_752: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_753: &[ValueCheck] = &[
+const CHECKS_754: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19630,7 +19662,7 @@ const CHECKS_753: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_754: &[ValueCheck] = &[ValueCheck {
+const CHECKS_755: &[ValueCheck] = &[ValueCheck {
     check: Check::Enum {
         class: ValueClass::Enum("w:ST_Underline"),
     },
@@ -19638,7 +19670,7 @@ const CHECKS_754: &[ValueCheck] = &[ValueCheck {
     versions: Versions(0b11_1111),
 }];
 
-const CHECKS_755: &[ValueCheck] = &[
+const CHECKS_756: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19678,7 +19710,7 @@ const CHECKS_755: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_756: &[ValueCheck] = &[
+const CHECKS_757: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19718,7 +19750,7 @@ const CHECKS_756: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_757: &[ValueCheck] = &[
+const CHECKS_758: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19758,7 +19790,7 @@ const CHECKS_757: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_758: &[ValueCheck] = &[
+const CHECKS_759: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19798,7 +19830,7 @@ const CHECKS_758: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_759: &[ValueCheck] = &[
+const CHECKS_760: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19813,7 +19845,7 @@ const CHECKS_759: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_760: &[ValueCheck] = &[
+const CHECKS_761: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19828,7 +19860,7 @@ const CHECKS_760: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_761: &[ValueCheck] = &[
+const CHECKS_762: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19843,7 +19875,7 @@ const CHECKS_761: &[ValueCheck] = &[
     },
 ];
 
-const CHECKS_762: &[ValueCheck] = &[
+const CHECKS_763: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Required,
         union: None,
@@ -19852,38 +19884,6 @@ const CHECKS_762: &[ValueCheck] = &[
     ValueCheck {
         check: Check::Enum {
             class: ValueClass::Enum("w:ST_View"),
-        },
-        union: None,
-        versions: Versions(0b11_1111),
-    },
-];
-
-const CHECKS_763: &[ValueCheck] = &[
-    ValueCheck {
-        check: Check::Required,
-        union: None,
-        versions: Versions(0b11_1111),
-    },
-    ValueCheck {
-        check: Check::String {
-            class: None,
-            kind: StringKind::NcName,
-            length: None,
-            max_length: Some(255),
-            min_length: None,
-            pattern: None,
-        },
-        union: None,
-        versions: Versions(0b11_1111),
-    },
-    ValueCheck {
-        check: Check::String {
-            class: None,
-            kind: StringKind::Plain,
-            length: None,
-            max_length: None,
-            min_length: None,
-            pattern: None,
         },
         union: None,
         versions: Versions(0b11_1111),
@@ -63790,6 +63790,25 @@ const ATTRIBUTES_783: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
+        name: "uri",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_625,
+        class: ValueClass::String,
+        name: "element",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+];
+
+const ATTRIBUTES_784: &[AttributeConstraint] = &[
+    AttributeConstraint {
+        checks: CHECKS_43,
+        class: ValueClass::String,
         name: "prefixMappings",
         namespace: Some(98),
         strict_checks: None,
@@ -63813,7 +63832,7 @@ const ATTRIBUTES_783: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_784: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_785: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_30,
     class: ValueClass::Int32,
     name: "val",
@@ -63822,8 +63841,8 @@ const ATTRIBUTES_784: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_785: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_625,
+const ATTRIBUTES_786: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_626,
     class: ValueClass::String,
     name: "id",
     namespace: Some(98),
@@ -63831,9 +63850,9 @@ const ATTRIBUTES_785: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_786: &[AttributeConstraint] = &[
+const ATTRIBUTES_787: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_626,
+        checks: CHECKS_627,
         class: ValueClass::Enum("w:ST_DocGrid"),
         name: "type",
         namespace: Some(98),
@@ -63858,8 +63877,8 @@ const ATTRIBUTES_786: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_787: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_627,
+const ATTRIBUTES_788: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_628,
     class: ValueClass::Enum("w:ST_DocPartBehavior"),
     name: "val",
     namespace: Some(98),
@@ -63867,8 +63886,8 @@ const ATTRIBUTES_787: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_788: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_628,
+const ATTRIBUTES_789: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_629,
     class: ValueClass::Enum("w:ST_DocPartGallery"),
     name: "val",
     namespace: Some(98),
@@ -63876,7 +63895,7 @@ const ATTRIBUTES_788: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_789: &[AttributeConstraint] = &[
+const ATTRIBUTES_790: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -63895,8 +63914,8 @@ const ATTRIBUTES_789: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_790: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_629,
+const ATTRIBUTES_791: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_630,
     class: ValueClass::Enum("w:ST_DocPartType"),
     name: "val",
     namespace: Some(98),
@@ -63904,7 +63923,7 @@ const ATTRIBUTES_790: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_791: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_792: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_607,
     class: ValueClass::OnOff,
     name: "all",
@@ -63913,9 +63932,9 @@ const ATTRIBUTES_791: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_792: &[AttributeConstraint] = &[
+const ATTRIBUTES_793: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_630,
+        checks: CHECKS_631,
         class: ValueClass::Enum("w:ST_DocProtect"),
         name: "edit",
         namespace: Some(98),
@@ -63939,7 +63958,7 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_631,
+        checks: CHECKS_632,
         class: ValueClass::Enum("w:ST_CryptProv"),
         name: "cryptProviderType",
         namespace: Some(98),
@@ -63947,7 +63966,7 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_632,
+        checks: CHECKS_633,
         class: ValueClass::Enum("w:ST_AlgClass"),
         name: "cryptAlgorithmClass",
         namespace: Some(98),
@@ -63955,7 +63974,7 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_633,
+        checks: CHECKS_634,
         class: ValueClass::Enum("w:ST_AlgType"),
         name: "cryptAlgorithmType",
         namespace: Some(98),
@@ -63971,7 +63990,7 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_634,
+        checks: CHECKS_635,
         class: ValueClass::UInt32,
         name: "cryptSpinCount",
         namespace: Some(98),
@@ -63987,7 +64006,7 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "algIdExt",
         namespace: Some(98),
@@ -64003,7 +64022,7 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "cryptProviderTypeExt",
         namespace: Some(98),
@@ -64068,8 +64087,8 @@ const ATTRIBUTES_792: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_793: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_636,
+const ATTRIBUTES_794: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_637,
     class: ValueClass::Enum("w:ST_DocType"),
     name: "val",
     namespace: Some(98),
@@ -64077,9 +64096,9 @@ const ATTRIBUTES_793: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_794: &[AttributeConstraint] = &[
+const ATTRIBUTES_795: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_637,
+        checks: CHECKS_638,
         class: ValueClass::String,
         name: "name",
         namespace: Some(98),
@@ -64087,7 +64106,7 @@ const ATTRIBUTES_794: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_638,
+        checks: CHECKS_639,
         class: ValueClass::String,
         name: "val",
         namespace: Some(98),
@@ -64096,8 +64115,8 @@ const ATTRIBUTES_794: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_795: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_639,
+const ATTRIBUTES_796: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_640,
     class: ValueClass::Enum("w:ST_DocumentConformance"),
     name: "conformance",
     namespace: Some(98),
@@ -64105,7 +64124,7 @@ const ATTRIBUTES_795: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_796: &[AttributeConstraint] = &[
+const ATTRIBUTES_797: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_32,
         class: ValueClass::Int32,
@@ -64123,7 +64142,7 @@ const ATTRIBUTES_796: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_640,
+        checks: CHECKS_641,
         class: ValueClass::Enum("w:ST_CombineBrackets"),
         name: "combineBrackets",
         namespace: Some(98),
@@ -64148,8 +64167,8 @@ const ATTRIBUTES_796: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_797: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_641,
+const ATTRIBUTES_798: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_642,
     class: ValueClass::Enum("w:ST_EdnPos"),
     name: "val",
     namespace: Some(98),
@@ -64157,8 +64176,8 @@ const ATTRIBUTES_797: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_798: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_642,
+const ATTRIBUTES_799: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_643,
     class: ValueClass::Enum("w:ST_Em"),
     name: "val",
     namespace: Some(98),
@@ -64166,9 +64185,9 @@ const ATTRIBUTES_798: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_799: &[AttributeConstraint] = &[
+const ATTRIBUTES_800: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_643,
+        checks: CHECKS_644,
         class: ValueClass::Enum("w:ST_InfoTextType"),
         name: "type",
         namespace: Some(98),
@@ -64176,7 +64195,7 @@ const ATTRIBUTES_799: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_644,
+        checks: CHECKS_645,
         class: ValueClass::String,
         name: "val",
         namespace: Some(98),
@@ -64185,8 +64204,8 @@ const ATTRIBUTES_799: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_800: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_645,
+const ATTRIBUTES_801: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_646,
     class: ValueClass::String,
     name: "val",
     namespace: Some(98),
@@ -64194,9 +64213,9 @@ const ATTRIBUTES_800: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_801: &[AttributeConstraint] = &[
+const ATTRIBUTES_802: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_643,
+        checks: CHECKS_644,
         class: ValueClass::Enum("w:ST_InfoTextType"),
         name: "type",
         namespace: Some(98),
@@ -64204,7 +64223,7 @@ const ATTRIBUTES_801: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_646,
+        checks: CHECKS_647,
         class: ValueClass::String,
         name: "val",
         namespace: Some(98),
@@ -64213,8 +64232,8 @@ const ATTRIBUTES_801: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_802: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_647,
+const ATTRIBUTES_803: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_648,
     class: ValueClass::Enum("w:ST_FFTextType"),
     name: "val",
     namespace: Some(98),
@@ -64222,7 +64241,7 @@ const ATTRIBUTES_802: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_803: &[AttributeConstraint] = &[
+const ATTRIBUTES_804: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_345,
         class: ValueClass::UInt32,
@@ -64241,9 +64260,9 @@ const ATTRIBUTES_803: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_804: &[AttributeConstraint] = &[
+const ATTRIBUTES_805: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_648,
+        checks: CHECKS_649,
         class: ValueClass::Enum("w:ST_FldCharType"),
         name: "fldCharType",
         namespace: Some(98),
@@ -64268,7 +64287,7 @@ const ATTRIBUTES_804: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_805: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_806: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "name",
@@ -64277,8 +64296,8 @@ const ATTRIBUTES_805: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_806: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_649,
+const ATTRIBUTES_807: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_650,
     class: ValueClass::Enum("w:ST_FontFamily"),
     name: "val",
     namespace: Some(98),
@@ -64286,7 +64305,7 @@ const ATTRIBUTES_806: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_807: &[AttributeConstraint] = &[
+const ATTRIBUTES_808: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_35,
         class: ValueClass::String,
@@ -64313,9 +64332,9 @@ const ATTRIBUTES_807: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_808: &[AttributeConstraint] = &[
+const ATTRIBUTES_809: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_650,
+        checks: CHECKS_651,
         class: ValueClass::HexBinary,
         name: "usb0",
         namespace: Some(98),
@@ -64323,7 +64342,7 @@ const ATTRIBUTES_808: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_650,
+        checks: CHECKS_651,
         class: ValueClass::HexBinary,
         name: "usb1",
         namespace: Some(98),
@@ -64331,7 +64350,7 @@ const ATTRIBUTES_808: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_650,
+        checks: CHECKS_651,
         class: ValueClass::HexBinary,
         name: "usb2",
         namespace: Some(98),
@@ -64339,7 +64358,7 @@ const ATTRIBUTES_808: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_650,
+        checks: CHECKS_651,
         class: ValueClass::HexBinary,
         name: "usb3",
         namespace: Some(98),
@@ -64347,7 +64366,7 @@ const ATTRIBUTES_808: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_650,
+        checks: CHECKS_651,
         class: ValueClass::HexBinary,
         name: "csb0",
         namespace: Some(98),
@@ -64355,7 +64374,7 @@ const ATTRIBUTES_808: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_650,
+        checks: CHECKS_651,
         class: ValueClass::HexBinary,
         name: "csb1",
         namespace: Some(98),
@@ -64364,9 +64383,9 @@ const ATTRIBUTES_808: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_809: &[AttributeConstraint] = &[
+const ATTRIBUTES_810: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_651,
+        checks: CHECKS_652,
         class: ValueClass::Enum("w:ST_Hint"),
         name: "hint",
         namespace: Some(98),
@@ -64374,7 +64393,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_652,
+        checks: CHECKS_653,
         class: ValueClass::String,
         name: "ascii",
         namespace: Some(98),
@@ -64382,7 +64401,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_652,
+        checks: CHECKS_653,
         class: ValueClass::String,
         name: "hAnsi",
         namespace: Some(98),
@@ -64390,7 +64409,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_652,
+        checks: CHECKS_653,
         class: ValueClass::String,
         name: "eastAsia",
         namespace: Some(98),
@@ -64398,7 +64417,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_652,
+        checks: CHECKS_653,
         class: ValueClass::String,
         name: "cs",
         namespace: Some(98),
@@ -64406,7 +64425,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_653,
+        checks: CHECKS_654,
         class: ValueClass::Enum("w:ST_Theme"),
         name: "asciiTheme",
         namespace: Some(98),
@@ -64414,7 +64433,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_653,
+        checks: CHECKS_654,
         class: ValueClass::Enum("w:ST_Theme"),
         name: "hAnsiTheme",
         namespace: Some(98),
@@ -64422,7 +64441,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_653,
+        checks: CHECKS_654,
         class: ValueClass::Enum("w:ST_Theme"),
         name: "eastAsiaTheme",
         namespace: Some(98),
@@ -64430,7 +64449,7 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_653,
+        checks: CHECKS_654,
         class: ValueClass::Enum("w:ST_Theme"),
         name: "cstheme",
         namespace: Some(98),
@@ -64439,8 +64458,8 @@ const ATTRIBUTES_809: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_810: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_654,
+const ATTRIBUTES_811: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_655,
     class: ValueClass::Enum("w:ST_FrameLayout"),
     name: "val",
     namespace: Some(98),
@@ -64448,9 +64467,9 @@ const ATTRIBUTES_810: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_811: &[AttributeConstraint] = &[
+const ATTRIBUTES_812: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_655,
+        checks: CHECKS_656,
         class: ValueClass::Enum("w:ST_DropCap"),
         name: "dropCap",
         namespace: Some(98),
@@ -64458,7 +64477,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_656,
+        checks: CHECKS_657,
         class: ValueClass::Int32,
         name: "lines",
         namespace: Some(98),
@@ -64474,7 +64493,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_657,
+        checks: CHECKS_658,
         class: ValueClass::UInt32,
         name: "h",
         namespace: Some(98),
@@ -64498,7 +64517,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_658,
+        checks: CHECKS_659,
         class: ValueClass::Enum("w:ST_Wrap"),
         name: "wrap",
         namespace: Some(98),
@@ -64506,7 +64525,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_659,
+        checks: CHECKS_660,
         class: ValueClass::Enum("w:ST_HAnchor"),
         name: "hAnchor",
         namespace: Some(98),
@@ -64514,7 +64533,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_660,
+        checks: CHECKS_661,
         class: ValueClass::Enum("w:ST_VAnchor"),
         name: "vAnchor",
         namespace: Some(98),
@@ -64522,7 +64541,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_661,
+        checks: CHECKS_662,
         class: ValueClass::String,
         name: "x",
         namespace: Some(98),
@@ -64530,7 +64549,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_662,
+        checks: CHECKS_663,
         class: ValueClass::Enum("w:ST_XAlign"),
         name: "xAlign",
         namespace: Some(98),
@@ -64538,7 +64557,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_661,
+        checks: CHECKS_662,
         class: ValueClass::String,
         name: "y",
         namespace: Some(98),
@@ -64546,7 +64565,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_663,
+        checks: CHECKS_664,
         class: ValueClass::Enum("w:ST_YAlign"),
         name: "yAlign",
         namespace: Some(98),
@@ -64554,7 +64573,7 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_664,
+        checks: CHECKS_665,
         class: ValueClass::Enum("w:ST_HeightRule"),
         name: "hRule",
         namespace: Some(98),
@@ -64571,8 +64590,8 @@ const ATTRIBUTES_811: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_812: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_665,
+const ATTRIBUTES_813: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_666,
     class: ValueClass::Enum("w:ST_FrameScrollbar"),
     name: "val",
     namespace: Some(98),
@@ -64580,9 +64599,9 @@ const ATTRIBUTES_812: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_813: &[AttributeConstraint] = &[
+const ATTRIBUTES_814: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_666,
+        checks: CHECKS_667,
         class: ValueClass::Enum("w:ST_FtnEdn"),
         name: "type",
         namespace: Some(98),
@@ -64590,7 +64609,7 @@ const ATTRIBUTES_813: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_667,
+        checks: CHECKS_668,
         class: ValueClass::Integer,
         name: "id",
         namespace: Some(98),
@@ -64599,7 +64618,7 @@ const ATTRIBUTES_813: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_814: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_815: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_346,
     class: ValueClass::UInt16,
     name: "val",
@@ -64608,7 +64627,7 @@ const ATTRIBUTES_814: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_815: &[AttributeConstraint] = &[
+const ATTRIBUTES_816: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_607,
         class: ValueClass::OnOff,
@@ -64618,7 +64637,7 @@ const ATTRIBUTES_815: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_667,
+        checks: CHECKS_668,
         class: ValueClass::Integer,
         name: "id",
         namespace: Some(98),
@@ -64627,8 +64646,8 @@ const ATTRIBUTES_815: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_816: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_667,
+const ATTRIBUTES_817: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_668,
     class: ValueClass::Integer,
     name: "id",
     namespace: Some(98),
@@ -64636,8 +64655,8 @@ const ATTRIBUTES_816: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_817: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_668,
+const ATTRIBUTES_818: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_669,
     class: ValueClass::Enum("w:ST_FtnPos"),
     name: "val",
     namespace: Some(98),
@@ -64645,7 +64664,7 @@ const ATTRIBUTES_817: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_818: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_819: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_35,
     class: ValueClass::String,
     name: "val",
@@ -64654,8 +64673,8 @@ const ATTRIBUTES_818: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_819: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_669,
+const ATTRIBUTES_820: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_670,
     class: ValueClass::Enum("w:ST_Merge"),
     name: "val",
     namespace: Some(98),
@@ -64663,9 +64682,9 @@ const ATTRIBUTES_819: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_820: &[AttributeConstraint] = &[
+const ATTRIBUTES_821: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_670,
+        checks: CHECKS_671,
         class: ValueClass::Enum("w:ST_HdrFtr"),
         name: "type",
         namespace: Some(98),
@@ -64682,9 +64701,9 @@ const ATTRIBUTES_820: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_821: &[AttributeConstraint] = &[
+const ATTRIBUTES_822: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_657,
+        checks: CHECKS_658,
         class: ValueClass::UInt32,
         name: "val",
         namespace: Some(98),
@@ -64692,7 +64711,7 @@ const ATTRIBUTES_821: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_664,
+        checks: CHECKS_665,
         class: ValueClass::Enum("w:ST_HeightRule"),
         name: "hRule",
         namespace: Some(98),
@@ -64701,8 +64720,8 @@ const ATTRIBUTES_821: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_822: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_671,
+const ATTRIBUTES_823: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_672,
     class: ValueClass::Enum("w:ST_HighlightColor"),
     name: "val",
     namespace: Some(98),
@@ -64710,18 +64729,9 @@ const ATTRIBUTES_822: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_823: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_672,
-    class: ValueClass::UInt32,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: Some(STRICT_CHECKS_16),
-    transitional_only: false,
-}];
-
 const ATTRIBUTES_824: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_673,
-    class: ValueClass::String,
+    class: ValueClass::UInt32,
     name: "val",
     namespace: Some(98),
     strict_checks: Some(STRICT_CHECKS_16),
@@ -64730,6 +64740,15 @@ const ATTRIBUTES_824: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_825: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_674,
+    class: ValueClass::String,
+    name: "val",
+    namespace: Some(98),
+    strict_checks: Some(STRICT_CHECKS_16),
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_826: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_675,
     class: ValueClass::Int16,
     name: "val",
     namespace: Some(98),
@@ -64737,9 +64756,9 @@ const ATTRIBUTES_825: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_826: &[AttributeConstraint] = &[
+const ATTRIBUTES_827: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_644,
+        checks: CHECKS_645,
         class: ValueClass::String,
         name: "tgtFrame",
         namespace: Some(98),
@@ -64747,7 +64766,7 @@ const ATTRIBUTES_826: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_675,
+        checks: CHECKS_676,
         class: ValueClass::String,
         name: "tooltip",
         namespace: Some(98),
@@ -64755,7 +64774,7 @@ const ATTRIBUTES_826: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_644,
+        checks: CHECKS_645,
         class: ValueClass::String,
         name: "docLocation",
         namespace: Some(98),
@@ -64771,58 +64790,7 @@ const ATTRIBUTES_826: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_644,
-        class: ValueClass::String,
-        name: "anchor",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_43,
-        class: ValueClass::String,
-        name: "id",
-        namespace: Some(89),
-        strict_checks: None,
-        transitional_only: false,
-    },
-];
-
-const ATTRIBUTES_827: &[AttributeConstraint] = &[
-    AttributeConstraint {
-        checks: CHECKS_644,
-        class: ValueClass::String,
-        name: "tgtFrame",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_675,
-        class: ValueClass::String,
-        name: "tooltip",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_644,
-        class: ValueClass::String,
-        name: "docLocation",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_607,
-        class: ValueClass::OnOff,
-        name: "history",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_644,
+        checks: CHECKS_645,
         class: ValueClass::String,
         name: "anchor",
         namespace: Some(98),
@@ -64841,7 +64809,58 @@ const ATTRIBUTES_827: &[AttributeConstraint] = &[
 
 const ATTRIBUTES_828: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_661,
+        checks: CHECKS_645,
+        class: ValueClass::String,
+        name: "tgtFrame",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_676,
+        class: ValueClass::String,
+        name: "tooltip",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_645,
+        class: ValueClass::String,
+        name: "docLocation",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_607,
+        class: ValueClass::OnOff,
+        name: "history",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_645,
+        class: ValueClass::String,
+        name: "anchor",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_43,
+        class: ValueClass::String,
+        name: "id",
+        namespace: Some(89),
+        strict_checks: None,
+        transitional_only: false,
+    },
+];
+
+const ATTRIBUTES_829: &[AttributeConstraint] = &[
+    AttributeConstraint {
+        checks: CHECKS_662,
         class: ValueClass::String,
         name: "left",
         namespace: Some(98),
@@ -64849,7 +64868,7 @@ const ATTRIBUTES_828: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_676,
+        checks: CHECKS_677,
         class: ValueClass::String,
         name: "start",
         namespace: Some(98),
@@ -64873,7 +64892,7 @@ const ATTRIBUTES_828: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_661,
+        checks: CHECKS_662,
         class: ValueClass::String,
         name: "right",
         namespace: Some(98),
@@ -64881,7 +64900,7 @@ const ATTRIBUTES_828: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_676,
+        checks: CHECKS_677,
         class: ValueClass::String,
         name: "end",
         namespace: Some(98),
@@ -64938,8 +64957,8 @@ const ATTRIBUTES_828: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_829: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_677,
+const ATTRIBUTES_830: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_678,
     class: ValueClass::Enum("w:ST_Jc"),
     name: "val",
     namespace: Some(98),
@@ -64947,28 +64966,9 @@ const ATTRIBUTES_829: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_830: &[AttributeConstraint] = &[
-    AttributeConstraint {
-        checks: CHECKS_678,
-        class: ValueClass::String,
-        name: "lang",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_679,
-        class: ValueClass::String,
-        name: "val",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-];
-
 const ATTRIBUTES_831: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_678,
+        checks: CHECKS_679,
         class: ValueClass::String,
         name: "lang",
         namespace: Some(98),
@@ -64985,16 +64985,15 @@ const ATTRIBUTES_831: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_832: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_678,
-    class: ValueClass::String,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: None,
-    transitional_only: false,
-}];
-
-const ATTRIBUTES_833: &[AttributeConstraint] = &[
+const ATTRIBUTES_832: &[AttributeConstraint] = &[
+    AttributeConstraint {
+        checks: CHECKS_679,
+        class: ValueClass::String,
+        name: "lang",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
     AttributeConstraint {
         checks: CHECKS_681,
         class: ValueClass::String,
@@ -65003,8 +65002,28 @@ const ATTRIBUTES_833: &[AttributeConstraint] = &[
         strict_checks: None,
         transitional_only: false,
     },
+];
+
+const ATTRIBUTES_833: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_679,
+    class: ValueClass::String,
+    name: "val",
+    namespace: Some(98),
+    strict_checks: None,
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_834: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_681,
+        checks: CHECKS_682,
+        class: ValueClass::String,
+        name: "val",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_682,
         class: ValueClass::String,
         name: "eastAsia",
         namespace: Some(98),
@@ -65012,7 +65031,7 @@ const ATTRIBUTES_833: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_681,
+        checks: CHECKS_682,
         class: ValueClass::String,
         name: "bidi",
         namespace: Some(98),
@@ -65021,7 +65040,7 @@ const ATTRIBUTES_833: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_834: &[AttributeConstraint] = &[
+const ATTRIBUTES_835: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_607,
         class: ValueClass::OnOff,
@@ -65031,7 +65050,7 @@ const ATTRIBUTES_834: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_682,
+        checks: CHECKS_683,
         class: ValueClass::Int32,
         name: "defUIPriority",
         namespace: Some(98),
@@ -65072,8 +65091,8 @@ const ATTRIBUTES_834: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_835: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_683,
+const ATTRIBUTES_836: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_684,
     class: ValueClass::Enum("w:ST_LevelSuffix"),
     name: "val",
     namespace: Some(98),
@@ -65081,7 +65100,7 @@ const ATTRIBUTES_835: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_836: &[AttributeConstraint] = &[
+const ATTRIBUTES_837: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -65100,9 +65119,9 @@ const ATTRIBUTES_836: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_837: &[AttributeConstraint] = &[
+const ATTRIBUTES_838: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_684,
+        checks: CHECKS_685,
         class: ValueClass::Int16,
         name: "countBy",
         namespace: Some(98),
@@ -65110,7 +65129,7 @@ const ATTRIBUTES_837: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_685,
+        checks: CHECKS_686,
         class: ValueClass::Int16,
         name: "start",
         namespace: Some(98),
@@ -65126,7 +65145,7 @@ const ATTRIBUTES_837: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_686,
+        checks: CHECKS_687,
         class: ValueClass::Enum("w:ST_LineNumberRestart"),
         name: "restart",
         namespace: Some(98),
@@ -65135,8 +65154,8 @@ const ATTRIBUTES_837: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_838: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_687,
+const ATTRIBUTES_839: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_688,
     class: ValueClass::Enum("w:ST_Lock"),
     name: "val",
     namespace: Some(98),
@@ -65144,8 +65163,8 @@ const ATTRIBUTES_838: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_839: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_650,
+const ATTRIBUTES_840: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_651,
     class: ValueClass::HexBinary,
     name: "val",
     namespace: Some(98),
@@ -65153,7 +65172,7 @@ const ATTRIBUTES_839: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_840: &[AttributeConstraint] = &[
+const ATTRIBUTES_841: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -65171,7 +65190,7 @@ const ATTRIBUTES_840: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_682,
+        checks: CHECKS_683,
         class: ValueClass::Int32,
         name: "uiPriority",
         namespace: Some(98),
@@ -65204,7 +65223,7 @@ const ATTRIBUTES_840: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_841: &[AttributeConstraint] = &[
+const ATTRIBUTES_842: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_30,
         class: ValueClass::Int32,
@@ -65214,7 +65233,7 @@ const ATTRIBUTES_841: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "tplc",
         namespace: Some(98),
@@ -65231,7 +65250,7 @@ const ATTRIBUTES_841: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_842: &[AttributeConstraint] = &[
+const ATTRIBUTES_843: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_607,
         class: ValueClass::OnOff,
@@ -65249,7 +65268,7 @@ const ATTRIBUTES_842: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_661,
+        checks: CHECKS_662,
         class: ValueClass::String,
         name: "legacyIndent",
         namespace: Some(98),
@@ -65258,18 +65277,9 @@ const ATTRIBUTES_842: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_843: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_688,
-    class: ValueClass::String,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: None,
-    transitional_only: false,
-}];
-
 const ATTRIBUTES_844: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_689,
-    class: ValueClass::Enum("w:ST_MailMergeDataType"),
+    class: ValueClass::String,
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -65278,7 +65288,7 @@ const ATTRIBUTES_844: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_845: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_690,
-    class: ValueClass::Enum("w:ST_MailMergeDest"),
+    class: ValueClass::Enum("w:ST_MailMergeDataType"),
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -65287,7 +65297,7 @@ const ATTRIBUTES_845: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_846: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_691,
-    class: ValueClass::Enum("w:ST_MailMergeDocType"),
+    class: ValueClass::Enum("w:ST_MailMergeDest"),
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -65296,7 +65306,7 @@ const ATTRIBUTES_846: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_847: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_692,
-    class: ValueClass::Enum("w:ST_MailMergeOdsoFMDFieldType"),
+    class: ValueClass::Enum("w:ST_MailMergeDocType"),
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -65305,7 +65315,7 @@ const ATTRIBUTES_847: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_848: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_693,
-    class: ValueClass::Enum("w:ST_MailMergeSourceType"),
+    class: ValueClass::Enum("w:ST_MailMergeOdsoFMDFieldType"),
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -65313,6 +65323,15 @@ const ATTRIBUTES_848: &[AttributeConstraint] = &[AttributeConstraint {
 }];
 
 const ATTRIBUTES_849: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_694,
+    class: ValueClass::Enum("w:ST_MailMergeSourceType"),
+    name: "val",
+    namespace: Some(98),
+    strict_checks: None,
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_850: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_604,
     class: ValueClass::String,
     name: "id",
@@ -65321,7 +65340,7 @@ const ATTRIBUTES_849: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_850: &[AttributeConstraint] = &[
+const ATTRIBUTES_851: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_603,
         class: ValueClass::Enum("w:ST_DisplacedByCustomXml"),
@@ -65340,7 +65359,7 @@ const ATTRIBUTES_850: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_851: &[AttributeConstraint] = &[
+const ATTRIBUTES_852: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_596,
         class: ValueClass::String,
@@ -65375,7 +65394,7 @@ const ATTRIBUTES_851: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_852: &[AttributeConstraint] = &[
+const ATTRIBUTES_853: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -65434,8 +65453,8 @@ const ATTRIBUTES_852: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_853: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_694,
+const ATTRIBUTES_854: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_695,
     class: ValueClass::Enum("w:ST_MultiLevelType"),
     name: "val",
     namespace: Some(98),
@@ -65443,17 +65462,8 @@ const ATTRIBUTES_853: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_854: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_54,
-    class: ValueClass::Int32,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: None,
-    transitional_only: false,
-}];
-
 const ATTRIBUTES_855: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_695,
+    checks: CHECKS_54,
     class: ValueClass::Int32,
     name: "val",
     namespace: Some(98),
@@ -65463,6 +65473,15 @@ const ATTRIBUTES_855: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_856: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_696,
+    class: ValueClass::Int32,
+    name: "val",
+    namespace: Some(98),
+    strict_checks: None,
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_857: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_697,
     class: ValueClass::Int16,
     name: "val",
     namespace: Some(98),
@@ -65470,7 +65489,7 @@ const ATTRIBUTES_856: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_857: &[AttributeConstraint] = &[
+const ATTRIBUTES_858: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_30,
         class: ValueClass::Int32,
@@ -65489,9 +65508,9 @@ const ATTRIBUTES_857: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_858: &[AttributeConstraint] = &[
+const ATTRIBUTES_859: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_697,
+        checks: CHECKS_698,
         class: ValueClass::Enum("w:ST_NumberFormat"),
         name: "val",
         namespace: Some(98),
@@ -65508,7 +65527,7 @@ const ATTRIBUTES_858: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_859: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_860: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_30,
     class: ValueClass::Int32,
     name: "ilvl",
@@ -65517,7 +65536,7 @@ const ATTRIBUTES_859: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_860: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_861: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_30,
     class: ValueClass::Int32,
     name: "numPicBulletId",
@@ -65526,8 +65545,8 @@ const ATTRIBUTES_860: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_861: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_698,
+const ATTRIBUTES_862: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_699,
     class: ValueClass::Enum("w:ST_RestartNumber"),
     name: "val",
     namespace: Some(98),
@@ -65535,7 +65554,7 @@ const ATTRIBUTES_861: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_862: &[AttributeConstraint] = &[
+const ATTRIBUTES_863: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -65553,7 +65572,7 @@ const ATTRIBUTES_862: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "anchorId",
         namespace: Some(100),
@@ -65562,9 +65581,9 @@ const ATTRIBUTES_862: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_863: &[AttributeConstraint] = &[
+const ATTRIBUTES_864: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_700,
+        checks: CHECKS_701,
         class: ValueClass::Enum("w:ST_ObjectDrawAspect"),
         name: "drawAspect",
         namespace: Some(98),
@@ -65605,9 +65624,9 @@ const ATTRIBUTES_863: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_864: &[AttributeConstraint] = &[
+const ATTRIBUTES_865: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_701,
+        checks: CHECKS_702,
         class: ValueClass::Enum("w:ST_ObjectUpdateMode"),
         name: "updateMode",
         namespace: Some(98),
@@ -65623,7 +65642,7 @@ const ATTRIBUTES_864: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_700,
+        checks: CHECKS_701,
         class: ValueClass::Enum("w:ST_ObjectDrawAspect"),
         name: "drawAspect",
         namespace: Some(98),
@@ -65664,7 +65683,7 @@ const ATTRIBUTES_864: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_865: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_866: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_607,
     class: ValueClass::OnOff,
     name: "val",
@@ -65673,8 +65692,8 @@ const ATTRIBUTES_865: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_866: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_702,
+const ATTRIBUTES_867: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_703,
     class: ValueClass::Enum("w:ST_OnOffOnly"),
     name: "val",
     namespace: Some(98),
@@ -65682,9 +65701,9 @@ const ATTRIBUTES_866: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_867: &[AttributeConstraint] = &[
+const ATTRIBUTES_868: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidRPr",
         namespace: Some(98),
@@ -65692,7 +65711,7 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidR",
         namespace: Some(98),
@@ -65700,7 +65719,7 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidDel",
         namespace: Some(98),
@@ -65708,7 +65727,7 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidP",
         namespace: Some(98),
@@ -65716,7 +65735,7 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidRDefault",
         namespace: Some(98),
@@ -65724,7 +65743,7 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "paraId",
         namespace: Some(100),
@@ -65732,7 +65751,7 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "textId",
         namespace: Some(100),
@@ -65749,9 +65768,9 @@ const ATTRIBUTES_867: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_868: &[AttributeConstraint] = &[
+const ATTRIBUTES_869: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_703,
+        checks: CHECKS_704,
         class: ValueClass::Enum("w:ST_PTabAlignment"),
         name: "alignment",
         namespace: Some(98),
@@ -65759,7 +65778,7 @@ const ATTRIBUTES_868: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_704,
+        checks: CHECKS_705,
         class: ValueClass::Enum("w:ST_PTabRelativeTo"),
         name: "relativeTo",
         namespace: Some(98),
@@ -65767,7 +65786,7 @@ const ATTRIBUTES_868: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_705,
+        checks: CHECKS_706,
         class: ValueClass::Enum("w:ST_PTabLeader"),
         name: "leader",
         namespace: Some(98),
@@ -65776,9 +65795,9 @@ const ATTRIBUTES_868: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_869: &[AttributeConstraint] = &[
+const ATTRIBUTES_870: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_706,
+        checks: CHECKS_707,
         class: ValueClass::Enum("w:ST_PageBorderZOrder"),
         name: "zOrder",
         namespace: Some(98),
@@ -65786,7 +65805,7 @@ const ATTRIBUTES_869: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_707,
+        checks: CHECKS_708,
         class: ValueClass::Enum("w:ST_PageBorderDisplay"),
         name: "display",
         namespace: Some(98),
@@ -65794,7 +65813,7 @@ const ATTRIBUTES_869: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_708,
+        checks: CHECKS_709,
         class: ValueClass::Enum("w:ST_PageBorderOffset"),
         name: "offsetFrom",
         namespace: Some(98),
@@ -65803,9 +65822,9 @@ const ATTRIBUTES_869: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_870: &[AttributeConstraint] = &[
+const ATTRIBUTES_871: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_709,
+        checks: CHECKS_710,
         class: ValueClass::Int32,
         name: "top",
         namespace: Some(98),
@@ -65813,7 +65832,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_710,
+        checks: CHECKS_711,
         class: ValueClass::UInt32,
         name: "right",
         namespace: Some(98),
@@ -65821,7 +65840,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_709,
+        checks: CHECKS_710,
         class: ValueClass::Int32,
         name: "bottom",
         namespace: Some(98),
@@ -65829,7 +65848,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_710,
+        checks: CHECKS_711,
         class: ValueClass::UInt32,
         name: "left",
         namespace: Some(98),
@@ -65837,7 +65856,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_710,
+        checks: CHECKS_711,
         class: ValueClass::UInt32,
         name: "header",
         namespace: Some(98),
@@ -65845,7 +65864,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_710,
+        checks: CHECKS_711,
         class: ValueClass::UInt32,
         name: "footer",
         namespace: Some(98),
@@ -65853,7 +65872,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_710,
+        checks: CHECKS_711,
         class: ValueClass::UInt32,
         name: "gutter",
         namespace: Some(98),
@@ -65862,7 +65881,7 @@ const ATTRIBUTES_870: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_871: &[AttributeConstraint] = &[
+const ATTRIBUTES_872: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_612,
         class: ValueClass::Enum("w:ST_NumberFormat"),
@@ -65880,7 +65899,7 @@ const ATTRIBUTES_871: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "chapStyle",
         namespace: Some(98),
@@ -65897,9 +65916,9 @@ const ATTRIBUTES_871: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_872: &[AttributeConstraint] = &[
+const ATTRIBUTES_873: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_657,
+        checks: CHECKS_658,
         class: ValueClass::UInt32,
         name: "w",
         namespace: Some(98),
@@ -65907,7 +65926,7 @@ const ATTRIBUTES_872: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_657,
+        checks: CHECKS_658,
         class: ValueClass::UInt32,
         name: "h",
         namespace: Some(98),
@@ -65915,7 +65934,7 @@ const ATTRIBUTES_872: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_712,
+        checks: CHECKS_713,
         class: ValueClass::Enum("w:ST_PageOrientation"),
         name: "orient",
         namespace: Some(98),
@@ -65923,7 +65942,7 @@ const ATTRIBUTES_872: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "code",
         namespace: Some(98),
@@ -65932,8 +65951,8 @@ const ATTRIBUTES_872: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_873: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_714,
+const ATTRIBUTES_874: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_715,
     class: ValueClass::HexBinary,
     name: "val",
     namespace: Some(98),
@@ -65941,9 +65960,9 @@ const ATTRIBUTES_873: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_874: &[AttributeConstraint] = &[
+const ATTRIBUTES_875: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "first",
         namespace: Some(98),
@@ -65951,7 +65970,7 @@ const ATTRIBUTES_874: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "other",
         namespace: Some(98),
@@ -65960,7 +65979,7 @@ const ATTRIBUTES_874: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_875: &[AttributeConstraint] = &[
+const ATTRIBUTES_876: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_30,
         class: ValueClass::Int32,
@@ -65979,9 +65998,9 @@ const ATTRIBUTES_875: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_876: &[AttributeConstraint] = &[
+const ATTRIBUTES_877: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_715,
+        checks: CHECKS_716,
         class: ValueClass::Enum("w:ST_EdGrp"),
         name: "edGrp",
         namespace: Some(98),
@@ -66030,8 +66049,8 @@ const ATTRIBUTES_876: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_877: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_699,
+const ATTRIBUTES_878: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_700,
     class: ValueClass::HexBinary,
     name: "anchorId",
     namespace: Some(100),
@@ -66039,8 +66058,8 @@ const ATTRIBUTES_877: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_878: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_716,
+const ATTRIBUTES_879: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_717,
     class: ValueClass::Enum("w:ST_Pitch"),
     name: "val",
     namespace: Some(98),
@@ -66048,7 +66067,7 @@ const ATTRIBUTES_878: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_879: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_880: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_52,
     class: ValueClass::UInt32,
     name: "val",
@@ -66057,8 +66076,8 @@ const ATTRIBUTES_879: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_880: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_717,
+const ATTRIBUTES_881: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_718,
     class: ValueClass::Int16,
     name: "val",
     namespace: Some(98),
@@ -66066,9 +66085,9 @@ const ATTRIBUTES_880: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_881: &[AttributeConstraint] = &[
+const ATTRIBUTES_882: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_718,
+        checks: CHECKS_719,
         class: ValueClass::Enum("w:ST_Proof"),
         name: "spelling",
         namespace: Some(98),
@@ -66076,7 +66095,7 @@ const ATTRIBUTES_881: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_718,
+        checks: CHECKS_719,
         class: ValueClass::Enum("w:ST_Proof"),
         name: "grammar",
         namespace: Some(98),
@@ -66085,8 +66104,8 @@ const ATTRIBUTES_881: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_882: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_719,
+const ATTRIBUTES_883: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_720,
     class: ValueClass::Enum("w:ST_ProofErr"),
     name: "type",
     namespace: Some(98),
@@ -66094,9 +66113,9 @@ const ATTRIBUTES_882: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_883: &[AttributeConstraint] = &[
+const ATTRIBUTES_884: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidRPr",
         namespace: Some(98),
@@ -66104,7 +66123,7 @@ const ATTRIBUTES_883: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidDel",
         namespace: Some(98),
@@ -66112,7 +66131,7 @@ const ATTRIBUTES_883: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidR",
         namespace: Some(98),
@@ -66121,9 +66140,9 @@ const ATTRIBUTES_883: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_884: &[AttributeConstraint] = &[
+const ATTRIBUTES_885: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_720,
+        checks: CHECKS_721,
         class: ValueClass::OnOff,
         name: "actualPg",
         namespace: Some(98),
@@ -66147,7 +66166,7 @@ const ATTRIBUTES_884: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_721,
+        checks: CHECKS_722,
         class: ValueClass::String,
         name: "fontSz",
         namespace: Some(98),
@@ -66156,9 +66175,9 @@ const ATTRIBUTES_884: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_885: &[AttributeConstraint] = &[
+const ATTRIBUTES_886: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidRPr",
         namespace: Some(98),
@@ -66166,7 +66185,7 @@ const ATTRIBUTES_885: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidR",
         namespace: Some(98),
@@ -66174,7 +66193,7 @@ const ATTRIBUTES_885: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidDel",
         namespace: Some(98),
@@ -66182,7 +66201,7 @@ const ATTRIBUTES_885: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidTr",
         namespace: Some(98),
@@ -66190,7 +66209,7 @@ const ATTRIBUTES_885: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "paraId",
         namespace: Some(100),
@@ -66198,7 +66217,7 @@ const ATTRIBUTES_885: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "textId",
         namespace: Some(100),
@@ -66207,8 +66226,8 @@ const ATTRIBUTES_885: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_886: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_722,
+const ATTRIBUTES_887: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_723,
     class: ValueClass::Enum("w:ST_RubyAlign"),
     name: "val",
     namespace: Some(98),
@@ -66216,7 +66235,7 @@ const ATTRIBUTES_886: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_887: &[AttributeConstraint] = &[
+const ATTRIBUTES_888: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -66235,7 +66254,7 @@ const ATTRIBUTES_887: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_888: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_889: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_43,
     class: ValueClass::String,
     name: "lastValue",
@@ -66244,7 +66263,7 @@ const ATTRIBUTES_888: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_889: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_890: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_325,
     class: ValueClass::DateTime,
     name: "fullDate",
@@ -66253,8 +66272,8 @@ const ATTRIBUTES_889: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_890: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_723,
+const ATTRIBUTES_891: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_724,
     class: ValueClass::Enum("w:ST_SdtDateMappingType"),
     name: "val",
     namespace: Some(98),
@@ -66262,7 +66281,7 @@ const ATTRIBUTES_890: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_891: &[AttributeConstraint] = &[
+const ATTRIBUTES_892: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -66281,7 +66300,7 @@ const ATTRIBUTES_891: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_892: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_893: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_607,
     class: ValueClass::OnOff,
     name: "multiLine",
@@ -66290,9 +66309,9 @@ const ATTRIBUTES_892: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_893: &[AttributeConstraint] = &[
+const ATTRIBUTES_894: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidRPr",
         namespace: Some(98),
@@ -66300,7 +66319,7 @@ const ATTRIBUTES_893: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidDel",
         namespace: Some(98),
@@ -66308,7 +66327,7 @@ const ATTRIBUTES_893: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidR",
         namespace: Some(98),
@@ -66316,7 +66335,7 @@ const ATTRIBUTES_893: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rsidSect",
         namespace: Some(98),
@@ -66325,8 +66344,8 @@ const ATTRIBUTES_893: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_894: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_724,
+const ATTRIBUTES_895: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_725,
     class: ValueClass::Enum("w:ST_SectionMark"),
     name: "val",
     namespace: Some(98),
@@ -66334,9 +66353,9 @@ const ATTRIBUTES_894: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_895: &[AttributeConstraint] = &[
+const ATTRIBUTES_896: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_725,
+        checks: CHECKS_726,
         class: ValueClass::Enum("w:ST_Shd"),
         name: "val",
         namespace: Some(98),
@@ -66409,8 +66428,8 @@ const ATTRIBUTES_895: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_896: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_726,
+const ATTRIBUTES_897: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_727,
     class: ValueClass::Int32,
     name: "val",
     namespace: Some(98),
@@ -66418,41 +66437,14 @@ const ATTRIBUTES_896: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_897: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_727,
+const ATTRIBUTES_898: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_728,
     class: ValueClass::String,
     name: "val",
     namespace: Some(98),
     strict_checks: Some(STRICT_CHECKS_21),
     transitional_only: false,
 }];
-
-const ATTRIBUTES_898: &[AttributeConstraint] = &[
-    AttributeConstraint {
-        checks: CHECKS_39,
-        class: ValueClass::String,
-        name: "instr",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_607,
-        class: ValueClass::OnOff,
-        name: "fldLock",
-        namespace: Some(98),
-        strict_checks: Some(STRICT_CHECKS_5),
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_607,
-        class: ValueClass::OnOff,
-        name: "dirty",
-        namespace: Some(98),
-        strict_checks: Some(STRICT_CHECKS_5),
-        transitional_only: false,
-    },
-];
 
 const ATTRIBUTES_899: &[AttributeConstraint] = &[
     AttributeConstraint {
@@ -66468,6 +66460,33 @@ const ATTRIBUTES_899: &[AttributeConstraint] = &[
         class: ValueClass::OnOff,
         name: "fldLock",
         namespace: Some(98),
+        strict_checks: Some(STRICT_CHECKS_5),
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_607,
+        class: ValueClass::OnOff,
+        name: "dirty",
+        namespace: Some(98),
+        strict_checks: Some(STRICT_CHECKS_5),
+        transitional_only: false,
+    },
+];
+
+const ATTRIBUTES_900: &[AttributeConstraint] = &[
+    AttributeConstraint {
+        checks: CHECKS_39,
+        class: ValueClass::String,
+        name: "instr",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_607,
+        class: ValueClass::OnOff,
+        name: "fldLock",
+        namespace: Some(98),
         strict_checks: None,
         transitional_only: false,
     },
@@ -66481,7 +66500,7 @@ const ATTRIBUTES_899: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_900: &[AttributeConstraint] = &[
+const ATTRIBUTES_901: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -66500,7 +66519,7 @@ const ATTRIBUTES_900: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_901: &[AttributeConstraint] = &[
+const ATTRIBUTES_902: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -66527,7 +66546,7 @@ const ATTRIBUTES_901: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_902: &[AttributeConstraint] = &[
+const ATTRIBUTES_903: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_621,
         class: ValueClass::String,
@@ -66577,7 +66596,7 @@ const ATTRIBUTES_902: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_661,
+        checks: CHECKS_662,
         class: ValueClass::String,
         name: "line",
         namespace: Some(98),
@@ -66585,7 +66604,7 @@ const ATTRIBUTES_902: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_728,
+        checks: CHECKS_729,
         class: ValueClass::Enum("w:ST_LineSpacingRule"),
         name: "lineRule",
         namespace: Some(98),
@@ -66594,7 +66613,7 @@ const ATTRIBUTES_902: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_903: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_904: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "val",
@@ -66603,25 +66622,7 @@ const ATTRIBUTES_903: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_904: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_729,
-    class: ValueClass::String,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: None,
-    transitional_only: false,
-}];
-
 const ATTRIBUTES_905: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_596,
-    class: ValueClass::String,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: None,
-    transitional_only: false,
-}];
-
-const ATTRIBUTES_906: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_730,
     class: ValueClass::String,
     name: "val",
@@ -66630,9 +66631,27 @@ const ATTRIBUTES_906: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_907: &[AttributeConstraint] = &[
+const ATTRIBUTES_906: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_596,
+    class: ValueClass::String,
+    name: "val",
+    namespace: Some(98),
+    strict_checks: None,
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_907: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_731,
+    class: ValueClass::String,
+    name: "val",
+    namespace: Some(98),
+    strict_checks: None,
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_908: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_731,
+        checks: CHECKS_732,
         class: ValueClass::Enum("w:ST_StyleType"),
         name: "type",
         namespace: Some(98),
@@ -66640,7 +66659,7 @@ const ATTRIBUTES_907: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_732,
+        checks: CHECKS_733,
         class: ValueClass::String,
         name: "styleId",
         namespace: Some(98),
@@ -66665,8 +66684,8 @@ const ATTRIBUTES_907: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_908: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_733,
+const ATTRIBUTES_909: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_734,
     class: ValueClass::String,
     name: "val",
     namespace: Some(98),
@@ -66674,9 +66693,9 @@ const ATTRIBUTES_908: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_909: &[AttributeConstraint] = &[
+const ATTRIBUTES_910: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "val",
         namespace: Some(98),
@@ -66805,8 +66824,8 @@ const ATTRIBUTES_909: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_910: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_735,
+const ATTRIBUTES_911: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_736,
     class: ValueClass::String,
     name: "val",
     namespace: Some(98),
@@ -66814,9 +66833,9 @@ const ATTRIBUTES_910: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_911: &[AttributeConstraint] = &[
+const ATTRIBUTES_912: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_652,
+        checks: CHECKS_653,
         class: ValueClass::String,
         name: "font",
         namespace: Some(98),
@@ -66824,7 +66843,7 @@ const ATTRIBUTES_911: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "char",
         namespace: Some(98),
@@ -66833,9 +66852,9 @@ const ATTRIBUTES_911: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_912: &[AttributeConstraint] = &[
+const ATTRIBUTES_913: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_736,
+        checks: CHECKS_737,
         class: ValueClass::Enum("w:ST_TabJc"),
         name: "val",
         namespace: Some(98),
@@ -66843,7 +66862,7 @@ const ATTRIBUTES_912: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_737,
+        checks: CHECKS_738,
         class: ValueClass::Enum("w:ST_TabTlc"),
         name: "leader",
         namespace: Some(98),
@@ -66851,7 +66870,7 @@ const ATTRIBUTES_912: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_726,
+        checks: CHECKS_727,
         class: ValueClass::Int32,
         name: "pos",
         namespace: Some(98),
@@ -66860,8 +66879,8 @@ const ATTRIBUTES_912: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_913: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_738,
+const ATTRIBUTES_914: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_739,
     class: ValueClass::Enum("w:ST_TargetScreenSz"),
     name: "val",
     namespace: Some(98),
@@ -66869,7 +66888,7 @@ const ATTRIBUTES_913: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_914: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_915: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_621,
     class: ValueClass::String,
     name: "w",
@@ -66878,8 +66897,8 @@ const ATTRIBUTES_914: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_915: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_739,
+const ATTRIBUTES_916: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_740,
     class: ValueClass::Enum("w:ST_TblJc"),
     name: "val",
     namespace: Some(98),
@@ -66887,8 +66906,8 @@ const ATTRIBUTES_915: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_916: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_740,
+const ATTRIBUTES_917: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_741,
     class: ValueClass::Enum("w:ST_TblLayoutType"),
     name: "type",
     namespace: Some(98),
@@ -66896,9 +66915,9 @@ const ATTRIBUTES_916: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_917: &[AttributeConstraint] = &[
+const ATTRIBUTES_918: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "val",
         namespace: Some(98),
@@ -66955,8 +66974,8 @@ const ATTRIBUTES_917: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_918: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_741,
+const ATTRIBUTES_919: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_742,
     class: ValueClass::Enum("w:ST_TblOverlap"),
     name: "val",
     namespace: Some(98),
@@ -66964,9 +66983,9 @@ const ATTRIBUTES_918: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_919: &[AttributeConstraint] = &[
+const ATTRIBUTES_920: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_685,
+        checks: CHECKS_686,
         class: ValueClass::Int16,
         name: "leftFromText",
         namespace: Some(98),
@@ -66974,7 +66993,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_685,
+        checks: CHECKS_686,
         class: ValueClass::Int16,
         name: "rightFromText",
         namespace: Some(98),
@@ -66982,7 +67001,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_685,
+        checks: CHECKS_686,
         class: ValueClass::Int16,
         name: "topFromText",
         namespace: Some(98),
@@ -66990,7 +67009,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_685,
+        checks: CHECKS_686,
         class: ValueClass::Int16,
         name: "bottomFromText",
         namespace: Some(98),
@@ -66998,7 +67017,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_660,
+        checks: CHECKS_661,
         class: ValueClass::Enum("w:ST_VAnchor"),
         name: "vertAnchor",
         namespace: Some(98),
@@ -67006,7 +67025,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_659,
+        checks: CHECKS_660,
         class: ValueClass::Enum("w:ST_HAnchor"),
         name: "horzAnchor",
         namespace: Some(98),
@@ -67014,7 +67033,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_662,
+        checks: CHECKS_663,
         class: ValueClass::Enum("w:ST_XAlign"),
         name: "tblpXSpec",
         namespace: Some(98),
@@ -67022,7 +67041,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_742,
+        checks: CHECKS_743,
         class: ValueClass::Int32,
         name: "tblpX",
         namespace: Some(98),
@@ -67030,7 +67049,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_663,
+        checks: CHECKS_664,
         class: ValueClass::Enum("w:ST_YAlign"),
         name: "tblpYSpec",
         namespace: Some(98),
@@ -67038,7 +67057,7 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_742,
+        checks: CHECKS_743,
         class: ValueClass::Int32,
         name: "tblpY",
         namespace: Some(98),
@@ -67047,8 +67066,8 @@ const ATTRIBUTES_919: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_920: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_743,
+const ATTRIBUTES_921: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_744,
     class: ValueClass::Enum("w:ST_TblStyleOverrideType"),
     name: "type",
     namespace: Some(98),
@@ -67056,9 +67075,9 @@ const ATTRIBUTES_920: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_921: &[AttributeConstraint] = &[
+const ATTRIBUTES_922: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_744,
+        checks: CHECKS_745,
         class: ValueClass::String,
         name: "w",
         namespace: Some(98),
@@ -67066,27 +67085,8 @@ const ATTRIBUTES_921: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_745,
-        class: ValueClass::Enum("w:ST_TblWidth"),
-        name: "type",
-        namespace: Some(98),
-        strict_checks: None,
-        transitional_only: false,
-    },
-];
-
-const ATTRIBUTES_922: &[AttributeConstraint] = &[
-    AttributeConstraint {
-        checks: CHECKS_696,
-        class: ValueClass::Int16,
-        name: "w",
-        namespace: Some(98),
-        strict_checks: Some(STRICT_CHECKS_26),
-        transitional_only: false,
-    },
-    AttributeConstraint {
         checks: CHECKS_746,
-        class: ValueClass::Enum("w:ST_TblWidthDxaNil"),
+        class: ValueClass::Enum("w:ST_TblWidth"),
         name: "type",
         namespace: Some(98),
         strict_checks: None,
@@ -67096,6 +67096,25 @@ const ATTRIBUTES_922: &[AttributeConstraint] = &[
 
 const ATTRIBUTES_923: &[AttributeConstraint] = &[
     AttributeConstraint {
+        checks: CHECKS_697,
+        class: ValueClass::Int16,
+        name: "w",
+        namespace: Some(98),
+        strict_checks: Some(STRICT_CHECKS_26),
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_747,
+        class: ValueClass::Enum("w:ST_TblWidthDxaNil"),
+        name: "type",
+        namespace: Some(98),
+        strict_checks: None,
+        transitional_only: false,
+    },
+];
+
+const ATTRIBUTES_924: &[AttributeConstraint] = &[
+    AttributeConstraint {
         checks: CHECKS_32,
         class: ValueClass::Int32,
         name: "w",
@@ -67104,7 +67123,7 @@ const ATTRIBUTES_923: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_745,
+        checks: CHECKS_746,
         class: ValueClass::Enum("w:ST_TblWidth"),
         name: "type",
         namespace: Some(98),
@@ -67113,8 +67132,8 @@ const ATTRIBUTES_923: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_924: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_747,
+const ATTRIBUTES_925: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_748,
     class: ValueClass::Enum("w:ST_TextAlignment"),
     name: "val",
     namespace: Some(98),
@@ -67122,8 +67141,8 @@ const ATTRIBUTES_924: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_925: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_748,
+const ATTRIBUTES_926: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_749,
     class: ValueClass::Enum("w:ST_TextDirection"),
     name: "val",
     namespace: Some(98),
@@ -67131,8 +67150,8 @@ const ATTRIBUTES_925: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_926: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_749,
+const ATTRIBUTES_927: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_750,
     class: ValueClass::Enum("w:ST_TextEffect"),
     name: "val",
     namespace: Some(98),
@@ -67140,8 +67159,8 @@ const ATTRIBUTES_926: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_927: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_750,
+const ATTRIBUTES_928: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_751,
     class: ValueClass::Integer,
     name: "val",
     namespace: Some(98),
@@ -67149,8 +67168,8 @@ const ATTRIBUTES_927: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_928: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_751,
+const ATTRIBUTES_929: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_752,
     class: ValueClass::Enum("w:ST_TextboxTightWrap"),
     name: "val",
     namespace: Some(98),
@@ -67158,7 +67177,7 @@ const ATTRIBUTES_928: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_929: &[AttributeConstraint] = &[
+const ATTRIBUTES_930: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -67201,7 +67220,7 @@ const ATTRIBUTES_929: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_930: &[AttributeConstraint] = &[
+const ATTRIBUTES_931: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_607,
         class: ValueClass::OnOff,
@@ -67244,8 +67263,8 @@ const ATTRIBUTES_930: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_931: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_752,
+const ATTRIBUTES_932: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_753,
     class: ValueClass::String,
     name: "val",
     namespace: Some(98),
@@ -67253,8 +67272,8 @@ const ATTRIBUTES_931: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_932: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_696,
+const ATTRIBUTES_933: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_697,
     class: ValueClass::Int16,
     name: "val",
     namespace: Some(98),
@@ -67262,8 +67281,8 @@ const ATTRIBUTES_932: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_933: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_753,
+const ATTRIBUTES_934: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_754,
     class: ValueClass::Int32,
     name: "val",
     namespace: Some(98),
@@ -67271,9 +67290,9 @@ const ATTRIBUTES_933: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_934: &[AttributeConstraint] = &[
+const ATTRIBUTES_935: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_754,
+        checks: CHECKS_755,
         class: ValueClass::Enum("w:ST_Underline"),
         name: "val",
         namespace: Some(98),
@@ -67314,15 +67333,6 @@ const ATTRIBUTES_934: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_935: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_755,
-    class: ValueClass::Int32,
-    name: "val",
-    namespace: Some(98),
-    strict_checks: None,
-    transitional_only: false,
-}];
-
 const ATTRIBUTES_936: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_756,
     class: ValueClass::Int32,
@@ -67337,7 +67347,7 @@ const ATTRIBUTES_937: &[AttributeConstraint] = &[AttributeConstraint {
     class: ValueClass::Int32,
     name: "val",
     namespace: Some(98),
-    strict_checks: Some(STRICT_CHECKS_9),
+    strict_checks: None,
     transitional_only: false,
 }];
 
@@ -67346,13 +67356,13 @@ const ATTRIBUTES_938: &[AttributeConstraint] = &[AttributeConstraint {
     class: ValueClass::Int32,
     name: "val",
     namespace: Some(98),
-    strict_checks: None,
+    strict_checks: Some(STRICT_CHECKS_9),
     transitional_only: false,
 }];
 
 const ATTRIBUTES_939: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_759,
-    class: ValueClass::Enum("w:ST_VerticalAlignRun"),
+    class: ValueClass::Int32,
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -67361,7 +67371,7 @@ const ATTRIBUTES_939: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_940: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_760,
-    class: ValueClass::Enum("w:ST_VerticalJc"),
+    class: ValueClass::Enum("w:ST_VerticalAlignRun"),
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -67370,7 +67380,7 @@ const ATTRIBUTES_940: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_941: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_761,
-    class: ValueClass::Enum("w:ST_VerticalTblJc"),
+    class: ValueClass::Enum("w:ST_VerticalJc"),
     name: "val",
     namespace: Some(98),
     strict_checks: None,
@@ -67379,6 +67389,15 @@ const ATTRIBUTES_941: &[AttributeConstraint] = &[AttributeConstraint {
 
 const ATTRIBUTES_942: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_762,
+    class: ValueClass::Enum("w:ST_VerticalTblJc"),
+    name: "val",
+    namespace: Some(98),
+    strict_checks: None,
+    transitional_only: false,
+}];
+
+const ATTRIBUTES_943: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_763,
     class: ValueClass::Enum("w:ST_View"),
     name: "val",
     namespace: Some(98),
@@ -67386,7 +67405,7 @@ const ATTRIBUTES_942: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_943: &[AttributeConstraint] = &[
+const ATTRIBUTES_944: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_607,
         class: ValueClass::OnOff,
@@ -67396,7 +67415,7 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_631,
+        checks: CHECKS_632,
         class: ValueClass::Enum("w:ST_CryptProv"),
         name: "cryptProviderType",
         namespace: Some(98),
@@ -67404,7 +67423,7 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_632,
+        checks: CHECKS_633,
         class: ValueClass::Enum("w:ST_AlgClass"),
         name: "cryptAlgorithmClass",
         namespace: Some(98),
@@ -67412,7 +67431,7 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_633,
+        checks: CHECKS_634,
         class: ValueClass::Enum("w:ST_AlgType"),
         name: "cryptAlgorithmType",
         namespace: Some(98),
@@ -67428,7 +67447,7 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_634,
+        checks: CHECKS_635,
         class: ValueClass::UInt32,
         name: "cryptSpinCount",
         namespace: Some(98),
@@ -67444,7 +67463,7 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "algIdExt",
         namespace: Some(98),
@@ -67460,7 +67479,7 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "cryptProviderTypeExt",
         namespace: Some(98),
@@ -67525,9 +67544,9 @@ const ATTRIBUTES_943: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_944: &[AttributeConstraint] = &[
+const ATTRIBUTES_945: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_678,
+        checks: CHECKS_679,
         class: ValueClass::String,
         name: "lang",
         namespace: Some(98),
@@ -67559,7 +67578,7 @@ const ATTRIBUTES_944: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_720,
+        checks: CHECKS_721,
         class: ValueClass::OnOff,
         name: "checkStyle",
         namespace: Some(98),
@@ -67576,7 +67595,7 @@ const ATTRIBUTES_944: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_945: &[AttributeConstraint] = &[
+const ATTRIBUTES_946: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -67586,7 +67605,7 @@ const ATTRIBUTES_945: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_763,
+        checks: CHECKS_625,
         class: ValueClass::String,
         name: "name",
         namespace: Some(98),
@@ -67603,7 +67622,7 @@ const ATTRIBUTES_945: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_946: &[AttributeConstraint] = &[
+const ATTRIBUTES_947: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_764,
         class: ValueClass::Enum("w:ST_Zoom"),
@@ -67622,7 +67641,7 @@ const ATTRIBUTES_946: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_947: &[AttributeConstraint] = &[
+const ATTRIBUTES_948: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -67641,7 +67660,7 @@ const ATTRIBUTES_947: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_948: &[AttributeConstraint] = &[
+const ATTRIBUTES_949: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -67668,7 +67687,7 @@ const ATTRIBUTES_948: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_949: &[AttributeConstraint] = &[
+const ATTRIBUTES_950: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -67687,7 +67706,7 @@ const ATTRIBUTES_949: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_950: &[AttributeConstraint] = &[
+const ATTRIBUTES_951: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -67722,7 +67741,7 @@ const ATTRIBUTES_950: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_951: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_952: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "id",
@@ -67731,7 +67750,7 @@ const ATTRIBUTES_951: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_952: &[AttributeConstraint] = &[
+const ATTRIBUTES_953: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -67774,7 +67793,7 @@ const ATTRIBUTES_952: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_953: &[AttributeConstraint] = &[
+const ATTRIBUTES_954: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -67792,7 +67811,7 @@ const ATTRIBUTES_953: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "fciIndexBasedOn",
         namespace: Some(111),
@@ -67809,7 +67828,7 @@ const ATTRIBUTES_953: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_954: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_955: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_43,
     class: ValueClass::String,
     name: "acdName",
@@ -67818,7 +67837,7 @@ const ATTRIBUTES_954: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_955: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_956: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_767,
     class: ValueClass::Integer,
     name: "val",
@@ -67827,7 +67846,7 @@ const ATTRIBUTES_955: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_956: &[AttributeConstraint] = &[
+const ATTRIBUTES_957: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -67837,7 +67856,7 @@ const ATTRIBUTES_956: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "fciIndex",
         namespace: Some(111),
@@ -67845,7 +67864,7 @@ const ATTRIBUTES_956: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "swArg",
         namespace: Some(111),
@@ -67854,9 +67873,9 @@ const ATTRIBUTES_956: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_957: &[AttributeConstraint] = &[
+const ATTRIBUTES_958: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "chmPrimary",
         namespace: Some(111),
@@ -67864,7 +67883,7 @@ const ATTRIBUTES_957: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "chmSecondary",
         namespace: Some(111),
@@ -67872,7 +67891,7 @@ const ATTRIBUTES_957: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "kcmPrimary",
         namespace: Some(111),
@@ -67880,7 +67899,7 @@ const ATTRIBUTES_957: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "kcmSecondary",
         namespace: Some(111),
@@ -67897,8 +67916,8 @@ const ATTRIBUTES_957: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_958: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_650,
+const ATTRIBUTES_959: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_651,
     class: ValueClass::HexBinary,
     name: "val",
     namespace: Some(111),
@@ -67906,7 +67925,7 @@ const ATTRIBUTES_958: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_959: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_960: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_43,
     class: ValueClass::String,
     name: "macroName",
@@ -67915,7 +67934,7 @@ const ATTRIBUTES_959: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_960: &[AttributeConstraint] = &[
+const ATTRIBUTES_961: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -67958,7 +67977,7 @@ const ATTRIBUTES_960: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_961: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_962: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_607,
     class: ValueClass::OnOff,
     name: "val",
@@ -67967,7 +67986,7 @@ const ATTRIBUTES_961: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_962: &[AttributeConstraint] = &[
+const ATTRIBUTES_963: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_140,
         class: ValueClass::String,
@@ -67994,7 +68013,7 @@ const ATTRIBUTES_962: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_963: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_964: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_769,
     class: ValueClass::Enum("wp14:ST_SizeRelFromH"),
     name: "relativeFrom",
@@ -68003,7 +68022,7 @@ const ATTRIBUTES_963: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_964: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_965: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_770,
     class: ValueClass::Enum("wp14:ST_SizeRelFromV"),
     name: "relativeFrom",
@@ -68012,7 +68031,7 @@ const ATTRIBUTES_964: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_965: &[AttributeConstraint] = &[
+const ATTRIBUTES_966: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_19,
         class: ValueClass::String,
@@ -68039,7 +68058,7 @@ const ATTRIBUTES_965: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_966: &[AttributeConstraint] = &[
+const ATTRIBUTES_967: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -68129,7 +68148,7 @@ const ATTRIBUTES_966: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "editId",
         namespace: Some(114),
@@ -68137,7 +68156,7 @@ const ATTRIBUTES_966: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "anchorId",
         namespace: Some(114),
@@ -68146,7 +68165,7 @@ const ATTRIBUTES_966: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_967: &[AttributeConstraint] = &[
+const ATTRIBUTES_968: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_46,
         class: ValueClass::Int64,
@@ -68181,7 +68200,7 @@ const ATTRIBUTES_967: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_968: &[AttributeConstraint] = &[
+const ATTRIBUTES_969: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -68215,7 +68234,7 @@ const ATTRIBUTES_968: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "anchorId",
         namespace: Some(114),
@@ -68223,7 +68242,7 @@ const ATTRIBUTES_968: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_699,
+        checks: CHECKS_700,
         class: ValueClass::HexBinary,
         name: "editId",
         namespace: Some(114),
@@ -68232,7 +68251,7 @@ const ATTRIBUTES_968: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_969: &[AttributeConstraint] = &[
+const ATTRIBUTES_970: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_771,
         class: ValueClass::UInt16,
@@ -68251,7 +68270,7 @@ const ATTRIBUTES_969: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_970: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_971: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_772,
     class: ValueClass::Enum("wp:ST_RelFromH"),
     name: "relativeFrom",
@@ -68260,7 +68279,7 @@ const ATTRIBUTES_970: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_971: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_972: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_773,
     class: ValueClass::Enum("wp:ST_RelFromV"),
     name: "relativeFrom",
@@ -68269,7 +68288,7 @@ const ATTRIBUTES_971: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_972: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_973: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_774,
     class: ValueClass::UInt16,
     name: "id",
@@ -68278,7 +68297,7 @@ const ATTRIBUTES_972: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_973: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_974: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_6,
     class: ValueClass::Boolean,
     name: "normalEastAsianFlow",
@@ -68287,7 +68306,7 @@ const ATTRIBUTES_973: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_974: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_975: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_2,
     class: ValueClass::Boolean,
     name: "edited",
@@ -68296,7 +68315,7 @@ const ATTRIBUTES_974: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_975: &[AttributeConstraint] = &[
+const ATTRIBUTES_976: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_775,
         class: ValueClass::Enum("wp:ST_WrapText"),
@@ -68317,33 +68336,6 @@ const ATTRIBUTES_975: &[AttributeConstraint] = &[
         checks: CHECKS_38,
         class: ValueClass::UInt32,
         name: "distB",
-        namespace: None,
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_38,
-        class: ValueClass::UInt32,
-        name: "distL",
-        namespace: None,
-        strict_checks: None,
-        transitional_only: false,
-    },
-    AttributeConstraint {
-        checks: CHECKS_38,
-        class: ValueClass::UInt32,
-        name: "distR",
-        namespace: None,
-        strict_checks: None,
-        transitional_only: false,
-    },
-];
-
-const ATTRIBUTES_976: &[AttributeConstraint] = &[
-    AttributeConstraint {
-        checks: CHECKS_775,
-        class: ValueClass::Enum("wp:ST_WrapText"),
-        name: "wrapText",
         namespace: None,
         strict_checks: None,
         transitional_only: false,
@@ -68368,6 +68360,33 @@ const ATTRIBUTES_976: &[AttributeConstraint] = &[
 
 const ATTRIBUTES_977: &[AttributeConstraint] = &[
     AttributeConstraint {
+        checks: CHECKS_775,
+        class: ValueClass::Enum("wp:ST_WrapText"),
+        name: "wrapText",
+        namespace: None,
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_38,
+        class: ValueClass::UInt32,
+        name: "distL",
+        namespace: None,
+        strict_checks: None,
+        transitional_only: false,
+    },
+    AttributeConstraint {
+        checks: CHECKS_38,
+        class: ValueClass::UInt32,
+        name: "distR",
+        namespace: None,
+        strict_checks: None,
+        transitional_only: false,
+    },
+];
+
+const ATTRIBUTES_978: &[AttributeConstraint] = &[
+    AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
         name: "distT",
@@ -68385,7 +68404,7 @@ const ATTRIBUTES_977: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_978: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_979: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_6,
     class: ValueClass::Boolean,
     name: "ignore",
@@ -68394,7 +68413,7 @@ const ATTRIBUTES_978: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_979: &[AttributeConstraint] = &[
+const ATTRIBUTES_980: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -68429,7 +68448,7 @@ const ATTRIBUTES_979: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_980: &[AttributeConstraint] = &[
+const ATTRIBUTES_981: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_1,
         class: ValueClass::String,
@@ -68472,7 +68491,7 @@ const ATTRIBUTES_980: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_981: &[AttributeConstraint] = &[
+const ATTRIBUTES_982: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_778,
         class: ValueClass::Enum("x14:ST_IconSetType"),
@@ -68491,7 +68510,7 @@ const ATTRIBUTES_981: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_982: &[AttributeConstraint] = &[
+const ATTRIBUTES_983: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_779,
         class: ValueClass::Enum("x:ST_CfType"),
@@ -68606,7 +68625,7 @@ const ATTRIBUTES_982: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_983: &[AttributeConstraint] = &[
+const ATTRIBUTES_984: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_782,
         class: ValueClass::Enum("x14:ST_CfvoType"),
@@ -68625,7 +68644,7 @@ const ATTRIBUTES_983: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_984: &[AttributeConstraint] = &[
+const ATTRIBUTES_985: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_783,
         class: ValueClass::Enum("x:ST_Scope"),
@@ -68660,7 +68679,7 @@ const ATTRIBUTES_984: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_985: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_986: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_474,
     class: ValueClass::UInt32,
     name: "count",
@@ -68669,7 +68688,7 @@ const ATTRIBUTES_985: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_986: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_987: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_6,
     class: ValueClass::Boolean,
     name: "pivot",
@@ -68678,7 +68697,7 @@ const ATTRIBUTES_986: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_987: &[AttributeConstraint] = &[
+const ATTRIBUTES_988: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_1,
         class: ValueClass::String,
@@ -68697,7 +68716,7 @@ const ATTRIBUTES_987: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_988: &[AttributeConstraint] = &[
+const ATTRIBUTES_989: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_786,
         class: ValueClass::Enum("x:ST_FilterOperator"),
@@ -68716,7 +68735,7 @@ const ATTRIBUTES_988: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_989: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_990: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_6,
     class: ValueClass::Boolean,
     name: "and",
@@ -68725,7 +68744,7 @@ const ATTRIBUTES_989: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_990: &[AttributeConstraint] = &[
+const ATTRIBUTES_991: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_474,
         class: ValueClass::UInt32,
@@ -68800,7 +68819,7 @@ const ATTRIBUTES_990: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_991: &[AttributeConstraint] = &[
+const ATTRIBUTES_992: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_789,
         class: ValueClass::Enum("x14:ST_PivotShowAs"),
@@ -68827,7 +68846,7 @@ const ATTRIBUTES_991: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_992: &[AttributeConstraint] = &[
+const ATTRIBUTES_993: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_790,
         class: ValueClass::Enum("x:ST_DataValidationType"),
@@ -68926,7 +68945,7 @@ const ATTRIBUTES_992: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_993: &[AttributeConstraint] = &[
+const ATTRIBUTES_994: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -68961,7 +68980,7 @@ const ATTRIBUTES_993: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_994: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_995: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_4,
     class: ValueClass::String,
     name: "id",
@@ -68970,7 +68989,7 @@ const ATTRIBUTES_994: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_995: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_996: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_425,
     class: ValueClass::UInt32,
     name: "index",
@@ -68979,7 +68998,7 @@ const ATTRIBUTES_995: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_996: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_997: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_1,
     class: ValueClass::String,
     name: "val",
@@ -68988,7 +69007,7 @@ const ATTRIBUTES_996: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_997: &[AttributeConstraint] = &[
+const ATTRIBUTES_998: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_794,
         class: ValueClass::Enum("x14:ST_ObjectType"),
@@ -69239,7 +69258,7 @@ const ATTRIBUTES_997: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_998: &[AttributeConstraint] = &[
+const ATTRIBUTES_999: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_801,
         class: ValueClass::Enum("x14:ST_IconSetType"),
@@ -69282,7 +69301,7 @@ const ATTRIBUTES_998: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_999: &[AttributeConstraint] = &[
+const ATTRIBUTES_1000: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -69357,7 +69376,7 @@ const ATTRIBUTES_999: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1000: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1001: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_4,
     class: ValueClass::String,
     name: "val",
@@ -69366,7 +69385,7 @@ const ATTRIBUTES_1000: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1001: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1002: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_425,
     class: ValueClass::UInt32,
     name: "pivotCacheId",
@@ -69375,7 +69394,7 @@ const ATTRIBUTES_1001: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1002: &[AttributeConstraint] = &[
+const ATTRIBUTES_1003: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_4,
         class: ValueClass::String,
@@ -69402,7 +69421,7 @@ const ATTRIBUTES_1002: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1003: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1004: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_4,
     class: ValueClass::String,
     name: "n",
@@ -69411,7 +69430,7 @@ const ATTRIBUTES_1003: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1004: &[AttributeConstraint] = &[
+const ATTRIBUTES_1005: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_4,
         class: ValueClass::String,
@@ -69454,7 +69473,7 @@ const ATTRIBUTES_1004: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1005: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1006: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_425,
     class: ValueClass::UInt32,
     name: "startItem",
@@ -69463,7 +69482,7 @@ const ATTRIBUTES_1005: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1006: &[AttributeConstraint] = &[
+const ATTRIBUTES_1007: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_4,
         class: ValueClass::String,
@@ -69498,7 +69517,7 @@ const ATTRIBUTES_1006: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1007: &[AttributeConstraint] = &[
+const ATTRIBUTES_1008: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -69541,7 +69560,7 @@ const ATTRIBUTES_1007: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1008: &[AttributeConstraint] = &[
+const ATTRIBUTES_1009: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_804,
         class: ValueClass::Enum("x14:ST_AllocationMethod"),
@@ -69560,7 +69579,7 @@ const ATTRIBUTES_1008: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1009: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1010: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_805,
     class: ValueClass::Enum("x14:ST_PivotEditValueType"),
     name: "valueType",
@@ -69569,7 +69588,7 @@ const ATTRIBUTES_1009: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1010: &[AttributeConstraint] = &[
+const ATTRIBUTES_1011: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -69588,7 +69607,7 @@ const ATTRIBUTES_1010: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1011: &[AttributeConstraint] = &[
+const ATTRIBUTES_1012: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -69671,7 +69690,7 @@ const ATTRIBUTES_1011: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1012: &[AttributeConstraint] = &[
+const ATTRIBUTES_1013: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_580,
         class: ValueClass::HexBinary,
@@ -69730,7 +69749,7 @@ const ATTRIBUTES_1012: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1013: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1014: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_806,
     class: ValueClass::Int32,
     name: "hierarchy",
@@ -69739,7 +69758,7 @@ const ATTRIBUTES_1013: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1014: &[AttributeConstraint] = &[
+const ATTRIBUTES_1015: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_4,
         class: ValueClass::String,
@@ -69822,7 +69841,7 @@ const ATTRIBUTES_1014: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1015: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1016: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_4,
     class: ValueClass::String,
     name: "id",
@@ -69831,7 +69850,7 @@ const ATTRIBUTES_1015: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1016: &[AttributeConstraint] = &[
+const ATTRIBUTES_1017: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_4,
         class: ValueClass::String,
@@ -69850,7 +69869,7 @@ const ATTRIBUTES_1016: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1017: &[AttributeConstraint] = &[
+const ATTRIBUTES_1018: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_425,
         class: ValueClass::UInt32,
@@ -69869,7 +69888,7 @@ const ATTRIBUTES_1017: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1018: &[AttributeConstraint] = &[
+const ATTRIBUTES_1019: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_807,
         class: ValueClass::Enum("x14:ST_SlicerStyleType"),
@@ -69888,7 +69907,7 @@ const ATTRIBUTES_1018: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1019: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1020: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_4,
     class: ValueClass::String,
     name: "defaultSlicerStyle",
@@ -69897,7 +69916,7 @@ const ATTRIBUTES_1019: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1020: &[AttributeConstraint] = &[
+const ATTRIBUTES_1021: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_6,
         class: ValueClass::Boolean,
@@ -69956,7 +69975,7 @@ const ATTRIBUTES_1020: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1021: &[AttributeConstraint] = &[
+const ATTRIBUTES_1022: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_809,
         class: ValueClass::Double,
@@ -70095,7 +70114,7 @@ const ATTRIBUTES_1021: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1022: &[AttributeConstraint] = &[
+const ATTRIBUTES_1023: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_1,
         class: ValueClass::String,
@@ -70114,7 +70133,7 @@ const ATTRIBUTES_1022: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1023: &[AttributeConstraint] = &[
+const ATTRIBUTES_1024: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_425,
         class: ValueClass::UInt32,
@@ -70157,7 +70176,7 @@ const ATTRIBUTES_1023: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1024: &[AttributeConstraint] = &[
+const ATTRIBUTES_1025: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_425,
         class: ValueClass::UInt32,
@@ -70184,7 +70203,7 @@ const ATTRIBUTES_1024: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1025: &[AttributeConstraint] = &[
+const ATTRIBUTES_1026: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_474,
         class: ValueClass::UInt32,
@@ -70203,7 +70222,7 @@ const ATTRIBUTES_1025: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1026: &[AttributeConstraint] = &[
+const ATTRIBUTES_1027: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_1,
         class: ValueClass::String,
@@ -70222,7 +70241,7 @@ const ATTRIBUTES_1026: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1027: &[AttributeConstraint] = &[
+const ATTRIBUTES_1028: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_1,
         class: ValueClass::String,
@@ -70241,7 +70260,7 @@ const ATTRIBUTES_1027: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1028: &[AttributeConstraint] = &[
+const ATTRIBUTES_1029: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_474,
         class: ValueClass::UInt32,
@@ -70268,7 +70287,7 @@ const ATTRIBUTES_1028: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1029: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1030: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_814,
     class: ValueClass::Int32,
     name: "aggregatedColumn",
@@ -70277,7 +70296,7 @@ const ATTRIBUTES_1029: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1030: &[AttributeConstraint] = &[
+const ATTRIBUTES_1031: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_224,
         class: ValueClass::UInt32,
@@ -70296,7 +70315,7 @@ const ATTRIBUTES_1030: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1031: &[AttributeConstraint] = &[
+const ATTRIBUTES_1032: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_19,
         class: ValueClass::String,
@@ -70323,7 +70342,7 @@ const ATTRIBUTES_1031: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1032: &[AttributeConstraint] = &[
+const ATTRIBUTES_1033: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -70366,7 +70385,7 @@ const ATTRIBUTES_1032: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1033: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1034: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "connection",
@@ -70375,7 +70394,7 @@ const ATTRIBUTES_1033: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1034: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1035: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_18,
     class: ValueClass::Boolean,
     name: "isCountDistinct",
@@ -70384,7 +70403,7 @@ const ATTRIBUTES_1034: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1035: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1036: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_816,
     class: ValueClass::Byte,
     name: "minVersionLoad",
@@ -70393,7 +70412,7 @@ const ATTRIBUTES_1035: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1036: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1037: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "text",
@@ -70402,7 +70421,7 @@ const ATTRIBUTES_1036: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1037: &[AttributeConstraint] = &[
+const ATTRIBUTES_1038: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -70421,7 +70440,7 @@ const ATTRIBUTES_1037: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1038: &[AttributeConstraint] = &[
+const ATTRIBUTES_1039: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -70456,7 +70475,7 @@ const ATTRIBUTES_1038: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1039: &[AttributeConstraint] = &[
+const ATTRIBUTES_1040: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -70483,7 +70502,7 @@ const ATTRIBUTES_1039: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1040: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1041: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_18,
     class: ValueClass::Boolean,
     name: "headers",
@@ -70492,7 +70511,7 @@ const ATTRIBUTES_1040: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1041: &[AttributeConstraint] = &[
+const ATTRIBUTES_1042: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_817,
         class: ValueClass::DateTime,
@@ -70535,7 +70554,7 @@ const ATTRIBUTES_1041: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1042: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1043: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_19,
     class: ValueClass::String,
     name: "connection",
@@ -70544,7 +70563,7 @@ const ATTRIBUTES_1042: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1043: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1044: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_18,
     class: ValueClass::Boolean,
     name: "decoupled",
@@ -70553,7 +70572,7 @@ const ATTRIBUTES_1043: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1044: &[AttributeConstraint] = &[
+const ATTRIBUTES_1045: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_819,
         class: ValueClass::Byte,
@@ -70572,7 +70591,7 @@ const ATTRIBUTES_1044: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1045: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1046: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_437,
     class: ValueClass::Boolean,
     name: "useWholeDay",
@@ -70581,7 +70600,7 @@ const ATTRIBUTES_1045: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1046: &[AttributeConstraint] = &[
+const ATTRIBUTES_1047: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_212,
         class: ValueClass::UInt32,
@@ -70600,7 +70619,7 @@ const ATTRIBUTES_1046: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1047: &[AttributeConstraint] = &[
+const ATTRIBUTES_1048: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_212,
         class: ValueClass::UInt32,
@@ -70627,7 +70646,7 @@ const ATTRIBUTES_1047: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1048: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1049: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_224,
     class: ValueClass::UInt32,
     name: "count",
@@ -70636,7 +70655,7 @@ const ATTRIBUTES_1048: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1049: &[AttributeConstraint] = &[
+const ATTRIBUTES_1050: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_19,
         class: ValueClass::String,
@@ -70655,7 +70674,7 @@ const ATTRIBUTES_1049: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1050: &[AttributeConstraint] = &[
+const ATTRIBUTES_1051: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_212,
         class: ValueClass::UInt32,
@@ -70674,7 +70693,7 @@ const ATTRIBUTES_1050: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1051: &[AttributeConstraint] = &[
+const ATTRIBUTES_1052: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_212,
         class: ValueClass::UInt32,
@@ -70733,7 +70752,7 @@ const ATTRIBUTES_1051: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1052: &[AttributeConstraint] = &[
+const ATTRIBUTES_1053: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_18,
         class: ValueClass::Boolean,
@@ -70760,7 +70779,7 @@ const ATTRIBUTES_1052: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1053: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1054: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "sourceName",
@@ -70769,7 +70788,7 @@ const ATTRIBUTES_1053: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1054: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1055: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_212,
     class: ValueClass::UInt32,
     name: "count",
@@ -70778,7 +70797,7 @@ const ATTRIBUTES_1054: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1055: &[AttributeConstraint] = &[
+const ATTRIBUTES_1056: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -70797,7 +70816,7 @@ const ATTRIBUTES_1055: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1056: &[AttributeConstraint] = &[
+const ATTRIBUTES_1057: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_224,
         class: ValueClass::UInt32,
@@ -70832,7 +70851,7 @@ const ATTRIBUTES_1056: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1057: &[AttributeConstraint] = &[
+const ATTRIBUTES_1058: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_19,
         class: ValueClass::String,
@@ -70899,7 +70918,7 @@ const ATTRIBUTES_1057: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1058: &[AttributeConstraint] = &[
+const ATTRIBUTES_1059: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_224,
         class: ValueClass::UInt32,
@@ -70974,7 +70993,7 @@ const ATTRIBUTES_1058: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1059: &[AttributeConstraint] = &[
+const ATTRIBUTES_1060: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_224,
         class: ValueClass::UInt32,
@@ -71017,7 +71036,7 @@ const ATTRIBUTES_1059: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1060: &[AttributeConstraint] = &[
+const ATTRIBUTES_1061: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -71108,7 +71127,7 @@ const ATTRIBUTES_1060: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1061: &[AttributeConstraint] = &[
+const ATTRIBUTES_1062: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_440,
         class: ValueClass::String,
@@ -71127,7 +71146,7 @@ const ATTRIBUTES_1061: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1062: &[AttributeConstraint] = &[
+const ATTRIBUTES_1063: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_224,
         class: ValueClass::UInt32,
@@ -71146,7 +71165,7 @@ const ATTRIBUTES_1062: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1063: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1064: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_18,
     class: ValueClass::Boolean,
     name: "timelineData",
@@ -71155,7 +71174,7 @@ const ATTRIBUTES_1063: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1064: &[AttributeConstraint] = &[
+const ATTRIBUTES_1065: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_817,
         class: ValueClass::DateTime,
@@ -71174,7 +71193,7 @@ const ATTRIBUTES_1064: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1065: &[AttributeConstraint] = &[
+const ATTRIBUTES_1066: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_18,
         class: ValueClass::Boolean,
@@ -71241,7 +71260,7 @@ const ATTRIBUTES_1065: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1066: &[AttributeConstraint] = &[
+const ATTRIBUTES_1067: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_826,
         class: ValueClass::Enum("x15:ST_TimelineStyleType"),
@@ -71260,7 +71279,7 @@ const ATTRIBUTES_1066: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1067: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1068: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "defaultTimelineStyle",
@@ -71269,7 +71288,7 @@ const ATTRIBUTES_1067: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1068: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1069: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "appRef",
@@ -71278,7 +71297,7 @@ const ATTRIBUTES_1068: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1069: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1070: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_18,
     class: ValueClass::Boolean,
     name: "chartTrackingRefBase",
@@ -71287,7 +71306,7 @@ const ATTRIBUTES_1069: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1070: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1071: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_440,
     class: ValueClass::String,
     name: "url",
@@ -71296,7 +71315,7 @@ const ATTRIBUTES_1070: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1071: &[AttributeConstraint] = &[
+const ATTRIBUTES_1072: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -71331,7 +71350,7 @@ const ATTRIBUTES_1071: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1072: &[AttributeConstraint] = &[
+const ATTRIBUTES_1073: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -71358,7 +71377,7 @@ const ATTRIBUTES_1072: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1073: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1074: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_43,
     class: ValueClass::String,
     name: "ref",
@@ -71367,7 +71386,7 @@ const ATTRIBUTES_1073: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1074: &[AttributeConstraint] = &[
+const ATTRIBUTES_1075: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_828,
         class: ValueClass::Enum("x:ST_Visibility"),
@@ -71474,7 +71493,7 @@ const ATTRIBUTES_1074: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1075: &[AttributeConstraint] = &[
+const ATTRIBUTES_1076: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_494,
         class: ValueClass::Boolean,
@@ -71517,7 +71536,7 @@ const ATTRIBUTES_1075: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1076: &[AttributeConstraint] = &[
+const ATTRIBUTES_1077: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -71544,7 +71563,7 @@ const ATTRIBUTES_1076: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1077: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1078: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_829,
     class: ValueClass::Enum("x:ST_BorderStyle"),
     name: "style",
@@ -71553,7 +71572,7 @@ const ATTRIBUTES_1077: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1078: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1079: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_38,
     class: ValueClass::UInt32,
     name: "count",
@@ -71562,7 +71581,7 @@ const ATTRIBUTES_1078: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1079: &[AttributeConstraint] = &[
+const ATTRIBUTES_1080: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -71605,8 +71624,8 @@ const ATTRIBUTES_1079: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1080: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_695,
+const ATTRIBUTES_1081: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_696,
     class: ValueClass::Int32,
     name: "val",
     namespace: None,
@@ -71614,7 +71633,7 @@ const ATTRIBUTES_1080: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1081: &[AttributeConstraint] = &[
+const ATTRIBUTES_1082: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -71721,7 +71740,7 @@ const ATTRIBUTES_1081: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1082: &[AttributeConstraint] = &[
+const ATTRIBUTES_1083: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -71867,7 +71886,7 @@ const ATTRIBUTES_1082: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "memberValueDatatype",
         namespace: None,
@@ -71900,7 +71919,7 @@ const ATTRIBUTES_1082: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1083: &[AttributeConstraint] = &[
+const ATTRIBUTES_1084: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_830,
         class: ValueClass::Enum("x:ST_SourceType"),
@@ -71919,7 +71938,7 @@ const ATTRIBUTES_1083: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1084: &[AttributeConstraint] = &[
+const ATTRIBUTES_1085: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -71970,7 +71989,7 @@ const ATTRIBUTES_1084: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1085: &[AttributeConstraint] = &[
+const ATTRIBUTES_1086: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -72077,7 +72096,7 @@ const ATTRIBUTES_1085: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1086: &[AttributeConstraint] = &[
+const ATTRIBUTES_1087: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -72096,7 +72115,7 @@ const ATTRIBUTES_1086: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1087: &[AttributeConstraint] = &[
+const ATTRIBUTES_1088: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -72155,7 +72174,7 @@ const ATTRIBUTES_1087: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1088: &[AttributeConstraint] = &[
+const ATTRIBUTES_1089: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -72206,7 +72225,7 @@ const ATTRIBUTES_1088: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1089: &[AttributeConstraint] = &[
+const ATTRIBUTES_1090: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_834,
         class: ValueClass::Enum("x:ST_HorizontalAlignment"),
@@ -72289,7 +72308,7 @@ const ATTRIBUTES_1089: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1090: &[AttributeConstraint] = &[
+const ATTRIBUTES_1091: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_836,
         class: ValueClass::Enum("x:ST_CellFormulaType"),
@@ -72396,7 +72415,7 @@ const ATTRIBUTES_1090: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1091: &[AttributeConstraint] = &[
+const ATTRIBUTES_1092: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -72415,7 +72434,7 @@ const ATTRIBUTES_1091: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1092: &[AttributeConstraint] = &[
+const ATTRIBUTES_1093: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -72466,7 +72485,7 @@ const ATTRIBUTES_1092: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1093: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1094: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "r",
@@ -72475,7 +72494,7 @@ const ATTRIBUTES_1093: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1094: &[AttributeConstraint] = &[
+const ATTRIBUTES_1095: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_837,
         class: ValueClass::Enum("x:ST_CfType"),
@@ -72582,7 +72601,7 @@ const ATTRIBUTES_1094: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1095: &[AttributeConstraint] = &[
+const ATTRIBUTES_1096: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_840,
         class: ValueClass::Enum("x:ST_CfvoType"),
@@ -72609,7 +72628,7 @@ const ATTRIBUTES_1095: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1096: &[AttributeConstraint] = &[
+const ATTRIBUTES_1097: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -72636,7 +72655,7 @@ const ATTRIBUTES_1096: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1097: &[AttributeConstraint] = &[
+const ATTRIBUTES_1098: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -72655,9 +72674,9 @@ const ATTRIBUTES_1097: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1098: &[AttributeConstraint] = &[
+const ATTRIBUTES_1099: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "password",
         namespace: None,
@@ -72714,7 +72733,7 @@ const ATTRIBUTES_1098: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1099: &[AttributeConstraint] = &[
+const ATTRIBUTES_1100: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -72749,7 +72768,7 @@ const ATTRIBUTES_1099: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1100: &[AttributeConstraint] = &[
+const ATTRIBUTES_1101: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -72815,7 +72834,7 @@ const ATTRIBUTES_1100: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "outlineLevel",
         namespace: None,
@@ -72832,7 +72851,7 @@ const ATTRIBUTES_1100: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1101: &[AttributeConstraint] = &[
+const ATTRIBUTES_1102: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -72850,7 +72869,7 @@ const ATTRIBUTES_1101: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "rgb",
         namespace: None,
@@ -72875,7 +72894,7 @@ const ATTRIBUTES_1101: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1102: &[AttributeConstraint] = &[
+const ATTRIBUTES_1103: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -72894,7 +72913,7 @@ const ATTRIBUTES_1102: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1103: &[AttributeConstraint] = &[
+const ATTRIBUTES_1104: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -72929,7 +72948,7 @@ const ATTRIBUTES_1103: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1104: &[AttributeConstraint] = &[
+const ATTRIBUTES_1105: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -73052,7 +73071,7 @@ const ATTRIBUTES_1104: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1105: &[AttributeConstraint] = &[
+const ATTRIBUTES_1106: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_843,
         class: ValueClass::Enum("x:ST_Scope"),
@@ -73079,7 +73098,7 @@ const ATTRIBUTES_1105: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1106: &[AttributeConstraint] = &[
+const ATTRIBUTES_1107: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -73098,7 +73117,7 @@ const ATTRIBUTES_1106: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1107: &[AttributeConstraint] = &[
+const ATTRIBUTES_1108: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -73180,7 +73199,7 @@ const ATTRIBUTES_1107: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "minRefreshableVersion",
         namespace: None,
@@ -73261,7 +73280,7 @@ const ATTRIBUTES_1107: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1108: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1109: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_2,
     class: ValueClass::Boolean,
     name: "autoPage",
@@ -73270,7 +73289,7 @@ const ATTRIBUTES_1108: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1109: &[AttributeConstraint] = &[
+const ATTRIBUTES_1110: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -73297,7 +73316,7 @@ const ATTRIBUTES_1109: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1110: &[AttributeConstraint] = &[
+const ATTRIBUTES_1111: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -73420,7 +73439,7 @@ const ATTRIBUTES_1110: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1111: &[AttributeConstraint] = &[
+const ATTRIBUTES_1112: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -73511,7 +73530,7 @@ const ATTRIBUTES_1111: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1112: &[AttributeConstraint] = &[
+const ATTRIBUTES_1113: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_96,
         class: ValueClass::String,
@@ -73546,7 +73565,7 @@ const ATTRIBUTES_1112: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1113: &[AttributeConstraint] = &[
+const ATTRIBUTES_1114: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_848,
         class: ValueClass::Enum("x:ST_FilterOperator"),
@@ -73565,7 +73584,7 @@ const ATTRIBUTES_1113: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1114: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1115: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_2,
     class: ValueClass::Boolean,
     name: "and",
@@ -73574,7 +73593,7 @@ const ATTRIBUTES_1114: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1115: &[AttributeConstraint] = &[
+const ATTRIBUTES_1116: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -73593,7 +73612,7 @@ const ATTRIBUTES_1115: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1116: &[AttributeConstraint] = &[
+const ATTRIBUTES_1117: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_96,
         class: ValueClass::String,
@@ -73756,7 +73775,7 @@ const ATTRIBUTES_1116: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1117: &[AttributeConstraint] = &[
+const ATTRIBUTES_1118: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -73951,7 +73970,7 @@ const ATTRIBUTES_1117: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1118: &[AttributeConstraint] = &[
+const ATTRIBUTES_1119: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -73978,7 +73997,7 @@ const ATTRIBUTES_1118: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1119: &[AttributeConstraint] = &[
+const ATTRIBUTES_1120: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -74021,7 +74040,7 @@ const ATTRIBUTES_1119: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1120: &[AttributeConstraint] = &[
+const ATTRIBUTES_1121: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_852,
         class: ValueClass::Enum("x:ST_DataConsolidateFunction"),
@@ -74064,7 +74083,7 @@ const ATTRIBUTES_1120: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1121: &[AttributeConstraint] = &[
+const ATTRIBUTES_1122: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -74123,7 +74142,7 @@ const ATTRIBUTES_1121: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1122: &[AttributeConstraint] = &[
+const ATTRIBUTES_1123: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -74158,7 +74177,7 @@ const ATTRIBUTES_1122: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1123: &[AttributeConstraint] = &[
+const ATTRIBUTES_1124: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_854,
         class: ValueClass::Enum("x:ST_DataValidationType"),
@@ -74265,7 +74284,7 @@ const ATTRIBUTES_1123: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1124: &[AttributeConstraint] = &[
+const ATTRIBUTES_1125: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -74300,7 +74319,7 @@ const ATTRIBUTES_1124: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1125: &[AttributeConstraint] = &[
+const ATTRIBUTES_1126: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_346,
         class: ValueClass::UInt16,
@@ -74310,7 +74329,7 @@ const ATTRIBUTES_1125: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "month",
         namespace: None,
@@ -74318,7 +74337,7 @@ const ATTRIBUTES_1125: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "day",
         namespace: None,
@@ -74326,7 +74345,7 @@ const ATTRIBUTES_1125: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "hour",
         namespace: None,
@@ -74334,7 +74353,7 @@ const ATTRIBUTES_1125: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "minute",
         namespace: None,
@@ -74342,7 +74361,7 @@ const ATTRIBUTES_1125: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "second",
         namespace: None,
@@ -74359,7 +74378,7 @@ const ATTRIBUTES_1125: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1126: &[AttributeConstraint] = &[
+const ATTRIBUTES_1127: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_491,
         class: ValueClass::DateTime,
@@ -74402,7 +74421,7 @@ const ATTRIBUTES_1126: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1127: &[AttributeConstraint] = &[
+const ATTRIBUTES_1128: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74437,7 +74456,7 @@ const ATTRIBUTES_1127: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1128: &[AttributeConstraint] = &[
+const ATTRIBUTES_1129: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -74472,7 +74491,7 @@ const ATTRIBUTES_1128: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1129: &[AttributeConstraint] = &[
+const ATTRIBUTES_1130: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74491,7 +74510,7 @@ const ATTRIBUTES_1129: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1130: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1131: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_860,
     class: ValueClass::Enum("x:ST_DdeValueType"),
     name: "t",
@@ -74500,7 +74519,7 @@ const ATTRIBUTES_1130: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1131: &[AttributeConstraint] = &[
+const ATTRIBUTES_1132: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -74519,7 +74538,7 @@ const ATTRIBUTES_1131: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1132: &[AttributeConstraint] = &[
+const ATTRIBUTES_1133: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74642,7 +74661,7 @@ const ATTRIBUTES_1132: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1133: &[AttributeConstraint] = &[
+const ATTRIBUTES_1134: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74797,7 +74816,7 @@ const ATTRIBUTES_1133: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1134: &[AttributeConstraint] = &[
+const ATTRIBUTES_1135: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_861,
         class: ValueClass::Enum("x:ST_DynamicFilterType"),
@@ -74840,7 +74859,7 @@ const ATTRIBUTES_1134: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1135: &[AttributeConstraint] = &[
+const ATTRIBUTES_1136: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74890,7 +74909,7 @@ const ATTRIBUTES_1135: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "bc",
         namespace: None,
@@ -74898,7 +74917,7 @@ const ATTRIBUTES_1135: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "fc",
         namespace: None,
@@ -74939,7 +74958,7 @@ const ATTRIBUTES_1135: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1136: &[AttributeConstraint] = &[
+const ATTRIBUTES_1137: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74966,7 +74985,7 @@ const ATTRIBUTES_1136: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1137: &[AttributeConstraint] = &[
+const ATTRIBUTES_1138: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -74993,7 +75012,7 @@ const ATTRIBUTES_1137: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1138: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1139: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_52,
     class: ValueClass::UInt32,
     name: "r",
@@ -75002,7 +75021,7 @@ const ATTRIBUTES_1138: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1139: &[AttributeConstraint] = &[
+const ATTRIBUTES_1140: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -75021,7 +75040,7 @@ const ATTRIBUTES_1139: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1140: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1141: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_43,
     class: ValueClass::String,
     name: "val",
@@ -75030,7 +75049,7 @@ const ATTRIBUTES_1140: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1141: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1142: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_30,
     class: ValueClass::Int32,
     name: "x",
@@ -75039,7 +75058,7 @@ const ATTRIBUTES_1141: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1142: &[AttributeConstraint] = &[
+const ATTRIBUTES_1143: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -75058,7 +75077,7 @@ const ATTRIBUTES_1142: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1143: &[AttributeConstraint] = &[
+const ATTRIBUTES_1144: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -75093,7 +75112,7 @@ const ATTRIBUTES_1143: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1144: &[AttributeConstraint] = &[
+const ATTRIBUTES_1145: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -75111,7 +75130,7 @@ const ATTRIBUTES_1144: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "reservationPassword",
         namespace: None,
@@ -75152,7 +75171,7 @@ const ATTRIBUTES_1144: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1145: &[AttributeConstraint] = &[
+const ATTRIBUTES_1146: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -75195,7 +75214,7 @@ const ATTRIBUTES_1145: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1146: &[AttributeConstraint] = &[
+const ATTRIBUTES_1147: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -75222,7 +75241,7 @@ const ATTRIBUTES_1146: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1147: &[AttributeConstraint] = &[
+const ATTRIBUTES_1148: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -75241,7 +75260,7 @@ const ATTRIBUTES_1147: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1148: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1149: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_864,
     class: ValueClass::Int32,
     name: "val",
@@ -75250,7 +75269,7 @@ const ATTRIBUTES_1148: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1149: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1150: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_865,
     class: ValueClass::String,
     name: "val",
@@ -75259,7 +75278,7 @@ const ATTRIBUTES_1149: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1150: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1151: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_866,
     class: ValueClass::Enum("x:ST_FontScheme"),
     name: "val",
@@ -75268,7 +75287,7 @@ const ATTRIBUTES_1150: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1151: &[AttributeConstraint] = &[
+const ATTRIBUTES_1152: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -75287,7 +75306,7 @@ const ATTRIBUTES_1151: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1152: &[AttributeConstraint] = &[
+const ATTRIBUTES_1153: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_867,
         class: ValueClass::Enum("x:ST_FormatAction"),
@@ -75306,7 +75325,7 @@ const ATTRIBUTES_1152: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1153: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1154: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_38,
     class: ValueClass::UInt32,
     name: "builtInGroupCount",
@@ -75315,7 +75334,7 @@ const ATTRIBUTES_1153: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1154: &[AttributeConstraint] = &[
+const ATTRIBUTES_1155: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75334,7 +75353,7 @@ const ATTRIBUTES_1154: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1155: &[AttributeConstraint] = &[
+const ATTRIBUTES_1156: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_868,
         class: ValueClass::Enum("x:ST_GradientType"),
@@ -75385,7 +75404,7 @@ const ATTRIBUTES_1155: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1156: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1157: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_162,
     class: ValueClass::Double,
     name: "position",
@@ -75394,7 +75413,7 @@ const ATTRIBUTES_1156: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1157: &[AttributeConstraint] = &[
+const ATTRIBUTES_1158: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75429,7 +75448,7 @@ const ATTRIBUTES_1157: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1158: &[AttributeConstraint] = &[
+const ATTRIBUTES_1159: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75448,7 +75467,7 @@ const ATTRIBUTES_1158: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1159: &[AttributeConstraint] = &[
+const ATTRIBUTES_1160: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -75483,7 +75502,7 @@ const ATTRIBUTES_1159: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1160: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1161: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_30,
     class: ValueClass::Int32,
     name: "hierarchyUsage",
@@ -75492,7 +75511,7 @@ const ATTRIBUTES_1160: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1161: &[AttributeConstraint] = &[
+const ATTRIBUTES_1162: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75535,7 +75554,7 @@ const ATTRIBUTES_1161: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1162: &[AttributeConstraint] = &[
+const ATTRIBUTES_1163: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_869,
         class: ValueClass::Enum("x:ST_ItemType"),
@@ -75562,7 +75581,7 @@ const ATTRIBUTES_1162: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1163: &[AttributeConstraint] = &[
+const ATTRIBUTES_1164: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_870,
         class: ValueClass::Enum("x:ST_IconSetType"),
@@ -75581,7 +75600,7 @@ const ATTRIBUTES_1163: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1164: &[AttributeConstraint] = &[
+const ATTRIBUTES_1165: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_871,
         class: ValueClass::Enum("x:ST_IconSetType"),
@@ -75616,7 +75635,7 @@ const ATTRIBUTES_1164: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1165: &[AttributeConstraint] = &[
+const ATTRIBUTES_1166: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_858,
         class: ValueClass::List(&ValueClass::String),
@@ -75699,7 +75718,7 @@ const ATTRIBUTES_1165: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1166: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1167: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_52,
     class: ValueClass::UInt32,
     name: "v",
@@ -75708,7 +75727,7 @@ const ATTRIBUTES_1166: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1167: &[AttributeConstraint] = &[
+const ATTRIBUTES_1168: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75751,7 +75770,7 @@ const ATTRIBUTES_1167: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1168: &[AttributeConstraint] = &[
+const ATTRIBUTES_1169: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -75842,7 +75861,7 @@ const ATTRIBUTES_1168: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1169: &[AttributeConstraint] = &[
+const ATTRIBUTES_1170: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75885,7 +75904,7 @@ const ATTRIBUTES_1169: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1170: &[AttributeConstraint] = &[
+const ATTRIBUTES_1171: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -75936,7 +75955,7 @@ const ATTRIBUTES_1170: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1171: &[AttributeConstraint] = &[
+const ATTRIBUTES_1172: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76011,7 +76030,7 @@ const ATTRIBUTES_1171: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1172: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1173: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "SelectionNamespaces",
@@ -76020,7 +76039,7 @@ const ATTRIBUTES_1172: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1173: &[AttributeConstraint] = &[
+const ATTRIBUTES_1174: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76039,7 +76058,7 @@ const ATTRIBUTES_1173: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1174: &[AttributeConstraint] = &[
+const ATTRIBUTES_1175: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76066,7 +76085,7 @@ const ATTRIBUTES_1174: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1175: &[AttributeConstraint] = &[
+const ATTRIBUTES_1176: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76085,7 +76104,7 @@ const ATTRIBUTES_1175: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1176: &[AttributeConstraint] = &[
+const ATTRIBUTES_1177: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76112,7 +76131,7 @@ const ATTRIBUTES_1176: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1177: &[AttributeConstraint] = &[
+const ATTRIBUTES_1178: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -76146,7 +76165,7 @@ const ATTRIBUTES_1177: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "bc",
         namespace: None,
@@ -76154,7 +76173,7 @@ const ATTRIBUTES_1177: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "fc",
         namespace: None,
@@ -76195,7 +76214,7 @@ const ATTRIBUTES_1177: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1178: &[AttributeConstraint] = &[
+const ATTRIBUTES_1179: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76214,7 +76233,7 @@ const ATTRIBUTES_1178: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1179: &[AttributeConstraint] = &[
+const ATTRIBUTES_1180: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -76233,7 +76252,7 @@ const ATTRIBUTES_1179: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1180: &[AttributeConstraint] = &[
+const ATTRIBUTES_1181: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -76308,7 +76327,7 @@ const ATTRIBUTES_1180: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1181: &[AttributeConstraint] = &[
+const ATTRIBUTES_1182: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -76327,7 +76346,7 @@ const ATTRIBUTES_1181: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1182: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1183: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "ref",
@@ -76336,7 +76355,7 @@ const ATTRIBUTES_1182: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1183: &[AttributeConstraint] = &[
+const ATTRIBUTES_1184: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76355,7 +76374,7 @@ const ATTRIBUTES_1183: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1184: &[AttributeConstraint] = &[
+const ATTRIBUTES_1185: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76374,7 +76393,7 @@ const ATTRIBUTES_1184: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1185: &[AttributeConstraint] = &[
+const ATTRIBUTES_1186: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -76601,7 +76620,7 @@ const ATTRIBUTES_1185: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1186: &[AttributeConstraint] = &[
+const ATTRIBUTES_1187: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -76643,7 +76662,7 @@ const ATTRIBUTES_1186: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "bc",
         namespace: None,
@@ -76651,7 +76670,7 @@ const ATTRIBUTES_1186: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "fc",
         namespace: None,
@@ -76692,7 +76711,7 @@ const ATTRIBUTES_1186: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1187: &[AttributeConstraint] = &[
+const ATTRIBUTES_1188: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -76743,7 +76762,7 @@ const ATTRIBUTES_1187: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1188: &[AttributeConstraint] = &[
+const ATTRIBUTES_1189: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -76762,7 +76781,7 @@ const ATTRIBUTES_1188: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1189: &[AttributeConstraint] = &[
+const ATTRIBUTES_1190: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_162,
         class: ValueClass::Double,
@@ -76812,7 +76831,7 @@ const ATTRIBUTES_1189: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "bc",
         namespace: None,
@@ -76820,7 +76839,7 @@ const ATTRIBUTES_1189: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_635,
+        checks: CHECKS_636,
         class: ValueClass::HexBinary,
         name: "fc",
         namespace: None,
@@ -76861,7 +76880,7 @@ const ATTRIBUTES_1189: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1190: &[AttributeConstraint] = &[
+const ATTRIBUTES_1191: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -76888,7 +76907,7 @@ const ATTRIBUTES_1190: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1191: &[AttributeConstraint] = &[
+const ATTRIBUTES_1192: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -76987,7 +77006,7 @@ const ATTRIBUTES_1191: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1192: &[AttributeConstraint] = &[
+const ATTRIBUTES_1193: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -77062,7 +77081,7 @@ const ATTRIBUTES_1192: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1193: &[AttributeConstraint] = &[
+const ATTRIBUTES_1194: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -77097,7 +77116,7 @@ const ATTRIBUTES_1193: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1194: &[AttributeConstraint] = &[
+const ATTRIBUTES_1195: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -77116,7 +77135,7 @@ const ATTRIBUTES_1194: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1195: &[AttributeConstraint] = &[
+const ATTRIBUTES_1196: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -77175,7 +77194,7 @@ const ATTRIBUTES_1195: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1196: &[AttributeConstraint] = &[
+const ATTRIBUTES_1197: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -77210,7 +77229,7 @@ const ATTRIBUTES_1196: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1197: &[AttributeConstraint] = &[
+const ATTRIBUTES_1198: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -77293,7 +77312,7 @@ const ATTRIBUTES_1197: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1198: &[AttributeConstraint] = &[
+const ATTRIBUTES_1199: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -77312,7 +77331,7 @@ const ATTRIBUTES_1198: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1199: &[AttributeConstraint] = &[
+const ATTRIBUTES_1200: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_30,
         class: ValueClass::Int32,
@@ -77355,7 +77374,7 @@ const ATTRIBUTES_1199: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1200: &[AttributeConstraint] = &[
+const ATTRIBUTES_1201: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_162,
         class: ValueClass::Double,
@@ -77406,7 +77425,7 @@ const ATTRIBUTES_1200: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1201: &[AttributeConstraint] = &[
+const ATTRIBUTES_1202: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -77425,7 +77444,7 @@ const ATTRIBUTES_1201: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1202: &[AttributeConstraint] = &[
+const ATTRIBUTES_1203: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -77564,7 +77583,7 @@ const ATTRIBUTES_1202: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1203: &[AttributeConstraint] = &[
+const ATTRIBUTES_1204: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_276,
         class: ValueClass::Double,
@@ -77607,7 +77626,7 @@ const ATTRIBUTES_1203: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1204: &[AttributeConstraint] = &[
+const ATTRIBUTES_1205: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -77690,7 +77709,7 @@ const ATTRIBUTES_1204: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1205: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1206: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_883,
     class: ValueClass::Enum("x:ST_PatternType"),
     name: "patternType",
@@ -77699,7 +77718,7 @@ const ATTRIBUTES_1205: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1206: &[AttributeConstraint] = &[
+const ATTRIBUTES_1207: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -77726,7 +77745,7 @@ const ATTRIBUTES_1206: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1207: &[AttributeConstraint] = &[
+const ATTRIBUTES_1208: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -77745,7 +77764,7 @@ const ATTRIBUTES_1207: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1208: &[AttributeConstraint] = &[
+const ATTRIBUTES_1209: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_32,
         class: ValueClass::Int32,
@@ -77844,7 +77863,7 @@ const ATTRIBUTES_1208: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1209: &[AttributeConstraint] = &[
+const ATTRIBUTES_1210: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -77983,7 +78002,7 @@ const ATTRIBUTES_1209: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1210: &[AttributeConstraint] = &[
+const ATTRIBUTES_1211: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -78002,7 +78021,7 @@ const ATTRIBUTES_1210: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1211: &[AttributeConstraint] = &[
+const ATTRIBUTES_1212: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -78092,7 +78111,7 @@ const ATTRIBUTES_1211: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "createdVersion",
         namespace: None,
@@ -78100,7 +78119,7 @@ const ATTRIBUTES_1211: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "refreshedVersion",
         namespace: None,
@@ -78108,7 +78127,7 @@ const ATTRIBUTES_1211: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "minRefreshableVersion",
         namespace: None,
@@ -78157,7 +78176,7 @@ const ATTRIBUTES_1211: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1212: &[AttributeConstraint] = &[
+const ATTRIBUTES_1213: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -78192,7 +78211,7 @@ const ATTRIBUTES_1212: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1213: &[AttributeConstraint] = &[
+const ATTRIBUTES_1214: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -78579,7 +78598,7 @@ const ATTRIBUTES_1213: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1214: &[AttributeConstraint] = &[
+const ATTRIBUTES_1215: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -78670,7 +78689,7 @@ const ATTRIBUTES_1214: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1215: &[AttributeConstraint] = &[
+const ATTRIBUTES_1216: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -78761,7 +78780,7 @@ const ATTRIBUTES_1215: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1216: &[AttributeConstraint] = &[
+const ATTRIBUTES_1217: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_880,
         class: ValueClass::Enum("x:ST_Pane"),
@@ -78900,7 +78919,7 @@ const ATTRIBUTES_1216: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1217: &[AttributeConstraint] = &[
+const ATTRIBUTES_1218: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -78951,7 +78970,7 @@ const ATTRIBUTES_1217: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1218: &[AttributeConstraint] = &[
+const ATTRIBUTES_1219: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -78994,9 +79013,9 @@ const ATTRIBUTES_1218: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1219: &[AttributeConstraint] = &[
+const ATTRIBUTES_1220: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "password",
         namespace: None,
@@ -79061,7 +79080,7 @@ const ATTRIBUTES_1219: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1220: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1221: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "mdx",
@@ -79070,7 +79089,7 @@ const ATTRIBUTES_1220: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1221: &[AttributeConstraint] = &[
+const ATTRIBUTES_1222: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -79249,7 +79268,7 @@ const ATTRIBUTES_1221: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1222: &[AttributeConstraint] = &[
+const ATTRIBUTES_1223: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -79308,7 +79327,7 @@ const ATTRIBUTES_1222: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1223: &[AttributeConstraint] = &[
+const ATTRIBUTES_1224: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -79334,7 +79353,7 @@ const ATTRIBUTES_1223: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "minimumVersion",
         namespace: None,
@@ -79367,7 +79386,7 @@ const ATTRIBUTES_1223: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1224: &[AttributeConstraint] = &[
+const ATTRIBUTES_1225: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -79434,7 +79453,7 @@ const ATTRIBUTES_1224: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1225: &[AttributeConstraint] = &[
+const ATTRIBUTES_1226: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -79501,7 +79520,7 @@ const ATTRIBUTES_1225: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1226: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1227: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_52,
     class: ValueClass::UInt32,
     name: "rId",
@@ -79510,7 +79529,7 @@ const ATTRIBUTES_1226: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1227: &[AttributeConstraint] = &[
+const ATTRIBUTES_1228: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -79585,7 +79604,7 @@ const ATTRIBUTES_1227: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1228: &[AttributeConstraint] = &[
+const ATTRIBUTES_1229: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -79700,7 +79719,7 @@ const ATTRIBUTES_1228: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1229: &[AttributeConstraint] = &[
+const ATTRIBUTES_1230: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -79791,7 +79810,7 @@ const ATTRIBUTES_1229: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1230: &[AttributeConstraint] = &[
+const ATTRIBUTES_1231: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -79826,7 +79845,7 @@ const ATTRIBUTES_1230: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1231: &[AttributeConstraint] = &[
+const ATTRIBUTES_1232: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_96,
         class: ValueClass::String,
@@ -79845,7 +79864,7 @@ const ATTRIBUTES_1231: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1232: &[AttributeConstraint] = &[
+const ATTRIBUTES_1233: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -79911,7 +79930,7 @@ const ATTRIBUTES_1232: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "functionGroupId",
         namespace: None,
@@ -79919,7 +79938,7 @@ const ATTRIBUTES_1232: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "oldFunctionGroupId",
         namespace: None,
@@ -79927,7 +79946,7 @@ const ATTRIBUTES_1232: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "shortcutKey",
         namespace: None,
@@ -79935,7 +79954,7 @@ const ATTRIBUTES_1232: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "oldShortcutKey",
         namespace: None,
@@ -80040,7 +80059,7 @@ const ATTRIBUTES_1232: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1233: &[AttributeConstraint] = &[
+const ATTRIBUTES_1234: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -80091,7 +80110,7 @@ const ATTRIBUTES_1233: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1234: &[AttributeConstraint] = &[
+const ATTRIBUTES_1235: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_96,
         class: ValueClass::String,
@@ -80150,7 +80169,7 @@ const ATTRIBUTES_1234: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1235: &[AttributeConstraint] = &[
+const ATTRIBUTES_1236: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_96,
         class: ValueClass::String,
@@ -80249,7 +80268,7 @@ const ATTRIBUTES_1235: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1236: &[AttributeConstraint] = &[
+const ATTRIBUTES_1237: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -80300,7 +80319,7 @@ const ATTRIBUTES_1236: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1237: &[AttributeConstraint] = &[
+const ATTRIBUTES_1238: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -80359,7 +80378,7 @@ const ATTRIBUTES_1237: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1238: &[AttributeConstraint] = &[
+const ATTRIBUTES_1239: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -80386,7 +80405,7 @@ const ATTRIBUTES_1238: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1239: &[AttributeConstraint] = &[
+const ATTRIBUTES_1240: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -80453,7 +80472,7 @@ const ATTRIBUTES_1239: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1240: &[AttributeConstraint] = &[
+const ATTRIBUTES_1241: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -80504,8 +80523,8 @@ const ATTRIBUTES_1240: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1241: &[AttributeConstraint] = &[AttributeConstraint {
-    checks: CHECKS_635,
+const ATTRIBUTES_1242: &[AttributeConstraint] = &[AttributeConstraint {
+    checks: CHECKS_636,
     class: ValueClass::HexBinary,
     name: "rgb",
     namespace: None,
@@ -80513,7 +80532,7 @@ const ATTRIBUTES_1241: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1242: &[AttributeConstraint] = &[
+const ATTRIBUTES_1243: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -80571,7 +80590,7 @@ const ATTRIBUTES_1242: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "outlineLevel",
         namespace: None,
@@ -80620,7 +80639,7 @@ const ATTRIBUTES_1242: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1243: &[AttributeConstraint] = &[
+const ATTRIBUTES_1244: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -80671,7 +80690,7 @@ const ATTRIBUTES_1243: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1244: &[AttributeConstraint] = &[
+const ATTRIBUTES_1245: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -80698,7 +80717,7 @@ const ATTRIBUTES_1244: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1245: &[AttributeConstraint] = &[
+const ATTRIBUTES_1246: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -80725,7 +80744,7 @@ const ATTRIBUTES_1245: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1246: &[AttributeConstraint] = &[
+const ATTRIBUTES_1247: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_880,
         class: ValueClass::Enum("x:ST_Pane"),
@@ -80760,7 +80779,7 @@ const ATTRIBUTES_1246: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1247: &[AttributeConstraint] = &[
+const ATTRIBUTES_1248: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -80779,7 +80798,7 @@ const ATTRIBUTES_1247: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1248: &[AttributeConstraint] = &[
+const ATTRIBUTES_1249: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -80822,7 +80841,7 @@ const ATTRIBUTES_1248: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1249: &[AttributeConstraint] = &[
+const ATTRIBUTES_1250: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -80937,7 +80956,7 @@ const ATTRIBUTES_1249: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1250: &[AttributeConstraint] = &[
+const ATTRIBUTES_1251: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_96,
         class: ValueClass::String,
@@ -80972,7 +80991,7 @@ const ATTRIBUTES_1250: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1251: &[AttributeConstraint] = &[
+const ATTRIBUTES_1252: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -81007,7 +81026,7 @@ const ATTRIBUTES_1251: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1252: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1253: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_2,
     class: ValueClass::Boolean,
     name: "fullCalcOnLoad",
@@ -81016,7 +81035,7 @@ const ATTRIBUTES_1252: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1253: &[AttributeConstraint] = &[
+const ATTRIBUTES_1254: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -81074,7 +81093,7 @@ const ATTRIBUTES_1253: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "outlineLevelRow",
         namespace: None,
@@ -81082,7 +81101,7 @@ const ATTRIBUTES_1253: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "outlineLevelCol",
         namespace: None,
@@ -81099,7 +81118,7 @@ const ATTRIBUTES_1253: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1254: &[AttributeConstraint] = &[
+const ATTRIBUTES_1255: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -81174,9 +81193,9 @@ const ATTRIBUTES_1254: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1255: &[AttributeConstraint] = &[
+const ATTRIBUTES_1256: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "password",
         namespace: None,
@@ -81345,7 +81364,7 @@ const ATTRIBUTES_1255: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1256: &[AttributeConstraint] = &[
+const ATTRIBUTES_1257: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -81500,7 +81519,7 @@ const ATTRIBUTES_1256: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1257: &[AttributeConstraint] = &[
+const ATTRIBUTES_1258: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -81527,7 +81546,7 @@ const ATTRIBUTES_1257: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1258: &[AttributeConstraint] = &[
+const ATTRIBUTES_1259: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -81586,7 +81605,7 @@ const ATTRIBUTES_1258: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1259: &[AttributeConstraint] = &[
+const ATTRIBUTES_1260: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -81621,7 +81640,7 @@ const ATTRIBUTES_1259: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1260: &[AttributeConstraint] = &[
+const ATTRIBUTES_1261: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -81640,7 +81659,7 @@ const ATTRIBUTES_1260: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1261: &[AttributeConstraint] = &[
+const ATTRIBUTES_1262: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -81819,7 +81838,7 @@ const ATTRIBUTES_1261: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1262: &[AttributeConstraint] = &[
+const ATTRIBUTES_1263: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -81918,7 +81937,7 @@ const ATTRIBUTES_1262: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1263: &[AttributeConstraint] = &[
+const ATTRIBUTES_1264: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -81937,7 +81956,7 @@ const ATTRIBUTES_1263: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1264: &[AttributeConstraint] = &[
+const ATTRIBUTES_1265: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -81972,7 +81991,7 @@ const ATTRIBUTES_1264: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1265: &[AttributeConstraint] = &[
+const ATTRIBUTES_1266: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_900,
         class: ValueClass::Enum("x:ST_TableStyleType"),
@@ -81999,7 +82018,7 @@ const ATTRIBUTES_1265: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1266: &[AttributeConstraint] = &[
+const ATTRIBUTES_1267: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_43,
         class: ValueClass::String,
@@ -82042,7 +82061,7 @@ const ATTRIBUTES_1266: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1267: &[AttributeConstraint] = &[
+const ATTRIBUTES_1268: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -82069,7 +82088,7 @@ const ATTRIBUTES_1267: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1268: &[AttributeConstraint] = &[
+const ATTRIBUTES_1269: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_901,
         class: ValueClass::Enum("x:ST_ExternalConnectionType"),
@@ -82088,7 +82107,7 @@ const ATTRIBUTES_1268: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1269: &[AttributeConstraint] = &[
+const ATTRIBUTES_1270: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -82219,7 +82238,7 @@ const ATTRIBUTES_1269: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1270: &[AttributeConstraint] = &[
+const ATTRIBUTES_1271: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -82254,7 +82273,7 @@ const ATTRIBUTES_1270: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1271: &[AttributeConstraint] = &[
+const ATTRIBUTES_1272: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -82281,7 +82300,7 @@ const ATTRIBUTES_1271: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1272: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1273: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_38,
     class: ValueClass::UInt32,
     name: "c",
@@ -82290,7 +82309,7 @@ const ATTRIBUTES_1272: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1273: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1274: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_904,
     class: ValueClass::Enum("x:ST_UnderlineValues"),
     name: "val",
@@ -82299,7 +82318,7 @@ const ATTRIBUTES_1273: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1274: &[AttributeConstraint] = &[
+const ATTRIBUTES_1275: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -82390,7 +82409,7 @@ const ATTRIBUTES_1274: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1275: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1276: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_906,
     class: ValueClass::Enum("x:ST_VerticalAlignRun"),
     name: "val",
@@ -82399,7 +82418,7 @@ const ATTRIBUTES_1275: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1276: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1277: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "first",
@@ -82408,7 +82427,7 @@ const ATTRIBUTES_1276: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1277: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1278: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_907,
     class: ValueClass::Enum("x:ST_VolValueType"),
     name: "t",
@@ -82417,7 +82436,7 @@ const ATTRIBUTES_1277: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1278: &[AttributeConstraint] = &[
+const ATTRIBUTES_1279: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -82436,7 +82455,7 @@ const ATTRIBUTES_1278: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1279: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1280: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_908,
     class: ValueClass::Enum("x:ST_VolDepType"),
     name: "type",
@@ -82445,7 +82464,7 @@ const ATTRIBUTES_1279: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1280: &[AttributeConstraint] = &[
+const ATTRIBUTES_1281: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -82552,7 +82571,7 @@ const ATTRIBUTES_1280: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1281: &[AttributeConstraint] = &[
+const ATTRIBUTES_1282: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -82619,7 +82638,7 @@ const ATTRIBUTES_1281: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1282: &[AttributeConstraint] = &[
+const ATTRIBUTES_1283: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -82670,7 +82689,7 @@ const ATTRIBUTES_1282: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1283: &[AttributeConstraint] = &[
+const ATTRIBUTES_1284: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -82745,7 +82764,7 @@ const ATTRIBUTES_1283: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1284: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1285: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_912,
     class: ValueClass::Enum("x:ST_ConformanceClass"),
     name: "conformance",
@@ -82754,7 +82773,7 @@ const ATTRIBUTES_1284: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1285: &[AttributeConstraint] = &[
+const ATTRIBUTES_1286: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -82909,9 +82928,9 @@ const ATTRIBUTES_1285: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1286: &[AttributeConstraint] = &[
+const ATTRIBUTES_1287: &[AttributeConstraint] = &[
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "workbookPassword",
         namespace: None,
@@ -82919,7 +82938,7 @@ const ATTRIBUTES_1286: &[AttributeConstraint] = &[
         transitional_only: true,
     },
     AttributeConstraint {
-        checks: CHECKS_734,
+        checks: CHECKS_735,
         class: ValueClass::HexBinary,
         name: "revisionsPassword",
         namespace: None,
@@ -83016,7 +83035,7 @@ const ATTRIBUTES_1286: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1287: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1288: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_32,
     class: ValueClass::Int32,
     name: "v",
@@ -83025,7 +83044,7 @@ const ATTRIBUTES_1287: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1288: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1289: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_39,
     class: ValueClass::String,
     name: "v",
@@ -83034,7 +83053,7 @@ const ATTRIBUTES_1288: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1289: &[AttributeConstraint] = &[
+const ATTRIBUTES_1290: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_38,
         class: ValueClass::UInt32,
@@ -83141,7 +83160,7 @@ const ATTRIBUTES_1289: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1290: &[AttributeConstraint] = &[
+const ATTRIBUTES_1291: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -83160,7 +83179,7 @@ const ATTRIBUTES_1290: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1291: &[AttributeConstraint] = &[
+const ATTRIBUTES_1292: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -83195,7 +83214,7 @@ const ATTRIBUTES_1291: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1292: &[AttributeConstraint] = &[
+const ATTRIBUTES_1293: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -83222,7 +83241,7 @@ const ATTRIBUTES_1292: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1293: &[AttributeConstraint] = &[
+const ATTRIBUTES_1294: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -83392,7 +83411,7 @@ const ATTRIBUTES_1293: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "updatedVersion",
         namespace: None,
@@ -83400,7 +83419,7 @@ const ATTRIBUTES_1293: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "minRefreshableVersion",
         namespace: None,
@@ -83616,7 +83635,7 @@ const ATTRIBUTES_1293: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_711,
+        checks: CHECKS_712,
         class: ValueClass::Byte,
         name: "createdVersion",
         namespace: None,
@@ -83769,7 +83788,7 @@ const ATTRIBUTES_1293: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1294: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1295: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_21,
     class: ValueClass::String,
     name: "name",
@@ -83778,7 +83797,7 @@ const ATTRIBUTES_1294: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1295: &[AttributeConstraint] = &[
+const ATTRIBUTES_1296: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_128,
         class: ValueClass::Boolean,
@@ -83797,7 +83816,7 @@ const ATTRIBUTES_1295: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1296: &[AttributeConstraint] = &[
+const ATTRIBUTES_1297: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_2,
         class: ValueClass::Boolean,
@@ -83816,7 +83835,7 @@ const ATTRIBUTES_1296: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1297: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1298: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_915,
     class: ValueClass::Enum("xdr:ST_EditAs"),
     name: "editAs",
@@ -83825,7 +83844,7 @@ const ATTRIBUTES_1297: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1298: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1299: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_140,
     class: ValueClass::String,
     name: "k",
@@ -83834,7 +83853,7 @@ const ATTRIBUTES_1298: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1299: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1300: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_916,
     class: ValueClass::UInt32,
     name: "i",
@@ -83843,7 +83862,7 @@ const ATTRIBUTES_1299: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1300: &[AttributeConstraint] = &[
+const ATTRIBUTES_1301: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_140,
         class: ValueClass::String,
@@ -83878,7 +83897,7 @@ const ATTRIBUTES_1300: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1301: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1302: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_917,
     class: ValueClass::UInt32,
     name: "count",
@@ -83887,7 +83906,7 @@ const ATTRIBUTES_1301: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1302: &[AttributeConstraint] = &[
+const ATTRIBUTES_1303: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_917,
         class: ValueClass::UInt32,
@@ -83906,7 +83925,7 @@ const ATTRIBUTES_1302: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1303: &[AttributeConstraint] = &[
+const ATTRIBUTES_1304: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_917,
         class: ValueClass::UInt32,
@@ -83925,7 +83944,7 @@ const ATTRIBUTES_1303: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1304: &[AttributeConstraint] = &[
+const ATTRIBUTES_1305: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_140,
         class: ValueClass::String,
@@ -83960,7 +83979,7 @@ const ATTRIBUTES_1304: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1305: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1306: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_140,
     class: ValueClass::String,
     name: "id",
@@ -83969,7 +83988,7 @@ const ATTRIBUTES_1305: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1306: &[AttributeConstraint] = &[
+const ATTRIBUTES_1307: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_919,
         class: ValueClass::Enum("xlpcalc:ST_AggregationType"),
@@ -83988,7 +84007,7 @@ const ATTRIBUTES_1306: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1307: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1308: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_140,
     class: ValueClass::String,
     name: "featureName",
@@ -83997,7 +84016,7 @@ const ATTRIBUTES_1307: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1308: &[AttributeConstraint] = &[
+const ATTRIBUTES_1309: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_919,
         class: ValueClass::Enum("xlpcalc:ST_AggregationType"),
@@ -84016,7 +84035,7 @@ const ATTRIBUTES_1308: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1309: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1310: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_919,
     class: ValueClass::Enum("xlpcalc:ST_AggregationType"),
     name: "subtotalType",
@@ -84025,7 +84044,7 @@ const ATTRIBUTES_1309: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1310: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1311: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_140,
     class: ValueClass::String,
     name: "ref",
@@ -84034,7 +84053,7 @@ const ATTRIBUTES_1310: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1311: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1312: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_133,
     class: ValueClass::String,
     name: "ref",
@@ -84043,7 +84062,7 @@ const ATTRIBUTES_1311: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1312: &[AttributeConstraint] = &[
+const ATTRIBUTES_1313: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_24,
         class: ValueClass::UInt32,
@@ -84062,7 +84081,7 @@ const ATTRIBUTES_1312: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1313: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1314: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_24,
     class: ValueClass::UInt32,
     name: "count",
@@ -84071,7 +84090,7 @@ const ATTRIBUTES_1313: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1314: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1315: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_921,
     class: ValueClass::Enum("xlrd2:ST_ArrayValueType"),
     name: "t",
@@ -84080,7 +84099,7 @@ const ATTRIBUTES_1314: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1315: &[AttributeConstraint] = &[
+const ATTRIBUTES_1316: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84107,7 +84126,7 @@ const ATTRIBUTES_1315: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1316: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1317: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_128,
     class: ValueClass::Boolean,
     name: "and",
@@ -84116,7 +84135,7 @@ const ATTRIBUTES_1316: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1317: &[AttributeConstraint] = &[
+const ATTRIBUTES_1318: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84167,7 +84186,7 @@ const ATTRIBUTES_1317: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1318: &[AttributeConstraint] = &[
+const ATTRIBUTES_1319: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84185,7 +84204,7 @@ const ATTRIBUTES_1318: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "month",
         namespace: None,
@@ -84193,7 +84212,7 @@ const ATTRIBUTES_1318: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "day",
         namespace: None,
@@ -84201,7 +84220,7 @@ const ATTRIBUTES_1318: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "hour",
         namespace: None,
@@ -84209,7 +84228,7 @@ const ATTRIBUTES_1318: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "minute",
         namespace: None,
@@ -84217,7 +84236,7 @@ const ATTRIBUTES_1318: &[AttributeConstraint] = &[
         transitional_only: false,
     },
     AttributeConstraint {
-        checks: CHECKS_713,
+        checks: CHECKS_714,
         class: ValueClass::UInt16,
         name: "second",
         namespace: None,
@@ -84234,7 +84253,7 @@ const ATTRIBUTES_1318: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1319: &[AttributeConstraint] = &[
+const ATTRIBUTES_1320: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84269,7 +84288,7 @@ const ATTRIBUTES_1319: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1320: &[AttributeConstraint] = &[
+const ATTRIBUTES_1321: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_21,
         class: ValueClass::String,
@@ -84288,7 +84307,7 @@ const ATTRIBUTES_1320: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1321: &[AttributeConstraint] = &[
+const ATTRIBUTES_1322: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84355,7 +84374,7 @@ const ATTRIBUTES_1321: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1322: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1323: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_920,
     class: ValueClass::UInt32,
     name: "dxfid",
@@ -84364,7 +84383,7 @@ const ATTRIBUTES_1322: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1323: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1324: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_24,
     class: ValueClass::UInt32,
     name: "i",
@@ -84373,7 +84392,7 @@ const ATTRIBUTES_1323: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1324: &[AttributeConstraint] = &[
+const ATTRIBUTES_1325: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84416,7 +84435,7 @@ const ATTRIBUTES_1324: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1325: &[AttributeConstraint] = &[
+const ATTRIBUTES_1326: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_21,
         class: ValueClass::String,
@@ -84435,7 +84454,7 @@ const ATTRIBUTES_1325: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1326: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1327: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_24,
     class: ValueClass::UInt32,
     name: "s",
@@ -84444,7 +84463,7 @@ const ATTRIBUTES_1326: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1327: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1328: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_923,
     class: ValueClass::Enum("xlrd2:ST_SupportingPropertyBagArrayValueType"),
     name: "t",
@@ -84453,7 +84472,7 @@ const ATTRIBUTES_1327: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1328: &[AttributeConstraint] = &[
+const ATTRIBUTES_1329: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_21,
         class: ValueClass::String,
@@ -84472,7 +84491,7 @@ const ATTRIBUTES_1328: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1329: &[AttributeConstraint] = &[
+const ATTRIBUTES_1330: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_21,
         class: ValueClass::String,
@@ -84491,7 +84510,7 @@ const ATTRIBUTES_1329: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1330: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1331: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_926,
     class: ValueClass::Enum("xlrd:ST_RichValueFallbackType"),
     name: "t",
@@ -84500,7 +84519,7 @@ const ATTRIBUTES_1330: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1331: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1332: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_21,
     class: ValueClass::String,
     name: "t",
@@ -84509,7 +84528,7 @@ const ATTRIBUTES_1331: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1332: &[AttributeConstraint] = &[
+const ATTRIBUTES_1333: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_927,
         class: ValueClass::Int32,
@@ -84536,7 +84555,7 @@ const ATTRIBUTES_1332: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1333: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1334: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_140,
     class: ValueClass::String,
     name: "id",
@@ -84545,7 +84564,7 @@ const ATTRIBUTES_1333: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1334: &[AttributeConstraint] = &[
+const ATTRIBUTES_1335: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_929,
         class: ValueClass::UInt32,
@@ -84572,7 +84591,7 @@ const ATTRIBUTES_1334: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1335: &[AttributeConstraint] = &[
+const ATTRIBUTES_1336: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_442,
         class: ValueClass::String,
@@ -84607,7 +84626,7 @@ const ATTRIBUTES_1335: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1336: &[AttributeConstraint] = &[
+const ATTRIBUTES_1337: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_21,
         class: ValueClass::String,
@@ -84642,7 +84661,7 @@ const ATTRIBUTES_1336: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1337: &[AttributeConstraint] = &[
+const ATTRIBUTES_1338: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_126,
         class: ValueClass::String,
@@ -84693,7 +84712,7 @@ const ATTRIBUTES_1337: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1338: &[AttributeConstraint] = &[
+const ATTRIBUTES_1339: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_917,
         class: ValueClass::UInt32,
@@ -84712,7 +84731,7 @@ const ATTRIBUTES_1338: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1339: &[AttributeConstraint] = &[
+const ATTRIBUTES_1340: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_39,
         class: ValueClass::String,
@@ -84731,7 +84750,7 @@ const ATTRIBUTES_1339: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1340: &[AttributeConstraint] = &[
+const ATTRIBUTES_1341: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_52,
         class: ValueClass::UInt32,
@@ -84750,7 +84769,7 @@ const ATTRIBUTES_1340: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1341: &[AttributeConstraint] = &[
+const ATTRIBUTES_1342: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_929,
         class: ValueClass::UInt32,
@@ -84769,7 +84788,7 @@ const ATTRIBUTES_1341: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1342: &[AttributeConstraint] = &[
+const ATTRIBUTES_1343: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_204,
         class: ValueClass::String,
@@ -84788,7 +84807,7 @@ const ATTRIBUTES_1342: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1343: &[AttributeConstraint] = &[
+const ATTRIBUTES_1344: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_451,
         class: ValueClass::String,
@@ -84815,7 +84834,7 @@ const ATTRIBUTES_1343: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1344: &[AttributeConstraint] = &[
+const ATTRIBUTES_1345: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_935,
         class: ValueClass::Enum("x:ST_SortMethod"),
@@ -84834,7 +84853,7 @@ const ATTRIBUTES_1344: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1345: &[AttributeConstraint] = &[
+const ATTRIBUTES_1346: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_128,
         class: ValueClass::Boolean,
@@ -84861,7 +84880,7 @@ const ATTRIBUTES_1345: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1346: &[AttributeConstraint] = &[
+const ATTRIBUTES_1347: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_455,
         class: ValueClass::String,
@@ -84888,7 +84907,7 @@ const ATTRIBUTES_1346: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1347: &[AttributeConstraint] = &[
+const ATTRIBUTES_1348: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -84923,7 +84942,7 @@ const ATTRIBUTES_1347: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1348: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1349: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_22,
     class: ValueClass::String,
     name: "sheetViewUid",
@@ -84932,7 +84951,7 @@ const ATTRIBUTES_1348: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1349: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1350: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_150,
     class: ValueClass::Boolean,
     name: "hide",
@@ -84941,7 +84960,7 @@ const ATTRIBUTES_1349: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1350: &[AttributeConstraint] = &[
+const ATTRIBUTES_1351: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_150,
         class: ValueClass::Boolean,
@@ -84960,7 +84979,7 @@ const ATTRIBUTES_1350: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1351: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1352: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_150,
     class: ValueClass::Boolean,
     name: "isRow",
@@ -84969,7 +84988,7 @@ const ATTRIBUTES_1351: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1352: &[AttributeConstraint] = &[
+const ATTRIBUTES_1353: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -85028,7 +85047,7 @@ const ATTRIBUTES_1352: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1353: &[AttributeConstraint] = &[
+const ATTRIBUTES_1354: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -85143,7 +85162,7 @@ const ATTRIBUTES_1353: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1354: &[AttributeConstraint] = &[
+const ATTRIBUTES_1355: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -85178,7 +85197,7 @@ const ATTRIBUTES_1354: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1355: &[AttributeConstraint] = &[
+const ATTRIBUTES_1356: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_943,
         class: ValueClass::Enum("x:ST_CellType"),
@@ -85213,7 +85232,7 @@ const ATTRIBUTES_1355: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1356: &[AttributeConstraint] = &[
+const ATTRIBUTES_1357: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_22,
         class: ValueClass::String,
@@ -85296,7 +85315,7 @@ const ATTRIBUTES_1356: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1357: &[AttributeConstraint] = &[
+const ATTRIBUTES_1358: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85339,7 +85358,7 @@ const ATTRIBUTES_1357: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1358: &[AttributeConstraint] = &[
+const ATTRIBUTES_1359: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85470,7 +85489,7 @@ const ATTRIBUTES_1358: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1359: &[AttributeConstraint] = &[
+const ATTRIBUTES_1360: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85625,7 +85644,7 @@ const ATTRIBUTES_1359: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1360: &[AttributeConstraint] = &[
+const ATTRIBUTES_1361: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85676,7 +85695,7 @@ const ATTRIBUTES_1360: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1361: &[AttributeConstraint] = &[
+const ATTRIBUTES_1362: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -85711,7 +85730,7 @@ const ATTRIBUTES_1361: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1362: &[AttributeConstraint] = &[
+const ATTRIBUTES_1363: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85746,7 +85765,7 @@ const ATTRIBUTES_1362: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1363: &[AttributeConstraint] = &[
+const ATTRIBUTES_1364: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85813,7 +85832,7 @@ const ATTRIBUTES_1363: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1364: &[AttributeConstraint] = &[
+const ATTRIBUTES_1365: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85880,7 +85899,7 @@ const ATTRIBUTES_1364: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1365: &[AttributeConstraint] = &[
+const ATTRIBUTES_1366: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -85955,7 +85974,7 @@ const ATTRIBUTES_1365: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1366: &[AttributeConstraint] = &[
+const ATTRIBUTES_1367: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -86014,7 +86033,7 @@ const ATTRIBUTES_1366: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1367: &[AttributeConstraint] = &[
+const ATTRIBUTES_1368: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -86121,7 +86140,7 @@ const ATTRIBUTES_1367: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1368: &[AttributeConstraint] = &[
+const ATTRIBUTES_1369: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_944,
         class: ValueClass::UInt64,
@@ -86140,7 +86159,7 @@ const ATTRIBUTES_1368: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1369: &[AttributeConstraint] = &[
+const ATTRIBUTES_1370: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_952,
         class: ValueClass::Enum("xr:ST_RowColVisualOp"),
@@ -86175,7 +86194,7 @@ const ATTRIBUTES_1369: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1370: &[AttributeConstraint] = &[
+const ATTRIBUTES_1371: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_149,
         class: ValueClass::String,
@@ -86218,7 +86237,7 @@ const ATTRIBUTES_1370: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1371: &[AttributeConstraint] = &[
+const ATTRIBUTES_1372: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_150,
         class: ValueClass::Boolean,
@@ -86237,7 +86256,7 @@ const ATTRIBUTES_1371: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1372: &[AttributeConstraint] = &[
+const ATTRIBUTES_1373: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_945,
         class: ValueClass::String,
@@ -86280,7 +86299,7 @@ const ATTRIBUTES_1372: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1373: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1374: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_961,
     class: ValueClass::Enum("xvml:ST_ObjectType"),
     name: "ObjectType",
@@ -86289,7 +86308,7 @@ const ATTRIBUTES_1373: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1374: &[AttributeConstraint] = &[
+const ATTRIBUTES_1375: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_133,
         class: ValueClass::String,
@@ -86308,7 +86327,7 @@ const ATTRIBUTES_1374: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1375: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1376: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_454,
     class: ValueClass::Boolean,
     name: "autoRefresh",
@@ -86317,7 +86336,7 @@ const ATTRIBUTES_1375: &[AttributeConstraint] = &[AttributeConstraint {
     transitional_only: false,
 }];
 
-const ATTRIBUTES_1376: &[AttributeConstraint] = &[
+const ATTRIBUTES_1377: &[AttributeConstraint] = &[
     AttributeConstraint {
         checks: CHECKS_965,
         class: ValueClass::Byte,
@@ -86336,7 +86355,7 @@ const ATTRIBUTES_1376: &[AttributeConstraint] = &[
     },
 ];
 
-const ATTRIBUTES_1377: &[AttributeConstraint] = &[AttributeConstraint {
+const ATTRIBUTES_1378: &[AttributeConstraint] = &[AttributeConstraint {
     checks: CHECKS_965,
     class: ValueClass::Byte,
     name: "version",

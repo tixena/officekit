@@ -185,6 +185,13 @@ attribute = "w:val"
 pattern_of = "w:ST_Percent"
 "#;
 
+const DECLARED_ATTRIBUTE_ROW: &str = r#"
+[[declared_attribute]]
+types = ["w:CT_Custom/w:custom", "w:CT_Sdt/w:sdt"]
+attribute = "w:element"
+as = ["w:CT_Size/w:size", "w:val"]
+"#;
+
 const STRING_ROW: &str = r#"
 [[attribute_type]]
 type = "w:CT_Setting/w:setting"
@@ -565,6 +572,56 @@ fn an_attribute_union_row_with_no_number_or_no_pattern_stops_the_generator() {
         let error = data
             .correct(&ATTRIBUTE_UNION_ROW.replace(from, to), &standard())
             .unwrap_err();
+        assert!(format!("{error:#}").contains(message), "{error:#}");
+    }
+}
+
+#[test]
+fn a_declared_attribute_row_gives_each_type_the_attribute_with_the_class_and_checks_it_names() {
+    let mut data = read_word();
+    let like = data.types["w:CT_Size/w:size"].attributes[0].clone();
+    data.correct(DECLARED_ATTRIBUTE_ROW, &standard()).unwrap();
+    for name in ["w:CT_Custom/w:custom", "w:CT_Sdt/w:sdt"] {
+        let attributes = &data.types[name].attributes;
+        assert_eq!(attributes.len(), 1, "{name}");
+        let attribute = &attributes[0];
+        assert_eq!(attribute.qname, "w:element");
+        assert_eq!(attribute.type_name, "Int32Value");
+        assert_eq!(attribute.validators.len(), 2);
+        assert_eq!(attribute.validators, like.validators);
+    }
+    assert_eq!(data.types["w:CT_Size/w:size"].attributes, [like]);
+}
+
+#[test]
+fn a_declared_attribute_row_the_data_does_not_fit_stops_the_generator() {
+    for (from, to, message) in [
+        (
+            "w:CT_Sdt/w:sdt",
+            "w:CT_Missing/w:sdt",
+            "the data has no `w:CT_Missing/w:sdt`",
+        ),
+        (
+            "\"w:element\"",
+            "\"w:name\"",
+            "`w:CT_Setting/w:setting` already declares `w:name`",
+        ),
+        (
+            "w:CT_Size/w:size",
+            "w:CT_Missing/w:size",
+            "the data has no `w:CT_Missing/w:size`",
+        ),
+        (
+            "w:val",
+            "w:missing",
+            "`w:CT_Size/w:size` has no attribute `w:missing`",
+        ),
+        (", \"w:val\"]", "]", "not a type and an attribute"),
+    ] {
+        let row = DECLARED_ATTRIBUTE_ROW
+            .replace("w:CT_Custom/w:custom", "w:CT_Setting/w:setting")
+            .replace(from, to);
+        let error = read_word().correct(&row, &standard()).unwrap_err();
         assert!(format!("{error:#}").contains(message), "{error:#}");
     }
 }

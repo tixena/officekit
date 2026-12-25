@@ -347,7 +347,7 @@
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   d4dbc2d7472e7a9de99908cdad18cd87e21151713053217465f792b17f2e33f5  crates/xtask/data/extra_namespaces.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   837b8a904b5e61eb34139d6eddbea783a4ffcda14f8c9781eb03a515e24e9d2b  crates/xtask/data/sdk_corrections.toml
+//   9e44c5b776bb92c214df5bdcc29fe5d16ce015802049b78ca724b2544cde04fd  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0

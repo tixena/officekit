@@ -416,6 +416,35 @@ type = "cx:CT_TickMarks/cx:majorTickMarks"
 [[base_attributes]]
 type = "cx:CT_TickMarks/cx:minorTickMarks"
 
+# 20. ECMA-376 declares uri, a string, and element, a required ST_XmlName, on
+# each customXml (wml.xsd: CT_CustomXmlBlock, CT_CustomXmlCell, CT_CustomXmlRow
+# and CT_CustomXmlRun). The data declares neither: its types' base,
+# CustomXmlElement, is a class the SDK writes by hand. CT_CustomXmlRuby is the
+# data's own, the customXml of runs inside ruby text, where ECMA-376 has none.
+# In the data, the uri of w:attr is a string, and its name is what ST_XmlName
+# is: an NCName of at most 255 characters.
+[[declared_attribute]]
+types = [
+  "w:CT_CustomXmlBlock/w:customXml",
+  "w:CT_CustomXmlCell/w:customXml",
+  "w:CT_CustomXmlRow/w:customXml",
+  "w:CT_CustomXmlRun/w:customXml",
+  "w:CT_CustomXmlRuby/w:customXml",
+]
+attribute = "w:uri"
+as = ["w:CT_XmlAttr/w:attr", "w:uri"]
+
+[[declared_attribute]]
+types = [
+  "w:CT_CustomXmlBlock/w:customXml",
+  "w:CT_CustomXmlCell/w:customXml",
+  "w:CT_CustomXmlRow/w:customXml",
+  "w:CT_CustomXmlRun/w:customXml",
+  "w:CT_CustomXmlRuby/w:customXml",
+]
+attribute = "w:element"
+as = ["w:CT_XmlAttr/w:attr", "w:name"]
+
 # ECMA-376 types defaultTabStop CT_TwipsMeasure (CT_Settings). The data's type
 # for it, CT_NonNegativeShort, also types bookFoldPrintingSheets, which ECMA-376
 # types CT_DecimalNumber, so the type has no one definition in the standard to
@@ -491,24 +520,6 @@ attribute = ":lBounds"
 [[undeclared_required]]
 type = "vt:CT_Array/vt:array"
 attribute = ":uBounds"
-
-# w:customXml: the schema declares uri and the required element
-# (wml.xsd, CT_CustomXmlElement); the data declares no attribute.
-[[undeclared_required]]
-type = "w:CT_CustomXmlBlock/w:customXml"
-attribute = "w:element"
-
-[[undeclared_required]]
-type = "w:CT_CustomXmlCell/w:customXml"
-attribute = "w:element"
-
-[[undeclared_required]]
-type = "w:CT_CustomXmlRow/w:customXml"
-attribute = "w:element"
-
-[[undeclared_required]]
-type = "w:CT_CustomXmlRun/w:customXml"
-attribute = "w:element"
 
 # Children ECMA-376 requires under a name the data does not hold. The generator
 # takes the schema's content model of a type whose data model accepts another

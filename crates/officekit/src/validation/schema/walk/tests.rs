@@ -714,10 +714,10 @@ fn math_among_a_tables_rows_and_a_rows_cells_gets_no_error_in_either_class_at_an
         for content in [
             rows.clone(),
             format!("<w:sdt><w:sdtContent>{rows}</w:sdtContent></w:sdt>"),
-            format!("<w:customXml>{rows}</w:customXml>"),
+            format!("<w:customXml w:element=\"y\">{rows}</w:customXml>"),
             format!("<w:tr>{cells}</w:tr>"),
             format!("<w:tr><w:sdt><w:sdtContent>{cells}</w:sdtContent></w:sdt></w:tr>"),
-            format!("<w:tr><w:customXml>{cells}</w:customXml></w:tr>"),
+            format!("<w:tr><w:customXml w:element=\"y\">{cells}</w:customXml></w:tr>"),
         ] {
             for strict in [false, true] {
                 for target in TARGETS {
@@ -773,7 +773,7 @@ fn blocks_findings(strict: bool, target: OfficeVersion, math: &str) -> Vec<(Erro
          xmlns:wp=\"{base}/drawingml/{year}wordprocessingDrawing\">{blocks}\
          <w:tbl><w:tblPr/><w:tblGrid/><w:tr><w:tc>{blocks}</w:tc></w:tr></w:tbl>\
          <w:sdt><w:sdtContent>{blocks}</w:sdtContent></w:sdt>\
-         <w:customXml>{blocks}</w:customXml>\
+         <w:customXml w:element=\"y\">{blocks}</w:customXml>\
          <w:p><w:r><w:drawing><wp:inline><wp:extent cx=\"1\" cy=\"1\"/>\
          <wp:docPr id=\"1\" name=\"x\"/><a:graphic><a:graphicData uri=\"{WPS}\"><wps:wsp>\
          <wps:cNvSpPr/><wps:spPr/><wps:txbx><{text_box}:txbxContent>{blocks}\
@@ -929,7 +929,7 @@ fn comment_findings(
 
 #[test]
 fn tracked_changes_and_range_marks_among_a_comments_blocks_get_no_error() {
-    let custom = "<w:customXml><w:p/></w:customXml>";
+    let custom = "<w:customXml w:element=\"y\"><w:p/></w:customXml>";
     let ranged = |kind: &str, id: u8, content: &str| {
         format!(
             "<w:move{kind}RangeStart w:id=\"{id}\" w:author=\"x\" \
@@ -1018,6 +1018,104 @@ fn an_element_no_block_container_takes_is_still_reported_in_a_comment() {
                     ErrorCode::InvalidChild,
                     "/word/comments.xml /w:comments[1]/w:comment[1]".to_owned()
                 )],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}
+
+/// A custom XML element with `attributes` in each place it stands, among a body's blocks, a
+/// paragraph's runs, a table's rows, a row's cells and a ruby's text: the body's content and
+/// the element's path.
+fn custom_xml_places(attributes: &str) -> [(String, String); 5] {
+    let custom = |content: &str| format!("<w:customXml{attributes}>{content}</w:customXml>");
+    let run = custom("<w:r><w:t>x</w:t></w:r>");
+    let cell = "<w:tc><w:p/></w:tc>";
+    let table = |rows: &str| format!("<w:tbl><w:tblPr/><w:tblGrid/>{rows}</w:tbl><w:p/>");
+    [
+        (custom("<w:p/>"), ""),
+        (format!("<w:p>{run}</w:p>"), "/w:p[1]"),
+        (table(&custom(&format!("<w:tr>{cell}</w:tr>"))), "/w:tbl[1]"),
+        (
+            table(&format!("<w:tr>{}</w:tr>", custom(cell))),
+            "/w:tbl[1]/w:tr[1]",
+        ),
+        (
+            format!(
+                "<w:p><w:r><w:ruby><w:rubyPr><w:rubyAlign w:val=\"center\"/><w:hps w:val=\"10\"/>\
+                 <w:hpsRaise w:val=\"10\"/><w:hpsBaseText w:val=\"10\"/><w:lid w:val=\"ja-JP\"/>\
+                 </w:rubyPr><w:rt>{run}</w:rt><w:rubyBase><w:r><w:t>x</w:t></w:r></w:rubyBase>\
+                 </w:ruby></w:r></w:p>"
+            ),
+            "/w:p[1]/w:r[1]/w:ruby[1]/w:rt[1]",
+        ),
+    ]
+    .map(|(content, parent)| {
+        (
+            content,
+            format!("/word/document.xml /w:document[1]/w:body[1]{parent}/w:customXml[1]"),
+        )
+    })
+}
+
+#[test]
+fn a_custom_xml_element_with_its_name_and_namespace_gets_no_error() {
+    for attributes in [" w:element=\"y\"", " w:uri=\"urn:x\" w:element=\"y\""] {
+        for (content, path) in custom_xml_places(attributes) {
+            for strict in [false, true] {
+                for target in TARGETS {
+                    assert_eq!(
+                        body_findings(strict, target, &content),
+                        [],
+                        "{strict} {target:?} {path} {attributes}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_custom_xml_element_with_no_name_a_wrong_one_or_another_attribute_gets_one_error() {
+    for (attributes, code) in [
+        ("", ErrorCode::MissingRequiredAttribute),
+        (" w:uri=\"urn:x\"", ErrorCode::MissingRequiredAttribute),
+        (" w:element=\"1 x\"", ErrorCode::InvalidAttributeValue),
+        (
+            " w:element=\"y\" w:bogus=\"z\"",
+            ErrorCode::UndeclaredAttribute,
+        ),
+    ] {
+        for (content, path) in custom_xml_places(attributes) {
+            for strict in [false, true] {
+                for target in TARGETS {
+                    assert_eq!(
+                        body_findings(strict, target, &content),
+                        [(code, path.clone())],
+                        "{strict} {target:?} {attributes}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_custom_xml_element_and_its_attribute_refuse_the_same_name() {
+    let properties = "<w:customXmlPr><w:attr w:name=\"1 x\" w:val=\"z\"/></w:customXmlPr>";
+    let content = format!("<w:customXml w:element=\"1 x\">{properties}<w:p/></w:customXml>");
+    let path = "/word/document.xml /w:document[1]/w:body[1]/w:customXml[1]";
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                body_findings(strict, target, &content),
+                [
+                    (ErrorCode::InvalidAttributeValue, path.to_owned()),
+                    (
+                        ErrorCode::InvalidAttributeValue,
+                        format!("{path}/w:customXmlPr[1]/w:attr[1]")
+                    ),
+                ],
                 "{strict} {target:?}"
             );
         }
