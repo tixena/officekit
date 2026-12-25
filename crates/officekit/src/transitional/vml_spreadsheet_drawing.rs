@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XVML: Option<NamespaceId> = Some(163);
+const NS_XVML: Option<NamespaceId> = Some(164);
 
 impl Transitional for vml_spreadsheet_drawing::Anchor {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

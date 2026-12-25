@@ -235,7 +235,7 @@ use officekit_xml::values::{Patterns, ValueError};
 const NS_A: Option<NamespaceId> = Some(0);
 const NS_C: Option<NamespaceId> = Some(22);
 const NS_C14: Option<NamespaceId> = Some(23);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static APPLY_TO_END_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "val")],

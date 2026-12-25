@@ -234,8 +234,8 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_P173: Option<NamespaceId> = Some(70);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_P173: Option<NamespaceId> = Some(71);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static TRACK_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

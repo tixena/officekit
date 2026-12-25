@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_WP15: Option<NamespaceId> = Some(115);
+const NS_WP15: Option<NamespaceId> = Some(116);
 
 pub static WEB_VIDEO_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "embeddedHtml"), (None, "h"), (None, "w")],

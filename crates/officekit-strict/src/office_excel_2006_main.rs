@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XNE: Option<NamespaceId> = Some(150);
+const NS_XNE: Option<NamespaceId> = Some(151);
 
 impl Strict for office_excel_2006_main::F {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

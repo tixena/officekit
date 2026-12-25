@@ -225,7 +225,7 @@ use officekit_markup_base::UserData;
 use officekit_xml::name::NamespaceId;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_PIC14: Option<NamespaceId> = Some(86);
+const NS_PIC14: Option<NamespaceId> = Some(87);
 
 pub static EXT_LST_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

@@ -235,15 +235,15 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::{ValueError, parse};
 
-const NS_R: Option<NamespaceId> = Some(89);
-const NS_X: Option<NamespaceId> = Some(119);
-const NS_X12AC: Option<NamespaceId> = Some(120);
-const NS_X14: Option<NamespaceId> = Some(121);
-const NS_X14AC: Option<NamespaceId> = Some(122);
-const NS_X15AC: Option<NamespaceId> = Some(124);
-const NS_XDR: Option<NamespaceId> = Some(130);
-const NS_XML: Option<NamespaceId> = Some(149);
-const NS_XXL21: Option<NamespaceId> = Some(165);
+const NS_R: Option<NamespaceId> = Some(90);
+const NS_X: Option<NamespaceId> = Some(120);
+const NS_X12AC: Option<NamespaceId> = Some(121);
+const NS_X14: Option<NamespaceId> = Some(122);
+const NS_X14AC: Option<NamespaceId> = Some(123);
+const NS_X15AC: Option<NamespaceId> = Some(125);
+const NS_XDR: Option<NamespaceId> = Some(131);
+const NS_XML: Option<NamespaceId> = Some(150);
+const NS_XXL21: Option<NamespaceId> = Some(166);
 
 pub static XML_MAPPING_DATA_BINDING_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

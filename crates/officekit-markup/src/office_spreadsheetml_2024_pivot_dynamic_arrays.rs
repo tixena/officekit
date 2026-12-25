@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XLPDA: Option<NamespaceId> = Some(139);
+const NS_XLPDA: Option<NamespaceId> = Some(140);
 
 pub static PIVOT_CACHE_DYNAMIC_ARRAY_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

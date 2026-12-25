@@ -230,8 +230,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_W16CEX: Option<NamespaceId> = Some(102);
-const NS_W16CUR: Option<NamespaceId> = Some(104);
+const NS_W16CEX: Option<NamespaceId> = Some(103);
+const NS_W16CUR: Option<NamespaceId> = Some(105);
 
 pub static COMMENT_EXTENSIBLE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

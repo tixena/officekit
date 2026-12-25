@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_W16SE: Option<NamespaceId> = Some(108);
+const NS_W16SE: Option<NamespaceId> = Some(109);
 
 pub static SYM_EX_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(NS_W16SE, "font"), (NS_W16SE, "char")],

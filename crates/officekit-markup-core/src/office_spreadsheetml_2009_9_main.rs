@@ -231,10 +231,10 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_R: Option<NamespaceId> = Some(89);
-const NS_X: Option<NamespaceId> = Some(119);
-const NS_X14: Option<NamespaceId> = Some(121);
-const NS_XNE: Option<NamespaceId> = Some(150);
+const NS_R: Option<NamespaceId> = Some(90);
+const NS_X: Option<NamespaceId> = Some(120);
+const NS_X14: Option<NamespaceId> = Some(122);
+const NS_XNE: Option<NamespaceId> = Some(151);
 
 pub static CACHE_FIELD_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "ignore")],

@@ -378,12 +378,12 @@ impl PartRoot for office_word_2012_wordml::People {
     const LOCAL_NAME: &'static str = "people";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 101, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 102, Self::LOCAL_NAME)?;
         Ok(office_word_2012_wordml::read::people_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 101, Self::LOCAL_NAME)?;
+        super::check_root(root, 102, Self::LOCAL_NAME)?;
         Ok(office_word_2012_wordml::read::people(root))
     }
 

@@ -231,15 +231,15 @@ use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_PIC: Option<NamespaceId> = Some(85);
-const NS_R: Option<NamespaceId> = Some(89);
-const NS_W: Option<NamespaceId> = Some(98);
-const NS_WNE: Option<NamespaceId> = Some(111);
-const NS_WP: Option<NamespaceId> = Some(113);
-const NS_WP14: Option<NamespaceId> = Some(114);
-const NS_WPC: Option<NamespaceId> = Some(116);
-const NS_WPG: Option<NamespaceId> = Some(117);
-const NS_WPS: Option<NamespaceId> = Some(118);
+const NS_PIC: Option<NamespaceId> = Some(86);
+const NS_R: Option<NamespaceId> = Some(90);
+const NS_W: Option<NamespaceId> = Some(99);
+const NS_WNE: Option<NamespaceId> = Some(112);
+const NS_WP: Option<NamespaceId> = Some(114);
+const NS_WP14: Option<NamespaceId> = Some(115);
+const NS_WPC: Option<NamespaceId> = Some(117);
+const NS_WPG: Option<NamespaceId> = Some(118);
+const NS_WPS: Option<NamespaceId> = Some(119);
 
 pub static RELATIVE_HORIZONTAL_ALIGNMENT_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

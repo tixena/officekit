@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XLRVR: Option<NamespaceId> = Some(144);
+const NS_XLRVR: Option<NamespaceId> = Some(145);
 
 pub static REFRESH_INTERVAL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

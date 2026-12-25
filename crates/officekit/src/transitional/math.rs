@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_M: Option<NamespaceId> = Some(53);
+const NS_M: Option<NamespaceId> = Some(54);
 
 impl Transitional for math::Accent {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_WPS: Option<NamespaceId> = Some(118);
+const NS_WPS: Option<NamespaceId> = Some(119);
 
 impl Strict for office_word_2010_wordprocessing_shape::BodyPr {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

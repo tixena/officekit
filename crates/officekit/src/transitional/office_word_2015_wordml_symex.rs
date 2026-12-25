@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_W16SE: Option<NamespaceId> = Some(108);
+const NS_W16SE: Option<NamespaceId> = Some(109);
 
 impl Transitional for office_word_2015_wordml_symex::SymEx {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

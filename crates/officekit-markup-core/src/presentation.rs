@@ -232,10 +232,10 @@ use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_P: Option<NamespaceId> = Some(65);
-const NS_P14: Option<NamespaceId> = Some(66);
-const NS_P15: Option<NamespaceId> = Some(67);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_P: Option<NamespaceId> = Some(66);
+const NS_P14: Option<NamespaceId> = Some(67);
+const NS_P15: Option<NamespaceId> = Some(68);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static ANIMATE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

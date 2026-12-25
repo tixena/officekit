@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_W16CID: Option<NamespaceId> = Some(103);
+const NS_W16CID: Option<NamespaceId> = Some(104);
 
 pub static COMMENT_ID_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(NS_W16CID, "paraId"), (NS_W16CID, "durableId")],

@@ -230,7 +230,7 @@ use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
 const NS_ASVG: Option<NamespaceId> = Some(19);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static SVG_BLIP_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(NS_R, "embed"), (NS_R, "link")],

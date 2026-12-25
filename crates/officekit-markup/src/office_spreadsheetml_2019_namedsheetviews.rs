@@ -232,8 +232,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_X: Option<NamespaceId> = Some(119);
-const NS_XNSV: Option<NamespaceId> = Some(151);
+const NS_X: Option<NamespaceId> = Some(120);
+const NS_XNSV: Option<NamespaceId> = Some(152);
 
 pub static SORT_CONDITION_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

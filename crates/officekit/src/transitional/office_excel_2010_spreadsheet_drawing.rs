@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XDR14: Option<NamespaceId> = Some(131);
+const NS_XDR14: Option<NamespaceId> = Some(132);
 
 impl Transitional for office_excel_2010_spreadsheet_drawing::CNvContentPartPr {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

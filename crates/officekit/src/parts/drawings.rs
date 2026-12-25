@@ -378,12 +378,12 @@ impl PartRoot for spreadsheet_drawing::WorksheetDrawing {
     const LOCAL_NAME: &'static str = "wsDr";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 130, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 131, Self::LOCAL_NAME)?;
         Ok(spreadsheet_drawing::read::worksheet_drawing_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 130, Self::LOCAL_NAME)?;
+        super::check_root(root, 131, Self::LOCAL_NAME)?;
         Ok(spreadsheet_drawing::read::worksheet_drawing(root))
     }
 

@@ -377,12 +377,12 @@ impl PartRoot for office_powerpoint_2018_8_main::CmLst {
     const LOCAL_NAME: &'static str = "cmLst";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 72, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 73, Self::LOCAL_NAME)?;
         Ok(office_powerpoint_2018_8_main::read::cm_lst_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 72, Self::LOCAL_NAME)?;
+        super::check_root(root, 73, Self::LOCAL_NAME)?;
         Ok(office_powerpoint_2018_8_main::read::cm_lst(root))
     }
 

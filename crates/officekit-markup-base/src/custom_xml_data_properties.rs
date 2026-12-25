@@ -224,7 +224,7 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_DS: Option<NamespaceId> = Some(47);
+const NS_DS: Option<NamespaceId> = Some(48);
 
 pub static CUSTOM_XML_DATA_PROPERTIES_SHAPE: crate::Shape = crate::Shape {
     attributes: &[(NS_DS, "itemID")],

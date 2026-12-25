@@ -238,7 +238,7 @@ use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
 const NS_CX: Option<NamespaceId> = Some(39);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static CLR_MAP_OVR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

@@ -28,15 +28,15 @@ const DECLARE_W: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocess
 const DECLARE_X: &str = "xmlns:x=\"urn:x\"";
 
 /// The ids of `wp` and `wps` in the table of namespaces.
-const WP_ID: Option<NamespaceId> = Some(113);
-const WPS_ID: Option<NamespaceId> = Some(118);
+const WP_ID: Option<NamespaceId> = Some(114);
+const WPS_ID: Option<NamespaceId> = Some(119);
 
 static KEEP_SHAPE: Shape = Shape {
     attributes: &[],
-    name: (Some(98), "pPr"),
+    name: (Some(99), "pPr"),
     slots: &[
-        Slot::single((Some(98), "pStyle")),
-        Slot::single((Some(98), "keepNext")),
+        Slot::single((Some(99), "pStyle")),
+        Slot::single((Some(99), "keepNext")),
         Slot::list((None, "other")),
     ],
     text: false,

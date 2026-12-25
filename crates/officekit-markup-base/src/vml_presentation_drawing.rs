@@ -224,7 +224,7 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_PVML: Option<NamespaceId> = Some(88);
+const NS_PVML: Option<NamespaceId> = Some(89);
 
 pub static INK_ANNOTATION_FLAG_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

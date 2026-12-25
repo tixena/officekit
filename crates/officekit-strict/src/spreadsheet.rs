@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_X: Option<NamespaceId> = Some(119);
+const NS_X: Option<NamespaceId> = Some(120);
 
 impl Strict for spreadsheet::Alignment {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

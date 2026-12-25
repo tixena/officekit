@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_DS: Option<NamespaceId> = Some(47);
+const NS_DS: Option<NamespaceId> = Some(48);
 
 impl Strict for custom_xml_data_properties::AssociatedXMLSchema {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

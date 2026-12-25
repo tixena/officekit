@@ -233,8 +233,8 @@ use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_W: Option<NamespaceId> = Some(98);
-const NS_WPS: Option<NamespaceId> = Some(118);
+const NS_W: Option<NamespaceId> = Some(99);
+const NS_WPS: Option<NamespaceId> = Some(119);
 
 pub static C_NV_CN_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

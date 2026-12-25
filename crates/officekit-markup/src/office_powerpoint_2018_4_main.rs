@@ -234,7 +234,7 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_P184: Option<NamespaceId> = Some(71);
+const NS_P184: Option<NamespaceId> = Some(72);
 
 pub static CLASSIFICATION_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "val")],

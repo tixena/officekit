@@ -238,11 +238,11 @@ use officekit_xml::values::ValueError;
 use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_OAC: Option<NamespaceId> = Some(62);
-const NS_P: Option<NamespaceId> = Some(65);
-const NS_P188: Option<NamespaceId> = Some(72);
-const NS_PC: Option<NamespaceId> = Some(82);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_OAC: Option<NamespaceId> = Some(63);
+const NS_P: Option<NamespaceId> = Some(66);
+const NS_P188: Option<NamespaceId> = Some(73);
+const NS_PC: Option<NamespaceId> = Some(83);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static POS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "x"), (None, "y")],

@@ -235,7 +235,7 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_DGM1611: Option<NamespaceId> = Some(45);
+const NS_DGM1611: Option<NamespaceId> = Some(46);
 
 pub static BU_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "prefix"), (None, "leadZeros")],

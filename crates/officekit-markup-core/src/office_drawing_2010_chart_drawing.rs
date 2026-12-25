@@ -227,7 +227,7 @@ use officekit_xml::name::NamespaceId;
 const NS_A: Option<NamespaceId> = Some(0);
 const NS_A14: Option<NamespaceId> = Some(1);
 const NS_CDR14: Option<NamespaceId> = Some(30);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static C_NV_CONTENT_PART_PR_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

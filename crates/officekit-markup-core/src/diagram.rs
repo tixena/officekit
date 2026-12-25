@@ -232,8 +232,8 @@ use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::{Patterns, ValueError, parse};
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_DGM: Option<NamespaceId> = Some(43);
-const NS_R: Option<NamespaceId> = Some(89);
+const NS_DGM: Option<NamespaceId> = Some(44);
+const NS_R: Option<NamespaceId> = Some(90);
 
 pub static SHAPE_ADJUST_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "idx"), (None, "val")],

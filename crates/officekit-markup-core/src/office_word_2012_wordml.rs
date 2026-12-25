@@ -230,8 +230,8 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_W: Option<NamespaceId> = Some(98);
-const NS_W15: Option<NamespaceId> = Some(101);
+const NS_W: Option<NamespaceId> = Some(99);
+const NS_W15: Option<NamespaceId> = Some(102);
 
 pub static COMMENT_EX_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[
