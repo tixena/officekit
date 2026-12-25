@@ -13,6 +13,9 @@
 //! into the cells it names, through the [`WorkbookMarkdown`] converter the caller gives with
 //! [`WorkbookEditor::with_markdown`]; the crate `officekit-markdown` has one.
 //!
+//! It [lists the comments](WorkbookEditor::comments) of the cells, and writes both kinds Excel has,
+//! threads and notes.
+//!
 //! ```rust
 //! # #[cfg(feature = "transitional")]
 //! # fn main() -> Result<(), Box<dyn core::error::Error>> {
@@ -56,6 +59,7 @@
 //! ```
 
 mod cells;
+mod comments;
 mod grid;
 mod hyperlinks;
 mod markdown;
@@ -70,6 +74,7 @@ mod tables;
 mod tests;
 mod value;
 
+pub use comments::{WorkbookComment, WorkbookCommentKind};
 pub use markdown::{MarkdownCell, MarkdownRow, MarkdownRun, WorkbookMarkdown};
 pub use outline::{DrawnEntry, DrawnKind, NameEntry, SheetOutline, TableEntry, WorkbookOutline};
 pub use read::{CellPage, CellRead};
@@ -80,6 +85,7 @@ pub use value::CellInput;
 use alloc::collections::BTreeSet;
 use core::future;
 use core::task::Poll;
+use std::time::SystemTime;
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::error::PackageError;
@@ -111,13 +117,46 @@ pub struct WorkbookEditor<M = NoMarkdown> {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum WorkbookOperation {
+    /// Start a thread on a cell, or add a note to it. Both need the sheet's `legacyDrawing`, which
+    /// the Strict class has not, so the first comment of a Strict workbook's sheet is refused.
+    AddComment {
+        /// The author's name.
+        author: String,
+        /// The one cell the comment goes on.
+        cell: CellRange,
+        /// Which of the two kinds to write.
+        kind: WorkbookCommentKind,
+        /// The text.
+        text: String,
+    },
     /// Remove the values and the formulas of a range, keeping its cells' formats.
     ClearCells {
         /// The cells.
         range: CellRange,
     },
+    /// Delete a note, or a thread with its replies and its note.
+    DeleteComment {
+        /// The comment, by the id [`WorkbookEditor::comments`] gives it.
+        comment: String,
+    },
     /// Insert, replace, delete or move an element of any part.
     Element(ElementOperation),
+    /// Add a reply to a thread.
+    ReplyComment {
+        /// The author's name.
+        author: String,
+        /// The thread, by the id of its first comment.
+        comment: String,
+        /// The text.
+        text: String,
+    },
+    /// Mark a thread resolved, or open it again.
+    ResolveComment {
+        /// The thread, by the id of its first comment.
+        comment: String,
+        /// Whether it is resolved.
+        resolved: bool,
+    },
     /// Write values into the cells from one cell on, row by row.
     SetCells {
         /// The cell the first value goes into.
@@ -161,22 +200,28 @@ where
     /// batch adds. The workbook and its findings are as they were.
     pub fn apply<S>(
         &mut self,
-        _system: &S,
+        system: &S,
         batch: &[WorkbookOperation],
         dry_run: bool,
     ) -> impl Future<Output = Result<Applied, Box<Refused>>>
     where
         S: System + ?Sized,
     {
-        future::poll_fn(move |_context| Poll::Ready(self.run(batch, dry_run)))
+        let now = system.now();
+        future::poll_fn(move |_context| Poll::Ready(self.run(batch, now, dry_run)))
     }
 
     /// The work of [`apply`](Self::apply).
-    fn run(&mut self, batch: &[WorkbookOperation], dry_run: bool) -> Result<Applied, Box<Refused>> {
+    fn run(
+        &mut self,
+        batch: &[WorkbookOperation],
+        now: SystemTime,
+        dry_run: bool,
+    ) -> Result<Applied, Box<Refused>> {
         let mut session = self.gate.begin()?;
         for (index, operation) in batch.iter().enumerate() {
             operation
-                .apply(&mut session, &self.markdown)
+                .apply(&mut session, &self.markdown, now)
                 .map_err(|error| Refused::at(index, error))?;
         }
         self.gate.finish(session, dry_run)
@@ -184,6 +229,16 @@ where
 }
 
 impl<M> WorkbookEditor<M> {
+    /// The comments of the cells, sheet by sheet: each thread with its replies, then each note that
+    /// is not a thread's.
+    ///
+    /// # Errors
+    ///
+    /// The errors of reading the workbook, persons, threaded comments and comments parts.
+    pub fn comments(&self) -> Result<Vec<WorkbookComment>, EditError> {
+        comments::list(&self.gate.file)
+    }
+
     /// The findings the file had when it was opened, or after the last committed batch.
     #[must_use = "this only returns the value"]
     pub fn findings(&self) -> &[ValidationError] {
@@ -271,13 +326,33 @@ impl<M> WorkbookEditor<M> {
 }
 
 impl WorkbookOperation {
-    fn apply<M>(&self, session: &mut Session<Xlsx>, converter: &M) -> Result<(), EditError>
+    fn apply<M>(
+        &self,
+        session: &mut Session<Xlsx>,
+        converter: &M,
+        now: SystemTime,
+    ) -> Result<(), EditError>
     where
         M: WorkbookMarkdown,
     {
         match self {
+            Self::AddComment {
+                author,
+                cell,
+                kind,
+                text,
+            } => comments::add(session, now, cell, *kind, (author, text)),
             Self::ClearCells { range } => cells::clear(session, range),
+            Self::DeleteComment { comment } => comments::remove(session, comment),
             Self::Element(operation) => operation.apply(session),
+            Self::ReplyComment {
+                author,
+                comment,
+                text,
+            } => comments::reply(session, now, comment, (author, text)),
+            Self::ResolveComment { comment, resolved } => {
+                comments::resolve(session, comment, *resolved)
+            }
             Self::SetCells { at, values } => cells::set(session, at, values),
             Self::SetMarkdown { at, markdown } => markdown::set(session, converter, at, markdown),
         }
@@ -299,13 +374,19 @@ impl WorkbookOperation {
     }
 
     /// The operation an object gives: `op` names it, one of the five of
-    /// [`ElementOperation::from_json`], `set_cells`, `set_markdown` or `clear_cells`.
+    /// [`ElementOperation::from_json`], `set_cells`, `set_markdown`, `clear_cells`,
+    /// `add_comment`, `reply_comment`, `resolve_comment` or `delete_comment`.
     ///
     /// `set_cells` has `at`, one cell, and `values`, an array of rows; each value is a string, a
     /// number, a boolean, `null` to clear the cell, `{"formula": "SUM(B1:B3)"}`, or
     /// `{"date": "2026-12-17"}`, with a time after a `T`. `clear_cells` has `range`.
     /// `set_markdown` has `at`, one cell, and `markdown`: a table takes a row for each of its own,
     /// any other block one cell, and an empty cell is left as it is.
+    ///
+    /// `add_comment` has `cell`, one cell, `text`, `author` and `kind`, `"threaded"` or `"note"`.
+    /// The others name a comment by the id [`WorkbookEditor::comments`] gives it, in `comment`:
+    /// `reply_comment` has `text` and `author` too, and `resolve_comment` has `resolved`, `true` or
+    /// `false`.
     ///
     /// # Errors
     ///
@@ -323,8 +404,37 @@ impl WorkbookOperation {
                 .ok_or_else(|| missing(key))
         };
         match text("op")? {
+            "add_comment" => Ok(Self::AddComment {
+                author: text("author")?.to_owned(),
+                cell: CellRange::parse(text("cell")?)?,
+                kind: match text("kind")? {
+                    "note" => WorkbookCommentKind::Note,
+                    "threaded" => WorkbookCommentKind::Threaded,
+                    other => {
+                        return Err(EditError::Batch(format!(
+                            "no kind of comment is called `{other}`"
+                        )));
+                    }
+                },
+                text: text("text")?.to_owned(),
+            }),
             "clear_cells" => Ok(Self::ClearCells {
                 range: CellRange::parse(text("range")?)?,
+            }),
+            "delete_comment" => Ok(Self::DeleteComment {
+                comment: text("comment")?.to_owned(),
+            }),
+            "reply_comment" => Ok(Self::ReplyComment {
+                author: text("author")?.to_owned(),
+                comment: text("comment")?.to_owned(),
+                text: text("text")?.to_owned(),
+            }),
+            "resolve_comment" => Ok(Self::ResolveComment {
+                comment: text("comment")?.to_owned(),
+                resolved: value
+                    .get("resolved")
+                    .and_then(Value::as_bool)
+                    .ok_or_else(|| missing("resolved"))?,
             }),
             "set_cells" => Ok(Self::SetCells {
                 at: CellRange::parse(text("at")?)?,

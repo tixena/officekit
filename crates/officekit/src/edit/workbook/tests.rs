@@ -30,9 +30,9 @@ use crate::xlsx::reference::{Area, LAST_COLUMN, LAST_ROW};
 
 const CHAIN: &str = "/xl/calcChain.xml";
 pub const DATA: &str = "/xl/worksheets/sheet1.xml";
-const MAIN: &str = "/xl/workbook.xml";
+pub const MAIN: &str = "/xl/workbook.xml";
 const NAMESPACES: &str = r#"xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
-const OTHER: &str = "/xl/worksheets/sheet2.xml";
+pub const OTHER: &str = "/xl/worksheets/sheet2.xml";
 pub const STRINGS: &str = "/xl/sharedStrings.xml";
 const STYLES: &str = "/xl/styles.xml";
 pub const TABLE: &str = "/xl/tables/table1.xml";
@@ -63,7 +63,7 @@ fn put(xlsx: &mut Xlsx, name: &str, content_type: &str, root: &str, content: &st
         .unwrap();
 }
 
-fn relate(xlsx: &mut Xlsx, source: &str, target: &str, kind: &RelationshipType) {
+pub fn relate(xlsx: &mut Xlsx, source: &str, target: &str, kind: &RelationshipType) {
     xlsx.package_mut()
         .relate(Some(&part(source)), &part(target), kind.transitional)
         .unwrap();
@@ -211,7 +211,7 @@ fn set(editor: &mut WorkbookEditor, at: &str, values: &Value) -> Vec<String> {
 }
 
 /// Why `operation` is refused, the workbook left as it was.
-fn refusal(editor: &mut WorkbookEditor, operation: &Value) -> String {
+pub fn refusal(editor: &mut WorkbookEditor, operation: &Value) -> String {
     let before = editor.xlsx().package().to_bytes().unwrap();
     let refused = run(editor, &json!([operation]), false).unwrap_err();
     assert!(editor.xlsx().package().to_bytes().unwrap() == before);
