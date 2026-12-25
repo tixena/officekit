@@ -234,7 +234,7 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_X16: Option<NamespaceId> = Some(125);
+const NS_X16: Option<NamespaceId> = Some(126);
 
 pub static CALCULATED_TIME_COLUMN_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

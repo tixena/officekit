@@ -235,7 +235,7 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_MSO14: Option<NamespaceId> = Some(59);
+const NS_MSO14: Option<NamespaceId> = Some(60);
 
 pub static BACKSTAGE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "onShow"), (None, "onHide")],

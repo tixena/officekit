@@ -230,7 +230,7 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::{Patterns, ValueError};
 
-const NS_VT: Option<NamespaceId> = Some(97);
+const NS_VT: Option<NamespaceId> = Some(98);
 
 pub static ARRAY_SHAPE: crate::Shape = crate::Shape {
     attributes: &[(None, "lBounds"), (None, "uBounds"), (None, "baseType")],

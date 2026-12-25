@@ -379,12 +379,12 @@ impl PartRoot for spreadsheet::Table {
     const LOCAL_NAME: &'static str = "table";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 119, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 120, Self::LOCAL_NAME)?;
         Ok(spreadsheet::read::table_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 119, Self::LOCAL_NAME)?;
+        super::check_root(root, 120, Self::LOCAL_NAME)?;
         Ok(spreadsheet::read::table(root))
     }
 

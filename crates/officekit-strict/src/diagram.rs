@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_DGM: Option<NamespaceId> = Some(43);
+const NS_DGM: Option<NamespaceId> = Some(44);
 
 impl Strict for diagram::Algorithm {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

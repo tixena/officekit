@@ -225,8 +225,8 @@ use crate::UserData;
 use officekit_xml::element::Node;
 use officekit_xml::name::NamespaceId;
 
-const NS_OP: Option<NamespaceId> = Some(64);
-const NS_VT: Option<NamespaceId> = Some(97);
+const NS_OP: Option<NamespaceId> = Some(65);
+const NS_VT: Option<NamespaceId> = Some(98);
 
 pub static CUSTOM_FILE_PROPERTIES_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

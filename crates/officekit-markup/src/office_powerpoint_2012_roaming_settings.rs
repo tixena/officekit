@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_PROAM: Option<NamespaceId> = Some(79);
+const NS_PROAM: Option<NamespaceId> = Some(80);
 
 pub static PROPS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

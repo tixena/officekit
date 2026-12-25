@@ -1630,14 +1630,14 @@ const RESTORES: &[(&str, Restorer)] = &[
 /// The root element of each module whose content type another module lists too: its namespace and
 /// local name, and the store again of a part through that module.
 const ROOTS: &[(NamespaceId, &str, Restorer)] = &[
-    (119, "MapInfo", |part| {
+    (120, "MapInfo", |part| {
         part.through(custom_xml_mappings::load)
     }),
     (7, "additionalCharacteristics", |part| {
         part.through(additional_characteristics::load)
     }),
     (21, "Sources", |part| part.through(bibliography::load)),
-    (59, "customUI", |part| {
+    (60, "customUI", |part| {
         part.through(ribbon_and_backstage_customizations::load)
     }),
 ];
@@ -2049,14 +2049,14 @@ const MODELS: &[(&str, Modeler)] = &[
 /// The root element of each module whose content type another module lists too: its namespace and
 /// local name, and the typed root of a part through that module.
 const MODEL_ROOTS: &[(NamespaceId, &str, Modeler)] = &[
-    (119, "MapInfo", |part| {
+    (120, "MapInfo", |part| {
         part.through(PartModel::CustomXmlMappings)
     }),
     (7, "additionalCharacteristics", |part| {
         part.through(PartModel::AdditionalCharacteristics)
     }),
     (21, "Sources", |part| part.through(PartModel::Bibliography)),
-    (59, "customUI", |part| {
+    (60, "customUI", |part| {
         part.through(PartModel::RibbonAndBackstageCustomizations)
     }),
 ];

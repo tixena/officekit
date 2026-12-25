@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_P173: Option<NamespaceId> = Some(70);
+const NS_P173: Option<NamespaceId> = Some(71);
 
 impl Strict for office_powerpoint_2017_3_main::Track {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

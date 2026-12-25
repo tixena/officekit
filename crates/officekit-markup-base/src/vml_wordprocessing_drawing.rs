@@ -229,7 +229,7 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_W10: Option<NamespaceId> = Some(99);
+const NS_W10: Option<NamespaceId> = Some(100);
 
 pub static ANCHOR_LOCATION_IS_LOCKED_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

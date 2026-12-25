@@ -377,12 +377,12 @@ impl PartRoot for office_spreadsheetml_2009_9_main::SlicerCacheDefinition {
     const LOCAL_NAME: &'static str = "slicerCacheDefinition";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 121, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 122, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2009_9_main::read::slicer_cache_definition_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 121, Self::LOCAL_NAME)?;
+        super::check_root(root, 122, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2009_9_main::read::slicer_cache_definition(root))
     }
 

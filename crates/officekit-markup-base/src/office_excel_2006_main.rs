@@ -224,7 +224,7 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_XNE: Option<NamespaceId> = Some(150);
+const NS_XNE: Option<NamespaceId> = Some(151);
 
 pub static F_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

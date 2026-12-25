@@ -379,12 +379,12 @@ impl PartRoot for presentation::CommentList {
     const LOCAL_NAME: &'static str = "cmLst";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 65, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 66, Self::LOCAL_NAME)?;
         Ok(presentation::read::comment_list_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 65, Self::LOCAL_NAME)?;
+        super::check_root(root, 66, Self::LOCAL_NAME)?;
         Ok(presentation::read::comment_list(root))
     }
 

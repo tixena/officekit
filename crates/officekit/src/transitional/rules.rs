@@ -213,7 +213,7 @@
 // The table of the Transitional check, generated from the comparison of the
 // two schema sets, brought into the `transitional` module with `include!`.
 
-const NS_X: Option<NamespaceId> = Some(119);
+const NS_X: Option<NamespaceId> = Some(120);
 
 /// The values only Strict has, by element and attribute, with the name
 /// a refusal gives; sorted.

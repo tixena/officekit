@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLRVREL: Option<NamespaceId> = Some(145);
+const NS_XLRVREL: Option<NamespaceId> = Some(146);
 
 impl Transitional for office_spreadsheetml_2022_richvaluerel::ExtLst {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

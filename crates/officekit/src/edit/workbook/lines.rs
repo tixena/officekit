@@ -16,6 +16,7 @@ mod tables;
 #[cfg(test)]
 mod tests;
 
+use alloc::collections::BTreeSet;
 use std::time::SystemTime;
 
 use officekit_xml::packaging::part_name::PartName;
@@ -57,7 +58,35 @@ impl Sheets {
     }
 }
 
-/// Insert or delete lines of `sheet`, and move every reference to its cells. The ids it gives out
+/// `change` as one delete for each run of its lines without those of `kept`, the last run first, so
+/// that none moves the lines of the next.
+fn around<'book>(change: &Change<'book>, kept: &BTreeSet<u32>) -> Vec<Change<'book>> {
+    let Edit::Delete { at, count } = change.edit else {
+        return vec![*change];
+    };
+    if kept.is_empty() {
+        return vec![*change];
+    }
+    let mut runs = Vec::new();
+    let mut from = at;
+    for stop in kept.iter().copied().chain([at.saturating_add(count)]) {
+        if from < stop {
+            runs.push(Change {
+                edit: Edit::Delete {
+                    at: from,
+                    count: stop - from,
+                },
+                ..*change
+            });
+        }
+        from = stop.saturating_add(1);
+    }
+    runs.reverse();
+    runs
+}
+
+/// Insert or delete lines of `sheet`, and move every reference to its cells. The first data row of
+/// a table whose every data row is deleted stays, with no cell in the table. The ids it gives out
 /// are made at `now`.
 ///
 /// # Errors
@@ -74,20 +103,38 @@ pub fn change_lines(
     let book = Sheets::of(session, sheet)?;
     let names: Vec<&str> = book.names.iter().map(String::as_str).collect();
     let change = Change::new(axis, edit, &book.changed.name, &names);
-    refusals::check(session, &book, &change)?;
+    let emptied = tables::emptied(session, &book, &change)?;
+    let kept = emptied.iter().map(|table| table.data_rows().0).collect();
+    let runs = around(&change, &kept);
+    refusals::check(session, &book, &change, &runs)?;
     // Moved formula cells make the chain wrong even when no formula was added or removed.
     session.file_mut().remove_calculation_chain()?;
-    formulas::change(session, &book, &change)?;
-    cells::change(session, &book, &change)?;
-    ranges::change(session, &book, &change)?;
-    elsewhere::change(session, &change)?;
-    references::change(session, &book, &change)?;
-    breaks::change(session, &book, &change)?;
-    tables::change(session, &book, &change)?;
-    formats::change(session, &book, &change, now)?;
+    tables::empty(session, &book, &emptied, &kept)?;
+    tables::delete(session, &book, &change)?;
+    for run in &runs {
+        change_run(session, &book, run, now)?;
+    }
+    Ok(())
+}
+
+/// Make `change`, which nothing refuses, and move every reference to the cells of its sheet.
+fn change_run(
+    session: &mut Session<Xlsx>,
+    book: &Sheets,
+    change: &Change<'_>,
+    now: SystemTime,
+) -> Result<(), EditError> {
+    formulas::change(session, book, change)?;
+    cells::change(session, book, change)?;
+    ranges::change(session, book, change)?;
+    elsewhere::change(session, change)?;
+    references::change(session, book, change)?;
+    breaks::change(session, book, change)?;
+    tables::change(session, book, change)?;
+    formats::change(session, book, change, now)?;
     let shape_ids = drawn::shape_ids(session, &book.changed.part)?;
-    notes::change(session, &book, &change, &shape_ids)?;
-    drawn::change(session, &book, &change, &shape_ids)
+    notes::change(session, book, change, &shape_ids)?;
+    drawn::change(session, book, change, &shape_ids)
 }
 
 /// The last line a sheet has on `axis`.

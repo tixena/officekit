@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_OAC: Option<NamespaceId> = Some(62);
+const NS_OAC: Option<NamespaceId> = Some(63);
 
 impl Transitional for office_drawing_2013_main_command::BlipFillBlipFillProperties {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

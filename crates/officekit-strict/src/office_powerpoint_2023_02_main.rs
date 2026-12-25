@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_P232: Option<NamespaceId> = Some(78);
+const NS_P232: Option<NamespaceId> = Some(79);
 
 impl Strict for office_powerpoint_2023_02_main::Cameo {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

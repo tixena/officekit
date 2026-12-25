@@ -1,17 +1,19 @@
-//! The header cells of a table: a text written into one renames the table's column, in the table
-//! and in every formula that names it.
+//! What a write into the cells of a table changes in it: a text written into a header cell renames
+//! the table's column, in the table and in every formula that names it, and a value written into the
+//! one empty row of a table with no data makes it a data row.
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::values::parse::boolean;
 
-use super::cells::{Inputs, blocked, cells, contains, one};
+use super::cells::{Inputs, blocked, cells, contains, drop_attributes, one};
 use super::reference::{Sheet, worksheets};
 use super::value::CellInput;
 use super::{child_place, children_mut, related_parts, sheet_children};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
-use crate::edit::tree::{Loc, S, at, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::tree::{Loc, S, at, at_mut, attribute, is_named, locations, mark, set_attribute};
 use crate::parts::table_definition;
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::shift::renamed_column;
@@ -34,6 +36,49 @@ pub struct Table {
     pub part: PartName,
     /// How many of its last rows are totals.
     pub totals_rows: u32,
+}
+
+impl Table {
+    /// Its first and its last data row; the last is before the first when it has none.
+    pub const fn data_rows(&self) -> (u32, u32) {
+        (
+            self.area.first_row.saturating_add(self.header_rows),
+            self.area.last_row.saturating_sub(self.totals_rows),
+        )
+    }
+}
+
+/// Remove `insertRow`, which says that a table's one row is empty, from each table of `sheet` that
+/// `inputs` gives a value in its data rows.
+pub fn fill_insert_rows(
+    session: &mut Session<Xlsx>,
+    sheet: &Sheet,
+    inputs: &Inputs<'_>,
+) -> Result<(), EditError> {
+    for part in table_parts(session, &sheet.part) {
+        let is_empty = attribute(&session.read(&part)?.root, "", "insertRow").and_then(boolean);
+        if is_empty != Some(true) {
+            continue;
+        }
+        let Some(table) = read(session, &part)? else {
+            continue;
+        };
+        let (first_row, last_row) = table.data_rows();
+        let rows = Area {
+            first_row,
+            last_row,
+            ..table.area
+        };
+        if inputs
+            .iter()
+            .any(|(place, input)| **input != CellInput::Clear && contains(rows, *place))
+        {
+            let root = &mut session.tree(&part)?.root;
+            drop_attributes(root, &["insertRow"]);
+            mark(root);
+        }
+    }
+    Ok(())
 }
 
 /// Rename the table column of each header cell `inputs` gives a text.
@@ -84,9 +129,13 @@ pub fn write_headers(
             {
                 return Err(refused(&format!("which has another column `{new}`")));
             }
-            rewrite_formulas(session, &sheet.part, &table, |text, own| {
-                renamed_column(text, &table.name, own, &old, new)
-            })?;
+            rewrite_formulas(
+                session,
+                &sheet.part,
+                &table,
+                may_name_column,
+                |text, own| renamed_column(text, &table.name, own, &old, new),
+            )?;
             name_column(&mut session.tree(&part)?.root, index, new);
             new.clone_into(&mut table.columns[index]);
         }
@@ -94,9 +143,9 @@ pub fn write_headers(
     Ok(())
 }
 
-/// Whether `formula` may hold a structured reference: a formula names a column in brackets only.
-fn may_name(formula: &Element) -> bool {
-    child_text(formula).contains('[')
+/// Whether the formula `text` may name a table's column, which stands in brackets only.
+pub fn may_name_column(text: &str) -> bool {
+    text.contains('[')
 }
 
 /// Name the column at `index` of the table `root`.
@@ -113,13 +162,14 @@ fn name_column(root: &mut Element, index: usize, name: &str) {
     }
 }
 
-/// The elements under `root` named one of `locals` that may name a column, with their places.
+/// The elements under `root` named one of `locals` whose formula `is_read` picks, with their places.
 fn picked<'tree>(
     root: &'tree Element,
     locals: &[&str],
+    is_read: fn(&str) -> bool,
 ) -> impl Iterator<Item = (Loc, &'tree Element)> {
-    locations(root).into_iter().filter(|(_, element)| {
-        locals.iter().any(|local| is_named(element, S, local)) && may_name(element)
+    locations(root).into_iter().filter(move |(_, element)| {
+        locals.iter().any(|local| is_named(element, S, local)) && is_read(&child_text(element))
     })
 }
 
@@ -147,7 +197,7 @@ pub fn read(session: &mut Session<Xlsx>, part: &PartName) -> Result<Option<Table
     }))
 }
 
-/// Give each formula of `part` that may name a column the text `rewritten` makes of it and of
+/// Give each formula of `part` that `chosen` picks the text `rewritten` makes of it and of
 /// whether it belongs to the table: the elements `chosen` gives, each with that and with what a
 /// refusal calls it.
 fn rewrite<P, R>(
@@ -187,8 +237,8 @@ where
     Ok(())
 }
 
-/// Rewrite with `rewritten` the formulas that may name a column of `table`, which stands on the
-/// sheet `part`: those of every sheet's cells, of every table's columns and of the defined names.
+/// Rewrite with `rewritten` the formulas `is_read` picks, for `table`, which stands on the sheet
+/// `part`: those of every sheet's cells, of every table's columns and of the defined names.
 /// `rewritten` takes a formula and whether it belongs to the table.
 ///
 /// # Errors
@@ -198,6 +248,7 @@ pub fn rewrite_formulas<R>(
     session: &mut Session<Xlsx>,
     part: &PartName,
     table: &Table,
+    is_read: fn(&str) -> bool,
     rewritten: R,
 ) -> Result<(), EditError>
 where
@@ -213,7 +264,7 @@ where
                 .filter_map(|(place, [row, column], held)| {
                     let index = held.children.iter().position(|node| {
                         matches!(node, Node::Element(formula)
-                            if is_named(formula, S, "f") && may_name(formula))
+                            if is_named(formula, S, "f") && is_read(&child_text(formula)))
                     })?;
                     Some((
                         vec![data, row, column, index],
@@ -227,7 +278,7 @@ where
         for other in table_parts(session, &sheet.part) {
             let own = other.folded() == table.part.folded();
             let of_columns = |root: &Element| {
-                picked(root, &COLUMN_FORMULAS)
+                picked(root, &COLUMN_FORMULAS, is_read)
                     .map(|(loc, _)| (loc, own, other.to_string()))
                     .collect()
             };
@@ -236,7 +287,7 @@ where
     }
     let main = session.file().workbook_part().clone();
     let of_names = |root: &Element| {
-        picked(root, &["definedName"])
+        picked(root, &["definedName"], is_read)
             .map(|(loc, element)| {
                 let name = attribute(element, "", "name").unwrap_or_default();
                 (loc, false, name.to_owned())

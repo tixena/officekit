@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_VT: Option<NamespaceId> = Some(97);
+const NS_VT: Option<NamespaceId> = Some(98);
 
 impl Transitional for document_properties_variant_types::Array {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

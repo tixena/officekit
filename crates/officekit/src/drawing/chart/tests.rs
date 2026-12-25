@@ -77,6 +77,8 @@ const C: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 const CS: &str = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
 const CX: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
 const CX1: &str = "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex";
+const CX3: &str = "http://schemas.microsoft.com/office/drawing/2016/5/9/chartex";
+const CX4: &str = "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex";
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const S: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -321,6 +323,52 @@ fn a_newer_charts_frame_in_a_choice_that_requires_cx1_is_read_from_office_2016_o
             "{target:?}"
         );
     }
+}
+
+/// The frame's reference read at `target` from a drawing whose choice requires `namespace` and
+/// whose fallback is a shape.
+fn reference_in_a_choice(namespace: &str, target: OfficeVersion) -> Option<String> {
+    let frame = frame(&format!(
+        "<a:graphicData uri=\"{CX}\"><cx:chart xmlns:cx=\"{CX}\" r:id=\"rId9\"/></a:graphicData>"
+    ));
+    let shape = "<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr><xdr:cNvPr id=\"0\" name=\"\"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr/></xdr:sp>";
+    let mut package = Package::new();
+    let drawing = set(
+        &mut package,
+        "/xl/drawings/drawing1.xml",
+        &drawing_with(&format!(
+            "<mc:AlternateContent xmlns:mc=\"{MC}\"><mc:Choice xmlns:n=\"{namespace}\" Requires=\"n\">{frame}</mc:Choice><mc:Fallback>{shape}</mc:Fallback></mc:AlternateContent>"
+        )),
+    );
+    let mut options = OpenOptions::default();
+    options.markup_compatibility = MarkupCompatibility::Process { target };
+    first_frame_reference(&package, &drawing, options)
+}
+
+#[test]
+fn a_map_charts_frame_in_a_choice_that_requires_cx4_is_read_from_office_2016_on() {
+    for (target, expected) in [
+        (OfficeVersion::Office2010, None),
+        (OfficeVersion::Office2013, None),
+        (OfficeVersion::Office2016, Some("rId9")),
+        (OfficeVersion::Office2019, Some("rId9")),
+        (OfficeVersion::Office2021, Some("rId9")),
+        (OfficeVersion::Microsoft365, Some("rId9")),
+    ] {
+        assert_eq!(
+            reference_in_a_choice(CX4, target).as_deref(),
+            expected,
+            "{target:?}"
+        );
+    }
+}
+
+#[test]
+fn a_choice_that_requires_a_chartex_namespace_without_a_row_gives_its_fallback() {
+    assert_eq!(
+        reference_in_a_choice(CX3, OfficeVersion::Microsoft365),
+        None
+    );
 }
 
 #[test]

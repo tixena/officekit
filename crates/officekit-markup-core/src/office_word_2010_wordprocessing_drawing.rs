@@ -229,7 +229,7 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_WP14: Option<NamespaceId> = Some(114);
+const NS_WP14: Option<NamespaceId> = Some(115);
 
 pub static PCT_POS_H_OFFSET_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

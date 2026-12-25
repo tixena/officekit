@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XLWCV: Option<NamespaceId> = Some(148);
+const NS_XLWCV: Option<NamespaceId> = Some(149);
 
 pub static VERSION_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "warnBelowVersion"), (None, "setVersion")],

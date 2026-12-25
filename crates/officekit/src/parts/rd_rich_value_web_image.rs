@@ -377,12 +377,12 @@ impl PartRoot for office_spreadsheetml_2020_richdatawebimage::WebImagesSrd {
     const LOCAL_NAME: &'static str = "webImagesSrd";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 143, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 144, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2020_richdatawebimage::read::web_images_srd_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 143, Self::LOCAL_NAME)?;
+        super::check_root(root, 144, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2020_richdatawebimage::read::web_images_srd(root))
     }
 

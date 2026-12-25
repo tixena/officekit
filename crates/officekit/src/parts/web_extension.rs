@@ -377,12 +377,12 @@ impl PartRoot for office_webextensions_webextension_2010_11::Webextension {
     const LOCAL_NAME: &'static str = "webextension";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 109, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 110, Self::LOCAL_NAME)?;
         Ok(office_webextensions_webextension_2010_11::read::webextension_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 109, Self::LOCAL_NAME)?;
+        super::check_root(root, 110, Self::LOCAL_NAME)?;
         Ok(office_webextensions_webextension_2010_11::read::webextension(root))
     }
 

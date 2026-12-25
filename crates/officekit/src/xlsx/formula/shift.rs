@@ -73,8 +73,8 @@ type Splice = (usize, usize, String);
 /// The first and the last sheet a prefix names, the same one twice for one sheet.
 type Span = (String, String);
 
-/// A structured reference to a table: where it starts and ends, and the columns it names as
-/// [`column_names`] gives them.
+/// A structured reference to a table, or its name alone: where it starts and ends, and the columns
+/// it names as [`column_names`] gives them.
 type TableReference = (usize, usize, Vec<(usize, usize, String)>);
 
 /// An end of an area: the bytes that write its line, and the line.
@@ -445,8 +445,9 @@ pub fn renamed_column(
 /// with no sheet's name is to; `None` for a defined name's.
 ///
 /// A reference whose every cell is deleted, or pushed off the sheet, is `#REF!` after its sheet's
-/// name. Cells joined by `:` move as one area, the smallest that holds them. A formula none of
-/// whose areas changes is given back as it is.
+/// name. Cells joined by `:` move as one area, the smallest that holds them; with every cell
+/// deleted, the first two are one `#REF!` and each one after them another, as Excel reads
+/// `B2:C3:D4`. A formula none of whose areas changes is given back as it is.
 ///
 /// # Errors
 ///
@@ -478,28 +479,39 @@ pub fn shift(text: &str, own: Option<&str>, change: &Change<'_>) -> Result<Strin
         }
         let mut ends = change.ends(reference, token.at);
         let mut stop = read[first].1;
+        let mut later = Vec::new();
         if !follows && cell(rest).is_some() {
             while let Some((part, end)) = next_cell(&read, index, sheets.as_ref(), own) {
                 if let Kind::Reference(written) = &part.kind {
                     ends.extend(change.ends(written, part.at));
+                    if index > first + 1 {
+                        later.push((part.at + parted(written).0.len(), end));
+                    } else {
+                        stop = end;
+                    }
                 }
-                stop = end;
                 index += 2;
             }
         }
         match change.reach(sheets.as_ref()) {
             Reach::Others => {}
             Reach::Several => {
-                return Err(Refusal::SeveralSheets(text[token.at..stop].to_owned()));
+                let end = later.last().map_or(stop, |(_from, end)| *end);
+                return Err(Refusal::SeveralSheets(text[token.at..end].to_owned()));
             }
-            Reach::Changed => match change.area(&ends) {
-                Some(moved) => splices.extend(moved),
-                None => splices.push((
-                    token.at,
-                    stop,
-                    format!("{prefix}{}", ErrorValue::Reference.text()),
-                )),
-            },
+            Reach::Changed => {
+                if let Some(moved) = change.area(&ends) {
+                    splices.extend(moved);
+                } else {
+                    let error = ErrorValue::Reference.text();
+                    splices.push((token.at, stop, format!("{prefix}{error}")));
+                    splices.extend(
+                        later
+                            .into_iter()
+                            .map(|(from, end)| (from, end, error.to_owned())),
+                    );
+                }
+            }
         }
     }
     Ok(spliced(text, splices))
@@ -524,6 +536,20 @@ pub fn without_column(
                 .iter()
                 .any(|(_from, _to, name)| same_column(name, column))
         })
+        .map(|(at, end, _columns)| (at, end, ErrorValue::Reference.text().to_owned()))
+        .collect();
+    Ok(spliced(text, splices))
+}
+
+/// `text` with each reference to the table `table` replaced by `#REF!`: the table is deleted.
+/// `own` as for [`renamed_column`].
+///
+/// # Errors
+///
+/// [`ParseError`] when `text` cannot be read.
+pub fn without_table(text: &str, table: &str, own: bool) -> Result<String, ParseError> {
+    let splices = table_references(text, table, own)?
+        .into_iter()
         .map(|(at, end, _columns)| (at, end, ErrorValue::Reference.text().to_owned()))
         .collect();
     Ok(spliced(text, splices))
@@ -670,21 +696,26 @@ fn spliced(text: &str, splices: Vec<Splice>) -> String {
     written
 }
 
-/// The structured references of `text` to `table` of this workbook, `own` as for
-/// [`renamed_column`].
+/// The references of `text` to `table` of this workbook, structured or by its name alone, `own` as
+/// for [`renamed_column`].
 fn table_references(text: &str, table: &str, own: bool) -> Result<Vec<TableReference>, ParseError> {
+    let names_table = |name: &str| {
+        let (prefix, bare) = split_prefix(name);
+        !prefix.contains('[') && same_name(bare, table)
+    };
     let mut found = Vec::new();
     for (token, end) in spans(text)? {
-        let Kind::Structured(written, _items) = token.kind else {
-            continue;
-        };
-        let to_table = written.as_deref().map_or(own, |name| {
-            let (prefix, bare) = split_prefix(name);
-            !prefix.contains('[') && same_name(bare, table)
-        });
-        if to_table {
-            let bracket = token.at + written.map_or(0, |name| name.len());
-            found.push((token.at, end, column_names(text, bracket, end)?));
+        if let Kind::Structured(written, _items) = token.kind {
+            if written.as_deref().map_or(own, names_table) {
+                let bracket = token.at + written.map_or(0, |name| name.len());
+                found.push((token.at, end, column_names(text, bracket, end)?));
+            }
+        } else if let Kind::Name(name) = token.kind
+            && names_table(&name)
+        {
+            found.push((token.at, end, Vec::new()));
+        } else {
+            // No other token names a table.
         }
     }
     Ok(found)

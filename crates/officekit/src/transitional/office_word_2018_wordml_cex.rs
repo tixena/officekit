@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_W16CEX: Option<NamespaceId> = Some(102);
+const NS_W16CEX: Option<NamespaceId> = Some(103);
 
 impl Transitional for office_word_2018_wordml_cex::CommentExtensible {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

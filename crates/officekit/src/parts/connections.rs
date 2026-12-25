@@ -379,12 +379,12 @@ impl PartRoot for spreadsheet::Connections {
     const LOCAL_NAME: &'static str = "connections";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 119, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 120, Self::LOCAL_NAME)?;
         Ok(spreadsheet::read::connections_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 119, Self::LOCAL_NAME)?;
+        super::check_root(root, 120, Self::LOCAL_NAME)?;
         Ok(spreadsheet::read::connections(root))
     }
 

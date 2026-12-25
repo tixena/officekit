@@ -230,7 +230,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_OEL: Option<NamespaceId> = Some(63);
+const NS_OEL: Option<NamespaceId> = Some(64);
 
 pub static EXT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "uri")],

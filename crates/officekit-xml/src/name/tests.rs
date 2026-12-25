@@ -75,6 +75,13 @@ fn the_table_dates_the_2015_chartex_namespace_as_the_2014_one() {
 }
 
 #[test]
+fn the_table_dates_the_map_charts_namespace_office_2016() {
+    let uri = "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex";
+    let row = NAMESPACES.iter().find(|row| row.uri == uri).unwrap();
+    assert_eq!(row.introduced, Some(OfficeVersion::Office2016));
+}
+
+#[test]
 fn versions_are_ordered_by_rank() {
     let by_release = [
         OfficeVersion::Office2010,

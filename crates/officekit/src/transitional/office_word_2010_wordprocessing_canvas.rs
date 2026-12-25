@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_WPC: Option<NamespaceId> = Some(116);
+const NS_WPC: Option<NamespaceId> = Some(117);
 
 impl Transitional for office_word_2010_wordprocessing_canvas::Bg {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

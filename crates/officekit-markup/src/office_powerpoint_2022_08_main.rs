@@ -231,8 +231,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_P: Option<NamespaceId> = Some(65);
-const NS_P228: Option<NamespaceId> = Some(77);
+const NS_P: Option<NamespaceId> = Some(66);
+const NS_P228: Option<NamespaceId> = Some(78);
 
 pub static COMMENT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "id")],

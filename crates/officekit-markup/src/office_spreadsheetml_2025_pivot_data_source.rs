@@ -230,8 +230,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XLPDS: Option<NamespaceId> = Some(140);
-const NS_XNE: Option<NamespaceId> = Some(150);
+const NS_XLPDS: Option<NamespaceId> = Some(141);
+const NS_XNE: Option<NamespaceId> = Some(151);
 
 pub static PIVOT_CACHE_DATA_SOURCE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

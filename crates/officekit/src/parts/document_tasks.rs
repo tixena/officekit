@@ -377,12 +377,12 @@ impl PartRoot for office_tasks_2019_documenttasks::Tasks {
     const LOCAL_NAME: &'static str = "Tasks";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 93, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 94, Self::LOCAL_NAME)?;
         Ok(office_tasks_2019_documenttasks::read::tasks_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 93, Self::LOCAL_NAME)?;
+        super::check_root(root, 94, Self::LOCAL_NAME)?;
         Ok(office_tasks_2019_documenttasks::read::tasks(root))
     }
 

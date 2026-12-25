@@ -378,12 +378,12 @@ impl PartRoot for office_2009_07_customui::CustomUI {
     const LOCAL_NAME: &'static str = "customUI";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 59, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 60, Self::LOCAL_NAME)?;
         Ok(office_2009_07_customui::read::custom_ui_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 59, Self::LOCAL_NAME)?;
+        super::check_root(root, 60, Self::LOCAL_NAME)?;
         Ok(office_2009_07_customui::read::custom_ui(root))
     }
 

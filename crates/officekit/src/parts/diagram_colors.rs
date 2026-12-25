@@ -379,12 +379,12 @@ impl PartRoot for diagram::ColorTransformDefinitions {
     const LOCAL_NAME: &'static str = "colorsDef";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 43, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 44, Self::LOCAL_NAME)?;
         Ok(diagram::read::color_transform_definitions_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 43, Self::LOCAL_NAME)?;
+        super::check_root(root, 44, Self::LOCAL_NAME)?;
         Ok(diagram::read::color_transform_definitions(root))
     }
 

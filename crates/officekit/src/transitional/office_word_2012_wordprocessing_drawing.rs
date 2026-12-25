@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_WP15: Option<NamespaceId> = Some(115);
+const NS_WP15: Option<NamespaceId> = Some(116);
 
 impl Transitional for office_word_2012_wordprocessing_drawing::WebVideoPr {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

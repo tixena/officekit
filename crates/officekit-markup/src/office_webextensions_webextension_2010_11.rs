@@ -231,8 +231,8 @@ use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_R: Option<NamespaceId> = Some(89);
-const NS_WE: Option<NamespaceId> = Some(109);
+const NS_R: Option<NamespaceId> = Some(90);
+const NS_WE: Option<NamespaceId> = Some(110);
 
 pub static SNAPSHOT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(NS_R, "embed"), (NS_R, "link"), (None, "cstate")],

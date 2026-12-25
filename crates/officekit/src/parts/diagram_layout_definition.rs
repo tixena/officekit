@@ -379,12 +379,12 @@ impl PartRoot for diagram::LayoutDefinition {
     const LOCAL_NAME: &'static str = "layoutDef";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 43, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 44, Self::LOCAL_NAME)?;
         Ok(diagram::read::layout_definition_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 43, Self::LOCAL_NAME)?;
+        super::check_root(root, 44, Self::LOCAL_NAME)?;
         Ok(diagram::read::layout_definition(root))
     }
 
