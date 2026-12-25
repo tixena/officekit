@@ -1022,6 +1022,28 @@ fn set_image_takes_the_first_free_number() {
 }
 
 #[test]
+fn set_image_drops_the_stems_number_and_keeps_its_percent_encoded_characters() {
+    let image = Image::from_bytes(jpeg_bytes(SMALL)).unwrap();
+    for (old, new) in [
+        ("%C3%B3.png", "%C3%B31.jpeg"),
+        ("a%20.png", "a%201.jpeg"),
+        ("image12.png", "image1.jpeg"),
+        ("%C3%B37.png", "%C3%B31.jpeg"),
+        ("a%207.png", "a%201.jpeg"),
+    ] {
+        let mut package = document();
+        let picture = name(&format!("/word/media/{old}"));
+        package
+            .set_part_bytes(&picture, "image/png", &png_bytes(TINY))
+            .unwrap();
+        assert_eq!(
+            package.set_image(&picture, &image).unwrap(),
+            name(&format!("/word/media/{new}"))
+        );
+    }
+}
+
+#[test]
 fn add_image_takes_the_first_free_name_in_the_sources_media_folder() {
     let mut package = document();
     let main = name("/word/document.xml");
