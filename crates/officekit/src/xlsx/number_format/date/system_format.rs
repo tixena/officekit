@@ -12,7 +12,7 @@ use super::names::{HALVES, PATTERNS, SYSTEM};
 mod tests;
 
 /// The language info section 18.8.31 gives the system long date.
-const LONG_DATE: u16 = 0xF800;
+pub(super) const LONG_DATE: u16 = 0xF800;
 
 /// The language info section 18.8.31 gives the system time.
 const TIME: u16 = 0xF400;

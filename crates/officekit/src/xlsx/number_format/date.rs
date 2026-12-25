@@ -10,6 +10,7 @@ mod tests;
 use core::str::Chars;
 
 use officekit_markup::class_rules::{BASE_1900, BASE_1904};
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::values::DateTime;
 
 use self::calendars::{HIJRI_FIRST, HIJRI_LEAP_YEARS, JAPANESE, ROC};
@@ -17,9 +18,10 @@ use self::names::{LOCALES, NAMES};
 use super::decimal::Decimal;
 use super::parse::Token;
 use super::write::Writer;
-use super::{Section, Shown, language_tag};
+use super::{DateShown, Section, Shown, language_tag};
 use crate::docx::fonts::likely_subtags;
 
+use self::system_format::LONG_DATE;
 pub(super) use self::system_format::{is_system_format, system_tag};
 
 /// Nanoseconds in a day.
@@ -119,6 +121,17 @@ impl DateSystem {
     /// the calendar, or in day 0 or day 60 of a Transitional file, which no date names.
     fn holds(self, day: i64) -> bool {
         self.civil(day).is_some() || (self == Self::V1900Transitional && matches!(day, 0 | 60))
+    }
+
+    /// The date system of a workbook in `class`, the 1904 one when `date1904`.
+    pub(crate) fn of(date1904: bool, class: ConformanceClass) -> Self {
+        if date1904 {
+            Self::V1904
+        } else if class == ConformanceClass::Transitional {
+            Self::V1900Transitional
+        } else {
+            Self::V1900
+        }
     }
 
     /// The serial day of the day `days` from 1970-01-01: the inverse of [`civil`](Self::civil),
@@ -485,6 +498,31 @@ pub fn serial_date(serial: i64, system: DateSystem) -> Option<(i32, u32, u32)> {
         u32::try_from(date.month).ok()?,
         u32::try_from(date.day).ok()?,
     ))
+}
+
+/// What of a date `section` shows. A system long date or time is written from the system's pattern,
+/// so its codes are not read: the first shows a date alone, the second none.
+pub(super) fn date_shown(section: &Section) -> Option<DateShown> {
+    if let Some(system) = section.language.filter(|id| is_system_format(*id)) {
+        return (system == LONG_DATE).then_some(DateShown::Date);
+    }
+    let tokens = &section.tokens;
+    let (hijri, tag) = calendar(section, None);
+    let eras = !hijri && tag.and_then(Locale::of).is_some();
+    if !is_dated(tokens, eras) {
+        return None;
+    }
+    let timed = tokens.iter().enumerate().any(|(at, token)| {
+        matches!(
+            token,
+            Token::AmPm(_) | Token::Date('h' | 's', _) | Token::Elapsed(..)
+        ) || is_minute(tokens, at)
+    });
+    Some(if timed {
+        DateShown::DateTime
+    } else {
+        DateShown::Date
+    })
 }
 
 /// Days from 1970-01-01 to a date of the proleptic Gregorian calendar.

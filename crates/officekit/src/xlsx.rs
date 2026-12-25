@@ -21,9 +21,9 @@ use crate::parts::kinds::SpreadsheetKind;
 #[cfg(feature = "strict")]
 use crate::parts::pivot_table_cache_definition;
 use crate::parts::worksheet;
+use crate::parts::{calculation_chain, shared_string_table, styles, theme, workbook};
 #[cfg(feature = "strict")]
 use crate::parts::{pivot_table, table_definition};
-use crate::parts::{shared_string_table, styles, theme, workbook};
 #[cfg(feature = "transitional")]
 use crate::transitional::dates::{SaveWarning, convert_date_cells};
 use officekit_markup::drawing::Theme;
@@ -124,6 +124,21 @@ struct IsoDates {
 }
 
 impl Xlsx {
+    /// Ask the application to calculate the whole workbook when it opens it
+    /// (`calcPr/@fullCalcOnLoad`).
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`workbook`](Self::workbook) and [`set_workbook`](Self::set_workbook).
+    pub fn calculate_on_load(&mut self) -> Result<(), PackageError> {
+        let mut workbook = self.workbook()?;
+        workbook
+            .calculation_properties
+            .get_or_insert_with(Box::default)
+            .full_calc_on_load = Some("1".into());
+        self.set_workbook(&workbook)
+    }
+
     /// The cell formats of the styles part (ECMA-376 Part 1, section 18.8.10); empty when the
     /// workbook part relates to none.
     ///
@@ -167,13 +182,7 @@ impl Xlsx {
     ///
     /// The errors of [`workbook`](Self::workbook).
     pub fn date_system(&self) -> Result<DateSystem, PackageError> {
-        Ok(if date1904(&self.workbook()?) {
-            DateSystem::V1904
-        } else if self.class == ConformanceClass::Transitional {
-            DateSystem::V1900Transitional
-        } else {
-            DateSystem::V1900
-        })
+        Ok(DateSystem::of(date1904(&self.workbook()?), self.class))
     }
 
     /// The file whose bytes are `bytes`.
@@ -336,6 +345,20 @@ impl Xlsx {
         sheets::first_related(&self.package, &self.main, relationship_type)?
             .map(|name| load(&self.package, &name, self.options))
             .transpose()
+    }
+
+    /// Remove the calculation chain part, its relationship and its content type; nothing when the
+    /// workbook part relates to none.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Package::related_by_type`] and [`Package::remove_part`].
+    pub fn remove_calculation_chain(&mut self) -> Result<(), PackageError> {
+        let kind = &calculation_chain::RELATIONSHIP_TYPE;
+        if let Some(part) = sheets::first_related(&self.package, &self.main, kind)? {
+            self.package.remove_part(&part)?;
+        }
+        Ok(())
     }
 
     /// Write the file to `path` in the Strict class; nothing is written when it fails. Needs the

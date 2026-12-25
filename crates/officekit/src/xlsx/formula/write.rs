@@ -316,7 +316,7 @@ fn typed(value: &Value) -> (CellTypeMember, String) {
 /// `number` as the shortest text that reads back as the same double (section 18.17.5.3): the
 /// general form with no exponent unless the number is 1E21 or more, or under 1E-6, and then as
 /// Excel writes it, `1.5E+21` and `1E-07`. Negative zero is `-0`.
-pub(super) fn written(number: f64) -> String {
+pub fn written(number: f64) -> String {
     if number == 0.0_f64 {
         return if number.is_sign_negative() { "-0" } else { "0" }.to_owned();
     }
