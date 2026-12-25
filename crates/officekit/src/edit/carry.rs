@@ -10,9 +10,10 @@ use officekit_xml::name::Namespace;
 use super::EditError;
 use super::address::Address;
 use super::comments;
-use super::operation::{Place, insert};
+use super::operation::{Place, insert, remove};
 use super::session::{Session, resolve};
 use super::tree::{Loc, W, at, at_mut, attribute, is_named, is_w, locations, new_w, path_of};
+use crate::docx::Docx;
 use officekit_xml::packaging::relationship::RelationshipType;
 
 const PICTURE: &str = "http://schemas.openxmlformats.org/drawingml/2006/picture";
@@ -92,7 +93,7 @@ fn carried(root: &Element, loc: &[usize]) -> Carried {
 
 /// The addresses of `locs` in `part`.
 fn addresses(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     part: &Address,
     locs: &[Loc],
 ) -> Result<Vec<Address>, EditError> {
@@ -105,7 +106,7 @@ fn addresses(
 /// comment range whose start and end are both inside goes with it; one whose other end is outside
 /// moves to the nearest kept paragraph. A footnote, endnote or comment it references is deleted
 /// with it.
-pub fn delete(session: &mut Session, target: &Address) -> Result<(), EditError> {
+pub fn delete(session: &mut Session<Docx>, target: &Address) -> Result<(), EditError> {
     let original = session.read(&target.part)?;
     let loc = resolve(original, target)?;
     let Some((index, parent)) = loc.split_last() else {
@@ -142,10 +143,10 @@ pub fn delete(session: &mut Session, target: &Address) -> Result<(), EditError> 
             !partner_inside && !gone
         })
         .collect();
+    remove(session, target)?;
     let document = session.tree(&target.part)?;
-    let root = &mut document.root;
-    let holder = at_mut(root, parent).ok_or_else(|| EditError::NotFound(target.clone()))?;
-    holder.children.remove(*index);
+    let holder =
+        at_mut(&mut document.root, parent).ok_or_else(|| EditError::NotFound(target.clone()))?;
     let starts: Vec<Element> = kept
         .iter()
         .filter(|marker| marker.start)
@@ -242,7 +243,7 @@ fn prepend(paragraph: &mut Element, markers: Vec<Element>) {
 
 /// Remove the footnote or endnote `id` from the part the main part relates with `kind`.
 fn remove_note(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     kind: &RelationshipType,
     local: &str,
     id: &str,
@@ -263,7 +264,7 @@ fn remove_note(
 /// to the last new paragraph; range starts go to the start of the first new paragraph, range
 /// ends to the end of the last.
 pub fn replace_markdown(
-    session: &mut Session,
+    session: &mut Session<Docx>,
     target: &Address,
     mut blocks: Vec<Element>,
 ) -> Result<(), EditError> {
