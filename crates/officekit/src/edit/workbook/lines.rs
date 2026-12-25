@@ -3,13 +3,14 @@
 
 mod breaks;
 mod cells;
-mod drawn;
-mod formats;
+pub mod drawn;
+mod elsewhere;
+pub mod formats;
 mod formulas;
 mod notes;
 mod ranges;
 mod references;
-mod refusals;
+pub mod refusals;
 mod tables;
 #[cfg(test)]
 mod tests;
@@ -27,7 +28,7 @@ use crate::xlsx::formula::shift::{Axis, Change, Edit, Refusal, shift};
 use crate::xlsx::reference::{Area, LAST_COLUMN, LAST_ROW, cell};
 
 /// The sheets of the workbook an operation changes.
-struct Sheets {
+pub struct Sheets {
     changed: Sheet,
     /// Every sheet's name, in the workbook's order.
     names: Vec<String>,
@@ -78,6 +79,7 @@ pub fn change_lines(
     formulas::change(session, &book, &change)?;
     cells::change(session, &book, &change)?;
     ranges::change(session, &book, &change)?;
+    elsewhere::change(session, &change)?;
     references::change(session, &book, &change)?;
     breaks::change(session, &book, &change)?;
     tables::change(session, &book, &change)?;
@@ -103,7 +105,10 @@ fn moved_area(change: &Change<'_>, cells: Area) -> Option<Area> {
 }
 
 /// The parts of the package whose content type is `content_type`.
-fn parts_of_type(session: &Session<Xlsx>, content_type: &str) -> Result<Vec<PartName>, EditError> {
+pub fn parts_of_type(
+    session: &Session<Xlsx>,
+    content_type: &str,
+) -> Result<Vec<PartName>, EditError> {
     let package = session.file().package();
     let mut parts = package.part_names()?;
     parts.retain(|part| package.content_type(part) == Some(content_type));

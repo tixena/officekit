@@ -10,7 +10,7 @@ use crate::edit::workbook::tests::{
     DATA, MAIN, NAMESPACES, OTHER, held, sales, value, with_strings, workbook_of, xml,
 };
 use crate::parts::kinds::SpreadsheetKind;
-use crate::parts::table_definition;
+use crate::parts::{connections, query_table, slicer_cache, table_definition};
 use crate::xlsx::Xlsx;
 use crate::xlsx::reference::LAST_ROW;
 
@@ -269,4 +269,90 @@ fn a_calculated_cell_of_the_table_keeps_its_column() {
     let editor = changed(sales(), "insert_columns", &json!("C"), 1);
     assert_formulas(&editor, DATA, &[("D2", "Sales[[#This Row],[Total]]*2")]);
     assert_eq!(state(&editor).2, "Item Total Column1 Qty");
+}
+
+/// The table `Sales` with `attributes`, its part relating a query table when `is_related`.
+fn queried(attributes: &str, is_related: bool) -> Xlsx {
+    let xlsx = table_of(attributes, "", COLUMNS, "<sheetData/>");
+    if !is_related {
+        return xlsx;
+    }
+    let connected = with_part(
+        xlsx,
+        (MAIN, "/xl/connections.xml"),
+        (connections::CONTENT_TYPE, &connections::RELATIONSHIP_TYPE),
+        &format!(
+            r#"<connections {NAMESPACES}><connection id="1" name="Sales" type="1" refreshedVersion="6"><dbPr connection="DSN=Sales" command="SELECT 1"/></connection></connections>"#
+        ),
+    );
+    with_part(
+        connected,
+        (TABLE, "/xl/queryTables/queryTable1.xml"),
+        (query_table::CONTENT_TYPE, &query_table::RELATIONSHIP_TYPE),
+        &format!(
+            r#"<queryTable {NAMESPACES} name="Sales" connectionId="1"><queryTableRefresh nextId="4"><queryTableFields count="3"><queryTableField id="1" name="Item" tableColumnId="1"/><queryTableField id="2" name="Total" tableColumnId="2"/><queryTableField id="3" name="Rate" tableColumnId="3"/></queryTableFields></queryTableRefresh></queryTable>"#
+        ),
+    )
+}
+
+/// The table `Sales` with a slicer over the column of the id `column`.
+fn sliced(column: u32) -> Xlsx {
+    with_part(
+        plain("<sheetData/>"),
+        (MAIN, "/xl/slicerCaches/slicerCache1.xml"),
+        (slicer_cache::CONTENT_TYPE, &slicer_cache::RELATIONSHIP_TYPE),
+        &format!(
+            r#"<slicerCacheDefinition xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" name="Slicer_1" sourceName="Rate"><extLst><x:ext xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" uri="{{2F2917AC-EB37-4324-AD4E-5DD8C200BD13}}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:tableSlicerCache tableId="1" column="{column}"/></x:ext></extLst></slicerCacheDefinition>"#
+        ),
+    )
+}
+
+#[test]
+fn a_table_a_query_fills_keeps_its_columns() {
+    let refusal = "Data!A1:C4 is the table `Sales`, which a query fills; officekit does not \
+                   change its columns yet";
+    let query = r#" tableType="queryTable""#;
+    for (attributes, is_related) in [(query, false), ("", true), (query, true)] {
+        let of = || queried(attributes, is_related);
+        for (op, line) in [
+            ("delete_columns", "A"),
+            ("delete_columns", "C"),
+            ("insert_columns", "B"),
+        ] {
+            assert_eq!(refused(of(), op, &json!(line), 1), refusal);
+        }
+        for (op, line, range) in [
+            ("insert_rows", json!(3_i32), "A1:C5"),
+            ("delete_rows", json!(3_i32), "A1:C3"),
+            ("insert_columns", json!("A"), "B1:D4"),
+            ("insert_columns", json!("D"), "A1:C4"),
+            ("delete_columns", json!("D"), "A1:C4"),
+        ] {
+            assert_eq!(state(&changed(of(), op, &line, 1)).0, range);
+        }
+    }
+}
+
+#[test]
+fn a_column_a_slicer_names_is_not_deleted() {
+    let end = "of the table `Sales`, which a slicer filters";
+    for (line, count) in [("C", 1), ("B", 2)] {
+        assert_eq!(
+            refused(sliced(3), "delete_columns", &json!(line), count),
+            format!("Data!C1:C4 is the column `Rate` {end}")
+        );
+    }
+    assert_eq!(
+        refused(sliced(2), "delete_columns", &json!("B"), 1),
+        format!("Data!B1:B4 is the column `Total` {end}")
+    );
+    for (op, line, names) in [
+        ("delete_columns", json!("B"), "Item Rate"),
+        ("delete_columns", json!("F"), "Item Total Rate"),
+        ("insert_columns", json!("C"), "Item Total Column1 Rate"),
+        ("insert_rows", json!(3_i32), "Item Total Rate"),
+        ("delete_rows", json!(3_i32), "Item Total Rate"),
+    ] {
+        assert_eq!(state(&changed(sliced(3), op, &line, 1)).2, names);
+    }
 }

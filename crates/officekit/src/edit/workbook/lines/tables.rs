@@ -11,7 +11,7 @@ use officekit_xml::packaging::part_name::PartName;
 
 use super::formats::{formula_of, outside_cells, write_formula};
 use super::references::move_held;
-use super::{Sheets, last_line, range_text, refused, shifted, span, with_span};
+use super::{Sheets, last_line, parts_of_type, range_text, refused, shifted, span, with_span};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
@@ -20,11 +20,14 @@ use crate::edit::workbook::cells::{blocked, one, set};
 use crate::edit::workbook::reference::{CellRange, Sheet};
 use crate::edit::workbook::tables::{COLUMN_FORMULAS, Table, read, rewrite_formulas, table_parts};
 use crate::edit::workbook::value::CellInput;
-use crate::edit::workbook::{children_mut, new_element};
+use crate::edit::workbook::{child, children_mut, new_element, related_parts};
+use crate::parts::{query_table, slicer_cache};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::shift::{Axis, Change, Edit, Refusal, without_column};
 use crate::xlsx::formula::{ParseError, same_column};
 use crate::xlsx::reference::{Area, area};
+
+const X15: &str = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main";
 
 /// Move the tables of the changed sheet, their columns, and every table's formulas.
 ///
@@ -50,11 +53,12 @@ pub fn change(
 }
 
 /// Refuse a change that deletes a table's header row, its totals row, all its data rows or all its
-/// columns, or that pushes a part of it off the sheet.
+/// columns, that pushes a part of it off the sheet, that changes the columns of one a query fills,
+/// or that deletes a column a slicer names.
 ///
 /// # Errors
 ///
-/// [`EditError::Blocked`], naming the table.
+/// [`EditError::Blocked`], naming the table, and the column a slicer names.
 pub fn check(
     session: &mut Session<Xlsx>,
     book: &Sheets,
@@ -85,6 +89,9 @@ pub fn check(
                         ),
                     ));
                 }
+                if change.axis == Axis::Columns && first < at && at <= last {
+                    not_queried(session, &book.changed, &table)?;
+                }
                 continue;
             }
         };
@@ -95,6 +102,10 @@ pub fn check(
                     (first, last),
                     format!("holds every column of the table `{name}`, which must keep one"),
                 ));
+            }
+            if at <= last && first < end {
+                not_queried(session, &book.changed, &table)?;
+                not_sliced(session, &book.changed, &table, (at.max(first), end - 1))?;
             }
             continue;
         }
@@ -293,6 +304,69 @@ fn move_table(
         without_columns(session, book, &table, &deleted)?;
     } else {
         // The table keeps its columns.
+    }
+    Ok(())
+}
+
+/// Refuse a change of the columns of `table` of `sheet` when a query fills it.
+fn not_queried(session: &mut Session<Xlsx>, sheet: &Sheet, table: &Table) -> Result<(), EditError> {
+    let root = &session.read(&table.part)?.root;
+    if attribute(root, "", "tableType") == Some("queryTable")
+        || !related_parts(session, &table.part, &query_table::RELATIONSHIP_TYPE).is_empty()
+    {
+        return Err(blocked(
+            sheet,
+            table.area,
+            format!(
+                "is the table `{}`, which a query fills; officekit does not change its columns yet",
+                table.name
+            ),
+        ));
+    }
+    Ok(())
+}
+
+/// Refuse the delete of the sheet's columns `first` to `last` when a slicer names one of `table`
+/// among them.
+fn not_sliced(
+    session: &mut Session<Xlsx>,
+    sheet: &Sheet,
+    table: &Table,
+    (first, last): (u32, u32),
+) -> Result<(), EditError> {
+    let number = |element: &Element, local: &str| {
+        attribute(element, "", local).and_then(|text| text.trim().parse::<u32>().ok())
+    };
+    let root = &session.read(&table.part)?.root;
+    let id = number(root, "id");
+    let deleted: Vec<(u32, Option<u32>, String)> = child(root, "tableColumns")
+        .into_iter()
+        .flat_map(Element::child_elements)
+        .filter(|column| is_named(column, S, "tableColumn"))
+        .map(|column| number(column, "id"))
+        .zip(&table.columns)
+        .zip(table.area.first_column..)
+        .map(|((column, name), place)| (place, column, name.clone()))
+        .filter(|(place, _, _)| (first..=last).contains(place))
+        .collect();
+    for part in parts_of_type(session, slicer_cache::CONTENT_TYPE)? {
+        for (_, element) in locations(&session.read(&part)?.root) {
+            if is_named(element, X15, "tableSlicerCache")
+                && number(element, "tableId") == id
+                && let Some(named) = number(element, "column")
+                && let Some((place, _, name)) =
+                    deleted.iter().find(|(_, column, _)| *column == Some(named))
+            {
+                return Err(blocked(
+                    sheet,
+                    with_span(Axis::Columns, table.area, (*place, *place)),
+                    format!(
+                        "is the column `{name}` of the table `{}`, which a slicer filters",
+                        table.name
+                    ),
+                ));
+            }
+        }
     }
     Ok(())
 }

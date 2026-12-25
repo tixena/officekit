@@ -734,6 +734,26 @@ fn a_change_of_no_line_of_a_sheet_is_refused() {
 }
 
 #[test]
+fn a_hyperlink_to_another_file_keeps_its_location() {
+    let mut xlsx = data_of(
+        r#"<sheetData/><hyperlinks><hyperlink ref="A1" r:id="rId1" location="Data!A1"/><hyperlink ref="B1" location="Data!A1"/></hyperlinks>"#,
+    );
+    xlsx.package_mut()
+        .relate_external(
+            Some(&part(DATA)),
+            "other.xlsx",
+            RelationshipType::HYPERLINK.transitional,
+        )
+        .unwrap();
+    let editor = changed(xlsx, "insert_rows", &json!(1_i32), 1);
+    assert_eq!(
+        values(&editor, DATA, "hyperlink", "location"),
+        ["Data!A1", "Data!A2"]
+    );
+    assert_eq!(values(&editor, DATA, "hyperlink", "ref"), ["A2", "B2"]);
+}
+
+#[test]
 fn a_sheet_with_a_sort_map_is_refused() {
     let map = "/xl/worksheetSortMap1.xml";
     let xlsx = with_part(
