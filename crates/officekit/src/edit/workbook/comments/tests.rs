@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use super::thread_note;
 #[cfg(feature = "strict")]
-use crate::edit::workbook::tests::{ABSOLUTE, excel_strict};
+use crate::edit::workbook::tests::{ABSOLUTE, copies, excel_strict};
 use crate::edit::workbook::tests::{
     DATA, MAIN, OTHER, editor, part, refusal, relate, run, workbook, workbook_of, xml,
 };
@@ -721,6 +721,14 @@ fn a_drawing_named_inside_a_block_takes_the_new_shape_and_goes_with_its_block() 
     assert!(left.contains(r#"<sheetData/><tableParts count="0"/>"#));
 }
 
+/// What [`copies`] gives for the copy of the box of the shape `id`, the `number`th of its block,
+/// with the paragraphs `lines`.
+#[cfg(feature = "strict")]
+fn copied(id: u32, number: u32, lines: Option<&[&str]>) -> (String, String, Option<Vec<String>>) {
+    let shown = lines.map(|held| held.iter().map(|&line| line.to_owned()).collect());
+    (id.to_string(), format!("Comment {number}"), shown)
+}
+
 /// The editor over an empty Strict workbook, once `operations` have run.
 #[cfg(feature = "strict")]
 fn after_in_strict(operations: &Value) -> WorkbookEditor {
@@ -743,8 +751,10 @@ fn a_comment_of_a_strict_workbook_is_written_as_excel_writes_it() {
         let editor = after_in_strict(&json!([add("Data!A1", kind, "a")]));
         let sheet = xml(&editor, DATA);
         let (_, block) = sheet.split_once("<sheetData/>").unwrap();
+        let (drawing, wrapped) = block.split_once("/>").unwrap();
+        assert!(drawing.starts_with(r#"<drawing r:id="rId"#), "{sheet}");
         assert!(
-            block.starts_with(
+            wrapped.starts_with(
                 r#"<mc:AlternateContent><mc:Choice Requires="v"><legacyDrawing r:id="rId"#
             ),
             "{sheet}"
@@ -760,14 +770,76 @@ fn a_comment_of_a_strict_workbook_is_written_as_excel_writes_it() {
             "{notes}"
         );
         assert!(notes.contains("http://purl.oclc.org/ooxml/drawingml/spreadsheetDrawing"));
-        let drawing = xml(&editor, DRAWING);
-        assert!(drawing.contains(r#"<v:shape id="_x0000_s1025""#));
-        assert!(drawing.contains("<x:Anchor>1, 10, 0, 1, 3, 20, 4, 6</x:Anchor>"));
-        assert_eq!(
-            related(&editor, DATA, &RelationshipType::DRAWING),
-            Vec::<String>::new()
-        );
+        let shapes = xml(&editor, DRAWING);
+        assert!(shapes.contains(r#"<v:shape id="_x0000_s1025""#));
+        assert!(shapes.contains("<x:Anchor>1, 10, 0, 1, 3, 20, 4, 6</x:Anchor>"));
+        assert_eq!(related(&editor, DATA, &RelationshipType::DRAWING), [COPIES]);
+        let lines: Option<&[&str]> = (kind == "note").then_some(&["Reviewer:", "a"]);
+        assert_eq!(copies(&editor), [copied(1025, 1, lines)]);
     }
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn the_hidden_copy_of_a_box_is_written_as_excel_writes_it() {
+    let editor = after_in_strict(&json!([
+        add("Data!A1", "threaded", FIRST),
+        add("Data!A3", "note", "One & <two>\n\nthree")
+    ]));
+    assert_eq!(
+        copies(&editor),
+        [
+            copied(1025, 1, None),
+            copied(1026, 2, Some(&["Reviewer:", "One & <two>", "", "three"])),
+        ]
+    );
+    let written = xml(&editor, COPIES);
+    let (_, content) = written.split_once("<xdr:wsDr ").unwrap();
+    let (declared, blocks) = content.split_once('>').unwrap();
+    for uri in [
+        r#"xmlns:xdr="http://purl.oclc.org/ooxml/drawingml/spreadsheetDrawing""#,
+        r#"xmlns:a="http://purl.oclc.org/ooxml/drawingml/main""#,
+    ] {
+        assert!(declared.contains(uri), "{written}");
+        assert!(!blocks.contains(uri), "{written}");
+    }
+    for held in [
+        r#"<mc:Choice xmlns:v="urn:schemas-microsoft-com:vml" Requires="v"/><mc:Fallback><xdr:twoCellAnchor editAs="absolute"><xdr:from>"#,
+        r#"<xdr:cNvPr id="1026" name="Comment 2" hidden="1"><a:extLst>"#,
+        r#"<a:xfrm><a:off x="704850" y="193675"/><a:ext cx="1314450" cy="784225"/></a:xfrm>"#,
+        r#"<a:miter lim="800%"/>"#,
+        "</xdr:sp><xdr:clientData/></xdr:twoCellAnchor></mc:Fallback></mc:AlternateContent>",
+    ] {
+        assert!(blocks.contains(held), "{held} in {written}");
+    }
+    let ids: Vec<&str> = blocks
+        .split("<a16:creationId ")
+        .skip(1)
+        .map(|rest| rest.split_once("/>").unwrap().0)
+        .collect();
+    assert_eq!(ids.len(), 2);
+    assert_ne!(ids[0], ids[1]);
+    assert_eq!(blocks.matches(r#" b="1" "#).count(), 1);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn the_drawing_of_the_copies_goes_with_the_last_one() {
+    let mut editor = after_in_strict(&json!([
+        add("Data!A1", "note", "a"),
+        add("Data!B2", "note", "b")
+    ]));
+    let delete = |cell: &str| json!([{"op": "delete_comment", "comment": format!("note:{cell}")}]);
+    commit(&mut editor, &delete("Data!A1"));
+    assert_eq!(
+        copies(&editor),
+        [copied(1026, 2, Some(&["Reviewer:", "b"]))]
+    );
+    commit(&mut editor, &delete("Data!B2"));
+    assert!(!holds(&editor, COPIES));
+    assert!(!xml(&editor, DATA).contains("<drawing"));
+    let package = editor.xlsx().package();
+    assert!(package.relationships_of(Some(&part(DATA))).is_empty());
 }
 
 #[cfg(feature = "strict")]
@@ -787,6 +859,13 @@ fn a_thread_of_a_strict_workbook_is_answered_resolved_saved_and_deleted() {
         assert_eq!(notes.matches("<commentPr ").count(), 2);
         assert!(notes.contains(FALLBACK), "{notes}");
         assert!(notes.contains(&note(FIRST, &["A reply"])));
+        assert_eq!(
+            copies(&editor),
+            [
+                copied(1025, 1, None),
+                copied(1026, 2, Some(&["Reviewer:", "A note"])),
+            ]
+        );
     }
     let listed = editor.comments().unwrap();
     assert_eq!(listed.len(), 2);
@@ -801,7 +880,7 @@ fn a_thread_of_a_strict_workbook_is_answered_resolved_saved_and_deleted() {
             &json!([{"op": "delete_comment", "comment": name}]),
         );
     }
-    for name in [THREADS, NOTES, DRAWING] {
+    for name in [THREADS, NOTES, DRAWING, COPIES] {
         assert!(!holds(&saved, name), "{name}");
     }
     assert!(!xml(&saved, DATA).contains("<mc:AlternateContent"));
@@ -838,6 +917,29 @@ fn a_thread_of_a_strict_workbook_with_no_note_is_given_one_in_the_parts_own_pref
         r#"<x:commentPr defaultSize="0" autoFill="0" autoLine="0"><x:anchor><x:from><xdr:col>1<"#
     ));
     assert_eq!(xml(&editor, DRAWING).matches("<v:shape ").count(), 1);
+    assert_eq!(copies(&editor), [copied(1025, 1, None)]);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn an_answer_or_a_resolve_gives_a_strict_thread_with_no_note_its_copy() {
+    for operation in ["reply_comment", "resolve_comment"] {
+        let mut xlsx = after_in_strict(&json!([add("Data!A1", "threaded", FIRST)])).into_xlsx();
+        for name in [NOTES, DRAWING, COPIES] {
+            xlsx.package_mut().remove_part(&part(name)).unwrap();
+        }
+        let sheet = r#"<worksheet xmlns="http://purl.oclc.org/ooxml/spreadsheetml/main"><sheetData/></worksheet>"#;
+        xlsx.package_mut()
+            .set_part_bytes(&part(DATA), worksheet::CONTENT_TYPE, sheet.as_bytes())
+            .unwrap();
+        let mut editor = editor(xlsx);
+        let id = first_id(&editor);
+        commit(
+            &mut editor,
+            &json!([{"op": operation, "comment": id, "resolved": true, "text": "A reply", "author": "Second"}]),
+        );
+        assert_eq!(copies(&editor), [copied(1025, 1, None)]);
+    }
 }
 
 #[cfg(feature = "strict")]
@@ -853,7 +955,14 @@ fn a_comment_joins_the_drawing_excel_wrote_in_a_strict_workbook() {
     assert!(xml(&editor, DRAWING).contains(r#"<v:shape id="_x0000_s1026""#));
     assert!(xml(&editor, NOTES).contains(r#"<comment ref="C5" authorId="1" shapeId="1026" "#));
     assert_eq!(xml(&editor, DATA).matches("legacyDrawing").count(), 1);
-    assert_eq!(xml(&editor, COPIES), before);
+    assert_eq!(related(&editor, DATA, &RelationshipType::DRAWING), [COPIES]);
+    let (start, end) = before.split_at(before.rfind("</xdr:wsDr>").unwrap());
+    let joined = xml(&editor, COPIES);
+    assert!(joined.starts_with(start) && joined.ends_with(end));
+    assert_eq!(
+        copies(&editor).last(),
+        Some(&copied(1026, 2, Some(&["Reviewer:", "a"])))
+    );
 
     commit(
         &mut editor,

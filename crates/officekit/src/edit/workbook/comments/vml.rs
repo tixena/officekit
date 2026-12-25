@@ -21,8 +21,10 @@ use crate::parts::vml_drawing;
 use crate::xlsx::Xlsx;
 use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW};
 
-/// The children of `worksheet` that come after `legacyDrawing` in its schema sequence.
-const AFTER: [&str; 8] = [
+/// The last children of `worksheet` in its schema sequence, from `drawing` on.
+const LAST: [&str; 10] = [
+    "drawing",
+    "legacyDrawing",
     "legacyDrawingHF",
     "drawingHF",
     "picture",
@@ -51,7 +53,7 @@ const BOX_TYPE_ID: &str = "_x0000_t202";
 
 /// How far apart the blocks of shape ids are: the block `N` an `o:idmap` names holds the ids from
 /// `N * BLOCK + 1` to `N * BLOCK + BLOCK - 1`.
-const BLOCK: u32 = 1024;
+pub const BLOCK: u32 = 1024;
 
 /// What a shape's id starts with, before its number.
 const SHAPE: &str = "_x0000_s";
@@ -179,21 +181,52 @@ fn is_box_of(shape: &Element, (row, column): Place) -> bool {
         })
 }
 
-/// Whether `element` comes after `legacyDrawing` in a worksheet, itself or as what an
+/// Whether `element` comes after `local`, one of [`LAST`], in a worksheet, itself or as what an
 /// `mc:AlternateContent` holds.
-fn is_after(element: &Element) -> bool {
+fn is_after(element: &Element, local: &str) -> bool {
     if is_named(element, MC, "AlternateContent") {
         return element
             .child_elements()
             .flat_map(Element::child_elements)
-            .any(is_after);
+            .any(|held| is_after(held, local));
     }
-    AFTER.iter().any(|local| is_named(element, S, local))
+    LAST.iter()
+        .skip_while(|held| **held != local)
+        .skip(1)
+        .any(|later| is_named(element, S, later))
 }
 
-/// A VML drawing with no shape, which the `legacyDrawing` of `sheet` names: a direct child of the
-/// sheet, or in Strict, whose schema has no such child, inside an `mc:AlternateContent`. Its block
-/// of shape ids is the one after the last any drawing of the workbook has.
+/// Name a drawing of the sheet `root`, by its relationship `id`, with the element `local`:
+/// `drawing`, or `legacyDrawing`, which in Strict, whose schema has no such child, stands inside an
+/// `mc:AlternateContent`. An element the sheet already has is given the id.
+pub fn name_drawing(root: &mut Element, local: &str, id: &str, class: ConformanceClass) {
+    let relationships = declare(root, "r", R, class);
+    let named_at = outside_cells(root)
+        .find(|(_, element)| is_named(element, S, local))
+        .map(|(loc, _)| loc);
+    let loc = named_at.unwrap_or_else(|| {
+        let before = root
+            .children
+            .iter()
+            .position(|node| matches!(node, Node::Element(held) if is_after(held, local)))
+            .unwrap_or(root.children.len());
+        let named = new_element(&root.name.prefix, local);
+        let (holder, loc) = if class == ConformanceClass::Strict && local == "legacyDrawing" {
+            (wrapped(root, named, class), vec![before, 0, 0])
+        } else {
+            (named, vec![before])
+        };
+        root.children.insert(before, Node::Element(holder));
+        loc
+    });
+    if let Some(named) = at_mut(root, &loc) {
+        set_attribute(named, &relationships, R, "id", id);
+        mark(named);
+    }
+}
+
+/// A VML drawing with no shape, which the `legacyDrawing` of `sheet` names. Its block of shape ids
+/// is the one after the last any drawing of the workbook has.
 fn new_drawing(session: &mut Session<Xlsx>, sheet: &Sheet) -> Result<PartName, EditError> {
     let block = next_block(session)?;
     let class = session.class();
@@ -212,29 +245,7 @@ fn new_drawing(session: &mut Session<Xlsx>, sheet: &Sheet) -> Result<PartName, E
         parsed(&frame, &sheet.part, class)?,
     )?;
     let root = &mut session.tree(&sheet.part)?.root;
-    let relationships = declare(root, "r", R, class);
-    let named_at = outside_cells(root)
-        .find(|(_, element)| is_named(element, S, "legacyDrawing"))
-        .map(|(loc, _)| loc);
-    let loc = named_at.unwrap_or_else(|| {
-        let before = root
-            .children
-            .iter()
-            .position(|node| matches!(node, Node::Element(held) if is_after(held)))
-            .unwrap_or(root.children.len());
-        let named = new_element(&root.name.prefix, "legacyDrawing");
-        let (holder, loc) = if class == ConformanceClass::Strict {
-            (wrapped(root, named, class), vec![before, 0, 0])
-        } else {
-            (named, vec![before])
-        };
-        root.children.insert(before, Node::Element(holder));
-        loc
-    });
-    if let Some(named) = at_mut(root, &loc) {
-        set_attribute(named, &relationships, R, "id", &id);
-        mark(named);
-    }
+    name_drawing(root, "legacyDrawing", &id, class);
     Ok(part)
 }
 

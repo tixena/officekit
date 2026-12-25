@@ -252,7 +252,7 @@ fn ids_of(anchor: &Element) -> impl Iterator<Item = u32> {
 
 /// Whether `node`, a child of a drawing's root, is the block of a comment's hidden copy: an
 /// `mc:AlternateContent` whose fallback anchors a shape with one of `shape_ids`.
-fn is_copy_block(node: &Node, shape_ids: &BTreeSet<u32>) -> bool {
+pub fn is_copy_block(node: &Node, shape_ids: &BTreeSet<u32>) -> bool {
     let Node::Element(block) = node else {
         return false;
     };
@@ -400,7 +400,7 @@ pub fn legacy_drawing(
 
 /// The first element `local` of the sheet `sheet` with an `r:id`, a direct child or in an
 /// `mc:AlternateContent`, and the part it names; `None` when the package has no such part.
-fn named_part(
+pub fn named_part(
     session: &mut Session<Xlsx>,
     sheet: &PartName,
     local: &str,

@@ -1,5 +1,7 @@
 #![cfg(feature = "transitional")]
 
+#[cfg(feature = "strict")]
+use officekit_xml::packaging::package::OpenOptions;
 use serde_json::json;
 
 use crate::edit::text::child_text;
@@ -7,7 +9,7 @@ use crate::edit::tree::locations;
 use crate::edit::workbook::WorkbookEditor;
 use crate::edit::workbook::lines::tests::{change, changed, data_of, refused, values, with_part};
 #[cfg(feature = "strict")]
-use crate::edit::workbook::tests::{ABSOLUTE, excel_strict};
+use crate::edit::workbook::tests::{ABSOLUTE, copies, excel_strict, run, workbook};
 use crate::edit::workbook::tests::{DATA, NAMESPACES, editor, part, root, xml};
 #[cfg(feature = "strict")]
 use crate::parts::drawings;
@@ -326,6 +328,38 @@ fn every_copy_excel_wrote_of_a_box_moves_with_its_note() {
             assert_eq!(ends(&under, name), ends(&before, name));
         }
     }
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn every_copy_the_editor_wrote_of_a_box_moves_and_goes_with_its_comment() {
+    let bytes = workbook("").to_bytes_strict().unwrap();
+    let mut editor = editor(Xlsx::from_bytes(bytes, OpenOptions::default()).unwrap());
+    let add = |cell: &str, kind: &str| json!({"op": "add_comment", "cell": cell, "kind": kind, "text": "a", "author": "Reviewer"});
+    run(
+        &mut editor,
+        &json!([add("Data!A3", "note"), add("Data!B9", "threaded")]),
+        false,
+    )
+    .unwrap();
+    let lines = |held: &WorkbookEditor, local: &str| {
+        assert_eq!(
+            copies(held).len(),
+            values(held, COMMENTS, "comment", "ref").len()
+        );
+        texts_of(held, COPIES, local).join(" ")
+    };
+    assert_eq!(lines(&editor, "row"), "1 5 7 11");
+
+    change(&mut editor, "insert_rows", &json!(1_i32), 2);
+    assert_eq!(lines(&editor, "row"), "3 7 9 13");
+    change(&mut editor, "insert_columns", &json!("A"), 1);
+    assert_eq!(lines(&editor, "col"), "2 4 3 5");
+    change(&mut editor, "delete_rows", &json!(5_i32), 1);
+    assert_eq!(lines(&editor, "row"), "8 12");
+    change(&mut editor, "delete_columns", &json!("C"), 1);
+    assert!(!holds(&editor, COPIES) && !holds(&editor, COMMENTS));
+    assert!(!xml(&editor, DATA).contains("<drawing"));
 }
 
 /// A Strict workbook with a note on `cell`, whose zero-based row is `line`, every copy of its box
