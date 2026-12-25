@@ -358,6 +358,16 @@ type = "a:CT_TextBulletSizePercent/a:buSzPct"
 attribute = ":val"
 pattern_of = "a:ST_TextBulletSizePercent"
 
+# 19. [MS-ODRAWXML] gives CT_TickMarks an optional type of ST_TickMarksType: in,
+# out, cross or none. The data has it only on the abstract base of the type's
+# two elements, where the typed tree does not look. Each row gives an element's
+# type the attributes of its base, for the typed tree and the validator.
+[[base_attributes]]
+type = "cx:CT_TickMarks/cx:majorTickMarks"
+
+[[base_attributes]]
+type = "cx:CT_TickMarks/cx:minorTickMarks"
+
 # ECMA-376 types defaultTabStop CT_TwipsMeasure (CT_Settings). The data's type
 # for it, CT_NonNegativeShort, also types bookFoldPrintingSheets, which ECMA-376
 # types CT_DecimalNumber, so the type has no one definition in the standard to

@@ -134,7 +134,8 @@ struct StandardName {
     type_name: String,
 }
 
-/// Apply every `[[attribute]]` row of the table of corrections to `data`.
+/// Apply every `[[attribute]]` and `[[base_attributes]]` row of the table of
+/// corrections to `data`.
 pub(super) fn apply_attributes(data: &mut SdkData, text: &str) -> Result<()> {
     let table: toml::Table = text
         .parse()
@@ -147,12 +148,17 @@ pub(super) fn apply_attributes(data: &mut SdkData, text: &str) -> Result<()> {
             )
         })?;
     }
+    for row in rows(&table, "base_attributes")? {
+        let type_name = text_field(row, "type")?;
+        take_base_attributes(data, &type_name)
+            .with_context(|| format!("in the correction of `{type_name}`"))?;
+    }
     Ok(())
 }
 
-/// Apply every row of the table of corrections but the `[[attribute]]` rows to
-/// `data`; `standard` is the Transitional schemas the rows that build types
-/// read.
+/// Apply every row of the table of corrections but the `[[attribute]]` and
+/// `[[base_attributes]]` rows to `data`; `standard` is the Transitional
+/// schemas the rows that build types read.
 pub(super) fn apply(data: &mut SdkData, text: &str, standard: &SchemaSet) -> Result<()> {
     let table: toml::Table = text
         .parse()
@@ -363,6 +369,26 @@ fn rebase(data: &mut SdkData, row: &BaseType) -> Result<()> {
         .types
         .get_mut(&row.type_name)
         .with_context(|| format!("the data has no `{}`", row.type_name))?;
+    data_type.attributes = attributes;
+    data_type.is_derived = false;
+    Ok(())
+}
+
+/// Give a derived type the attributes of its abstract base as its own.
+fn take_base_attributes(data: &mut SdkData, type_name: &str) -> Result<()> {
+    let base = type_name
+        .split_once('/')
+        .and_then(|(schema_type, _)| data.types.get(&format!("{schema_type}/")))
+        .with_context(|| format!("the data has no base of `{type_name}`"))?;
+    let mut attributes = base.attributes.clone();
+    let data_type = data
+        .types
+        .get_mut(type_name)
+        .with_context(|| format!("the data has no `{type_name}`"))?;
+    if !data_type.is_derived {
+        bail!("the type `{type_name}` derives from no base");
+    }
+    attributes.append(&mut data_type.attributes);
     data_type.attributes = attributes;
     data_type.is_derived = false;
     Ok(())
