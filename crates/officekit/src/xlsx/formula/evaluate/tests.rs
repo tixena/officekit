@@ -802,14 +802,17 @@ fn a_data_table_s_cell_and_an_unread_formula_keep_their_stored_values() {
 }
 
 #[test]
-fn a_formula_with_a_line_break_between_tokens_is_left_as_unread() {
-    let xlsx = one_sheet(vec![own("C1", "SUM(\n1,2\n)", Some("13"))]);
+fn a_formula_with_a_line_break_between_tokens_is_worked_out() {
+    let xlsx = one_sheet(vec![own("C1", "(\n1\r\n+2\n)*2", Some("13"))]);
     let book = Book::of(&xlsx).unwrap();
     assert_eq!(
         calculation(&book).value(0, at("C1")),
-        Err(Why::UnreadFormula)
+        Ok(Value::Number(6.0))
     );
-    assert_eq!(worked("SUM(\n1,2\n)", "C1", &book), Err(Why::UnreadFormula));
+    assert_eq!(
+        worked("(\n1\r\n+2\n)*2", "C1", &book),
+        Ok(Value::Number(6.0))
+    );
 }
 
 #[test]

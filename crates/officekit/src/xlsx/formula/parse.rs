@@ -187,7 +187,7 @@ impl Infix {
 
 /// The lexical class of a token.
 #[derive(Clone, Debug, PartialEq)]
-enum Kind {
+pub(super) enum Kind {
     BraceClose,
     BraceOpen,
     Close,
@@ -203,12 +203,12 @@ enum Kind {
     Percent,
     Reference(String),
     Semicolon,
-    /// One space or more. Section 18.17.2 states: "In a formula, an arbitrary number of space
+    /// White space, one character or more. Section 18.17.2 states: "In a formula, an arbitrary number of space
     /// characters (U+0020) can precede the first token or follow the final token. An arbitrary
     /// number of space characters can separate two adjacent tokens, except that no space
     /// characters shall separate a function-name from the left parenthesis (() that follows it."
-    /// Only U+0020 is white space, so a line feed or a carriage return between tokens is refused;
-    /// Excel also reads them there, as in a formula written over several lines.
+    /// Excel also takes a line feed, a carriage return and a tab there, as in a formula written
+    /// over several lines, and they are read as the standard's space.
     Space,
     /// A structured reference: its table's name when written, and its items.
     Structured(Option<String>, Vec<StructuredItem>),
@@ -736,9 +736,9 @@ pub enum StructuredItem {
 
 /// A token of a formula and the byte it starts at.
 #[derive(Clone, Debug, PartialEq)]
-struct Token {
-    at: usize,
-    kind: Kind,
+pub(super) struct Token {
+    pub at: usize,
+    pub kind: Kind,
 }
 
 /// An operator that follows an operand.
@@ -844,6 +844,42 @@ fn column(text: &str, at: usize) -> Result<(String, usize), ParseError> {
     } else {
         Err(unexpected(close))
     }
+}
+
+/// The columns the structured reference whose first `[` is at `at` and that ends at `end` names,
+/// in order: the bytes of each name as written, and the name with its escapes undone.
+pub(super) fn column_names(
+    text: &str,
+    at: usize,
+    end: usize,
+) -> Result<Vec<(usize, usize, String)>, ParseError> {
+    let mut found = Vec::new();
+    let mut index = at;
+    // Whether a column's name may start here: after a `[`, a `,` or a `:`, not after a name.
+    let mut expected = true;
+    while index < end {
+        if let Some((_item, next)) = keyword(text, index) {
+            index = next;
+            expected = false;
+        } else if !expected {
+            expected = text[index..].starts_with([',', ':']);
+            index += 1;
+        } else if text[index..].starts_with(['[', ' ']) {
+            index += 1;
+            if index == at + 1 && text[index..].starts_with('@') {
+                index += 1;
+            }
+        } else if text[index..].starts_with(']') {
+            index += 1;
+            expected = false;
+        } else {
+            let (name, next) = simple_column_name(text, index)?;
+            found.push((index, next, name));
+            index = next;
+            expected = false;
+        }
+    }
+    Ok(found)
 }
 
 /// The `column-range` at `at` and the byte after it: `column, [":", column]`.
@@ -1395,7 +1431,7 @@ fn token(text: &str, at: usize, character: char) -> Result<(Kind, usize), ParseE
         '{' => Kind::BraceOpen,
         '}' => Kind::BraceClose,
         '%' => Kind::Percent,
-        ' ' => return Ok((Kind::Space, spaces_end(text, at))),
+        ' ' | '\n' | '\r' | '\t' => return Ok((Kind::Space, white_end(text, at))),
         '"' => return string_constant(text, at),
         '!' => return prefixed(text, at, at + 1),
         '#' => return error_constant(text, at),
@@ -1411,7 +1447,7 @@ fn token(text: &str, at: usize, character: char) -> Result<(Kind, usize), ParseE
 }
 
 /// The tokens of `text` from byte `start`.
-fn tokens(text: &str, start: usize) -> Result<Vec<Token>, ParseError> {
+pub(super) fn tokens(text: &str, start: usize) -> Result<Vec<Token>, ParseError> {
     let mut tokens = Vec::new();
     let mut at = start;
     while let Some(character) = text[at..].chars().next() {
@@ -1463,6 +1499,12 @@ fn word(text: &str, at: usize) -> Result<(Kind, usize), ParseError> {
         Kind::Name(run.to_owned())
     };
     Ok((kind, end))
+}
+
+/// The end of the white space at `at` between two tokens: spaces, line feeds, carriage returns and
+/// tabs.
+fn white_end(text: &str, at: usize) -> usize {
+    at + text[at..].len() - text[at..].trim_start_matches([' ', '\n', '\r', '\t']).len()
 }
 
 /// Write `expression` into `text`; `grouped` inside grouping parentheses, where a comma is a
@@ -1540,7 +1582,7 @@ fn write_bracketed(text: &mut String, name: &str) {
 }
 
 /// Write a column's name into `text`, an apostrophe before each `escape-column-character`.
-fn write_column_name(text: &mut String, name: &str) {
+pub(super) fn write_column_name(text: &mut String, name: &str) {
     for character in name.chars() {
         if is_column_escape(character) {
             text.push('\'');

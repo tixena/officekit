@@ -97,7 +97,7 @@ struct Master {
 
 /// What a part moved off the sheet becomes.
 #[derive(Clone, Copy)]
-enum Beyond {
+pub(super) enum Beyond {
     /// The whole reference is `#REF!`.
     Error,
     /// The part goes round to the other side of the sheet.
@@ -389,7 +389,7 @@ fn shifted(expression: &Expression, columns: i64, rows: i64, beyond: Beyond) -> 
 }
 
 /// The text of the reference `text` moved; `#REF!` after its prefix when a part leaves the sheet.
-fn moved_reference(text: &str, columns: i64, rows: i64, beyond: Beyond) -> String {
+pub(super) fn moved_reference(text: &str, columns: i64, rows: i64, beyond: Beyond) -> String {
     let (prefix, rest) = split_prefix(text);
     if rest.is_empty() {
         return text.to_owned();
@@ -491,7 +491,7 @@ fn shift(value: u32, delta: i64, absolute: bool, last: u32, beyond: Beyond) -> R
 
 /// The reference's sheet prefix, with its `!`, and what follows: the last `!` outside a name in
 /// apostrophes splits them.
-fn split_prefix(text: &str) -> (&str, &str) {
+pub(super) fn split_prefix(text: &str) -> (&str, &str) {
     let mut quoted = false;
     let mut end = 0;
     for (index, character) in text.char_indices() {
