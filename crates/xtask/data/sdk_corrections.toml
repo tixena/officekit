@@ -315,6 +315,17 @@ type = "w:CT_String/w:tblDescription"
 parents = ["w:CT_TblPrStyle/w:tblPr", "w:CT_TblPrStyleOverride/w:tblPr"]
 standard = "w:CT_TblPrBase"
 
+# 17. The data makes a14:m a leaf. It holds the equation of a DrawingML text:
+# one m:oMathPara or one m:oMath, which PowerPoint, Excel and Word write there
+# and officekit's drawing::math reads.
+[[element]]
+type = "m:CT_OMathPara/m:oMathPara"
+parents = ["a14:CT_TextMath/a14:m"]
+
+[[element]]
+type = "m:CT_OMath/m:oMath"
+parents = ["a14:CT_TextMath/a14:m"]
+
 # ECMA-376 types defaultTabStop CT_TwipsMeasure (CT_Settings). The data's type
 # for it, CT_NonNegativeShort, also types bookFoldPrintingSheets, which ECMA-376
 # types CT_DecimalNumber, so the type has no one definition in the standard to
