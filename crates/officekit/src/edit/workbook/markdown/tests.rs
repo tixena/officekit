@@ -27,7 +27,7 @@ const ROWS: &str = concat!(
 );
 
 /// A converter of one line to a row: a line that starts with `|` is a table's, its cells parted by
-/// `|`; any other is one cell. `b:x` is bold, and `l:target:x` is a link.
+/// `|`; any other is one cell. `b:x` is bold, `l:target:x` is a link, and `\n` is a line break.
 struct Lines;
 
 impl WorkbookMarkdown for Lines {
@@ -65,7 +65,7 @@ fn cell_of(written: &str) -> MarkdownCell {
         shown = text;
     }
     let bold = shown.strip_prefix("b:");
-    let text = bold.unwrap_or(shown).to_owned();
+    let text = bold.unwrap_or(shown).replace("\\n", "\n");
     if !text.is_empty() {
         cell.runs.push(MarkdownRun {
             bold: bold.is_some(),
@@ -282,6 +282,25 @@ fn formatting_is_kept_as_the_runs_of_a_shared_string() {
             Some("1".to_owned()),
             Some("0".to_owned())
         ]
+    );
+}
+
+#[test]
+fn a_block_with_a_line_break_wraps_its_cell() {
+    let blocks = "One\\nTwo\nb:One\\nTwo\n| h |\n| x |";
+    let (after, _) = write(editor(workbook("")), "Data!A1", blocks);
+    let formats = ["A1", "A2", "A3", "A4"].map(|reference| {
+        let [_, format, _, _] = held(&after, DATA, reference);
+        format
+    });
+    assert_eq!(
+        formats,
+        [Some("1".to_owned()), Some("1".to_owned()), None, None]
+    );
+    let styles = xml(&after, "/xl/styles.xml");
+    assert!(
+        styles.contains(r#"<alignment wrapText="1"/></xf></cellXfs>"#),
+        "{styles}"
     );
 }
 

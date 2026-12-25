@@ -1,11 +1,12 @@
-//! What an operation writes into a cell, and the cell format that shows a date.
+//! What an operation writes into a cell, and the cell formats that show a date and wrap a text.
 
 use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::values::DateTime;
+use officekit_xml::values::parse::boolean;
 use serde_json::Value;
 
-use super::{child_place, new_element, related_or_added, sheet_children};
+use super::{child, child_place, children_mut, new_element, related_or_added, sheet_children};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::tree::{S, attribute, is_named, set_attribute};
@@ -89,6 +90,45 @@ pub fn date_format(
     base: u32,
     shown: DateShown,
 ) -> Result<Option<u32>, EditError> {
+    format_with(session, base, |root, entry| {
+        if shows_date(root, entry) {
+            return None;
+        }
+        let mut wanted = entry.clone();
+        let id = match shown {
+            DateShown::Date => "14",
+            DateShown::DateTime => "22",
+        };
+        set_attribute(&mut wanted, "", "", "numFmtId", id);
+        set_attribute(&mut wanted, "", "", "applyNumberFormat", "1");
+        Some(wanted)
+    })
+}
+
+/// The index of the cell format that wraps its text and is else the format at index `base`, added
+/// when the workbook has none; `None` when `base` wraps already.
+pub fn wrapped_format(session: &mut Session<Xlsx>, base: u32) -> Result<Option<u32>, EditError> {
+    format_with(session, base, |_, entry| {
+        if wraps(entry) {
+            return None;
+        }
+        let mut wanted = entry.clone();
+        set_wrap(&mut wanted);
+        Some(wanted)
+    })
+}
+
+/// The index of the cell format `change` makes, given the styles root, of the format at index
+/// `base` or of the default one when there is none; added when the workbook has no equal one.
+/// `None` when `change` gives none.
+fn format_with<F>(
+    session: &mut Session<Xlsx>,
+    base: u32,
+    change: F,
+) -> Result<Option<u32>, EditError>
+where
+    F: FnOnce(&Element, &Element) -> Option<Element>,
+{
     // Strict calls a border's sides by the reading direction.
     let minimal = if session.class() == ConformanceClass::Strict {
         MINIMAL.replace("<left/><right/>", "<start/><end/>")
@@ -106,20 +146,15 @@ pub fn date_format(
     let entries: Vec<&Element> = sheet_children(root, "cellXfs")
         .filter(|entry| is_named(entry, S, "xf"))
         .collect();
+    let prefix = root.name.prefix.to_string();
+    let default = default_format(&prefix);
     let own = usize::try_from(base)
         .ok()
-        .and_then(|index| entries.get(index));
-    if own.is_some_and(|entry| shows_date(root, entry)) {
+        .and_then(|index| entries.get(index).copied())
+        .unwrap_or(&default);
+    let Some(wanted) = change(root, own) else {
         return Ok(None);
-    }
-    let prefix = root.name.prefix.to_string();
-    let mut wanted = own.map_or_else(|| default_format(&prefix), |entry| (*entry).clone());
-    let id = match shown {
-        DateShown::Date => "14",
-        DateShown::DateTime => "22",
     };
-    set_attribute(&mut wanted, "", "", "numFmtId", id);
-    set_attribute(&mut wanted, "", "", "applyNumberFormat", "1");
     let index = entries.iter().position(|entry| same_format(entry, &wanted));
     let count = entries.len();
     if let Some(found) = index {
@@ -132,9 +167,7 @@ pub fn date_format(
     };
     let mut total = count;
     if count == 0 {
-        formats
-            .children
-            .push(Node::Element(default_format(&prefix)));
+        formats.children.push(Node::Element(default));
         total += 1;
     }
     formats.children.push(Node::Element(wanted));
@@ -195,6 +228,19 @@ fn same_format(one: &Element, other: &Element) -> bool {
         && one.child_elements().eq(other.child_elements())
 }
 
+/// Make the cell format `format` wrap its text, the rest of its alignment kept.
+fn set_wrap(format: &mut Element) {
+    if child(format, "alignment").is_none() {
+        let alignment = new_element(&format.name.prefix, "alignment");
+        // The schema puts `alignment` before the other children of `xf`.
+        format.children.insert(0, Node::Element(alignment));
+    }
+    if let Some(alignment) = children_mut(format, "alignment").next() {
+        set_attribute(alignment, "", "", "wrapText", "1");
+    }
+    set_attribute(format, "", "", "applyAlignment", "1");
+}
+
 /// Whether the number format of the cell format `entry` of the styles `root` shows a date.
 fn shows_date(root: &Element, entry: &Element) -> bool {
     let Some(id) = attribute(entry, "", "numFmtId").and_then(|text| text.trim().parse().ok())
@@ -209,4 +255,12 @@ fn shows_date(root: &Element, entry: &Element) -> bool {
     own.or_else(|| builtin_code(id))
         .and_then(|code| NumberFormat::parse(code).ok())
         .is_some_and(|format| format.date_shown().is_some())
+}
+
+/// Whether the cell format `entry` wraps its text.
+fn wraps(entry: &Element) -> bool {
+    child(entry, "alignment")
+        .and_then(|alignment| attribute(alignment, "", "wrapText"))
+        .and_then(boolean)
+        .unwrap_or(false)
 }
