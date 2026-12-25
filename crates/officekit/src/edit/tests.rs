@@ -17,6 +17,7 @@ use crate::validation::error::{ErrorCode, ValidationError};
 use crate::validation::validator::Validator;
 
 const MAIN: &str = "/word/document.xml";
+const MAIN_RELATIONSHIPS: &str = "/word/_rels/document.xml.rels";
 const NAMESPACES: &str = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
 const VML: &str = "urn:schemas-microsoft-com:vml";
 const WORD: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -748,4 +749,133 @@ fn a_deleted_relationship_goes_and_the_one_the_refresh_adds_stays() {
             .any(|found| RelationshipType::SETTINGS.matches(&found.type_uri)),
         "{related:?}"
     );
+}
+
+/// An editor over a document with two external relationships, and with a settings part when
+/// `settings`.
+fn related_editor(settings: bool) -> Editor {
+    let mut docx = docx_with(&plain("Hello"));
+    let main = docx.main_document_part().clone();
+    let package = docx.package_mut();
+    for target in ["https://example.com/one", "https://example.com/two"] {
+        package
+            .relate_external(Some(&main), target, "urn:example")
+            .unwrap();
+    }
+    if settings {
+        let part = PartName::new("/word/settings.xml").unwrap();
+        let written = format!(r#"<w:settings xmlns:w="{WORD}"/>"#);
+        package
+            .set_part_bytes(&part, document_settings::CONTENT_TYPE, written.as_bytes())
+            .unwrap();
+        package
+            .relate(Some(&main), &part, RelationshipType::SETTINGS.transitional)
+            .unwrap();
+    }
+    Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false)
+}
+
+fn main_relationship(index: usize) -> String {
+    format!("{MAIN_RELATIONSHIPS} /Relationships[1]/Relationship[{index}]")
+}
+
+fn main_relationship_ids(editor: &Editor) -> Vec<String> {
+    let main = editor.docx().main_document_part();
+    let related = editor.docx().package().related(Some(main)).unwrap();
+    related.into_iter().map(|found| found.id).collect()
+}
+
+/// The JSON of a hyperlink relationship for each of `ids`.
+fn hyperlinks(ids: &[&str]) -> serde_json::Value {
+    ids.iter()
+        .map(|id| {
+            json!({
+                "name": "Relationship",
+                "namespaces": {"": "http://schemas.openxmlformats.org/package/2006/relationships"},
+                "attributes": {
+                    "Id": id,
+                    "Type": RelationshipType::HYPERLINK.transitional,
+                    "Target": "https://example.com/",
+                    "TargetMode": "External",
+                },
+            })
+        })
+        .collect()
+}
+
+fn insert_hyperlinks(index: usize, ids: &[&str]) -> Operation {
+    operation(&json!({
+        "op": "insert_after",
+        "target": main_relationship(index),
+        "json": hyperlinks(ids),
+    }))
+}
+
+/// The addresses of the relationships `ids`, in the part's order.
+fn relationship_addresses(editor: &Editor, ids: &[&str]) -> Vec<Address> {
+    main_relationship_ids(editor)
+        .iter()
+        .enumerate()
+        .filter(|(_, id)| ids.contains(&id.as_str()))
+        .map(|(index, _)| Address::parse(&main_relationship(index + 1)).unwrap())
+        .collect()
+}
+
+#[test]
+fn inserted_relationships_are_among_the_changed_whatever_the_refresh_adds() {
+    for settings in [false, true] {
+        for ids in [&["rIdNew"][..], &["rIdNew", "rIdOther"]] {
+            let mut editor = related_editor(settings);
+            let last = main_relationship_ids(&editor).len();
+            let applied = apply(&mut editor, &[insert_hyperlinks(last, ids)]).unwrap();
+            assert_eq!(applied.changed.len(), ids.len());
+            assert_eq!(applied.changed, relationship_addresses(&editor, ids));
+            let part = PartName::new(MAIN_RELATIONSHIPS).unwrap();
+            let stored = editor.docx().package().part_bytes(&part).unwrap();
+            assert!(
+                !String::from_utf8(stored)
+                    .unwrap()
+                    .contains("urn:officekit:edit")
+            );
+        }
+    }
+}
+
+#[test]
+fn a_replaced_and_a_moved_relationship_are_among_the_changed() {
+    let first = main_relationship(1);
+    for value in [
+        json!({"op": "replace", "target": first, "json": hyperlinks(&["rIdNew"])}),
+        json!({"op": "move", "target": main_relationship(2), "before": first}),
+    ] {
+        let mut editor = related_editor(false);
+        let applied = apply(&mut editor, &[operation(&value)]).unwrap();
+        assert_eq!(applied.changed, [Address::parse(&first).unwrap()]);
+    }
+}
+
+#[test]
+fn a_relationship_inserted_and_then_deleted_is_not_among_the_changed() {
+    let probe = related_editor(false);
+    let last = main_relationship_ids(&probe).len();
+    let next = probe
+        .docx()
+        .package()
+        .duplicate()
+        .unwrap()
+        .relate_external(
+            Some(probe.docx().main_document_part()),
+            "https://example.com/",
+            "urn:example",
+        )
+        .unwrap();
+    for id in ["rIdNew", &next] {
+        let mut editor = related_editor(false);
+        let batch = [
+            insert_hyperlinks(last, &[id]),
+            operation(&json!({"op": "delete", "target": main_relationship(last + 1)})),
+        ];
+        let applied = apply(&mut editor, &batch).unwrap();
+        assert_eq!(applied.changed, []);
+    }
 }

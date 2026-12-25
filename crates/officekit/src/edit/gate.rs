@@ -2,9 +2,10 @@
 
 use alloc::collections::{BTreeMap, BTreeSet};
 
-use officekit_xml::element::Element;
+use officekit_xml::element::{Document, Element};
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::package::Package;
+use officekit_xml::packaging::part_name::PartName;
 
 use super::address::Address;
 use super::file::EditedFile;
@@ -19,6 +20,39 @@ mod tests;
 
 /// The names of an element's children, in order, an `mc:AlternateContent` with its branches'.
 type ChildNames = Vec<(Namespace, String)>;
+
+/// The trees of the parts findings are on, each read once.
+struct Trees<R> {
+    read: R,
+    seen: BTreeMap<String, Option<Document>>,
+}
+
+impl<R> Trees<R>
+where
+    R: FnMut(&PartName) -> Option<Document>,
+{
+    /// The child names of the element `finding` is on; `None` when it cannot be read.
+    fn children_of(&mut self, finding: &ValidationError) -> Option<ChildNames> {
+        let part = finding.part.as_ref()?;
+        let read = &mut self.read;
+        let document = self
+            .seen
+            .entry(part.folded())
+            .or_insert_with(|| read(part))
+            .as_ref()?;
+        let loc = find(&document.root, finding.path.as_ref()?)?;
+        let mut names = ChildNames::new();
+        child_names(at(&document.root, &loc)?, &mut names);
+        Some(names)
+    }
+
+    const fn new(read: R) -> Self {
+        Self {
+            read,
+            seen: BTreeMap::new(),
+        }
+    }
+}
 
 /// A file open for editing.
 #[derive(Debug)]
@@ -117,23 +151,47 @@ where
     }
 }
 
-/// The findings of `after` that `before` does not account for.
-///
-/// A finding on a list of children is accounted for by a held one of its key whose element has
-/// the same child names, each held one once. Any other is accounted for while the elements that
-/// share its key are no more than before. Findings on or under an element of `changed` are the
-/// last to be accounted for, so they are the ones named.
+/// The findings of `after` that `before` does not account for, each part read from its package.
 fn added(
     before: (&Package, &[ValidationError]),
     after: (&Package, &[ValidationError]),
     changed: &[Address],
     fail_on_warnings: bool,
 ) -> Vec<ValidationError> {
+    unaccounted(
+        (|part: &PartName| before.0.tree_at(part).ok(), before.1),
+        (|part: &PartName| after.0.tree_at(part).ok(), after.1),
+        changed,
+        fail_on_warnings,
+    )
+}
+
+/// The findings of `after` that `before` does not account for, each side with the function that
+/// reads its parts.
+///
+/// A finding on a list of children is accounted for by a held one of its key whose element has
+/// the same child names, each held one once. Any other is accounted for while the elements that
+/// share its key are no more than before. Findings on or under an element of `changed` are the
+/// last to be accounted for, so they are the ones named.
+fn unaccounted<B, A>(
+    before: (B, &[ValidationError]),
+    after: (A, &[ValidationError]),
+    changed: &[Address],
+    fail_on_warnings: bool,
+) -> Vec<ValidationError>
+where
+    B: FnMut(&PartName) -> Option<Document>,
+    A: FnMut(&PartName) -> Option<Document>,
+{
+    let mut held_trees = Trees::new(before.0);
+    let mut result_trees = Trees::new(after.0);
     let mut allowed: BTreeMap<&str, usize> = BTreeMap::new();
-    let mut lists: Vec<(&str, Option<ChildNames>)> = Vec::new();
+    let mut lists: BTreeMap<(&str, ChildNames), usize> = BTreeMap::new();
     for finding in counted(before.1, fail_on_warnings) {
         if finding.code.is_on_children() {
-            lists.push((finding.key.as_str(), children_of(before.0, finding)));
+            if let Some(names) = held_trees.children_of(finding) {
+                *lists.entry((&finding.key, names)).or_default() += 1;
+            }
         } else {
             *allowed.entry(&finding.key).or_default() += finding.holders;
         }
@@ -145,11 +203,12 @@ fn added(
     left.sort_by_key(|(_, finding)| is_under(finding, changed));
     left.retain(|(_, finding)| {
         if finding.code.is_on_children() {
-            let names = children_of(after.0, finding);
-            let same = lists
-                .iter()
-                .position(|(key, held)| *key == finding.key && names.is_some() && *held == names);
-            same.map(|index| lists.swap_remove(index)).is_none()
+            result_trees
+                .children_of(finding)
+                .and_then(|names| lists.get_mut(&(finding.key.as_str(), names)))
+                .filter(|count| **count > 0)
+                .map(|count| *count -= 1)
+                .is_none()
         } else {
             let room = allowed.entry(&finding.key).or_default();
             if *room >= finding.holders {
@@ -173,15 +232,6 @@ fn child_names(element: &Element, names: &mut ChildNames) {
             child_names(child, names);
         }
     }
-}
-
-/// The child names of the element `finding` is on; `None` when it cannot be read.
-fn children_of(package: &Package, finding: &ValidationError) -> Option<ChildNames> {
-    let document = package.tree_at(finding.part.as_ref()?).ok()?;
-    let loc = find(&document.root, finding.path.as_ref()?)?;
-    let mut names = ChildNames::new();
-    child_names(at(&document.root, &loc)?, &mut names);
-    Some(names)
 }
 
 /// The findings the gate counts: errors, warnings too when they fail, and a

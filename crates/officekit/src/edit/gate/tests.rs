@@ -10,30 +10,35 @@ use os_shim::System as _;
 use os_shim::mock::MemorySystem;
 use serde_json::{Value, json};
 
-use super::Gate;
+use super::{Gate, unaccounted};
+use crate::docx::Docx;
 use crate::edit::file::EditedFile;
 use crate::edit::json::element_to_json;
 use crate::edit::operation::{ElementOperation, remove};
 use crate::edit::session::{Session, resolve};
 use crate::edit::tree::at;
 use crate::edit::{Address, EditError, scope_at};
-use crate::parts::kinds::{PresentationKind, SpreadsheetKind};
-use crate::parts::slide_layout;
+use crate::parts::kinds::{PresentationKind, SpreadsheetKind, WordprocessingKind};
+use crate::parts::{header, slide_layout};
 use crate::pptx::Pptx;
 use crate::validation::error::{ErrorCode, ValidationError};
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 
 const BROKEN_LIST: &str = "/ppt/presentation.xml /p:presentation[1]: schema UnexpectedChild: the element holds p:photoAlbum where it does not expect it";
+const BROKEN_PARAGRAPH: &str = "<w:p><w:bogus/></w:p>";
+const HEADER: &str = "/word/header1.xml";
 const KINSOKU: &str = "/ppt/presentation.xml /p:presentation[1]/p:kinsoku[1]";
 const LAYOUT: &str = "/ppt/slideLayouts/slideLayout1.xml";
 const LAYOUTS: &str = "/ppt/slideLayouts/slideLayout{}.xml";
 const MASTER: &str = "/ppt/slideMasters/slideMaster1.xml";
+const MAIN: &str = "/word/document.xml";
 const PHOTO_ALBUM: &str = "/ppt/presentation.xml /p:presentation[1]/p:photoAlbum[1]";
 const PRESENTATION: &str = "/ppt/presentation.xml";
 const RELATIONSHIPS: &str = "/ppt/_rels/presentation.xml.rels";
 const SIZE: &str = "/ppt/presentation.xml /p:presentation[1]/p:sldSz[1]";
 const THEME: &str = "/ppt/theme/theme1.xml";
+const WORD: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 fn gate<F>(file: F) -> Gate<F>
 where
@@ -535,4 +540,111 @@ fn a_relationship_part_the_package_deleted_is_not_among_the_changed() {
     }
     assert!(!session.file().package().contains(&target.part));
     assert_eq!(session.changed_addresses().unwrap(), []);
+}
+
+/// A document whose body holds `body`, and whose header, when given, holds `header_body`.
+fn document(body: &str, header_body: Option<&str>) -> Gate<Docx> {
+    let mut file = Docx::new(WordprocessingKind::Document).unwrap();
+    let main = file.main_document_part().clone();
+    let content_type = file.package().content_type(&main).unwrap().to_owned();
+    let package = file.package_mut();
+    let written =
+        format!(r#"<w:document xmlns:w="{WORD}"><w:body>{body}<w:sectPr/></w:body></w:document>"#);
+    package
+        .set_part_bytes(&main, &content_type, written.as_bytes())
+        .unwrap();
+    if let Some(inner) = header_body {
+        let head = part(HEADER);
+        let xml = format!(r#"<w:hdr xmlns:w="{WORD}">{inner}</w:hdr>"#);
+        package
+            .set_part_bytes(&head, header::CONTENT_TYPE, xml.as_bytes())
+            .unwrap();
+        package
+            .relate(Some(&main), &head, RelationshipType::HEADER.transitional)
+            .unwrap();
+    }
+    gate(file)
+}
+
+/// The findings of `after` that `before` does not account for, and the parts read for each.
+fn compare(
+    before: &Gate<Docx>,
+    after: &Gate<Docx>,
+    changed: &[Address],
+) -> (Vec<ValidationError>, Vec<String>, Vec<String>) {
+    let mut held = Vec::new();
+    let mut result = Vec::new();
+    let left = unaccounted(
+        (
+            |name: &PartName| {
+                held.push(name.to_string());
+                before.file.package().tree_at(name).ok()
+            },
+            &before.findings,
+        ),
+        (
+            |name: &PartName| {
+                result.push(name.to_string());
+                after.file.package().tree_at(name).ok()
+            },
+            &after.findings,
+        ),
+        changed,
+        false,
+    );
+    (left, held, result)
+}
+
+#[test]
+fn a_part_with_many_broken_lists_is_read_once_for_each_file() {
+    let gate = document(&BROKEN_PARAGRAPH.repeat(3), None);
+    assert_eq!(gate.findings.len(), 3);
+    let (left, held, result) = compare(&gate, &gate, &[]);
+    assert_eq!(left, []);
+    assert_eq!(held, [MAIN]);
+    assert_eq!(result, [MAIN]);
+}
+
+#[test]
+fn two_parts_with_broken_lists_are_each_read_once() {
+    let broken = BROKEN_PARAGRAPH.repeat(2);
+    let gate = document(&broken, Some(&broken));
+    assert_eq!(gate.findings.len(), 4);
+    let (left, mut held, mut result) = compare(&gate, &gate, &[]);
+    held.sort();
+    result.sort();
+    assert_eq!(left, []);
+    assert_eq!(held, [MAIN, HEADER]);
+    assert_eq!(result, [MAIN, HEADER]);
+}
+
+#[test]
+fn only_the_broken_list_the_batch_adds_is_left() {
+    let before = document(&BROKEN_PARAGRAPH.repeat(3), None);
+    let after = document(&BROKEN_PARAGRAPH.repeat(4), None);
+    let (last, _, _) = compare(&before, &after, &[]);
+    assert_eq!(last, after.findings[3..]);
+    let second = address(&format!("{MAIN} /w:document[1]/w:body[1]/w:p[2]"));
+    let (named, _, _) = compare(&before, &after, &[second]);
+    assert_eq!(named, after.findings[1..2]);
+}
+
+#[test]
+fn a_broken_list_the_batch_changes_is_left() {
+    let before = document(&BROKEN_PARAGRAPH.repeat(3), None);
+    let after = document(
+        &format!("{BROKEN_PARAGRAPH}<w:p><w:bogus/><w:r/></w:p>{BROKEN_PARAGRAPH}"),
+        None,
+    );
+    let (left, _, _) = compare(&before, &after, &[]);
+    assert_eq!(left, after.findings[1..2]);
+}
+
+#[test]
+fn a_finding_whose_element_cannot_be_read_is_left() {
+    let mut gate = document(&BROKEN_PARAGRAPH.repeat(3), None);
+    gate.findings[0].part = None;
+    gate.findings[1].path = None;
+    let (left, _, _) = compare(&gate, &gate, &[]);
+    assert_eq!(left, gate.findings[..2]);
 }
