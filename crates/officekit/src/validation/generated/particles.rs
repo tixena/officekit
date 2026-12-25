@@ -347,7 +347,7 @@
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   d4dbc2d7472e7a9de99908cdad18cd87e21151713053217465f792b17f2e33f5  crates/xtask/data/extra_namespaces.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   56e0c42da7ba0afbd49f70a9b253e41ab4cf698c5f784b94c3f4af6f465f3eaa  crates/xtask/data/sdk_corrections.toml
+//   837b8a904b5e61eb34139d6eddbea783a4ffcda14f8c9781eb03a515e24e9d2b  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0
@@ -32238,6 +32238,126 @@ const PARTICLES_853: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1166: &[Particle] = &[
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2498,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 3000,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 1572,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 1558,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2996,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2995,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2997,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2998,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2695,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2687,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2696,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2688,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 3166,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2680,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 3165,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2679,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 3167,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2681,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 3168,
+    },
+    Particle::Element {
+        max: 1,
+        min: 1,
+        type_id: 2682,
+    },
+    Particle::Element {
+        max: 0,
+        min: 0,
+        type_id: 2932,
+    },
+    Particle::Element {
+        max: 0,
+        min: 0,
+        type_id: 3099,
+    },
+];
+
+const ITEMS_1167: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1166,
+    kind: CompositeKind::Choice,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1168: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_678,
         kind: CompositeKind::Group,
@@ -32252,28 +32372,6 @@ const ITEMS_1166: &[Particle] = &[
     },
 ];
 
-const ITEMS_1167: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1166,
-    kind: CompositeKind::Choice,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1168: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1147,
-        kind: CompositeKind::Group,
-        max: 0,
-        min: 0,
-    },
-    Particle::Composite {
-        items: ITEMS_1167,
-        kind: CompositeKind::Group,
-        max: 0,
-        min: 0,
-    },
-];
-
 const ITEMS_1169: &[Particle] = &[Particle::Composite {
     items: ITEMS_1168,
     kind: CompositeKind::Choice,
@@ -32281,12 +32379,20 @@ const ITEMS_1169: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1170: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1169,
-    kind: CompositeKind::Group,
-    max: 0,
-    min: 0,
-}];
+const ITEMS_1170: &[Particle] = &[
+    Particle::Composite {
+        items: ITEMS_1167,
+        kind: CompositeKind::Group,
+        max: 0,
+        min: 0,
+    },
+    Particle::Composite {
+        items: ITEMS_1169,
+        kind: CompositeKind::Group,
+        max: 0,
+        min: 0,
+    },
+];
 
 const ITEMS_1171: &[Particle] = &[Particle::Composite {
     items: ITEMS_1170,
@@ -32295,20 +32401,12 @@ const ITEMS_1171: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1172: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1145,
-        kind: CompositeKind::Group,
-        max: 0,
-        min: 0,
-    },
-    Particle::Composite {
-        items: ITEMS_1171,
-        kind: CompositeKind::Group,
-        max: 0,
-        min: 0,
-    },
-];
+const ITEMS_1172: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1171,
+    kind: CompositeKind::Group,
+    max: 0,
+    min: 0,
+}];
 
 const ITEMS_1173: &[Particle] = &[Particle::Composite {
     items: ITEMS_1172,
@@ -32317,15 +32415,37 @@ const ITEMS_1173: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1174: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1173,
+const ITEMS_1174: &[Particle] = &[
+    Particle::Composite {
+        items: ITEMS_1145,
+        kind: CompositeKind::Group,
+        max: 0,
+        min: 0,
+    },
+    Particle::Composite {
+        items: ITEMS_1173,
+        kind: CompositeKind::Group,
+        max: 0,
+        min: 0,
+    },
+];
+
+const ITEMS_1175: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1174,
+    kind: CompositeKind::Choice,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1176: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1175,
     kind: CompositeKind::Group,
     max: 0,
     min: 0,
 }];
 
-const ITEMS_1175: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1174,
+const ITEMS_1177: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1176,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -32334,14 +32454,14 @@ const ITEMS_1175: &[Particle] = &[Particle::Composite {
 const PARTICLES_854: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1175,
+        items: ITEMS_1177,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1176: &[Particle] = &[Particle::Element {
+const ITEMS_1178: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 2492,
@@ -32350,14 +32470,14 @@ const ITEMS_1176: &[Particle] = &[Particle::Element {
 const PARTICLES_855: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1176,
+        items: ITEMS_1178,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1177: &[Particle] = &[
+const ITEMS_1179: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -32693,14 +32813,14 @@ const ITEMS_1177: &[Particle] = &[
 const PARTICLES_856: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1177,
+        items: ITEMS_1179,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1178: &[Particle] = &[
+const ITEMS_1180: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -32717,14 +32837,14 @@ const ITEMS_1178: &[Particle] = &[
 const PARTICLES_857: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1178,
+        items: ITEMS_1180,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1179: &[Particle] = &[
+const ITEMS_1181: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -32758,21 +32878,21 @@ const ITEMS_1179: &[Particle] = &[
     },
 ];
 
-const ITEMS_1180: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1179,
+const ITEMS_1182: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1181,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1181: &[Particle] = &[
+const ITEMS_1183: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 2500,
     },
     Particle::Composite {
-        items: ITEMS_1180,
+        items: ITEMS_1182,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -32782,14 +32902,14 @@ const ITEMS_1181: &[Particle] = &[
 const PARTICLES_858: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1181,
+        items: ITEMS_1183,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1182: &[Particle] = &[
+const ITEMS_1184: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -32805,14 +32925,14 @@ const ITEMS_1182: &[Particle] = &[
 const PARTICLES_859: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1182,
+        items: ITEMS_1184,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1183: &[Particle] = &[
+const ITEMS_1185: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -32846,21 +32966,21 @@ const ITEMS_1183: &[Particle] = &[
     },
 ];
 
-const ITEMS_1184: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1183,
+const ITEMS_1186: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1185,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1185: &[Particle] = &[
+const ITEMS_1187: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 2500,
     },
     Particle::Composite {
-        items: ITEMS_1184,
+        items: ITEMS_1186,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -32870,14 +32990,14 @@ const ITEMS_1185: &[Particle] = &[
 const PARTICLES_860: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1185,
+        items: ITEMS_1187,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1186: &[Particle] = &[
+const ITEMS_1188: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -32911,21 +33031,21 @@ const ITEMS_1186: &[Particle] = &[
     },
 ];
 
-const ITEMS_1187: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1186,
+const ITEMS_1189: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1188,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1188: &[Particle] = &[
+const ITEMS_1190: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 2500,
     },
     Particle::Composite {
-        items: ITEMS_1187,
+        items: ITEMS_1189,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -32935,14 +33055,14 @@ const ITEMS_1188: &[Particle] = &[
 const PARTICLES_861: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1188,
+        items: ITEMS_1190,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1189: &[Particle] = &[
+const ITEMS_1191: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -32959,14 +33079,14 @@ const ITEMS_1189: &[Particle] = &[
 const PARTICLES_862: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1189,
+        items: ITEMS_1191,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1190: &[Particle] = &[
+const ITEMS_1192: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33012,14 +33132,14 @@ const ITEMS_1190: &[Particle] = &[
 const PARTICLES_863: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1190,
+        items: ITEMS_1192,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1191: &[Particle] = &[
+const ITEMS_1193: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33045,14 +33165,14 @@ const ITEMS_1191: &[Particle] = &[
 const PARTICLES_864: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1191,
+        items: ITEMS_1193,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1192: &[Particle] = &[Particle::Element {
+const ITEMS_1194: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 2523,
@@ -33061,14 +33181,14 @@ const ITEMS_1192: &[Particle] = &[Particle::Element {
 const PARTICLES_865: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1192,
+        items: ITEMS_1194,
         kind: CompositeKind::Sequence,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1193: &[Particle] = &[
+const ITEMS_1195: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33084,14 +33204,14 @@ const ITEMS_1193: &[Particle] = &[
 const PARTICLES_866: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1193,
+        items: ITEMS_1195,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1194: &[Particle] = &[
+const ITEMS_1196: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33107,14 +33227,14 @@ const ITEMS_1194: &[Particle] = &[
 const PARTICLES_867: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1194,
+        items: ITEMS_1196,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1195: &[Particle] = &[Particle::Element {
+const ITEMS_1197: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 2531,
@@ -33123,14 +33243,14 @@ const ITEMS_1195: &[Particle] = &[Particle::Element {
 const PARTICLES_868: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1195,
+        items: ITEMS_1197,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1196: &[Particle] = &[
+const ITEMS_1198: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33146,14 +33266,14 @@ const ITEMS_1196: &[Particle] = &[
 const PARTICLES_869: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1196,
+        items: ITEMS_1198,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1197: &[Particle] = &[
+const ITEMS_1199: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33194,14 +33314,14 @@ const ITEMS_1197: &[Particle] = &[
 const PARTICLES_870: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1197,
+        items: ITEMS_1199,
         kind: CompositeKind::All,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1198: &[Particle] = &[Particle::Element {
+const ITEMS_1200: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 2537,
@@ -33210,14 +33330,14 @@ const ITEMS_1198: &[Particle] = &[Particle::Element {
 const PARTICLES_871: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1198,
+        items: ITEMS_1200,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1199: &[Particle] = &[Particle::Element {
+const ITEMS_1201: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 2530,
@@ -33226,14 +33346,14 @@ const ITEMS_1199: &[Particle] = &[Particle::Element {
 const PARTICLES_872: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1199,
+        items: ITEMS_1201,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1200: &[Particle] = &[
+const ITEMS_1202: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33249,14 +33369,14 @@ const ITEMS_1200: &[Particle] = &[
 const PARTICLES_873: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1200,
+        items: ITEMS_1202,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1201: &[Particle] = &[Particle::Element {
+const ITEMS_1203: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 2543,
@@ -33265,34 +33385,34 @@ const ITEMS_1201: &[Particle] = &[Particle::Element {
 const PARTICLES_874: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1201,
+        items: ITEMS_1203,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1202: &[Particle] = &[Particle::Element {
+const ITEMS_1204: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 2457,
 }];
 
-const ITEMS_1203: &[Particle] = &[Particle::Element {
+const ITEMS_1205: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 2462,
 }];
 
-const ITEMS_1204: &[Particle] = &[
+const ITEMS_1206: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1202,
+        items: ITEMS_1204,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1203,
+        items: ITEMS_1205,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -33302,14 +33422,14 @@ const ITEMS_1204: &[Particle] = &[
 const PARTICLES_875: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1204,
+        items: ITEMS_1206,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1205: &[Particle] = &[
+const ITEMS_1207: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33325,14 +33445,14 @@ const ITEMS_1205: &[Particle] = &[
 const PARTICLES_876: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1205,
+        items: ITEMS_1207,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1206: &[Particle] = &[
+const ITEMS_1208: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33345,14 +33465,14 @@ const ITEMS_1206: &[Particle] = &[
     },
 ];
 
-const ITEMS_1207: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1206,
+const ITEMS_1209: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1208,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1208: &[Particle] = &[
+const ITEMS_1210: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33364,28 +33484,28 @@ const ITEMS_1208: &[Particle] = &[
         type_id: 2707,
     },
     Particle::Composite {
-        items: ITEMS_1207,
+        items: ITEMS_1209,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
 ];
 
-const ITEMS_1209: &[Particle] = &[Particle::Element {
+const ITEMS_1211: &[Particle] = &[Particle::Element {
     max: 3,
     min: 0,
     type_id: 2619,
 }];
 
-const ITEMS_1210: &[Particle] = &[
+const ITEMS_1212: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1208,
+        items: ITEMS_1210,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1209,
+        items: ITEMS_1211,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -33395,7 +33515,7 @@ const ITEMS_1210: &[Particle] = &[
 const PARTICLES_877: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1210,
+        items: ITEMS_1212,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -33405,14 +33525,14 @@ const PARTICLES_877: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_878: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1208,
+        items: ITEMS_1210,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1211: &[Particle] = &[Particle::Element {
+const ITEMS_1213: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 2612,
@@ -33421,14 +33541,14 @@ const ITEMS_1211: &[Particle] = &[Particle::Element {
 const PARTICLES_879: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1211,
+        items: ITEMS_1213,
         kind: CompositeKind::Sequence,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1212: &[Particle] = &[
+const ITEMS_1214: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33441,9 +33561,9 @@ const ITEMS_1212: &[Particle] = &[
     },
 ];
 
-const ITEMS_1213: &[Particle] = &[
+const ITEMS_1215: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1212,
+        items: ITEMS_1214,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -33463,14 +33583,14 @@ const ITEMS_1213: &[Particle] = &[
 const PARTICLES_880: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1213,
+        items: ITEMS_1215,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1214: &[Particle] = &[
+const ITEMS_1216: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33491,14 +33611,14 @@ const ITEMS_1214: &[Particle] = &[
 const PARTICLES_881: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1214,
+        items: ITEMS_1216,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1215: &[Particle] = &[
+const ITEMS_1217: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33516,7 +33636,7 @@ const ITEMS_1215: &[Particle] = &[
     },
 ];
 
-const ITEMS_1216: &[Particle] = &[
+const ITEMS_1218: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33563,7 +33683,7 @@ const ITEMS_1216: &[Particle] = &[
         type_id: 2588,
     },
     Particle::Composite {
-        items: ITEMS_1215,
+        items: ITEMS_1217,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -33573,14 +33693,14 @@ const ITEMS_1216: &[Particle] = &[
 const PARTICLES_882: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1216,
+        items: ITEMS_1218,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1217: &[Particle] = &[
+const ITEMS_1219: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33606,14 +33726,14 @@ const ITEMS_1217: &[Particle] = &[
 const PARTICLES_883: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1217,
+        items: ITEMS_1219,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1218: &[Particle] = &[
+const ITEMS_1220: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33634,14 +33754,14 @@ const ITEMS_1218: &[Particle] = &[
 const PARTICLES_884: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1218,
+        items: ITEMS_1220,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1219: &[Particle] = &[
+const ITEMS_1221: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33702,14 +33822,14 @@ const ITEMS_1219: &[Particle] = &[
 const PARTICLES_885: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1219,
+        items: ITEMS_1221,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1220: &[Particle] = &[Particle::Element {
+const ITEMS_1222: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 2593,
@@ -33718,14 +33838,14 @@ const ITEMS_1220: &[Particle] = &[Particle::Element {
 const PARTICLES_886: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1220,
+        items: ITEMS_1222,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1221: &[Particle] = &[Particle::Element {
+const ITEMS_1223: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 2613,
@@ -33734,14 +33854,14 @@ const ITEMS_1221: &[Particle] = &[Particle::Element {
 const PARTICLES_887: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1221,
+        items: ITEMS_1223,
         kind: CompositeKind::Sequence,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1222: &[Particle] = &[
+const ITEMS_1224: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33797,14 +33917,14 @@ const ITEMS_1222: &[Particle] = &[
 const PARTICLES_888: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1222,
+        items: ITEMS_1224,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1223: &[Particle] = &[
+const ITEMS_1225: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -33817,14 +33937,14 @@ const ITEMS_1223: &[Particle] = &[
     },
 ];
 
-const ITEMS_1224: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1223,
+const ITEMS_1226: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1225,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1225: &[Particle] = &[
+const ITEMS_1227: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33846,7 +33966,7 @@ const ITEMS_1225: &[Particle] = &[
         type_id: 3070,
     },
     Particle::Composite {
-        items: ITEMS_1224,
+        items: ITEMS_1226,
         kind: CompositeKind::Sequence,
         max: 0,
         min: 1,
@@ -33856,14 +33976,14 @@ const ITEMS_1225: &[Particle] = &[
 const PARTICLES_889: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1225,
+        items: ITEMS_1227,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1226: &[Particle] = &[
+const ITEMS_1228: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33889,14 +34009,14 @@ const ITEMS_1226: &[Particle] = &[
 const PARTICLES_890: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1226,
+        items: ITEMS_1228,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1227: &[Particle] = &[
+const ITEMS_1229: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -33908,28 +34028,28 @@ const ITEMS_1227: &[Particle] = &[
         type_id: 2707,
     },
     Particle::Composite {
-        items: ITEMS_1207,
+        items: ITEMS_1209,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
 ];
 
-const ITEMS_1228: &[Particle] = &[Particle::Element {
+const ITEMS_1230: &[Particle] = &[Particle::Element {
     max: 3,
     min: 0,
     type_id: 2620,
 }];
 
-const ITEMS_1229: &[Particle] = &[
+const ITEMS_1231: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1227,
+        items: ITEMS_1229,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1228,
+        items: ITEMS_1230,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -33939,14 +34059,14 @@ const ITEMS_1229: &[Particle] = &[
 const PARTICLES_891: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1229,
+        items: ITEMS_1231,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1230: &[Particle] = &[Particle::Composite {
+const ITEMS_1232: &[Particle] = &[Particle::Composite {
     items: ITEMS_1153,
     kind: CompositeKind::Group,
     max: 0,
@@ -33956,7 +34076,7 @@ const ITEMS_1230: &[Particle] = &[Particle::Composite {
 const PARTICLES_892: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1230,
+        items: ITEMS_1232,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -33966,28 +34086,28 @@ const PARTICLES_892: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_893: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1227,
+        items: ITEMS_1229,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1231: &[Particle] = &[Particle::Element {
+const ITEMS_1233: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 2539,
 }];
 
-const ITEMS_1232: &[Particle] = &[
+const ITEMS_1234: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1202,
+        items: ITEMS_1204,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1231,
+        items: ITEMS_1233,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -33997,7 +34117,7 @@ const ITEMS_1232: &[Particle] = &[
 const PARTICLES_894: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1232,
+        items: ITEMS_1234,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -34017,14 +34137,14 @@ const PARTICLES_895: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_896: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1187,
+        items: ITEMS_1189,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1233: &[Particle] = &[Particle::Element {
+const ITEMS_1235: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 2663,
@@ -34033,14 +34153,14 @@ const ITEMS_1233: &[Particle] = &[Particle::Element {
 const PARTICLES_897: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1233,
+        items: ITEMS_1235,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1234: &[Particle] = &[
+const ITEMS_1236: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34106,14 +34226,14 @@ const ITEMS_1234: &[Particle] = &[
 const PARTICLES_898: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1234,
+        items: ITEMS_1236,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1235: &[Particle] = &[
+const ITEMS_1237: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -34199,22 +34319,22 @@ const ITEMS_1235: &[Particle] = &[
 const PARTICLES_899: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1235,
+        items: ITEMS_1237,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1236: &[Particle] = &[Particle::Composite {
+const ITEMS_1238: &[Particle] = &[Particle::Composite {
     items: ITEMS_641,
     kind: CompositeKind::Group,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1237: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1236,
+const ITEMS_1239: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1238,
     kind: CompositeKind::Choice,
     max: 1,
     min: 0,
@@ -34223,14 +34343,14 @@ const ITEMS_1237: &[Particle] = &[Particle::Composite {
 const PARTICLES_900: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1237,
+        items: ITEMS_1239,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1238: &[Particle] = &[
+const ITEMS_1240: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_641,
         kind: CompositeKind::Group,
@@ -34245,8 +34365,8 @@ const ITEMS_1238: &[Particle] = &[
     },
 ];
 
-const ITEMS_1239: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1238,
+const ITEMS_1241: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1240,
     kind: CompositeKind::Choice,
     max: 1,
     min: 0,
@@ -34255,14 +34375,14 @@ const ITEMS_1239: &[Particle] = &[Particle::Composite {
 const PARTICLES_901: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1239,
+        items: ITEMS_1241,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1240: &[Particle] = &[
+const ITEMS_1242: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_641,
         kind: CompositeKind::Group,
@@ -34283,8 +34403,8 @@ const ITEMS_1240: &[Particle] = &[
     },
 ];
 
-const ITEMS_1241: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1240,
+const ITEMS_1243: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1242,
     kind: CompositeKind::Choice,
     max: 1,
     min: 0,
@@ -34293,14 +34413,14 @@ const ITEMS_1241: &[Particle] = &[Particle::Composite {
 const PARTICLES_902: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1241,
+        items: ITEMS_1243,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1242: &[Particle] = &[
+const ITEMS_1244: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -34316,14 +34436,14 @@ const ITEMS_1242: &[Particle] = &[
 const PARTICLES_903: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1242,
+        items: ITEMS_1244,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1243: &[Particle] = &[
+const ITEMS_1245: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34339,14 +34459,14 @@ const ITEMS_1243: &[Particle] = &[
 const PARTICLES_904: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1243,
+        items: ITEMS_1245,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1244: &[Particle] = &[
+const ITEMS_1246: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -34359,8 +34479,8 @@ const ITEMS_1244: &[Particle] = &[
     },
 ];
 
-const ITEMS_1245: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1244,
+const ITEMS_1247: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1246,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
@@ -34369,14 +34489,14 @@ const ITEMS_1245: &[Particle] = &[Particle::Composite {
 const PARTICLES_905: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1245,
+        items: ITEMS_1247,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1246: &[Particle] = &[
+const ITEMS_1248: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34402,14 +34522,14 @@ const ITEMS_1246: &[Particle] = &[
 const PARTICLES_906: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1246,
+        items: ITEMS_1248,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1247: &[Particle] = &[
+const ITEMS_1249: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -34435,14 +34555,14 @@ const ITEMS_1247: &[Particle] = &[
 const PARTICLES_907: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1247,
+        items: ITEMS_1249,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1248: &[Particle] = &[
+const ITEMS_1250: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -34490,16 +34610,16 @@ const ITEMS_1248: &[Particle] = &[
     },
 ];
 
-const ITEMS_1249: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1248,
+const ITEMS_1251: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1250,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1250: &[Particle] = &[
+const ITEMS_1252: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1249,
+        items: ITEMS_1251,
         kind: CompositeKind::Group,
         max: 1,
         min: 1,
@@ -34521,7 +34641,7 @@ const ITEMS_1250: &[Particle] = &[
     },
 ];
 
-const ITEMS_1251: &[Particle] = &[
+const ITEMS_1253: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34544,29 +34664,29 @@ const ITEMS_1251: &[Particle] = &[
     },
 ];
 
-const ITEMS_1252: &[Particle] = &[
+const ITEMS_1254: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 2546,
     },
     Particle::Composite {
-        items: ITEMS_1251,
+        items: ITEMS_1253,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
     },
 ];
 
-const ITEMS_1253: &[Particle] = &[
+const ITEMS_1255: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1250,
+        items: ITEMS_1252,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1252,
+        items: ITEMS_1254,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -34576,14 +34696,14 @@ const ITEMS_1253: &[Particle] = &[
 const PARTICLES_908: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1253,
+        items: ITEMS_1255,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1254: &[Particle] = &[
+const ITEMS_1256: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34629,14 +34749,14 @@ const ITEMS_1254: &[Particle] = &[
 const PARTICLES_909: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1254,
+        items: ITEMS_1256,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1255: &[Particle] = &[
+const ITEMS_1257: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34672,14 +34792,14 @@ const ITEMS_1255: &[Particle] = &[
 const PARTICLES_910: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1255,
+        items: ITEMS_1257,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1256: &[Particle] = &[
+const ITEMS_1258: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34696,14 +34816,14 @@ const ITEMS_1256: &[Particle] = &[
 const PARTICLES_911: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1256,
+        items: ITEMS_1258,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1257: &[Particle] = &[
+const ITEMS_1259: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34739,27 +34859,27 @@ const ITEMS_1257: &[Particle] = &[
 const PARTICLES_912: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1257,
+        items: ITEMS_1259,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1258: &[Particle] = &[Particle::Element {
+const ITEMS_1260: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3061,
 }];
 
-const ITEMS_1259: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1258,
+const ITEMS_1261: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1260,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1260: &[Particle] = &[
+const ITEMS_1262: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34912,29 +35032,29 @@ const ITEMS_1260: &[Particle] = &[
     },
 ];
 
-const ITEMS_1261: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1260,
+const ITEMS_1263: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1262,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1262: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1259,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
+const ITEMS_1264: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_1261,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
+    Particle::Composite {
+        items: ITEMS_1263,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
 ];
 
-const ITEMS_1263: &[Particle] = &[
+const ITEMS_1265: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34947,35 +35067,35 @@ const ITEMS_1263: &[Particle] = &[
     },
 ];
 
-const ITEMS_1264: &[Particle] = &[
+const ITEMS_1266: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1262,
+        items: ITEMS_1264,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1263,
+        items: ITEMS_1265,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
 ];
 
-const ITEMS_1265: &[Particle] = &[Particle::Element {
+const ITEMS_1267: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 2937,
 }];
 
-const ITEMS_1266: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1265,
+const ITEMS_1268: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1267,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1267: &[Particle] = &[
+const ITEMS_1269: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -34987,22 +35107,22 @@ const ITEMS_1267: &[Particle] = &[
         type_id: 3021,
     },
     Particle::Composite {
-        items: ITEMS_1266,
+        items: ITEMS_1268,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
 ];
 
-const ITEMS_1268: &[Particle] = &[
+const ITEMS_1270: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1264,
+        items: ITEMS_1266,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1267,
+        items: ITEMS_1269,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -35012,14 +35132,14 @@ const ITEMS_1268: &[Particle] = &[
 const PARTICLES_913: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1268,
+        items: ITEMS_1270,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1269: &[Particle] = &[
+const ITEMS_1271: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -35182,22 +35302,22 @@ const ITEMS_1269: &[Particle] = &[
     },
 ];
 
-const ITEMS_1270: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1269,
+const ITEMS_1272: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1271,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1271: &[Particle] = &[
+const ITEMS_1273: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1259,
+        items: ITEMS_1261,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1270,
+        items: ITEMS_1272,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -35212,14 +35332,14 @@ const ITEMS_1271: &[Particle] = &[
 const PARTICLES_914: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1271,
+        items: ITEMS_1273,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1272: &[Particle] = &[
+const ITEMS_1274: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -35387,16 +35507,16 @@ const ITEMS_1272: &[Particle] = &[
     },
 ];
 
-const ITEMS_1273: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1272,
+const ITEMS_1275: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1274,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1274: &[Particle] = &[
+const ITEMS_1276: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1273,
+        items: ITEMS_1275,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -35411,29 +35531,6 @@ const ITEMS_1274: &[Particle] = &[
 const PARTICLES_915: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1274,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1275: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 1,
-    type_id: 2939,
-}];
-
-const ITEMS_1276: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1275,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const PARTICLES_916: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1276,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -35443,6 +35540,29 @@ const PARTICLES_916: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1277: &[Particle] = &[Particle::Element {
     max: 1,
+    min: 1,
+    type_id: 2939,
+}];
+
+const ITEMS_1278: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1277,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const PARTICLES_916: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1278,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1279: &[Particle] = &[Particle::Element {
+    max: 1,
     min: 0,
     type_id: 2936,
 }];
@@ -35450,7 +35570,7 @@ const ITEMS_1277: &[Particle] = &[Particle::Element {
 const PARTICLES_917: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1277,
+        items: ITEMS_1279,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -35460,36 +35580,36 @@ const PARTICLES_917: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_918: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1264,
+        items: ITEMS_1266,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1278: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1273,
+const ITEMS_1280: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1275,
     kind: CompositeKind::Group,
     max: 1,
     min: 0,
 }];
 
-const ITEMS_1279: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1266,
+const ITEMS_1281: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1268,
     kind: CompositeKind::Group,
     max: 1,
     min: 0,
 }];
 
-const ITEMS_1280: &[Particle] = &[
+const ITEMS_1282: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1278,
+        items: ITEMS_1280,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1279,
+        items: ITEMS_1281,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -35499,14 +35619,14 @@ const ITEMS_1280: &[Particle] = &[
 const PARTICLES_919: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1280,
+        items: ITEMS_1282,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1281: &[Particle] = &[
+const ITEMS_1283: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -35774,7 +35894,7 @@ const ITEMS_1281: &[Particle] = &[
     },
 ];
 
-const ITEMS_1282: &[Particle] = &[
+const ITEMS_1284: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -35796,7 +35916,7 @@ const ITEMS_1282: &[Particle] = &[
         type_id: 3172,
     },
     Particle::Composite {
-        items: ITEMS_1281,
+        items: ITEMS_1283,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -35811,21 +35931,21 @@ const ITEMS_1282: &[Particle] = &[
 const PARTICLES_920: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1282,
+        items: ITEMS_1284,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1283: &[Particle] = &[Particle::Element {
+const ITEMS_1285: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 2950,
 }];
 
-const ITEMS_1284: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1283,
+const ITEMS_1286: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1285,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -35834,14 +35954,14 @@ const ITEMS_1284: &[Particle] = &[Particle::Composite {
 const PARTICLES_921: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1284,
+        items: ITEMS_1286,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1285: &[Particle] = &[
+const ITEMS_1287: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -35854,14 +35974,14 @@ const ITEMS_1285: &[Particle] = &[
     },
 ];
 
-const ITEMS_1286: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1285,
+const ITEMS_1288: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1287,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1287: &[Particle] = &[
+const ITEMS_1289: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -35883,25 +36003,12 @@ const ITEMS_1287: &[Particle] = &[
         type_id: 3172,
     },
     Particle::Composite {
-        items: ITEMS_1286,
+        items: ITEMS_1288,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
 ];
-
-const ITEMS_1288: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1287,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1289: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3082,
-}];
 
 const ITEMS_1290: &[Particle] = &[Particle::Composite {
     items: ITEMS_1289,
@@ -35910,7 +36017,20 @@ const ITEMS_1290: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1291: &[Particle] = &[
+const ITEMS_1291: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3082,
+}];
+
+const ITEMS_1292: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1291,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1293: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36033,19 +36153,6 @@ const ITEMS_1291: &[Particle] = &[
     },
 ];
 
-const ITEMS_1292: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1291,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1293: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 2633,
-}];
-
 const ITEMS_1294: &[Particle] = &[Particle::Composite {
     items: ITEMS_1293,
     kind: CompositeKind::Sequence,
@@ -36053,7 +36160,20 @@ const ITEMS_1294: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1295: &[Particle] = &[
+const ITEMS_1295: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 2633,
+}];
+
+const ITEMS_1296: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1295,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1297: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36086,14 +36206,14 @@ const ITEMS_1295: &[Particle] = &[
     },
 ];
 
-const ITEMS_1296: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1295,
+const ITEMS_1298: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1297,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1297: &[Particle] = &[
+const ITEMS_1299: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36106,14 +36226,14 @@ const ITEMS_1297: &[Particle] = &[
     },
 ];
 
-const ITEMS_1298: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1297,
+const ITEMS_1300: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1299,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1299: &[Particle] = &[
+const ITEMS_1301: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36136,14 +36256,14 @@ const ITEMS_1299: &[Particle] = &[
     },
 ];
 
-const ITEMS_1300: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1299,
+const ITEMS_1302: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1301,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1301: &[Particle] = &[
+const ITEMS_1303: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36181,14 +36301,14 @@ const ITEMS_1301: &[Particle] = &[
     },
 ];
 
-const ITEMS_1302: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1301,
+const ITEMS_1304: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1303,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1303: &[Particle] = &[
+const ITEMS_1305: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36216,20 +36336,14 @@ const ITEMS_1303: &[Particle] = &[
     },
 ];
 
-const ITEMS_1304: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1303,
+const ITEMS_1306: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1305,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1305: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1290,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
+const ITEMS_1307: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_1292,
         kind: CompositeKind::Group,
@@ -36264,7 +36378,7 @@ const ITEMS_1305: &[Particle] = &[
         items: ITEMS_1302,
         kind: CompositeKind::Group,
         max: 1,
-        min: 1,
+        min: 0,
     },
     Particle::Composite {
         items: ITEMS_1304,
@@ -36272,26 +36386,11 @@ const ITEMS_1305: &[Particle] = &[
         max: 1,
         min: 1,
     },
-];
-
-const ITEMS_1306: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1305,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1307: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_1306,
         kind: CompositeKind::Group,
         max: 1,
-        min: 0,
-    },
-    Particle::Element {
-        max: 1,
-        min: 0,
-        type_id: 2836,
+        min: 1,
     },
 ];
 
@@ -36304,13 +36403,34 @@ const ITEMS_1308: &[Particle] = &[Particle::Composite {
 
 const ITEMS_1309: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1288,
+        items: ITEMS_1308,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
+    Particle::Element {
+        max: 1,
+        min: 0,
+        type_id: 2836,
+    },
+];
+
+const ITEMS_1310: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1309,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1311: &[Particle] = &[
+    Particle::Composite {
+        items: ITEMS_1290,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1308,
+        items: ITEMS_1310,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -36320,14 +36440,14 @@ const ITEMS_1309: &[Particle] = &[
 const PARTICLES_922: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1309,
+        items: ITEMS_1311,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1310: &[Particle] = &[
+const ITEMS_1312: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -36340,15 +36460,15 @@ const ITEMS_1310: &[Particle] = &[
     },
 ];
 
-const ITEMS_1311: &[Particle] = &[
+const ITEMS_1313: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1250,
+        items: ITEMS_1252,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1310,
+        items: ITEMS_1312,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -36358,15 +36478,15 @@ const ITEMS_1311: &[Particle] = &[
 const PARTICLES_923: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1311,
+        items: ITEMS_1313,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1312: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1249,
+const ITEMS_1314: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1251,
     kind: CompositeKind::Group,
     max: 1,
     min: 1,
@@ -36375,14 +36495,14 @@ const ITEMS_1312: &[Particle] = &[Particle::Composite {
 const PARTICLES_924: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1312,
+        items: ITEMS_1314,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1313: &[Particle] = &[Particle::Element {
+const ITEMS_1315: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3053,
@@ -36391,14 +36511,14 @@ const ITEMS_1313: &[Particle] = &[Particle::Element {
 const PARTICLES_925: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1313,
+        items: ITEMS_1315,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1314: &[Particle] = &[
+const ITEMS_1316: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_641,
         kind: CompositeKind::Group,
@@ -36416,14 +36536,14 @@ const ITEMS_1314: &[Particle] = &[
 const PARTICLES_926: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1314,
+        items: ITEMS_1316,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1315: &[Particle] = &[
+const ITEMS_1317: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -36676,9 +36796,9 @@ const ITEMS_1315: &[Particle] = &[
     },
 ];
 
-const ITEMS_1316: &[Particle] = &[
+const ITEMS_1318: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1315,
+        items: ITEMS_1317,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -36693,14 +36813,14 @@ const ITEMS_1316: &[Particle] = &[
 const PARTICLES_927: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1316,
+        items: ITEMS_1318,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1317: &[Particle] = &[
+const ITEMS_1319: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -36873,37 +36993,14 @@ const ITEMS_1317: &[Particle] = &[
     },
 ];
 
-const ITEMS_1318: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1317,
+const ITEMS_1320: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1319,
     kind: CompositeKind::Choice,
     max: 0,
     min: 0,
 }];
 
 const PARTICLES_928: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1318,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1319: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 1,
-    type_id: 2969,
-}];
-
-const ITEMS_1320: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1319,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const PARTICLES_929: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1320,
@@ -36915,6 +37012,29 @@ const PARTICLES_929: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1321: &[Particle] = &[Particle::Element {
     max: 1,
+    min: 1,
+    type_id: 2969,
+}];
+
+const ITEMS_1322: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1321,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const PARTICLES_929: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1322,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1323: &[Particle] = &[Particle::Element {
+    max: 1,
     min: 0,
     type_id: 2965,
 }];
@@ -36922,14 +37042,14 @@ const ITEMS_1321: &[Particle] = &[Particle::Element {
 const PARTICLES_930: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1321,
+        items: ITEMS_1323,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1322: &[Particle] = &[
+const ITEMS_1324: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37112,8 +37232,8 @@ const ITEMS_1322: &[Particle] = &[
     },
 ];
 
-const ITEMS_1323: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1322,
+const ITEMS_1325: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1324,
     kind: CompositeKind::Choice,
     max: 0,
     min: 0,
@@ -37122,15 +37242,15 @@ const ITEMS_1323: &[Particle] = &[Particle::Composite {
 const PARTICLES_931: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1323,
+        items: ITEMS_1325,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1324: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1306,
+const ITEMS_1326: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1308,
     kind: CompositeKind::Group,
     max: 0,
     min: 0,
@@ -37139,14 +37259,14 @@ const ITEMS_1324: &[Particle] = &[Particle::Composite {
 const PARTICLES_932: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1324,
+        items: ITEMS_1326,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1325: &[Particle] = &[
+const ITEMS_1327: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37324,8 +37444,8 @@ const ITEMS_1325: &[Particle] = &[
     },
 ];
 
-const ITEMS_1326: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1325,
+const ITEMS_1328: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1327,
     kind: CompositeKind::Choice,
     max: 0,
     min: 0,
@@ -37334,14 +37454,14 @@ const ITEMS_1326: &[Particle] = &[Particle::Composite {
 const PARTICLES_933: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1326,
+        items: ITEMS_1328,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1327: &[Particle] = &[
+const ITEMS_1329: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -37362,14 +37482,14 @@ const ITEMS_1327: &[Particle] = &[
 const PARTICLES_934: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1327,
+        items: ITEMS_1329,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1328: &[Particle] = &[Particle::Element {
+const ITEMS_1330: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 2972,
@@ -37378,14 +37498,14 @@ const ITEMS_1328: &[Particle] = &[Particle::Element {
 const PARTICLES_935: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1328,
+        items: ITEMS_1330,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1329: &[Particle] = &[
+const ITEMS_1331: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -37397,7 +37517,7 @@ const ITEMS_1329: &[Particle] = &[
         type_id: 3154,
     },
     Particle::Composite {
-        items: ITEMS_1180,
+        items: ITEMS_1182,
         kind: CompositeKind::Group,
         max: 0,
         min: 1,
@@ -37407,14 +37527,14 @@ const ITEMS_1329: &[Particle] = &[
 const PARTICLES_936: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1329,
+        items: ITEMS_1331,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1330: &[Particle] = &[
+const ITEMS_1332: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37435,14 +37555,14 @@ const ITEMS_1330: &[Particle] = &[
 const PARTICLES_937: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1330,
+        items: ITEMS_1332,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1331: &[Particle] = &[
+const ITEMS_1333: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37478,22 +37598,22 @@ const ITEMS_1331: &[Particle] = &[
 const PARTICLES_938: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1331,
+        items: ITEMS_1333,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1332: &[Particle] = &[Particle::Composite {
+const ITEMS_1334: &[Particle] = &[Particle::Composite {
     items: ITEMS_1141,
     kind: CompositeKind::Group,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1333: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1332,
+const ITEMS_1335: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1334,
     kind: CompositeKind::Choice,
     max: 0,
     min: 0,
@@ -37502,14 +37622,14 @@ const ITEMS_1333: &[Particle] = &[Particle::Composite {
 const PARTICLES_939: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1333,
+        items: ITEMS_1335,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1334: &[Particle] = &[
+const ITEMS_1336: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -37536,14 +37656,14 @@ const ITEMS_1334: &[Particle] = &[
 const PARTICLES_940: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1334,
+        items: ITEMS_1336,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1335: &[Particle] = &[
+const ITEMS_1337: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -37570,14 +37690,14 @@ const ITEMS_1335: &[Particle] = &[
 const PARTICLES_941: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1335,
+        items: ITEMS_1337,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1336: &[Particle] = &[Particle::Element {
+const ITEMS_1338: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3015,
@@ -37586,7 +37706,7 @@ const ITEMS_1336: &[Particle] = &[Particle::Element {
 const PARTICLES_942: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1336,
+        items: ITEMS_1338,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -37606,7 +37726,7 @@ const PARTICLES_943: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_944: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1180,
+        items: ITEMS_1182,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -37616,14 +37736,14 @@ const PARTICLES_944: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_945: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1184,
+        items: ITEMS_1186,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1337: &[Particle] = &[
+const ITEMS_1339: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_672,
         kind: CompositeKind::Group,
@@ -37641,14 +37761,14 @@ const ITEMS_1337: &[Particle] = &[
 const PARTICLES_946: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1337,
+        items: ITEMS_1339,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1338: &[Particle] = &[
+const ITEMS_1340: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -37674,14 +37794,14 @@ const ITEMS_1338: &[Particle] = &[
 const PARTICLES_947: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1338,
+        items: ITEMS_1340,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1339: &[Particle] = &[
+const ITEMS_1341: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -37702,7 +37822,7 @@ const ITEMS_1339: &[Particle] = &[
 const PARTICLES_948: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1339,
+        items: ITEMS_1341,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -37719,7 +37839,7 @@ const PARTICLES_949: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1340: &[Particle] = &[
+const ITEMS_1342: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37732,7 +37852,7 @@ const ITEMS_1340: &[Particle] = &[
     },
 ];
 
-const ITEMS_1341: &[Particle] = &[
+const ITEMS_1343: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37795,9 +37915,9 @@ const ITEMS_1341: &[Particle] = &[
     },
 ];
 
-const ITEMS_1342: &[Particle] = &[
+const ITEMS_1344: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37808,7 +37928,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2964,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37819,7 +37939,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 3046,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37830,7 +37950,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 3067,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37841,7 +37961,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2513,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37852,7 +37972,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2657,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37863,7 +37983,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2959,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37874,7 +37994,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2886,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37885,7 +38005,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2864,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37896,7 +38016,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2505,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37907,7 +38027,7 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 2514,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37918,26 +38038,26 @@ const ITEMS_1342: &[Particle] = &[
         type_id: 3189,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1341,
+        items: ITEMS_1343,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1340,
+        items: ITEMS_1342,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     },
 ];
 
-const ITEMS_1343: &[Particle] = &[
+const ITEMS_1345: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -37985,9 +38105,9 @@ const ITEMS_1343: &[Particle] = &[
     },
 ];
 
-const ITEMS_1344: &[Particle] = &[
+const ITEMS_1346: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -37998,7 +38118,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2964,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38009,7 +38129,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 3046,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38020,7 +38140,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 3067,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38031,7 +38151,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2513,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38042,7 +38162,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2657,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38053,7 +38173,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2959,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38064,7 +38184,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2886,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38075,7 +38195,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2864,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38086,7 +38206,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2505,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38097,7 +38217,7 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 2514,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38108,19 +38228,19 @@ const ITEMS_1344: &[Particle] = &[
         type_id: 3189,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1341,
+        items: ITEMS_1343,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1343,
+        items: ITEMS_1345,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -38131,7 +38251,7 @@ const PARTICLES_950: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1342,
+            items: ITEMS_1344,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -38140,7 +38260,7 @@ const PARTICLES_950: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1344,
+            items: ITEMS_1346,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -38148,7 +38268,7 @@ const PARTICLES_950: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1345: &[Particle] = &[
+const ITEMS_1347: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -38175,14 +38295,14 @@ const ITEMS_1345: &[Particle] = &[
 const PARTICLES_951: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1345,
+        items: ITEMS_1347,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1346: &[Particle] = &[
+const ITEMS_1348: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -38209,14 +38329,14 @@ const ITEMS_1346: &[Particle] = &[
 const PARTICLES_952: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1346,
+        items: ITEMS_1348,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1347: &[Particle] = &[
+const ITEMS_1349: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -38243,14 +38363,14 @@ const ITEMS_1347: &[Particle] = &[
 const PARTICLES_953: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1347,
+        items: ITEMS_1349,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1348: &[Particle] = &[
+const ITEMS_1350: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -38263,14 +38383,14 @@ const ITEMS_1348: &[Particle] = &[
     },
 ];
 
-const ITEMS_1349: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1348,
+const ITEMS_1351: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1350,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1350: &[Particle] = &[
+const ITEMS_1352: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -38368,22 +38488,22 @@ const ITEMS_1350: &[Particle] = &[
     },
 ];
 
-const ITEMS_1351: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1350,
+const ITEMS_1353: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1352,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1352: &[Particle] = &[
+const ITEMS_1354: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1349,
+        items: ITEMS_1351,
         kind: CompositeKind::Group,
         max: 6,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1351,
+        items: ITEMS_1353,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -38395,7 +38515,7 @@ const ITEMS_1352: &[Particle] = &[
     },
 ];
 
-const ITEMS_1353: &[Particle] = &[
+const ITEMS_1355: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -38498,22 +38618,22 @@ const ITEMS_1353: &[Particle] = &[
     },
 ];
 
-const ITEMS_1354: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1353,
+const ITEMS_1356: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1355,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1355: &[Particle] = &[
+const ITEMS_1357: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1349,
+        items: ITEMS_1351,
         kind: CompositeKind::Group,
         max: 6,
         min: 0,
     },
     Particle::Composite {
-        items: ITEMS_1354,
+        items: ITEMS_1356,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -38529,42 +38649,7 @@ const PARTICLES_954: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1352,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
-            items: ITEMS_1355,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1356: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1351,
-    kind: CompositeKind::Group,
-    max: 1,
-    min: 0,
-}];
-
-const ITEMS_1357: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1354,
-    kind: CompositeKind::Group,
-    max: 1,
-    min: 0,
-}];
-
-const PARTICLES_955: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_1356,
+            items: ITEMS_1354,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -38581,14 +38666,49 @@ const PARTICLES_955: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1358: &[Particle] = &[Particle::Element {
+const ITEMS_1358: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1353,
+    kind: CompositeKind::Group,
+    max: 1,
+    min: 0,
+}];
+
+const ITEMS_1359: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1356,
+    kind: CompositeKind::Group,
+    max: 1,
+    min: 0,
+}];
+
+const PARTICLES_955: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_1358,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1359,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1360: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3022,
 }];
 
-const ITEMS_1359: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1358,
+const ITEMS_1361: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1360,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -38597,14 +38717,14 @@ const ITEMS_1359: &[Particle] = &[Particle::Composite {
 const PARTICLES_956: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1359,
+        items: ITEMS_1361,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1360: &[Particle] = &[
+const ITEMS_1362: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -39122,7 +39242,7 @@ const ITEMS_1360: &[Particle] = &[
     },
 ];
 
-const ITEMS_1361: &[Particle] = &[
+const ITEMS_1363: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -39654,7 +39774,7 @@ const PARTICLES_957: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1360,
+            items: ITEMS_1362,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -39663,7 +39783,7 @@ const PARTICLES_957: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1361,
+            items: ITEMS_1363,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -39671,7 +39791,7 @@ const PARTICLES_957: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1362: &[Particle] = &[
+const ITEMS_1364: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -39687,14 +39807,14 @@ const ITEMS_1362: &[Particle] = &[
 const PARTICLES_958: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1362,
+        items: ITEMS_1364,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1363: &[Particle] = &[
+const ITEMS_1365: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -39711,21 +39831,21 @@ const ITEMS_1363: &[Particle] = &[
 const PARTICLES_959: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1363,
+        items: ITEMS_1365,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1364: &[Particle] = &[
+const ITEMS_1366: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 2459,
     },
     Particle::Composite {
-        items: ITEMS_1187,
+        items: ITEMS_1189,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -39735,14 +39855,14 @@ const ITEMS_1364: &[Particle] = &[
 const PARTICLES_960: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1364,
+        items: ITEMS_1366,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1365: &[Particle] = &[Particle::Element {
+const ITEMS_1367: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3207,
@@ -39751,14 +39871,14 @@ const ITEMS_1365: &[Particle] = &[Particle::Element {
 const PARTICLES_961: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1365,
+        items: ITEMS_1367,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1366: &[Particle] = &[
+const ITEMS_1368: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -39775,14 +39895,14 @@ const ITEMS_1366: &[Particle] = &[
 const PARTICLES_962: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1366,
+        items: ITEMS_1368,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1367: &[Particle] = &[
+const ITEMS_1369: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -39898,14 +40018,14 @@ const ITEMS_1367: &[Particle] = &[
 const PARTICLES_963: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1367,
+        items: ITEMS_1369,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1368: &[Particle] = &[
+const ITEMS_1370: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -39926,14 +40046,14 @@ const ITEMS_1368: &[Particle] = &[
 const PARTICLES_964: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1368,
+        items: ITEMS_1370,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1369: &[Particle] = &[Particle::Element {
+const ITEMS_1371: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3096,
@@ -39942,14 +40062,14 @@ const ITEMS_1369: &[Particle] = &[Particle::Element {
 const PARTICLES_965: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1369,
+        items: ITEMS_1371,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1370: &[Particle] = &[
+const ITEMS_1372: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_684,
         kind: CompositeKind::Group,
@@ -39967,7 +40087,7 @@ const ITEMS_1370: &[Particle] = &[
         type_id: 3102,
     },
     Particle::Composite {
-        items: ITEMS_1184,
+        items: ITEMS_1186,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
@@ -39977,14 +40097,14 @@ const ITEMS_1370: &[Particle] = &[
 const PARTICLES_966: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1370,
+        items: ITEMS_1372,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1371: &[Particle] = &[
+const ITEMS_1373: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40030,14 +40150,14 @@ const ITEMS_1371: &[Particle] = &[
 const PARTICLES_967: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1371,
+        items: ITEMS_1373,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1372: &[Particle] = &[
+const ITEMS_1374: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40073,34 +40193,34 @@ const ITEMS_1372: &[Particle] = &[
 const PARTICLES_968: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1372,
+        items: ITEMS_1374,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1373: &[Particle] = &[Particle::Element {
+const ITEMS_1375: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3105,
 }];
 
-const ITEMS_1374: &[Particle] = &[Particle::Element {
+const ITEMS_1376: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3104,
 }];
 
-const ITEMS_1375: &[Particle] = &[
+const ITEMS_1377: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1373,
+        items: ITEMS_1375,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1374,
+        items: ITEMS_1376,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -40110,7 +40230,7 @@ const ITEMS_1375: &[Particle] = &[
 const PARTICLES_969: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1375,
+        items: ITEMS_1377,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -40120,14 +40240,14 @@ const PARTICLES_969: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_970: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1373,
+        items: ITEMS_1375,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1376: &[Particle] = &[Particle::Element {
+const ITEMS_1378: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3103,
@@ -40136,14 +40256,14 @@ const ITEMS_1376: &[Particle] = &[Particle::Element {
 const PARTICLES_971: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1376,
+        items: ITEMS_1378,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1377: &[Particle] = &[
+const ITEMS_1379: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40166,19 +40286,6 @@ const ITEMS_1377: &[Particle] = &[
     },
 ];
 
-const ITEMS_1378: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1377,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1379: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3127,
-}];
-
 const ITEMS_1380: &[Particle] = &[Particle::Composite {
     items: ITEMS_1379,
     kind: CompositeKind::Sequence,
@@ -40186,7 +40293,20 @@ const ITEMS_1380: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1381: &[Particle] = &[
+const ITEMS_1381: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3127,
+}];
+
+const ITEMS_1382: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1381,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1383: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40214,19 +40334,6 @@ const ITEMS_1381: &[Particle] = &[
     },
 ];
 
-const ITEMS_1382: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1381,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1383: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3107,
-}];
-
 const ITEMS_1384: &[Particle] = &[Particle::Composite {
     items: ITEMS_1383,
     kind: CompositeKind::Sequence,
@@ -40237,7 +40344,7 @@ const ITEMS_1384: &[Particle] = &[Particle::Composite {
 const ITEMS_1385: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
-    type_id: 3101,
+    type_id: 3107,
 }];
 
 const ITEMS_1386: &[Particle] = &[Particle::Composite {
@@ -40250,7 +40357,7 @@ const ITEMS_1386: &[Particle] = &[Particle::Composite {
 const ITEMS_1387: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
-    type_id: 3108,
+    type_id: 3101,
 }];
 
 const ITEMS_1388: &[Particle] = &[Particle::Composite {
@@ -40260,9 +40367,22 @@ const ITEMS_1388: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1389: &[Particle] = &[
+const ITEMS_1389: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3108,
+}];
+
+const ITEMS_1390: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1389,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1391: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1378,
+        items: ITEMS_1380,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -40276,12 +40396,6 @@ const ITEMS_1389: &[Particle] = &[
         max: 1,
         min: 0,
         type_id: 3192,
-    },
-    Particle::Composite {
-        items: ITEMS_1380,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
     },
     Particle::Composite {
         items: ITEMS_1382,
@@ -40307,6 +40421,12 @@ const ITEMS_1389: &[Particle] = &[
         max: 1,
         min: 0,
     },
+    Particle::Composite {
+        items: ITEMS_1390,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
     Particle::Element {
         max: 1,
         min: 0,
@@ -40319,21 +40439,21 @@ const ITEMS_1389: &[Particle] = &[
     },
 ];
 
-const ITEMS_1390: &[Particle] = &[Particle::Element {
+const ITEMS_1392: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3113,
 }];
 
-const ITEMS_1391: &[Particle] = &[
+const ITEMS_1393: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1389,
+        items: ITEMS_1391,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1390,
+        items: ITEMS_1392,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -40343,7 +40463,7 @@ const ITEMS_1391: &[Particle] = &[
 const PARTICLES_972: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1391,
+        items: ITEMS_1393,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -40353,21 +40473,21 @@ const PARTICLES_972: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_973: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1389,
+        items: ITEMS_1391,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1392: &[Particle] = &[Particle::Element {
+const ITEMS_1394: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3112,
 }];
 
-const ITEMS_1393: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1392,
+const ITEMS_1395: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1394,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -40376,14 +40496,14 @@ const ITEMS_1393: &[Particle] = &[Particle::Composite {
 const PARTICLES_974: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1393,
+        items: ITEMS_1395,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1394: &[Particle] = &[
+const ITEMS_1396: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40431,21 +40551,21 @@ const ITEMS_1394: &[Particle] = &[
     },
 ];
 
-const ITEMS_1395: &[Particle] = &[Particle::Element {
+const ITEMS_1397: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3116,
 }];
 
-const ITEMS_1396: &[Particle] = &[
+const ITEMS_1398: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1394,
+        items: ITEMS_1396,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1395,
+        items: ITEMS_1397,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -40455,7 +40575,7 @@ const ITEMS_1396: &[Particle] = &[
 const PARTICLES_975: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1396,
+        items: ITEMS_1398,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -40465,21 +40585,21 @@ const PARTICLES_975: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_976: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1394,
+        items: ITEMS_1396,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1397: &[Particle] = &[Particle::Element {
+const ITEMS_1399: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3115,
 }];
 
-const ITEMS_1398: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1397,
+const ITEMS_1400: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1399,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -40488,14 +40608,14 @@ const ITEMS_1398: &[Particle] = &[Particle::Composite {
 const PARTICLES_977: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1398,
+        items: ITEMS_1400,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1399: &[Particle] = &[
+const ITEMS_1401: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40525,36 +40645,6 @@ const ITEMS_1399: &[Particle] = &[
         max: 1,
         min: 0,
         type_id: 3192,
-    },
-];
-
-const ITEMS_1400: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1399,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1401: &[Particle] = &[
-    Particle::Element {
-        max: 1,
-        min: 0,
-        type_id: 3101,
-    },
-    Particle::Element {
-        max: 1,
-        min: 0,
-        type_id: 3108,
-    },
-    Particle::Element {
-        max: 1,
-        min: 0,
-        type_id: 3068,
-    },
-    Particle::Element {
-        max: 1,
-        min: 0,
-        type_id: 3069,
     },
 ];
 
@@ -40566,8 +40656,38 @@ const ITEMS_1402: &[Particle] = &[Particle::Composite {
 }];
 
 const ITEMS_1403: &[Particle] = &[
+    Particle::Element {
+        max: 1,
+        min: 0,
+        type_id: 3101,
+    },
+    Particle::Element {
+        max: 1,
+        min: 0,
+        type_id: 3108,
+    },
+    Particle::Element {
+        max: 1,
+        min: 0,
+        type_id: 3068,
+    },
+    Particle::Element {
+        max: 1,
+        min: 0,
+        type_id: 3069,
+    },
+];
+
+const ITEMS_1404: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1403,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1405: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1400,
+        items: ITEMS_1402,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -40578,7 +40698,7 @@ const ITEMS_1403: &[Particle] = &[
         type_id: 3127,
     },
     Particle::Composite {
-        items: ITEMS_1382,
+        items: ITEMS_1384,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -40589,7 +40709,7 @@ const ITEMS_1403: &[Particle] = &[
         type_id: 3107,
     },
     Particle::Composite {
-        items: ITEMS_1402,
+        items: ITEMS_1404,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -40599,14 +40719,14 @@ const ITEMS_1403: &[Particle] = &[
 const PARTICLES_978: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1403,
+        items: ITEMS_1405,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1404: &[Particle] = &[
+const ITEMS_1406: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40669,16 +40789,16 @@ const ITEMS_1404: &[Particle] = &[
     },
 ];
 
-const ITEMS_1405: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1404,
+const ITEMS_1407: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1406,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1406: &[Particle] = &[
+const ITEMS_1408: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1405,
+        items: ITEMS_1407,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -40689,7 +40809,7 @@ const ITEMS_1406: &[Particle] = &[
         type_id: 3107,
     },
     Particle::Composite {
-        items: ITEMS_1402,
+        items: ITEMS_1404,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
@@ -40699,14 +40819,14 @@ const ITEMS_1406: &[Particle] = &[
 const PARTICLES_979: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1406,
+        items: ITEMS_1408,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1407: &[Particle] = &[
+const ITEMS_1409: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40737,14 +40857,14 @@ const ITEMS_1407: &[Particle] = &[
 const PARTICLES_980: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1407,
+        items: ITEMS_1409,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1408: &[Particle] = &[
+const ITEMS_1410: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40761,14 +40881,14 @@ const ITEMS_1408: &[Particle] = &[
 const PARTICLES_981: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1408,
+        items: ITEMS_1410,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1409: &[Particle] = &[
+const ITEMS_1411: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40824,14 +40944,14 @@ const ITEMS_1409: &[Particle] = &[
 const PARTICLES_982: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1409,
+        items: ITEMS_1411,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1410: &[Particle] = &[
+const ITEMS_1412: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40867,14 +40987,14 @@ const ITEMS_1410: &[Particle] = &[
 const PARTICLES_983: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1410,
+        items: ITEMS_1412,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1411: &[Particle] = &[
+const ITEMS_1413: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40902,19 +41022,6 @@ const ITEMS_1411: &[Particle] = &[
     },
 ];
 
-const ITEMS_1412: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1411,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1413: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3137,
-}];
-
 const ITEMS_1414: &[Particle] = &[Particle::Composite {
     items: ITEMS_1413,
     kind: CompositeKind::Sequence,
@@ -40922,7 +41029,20 @@ const ITEMS_1414: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1415: &[Particle] = &[
+const ITEMS_1415: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3137,
+}];
+
+const ITEMS_1416: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1415,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1417: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40940,14 +41060,14 @@ const ITEMS_1415: &[Particle] = &[
     },
 ];
 
-const ITEMS_1416: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1415,
+const ITEMS_1418: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1417,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1417: &[Particle] = &[
+const ITEMS_1419: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -40960,19 +41080,6 @@ const ITEMS_1417: &[Particle] = &[
     },
 ];
 
-const ITEMS_1418: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1417,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const ITEMS_1419: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3202,
-}];
-
 const ITEMS_1420: &[Particle] = &[Particle::Composite {
     items: ITEMS_1419,
     kind: CompositeKind::Sequence,
@@ -40983,7 +41090,7 @@ const ITEMS_1420: &[Particle] = &[Particle::Composite {
 const ITEMS_1421: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
-    type_id: 2918,
+    type_id: 3202,
 }];
 
 const ITEMS_1422: &[Particle] = &[Particle::Composite {
@@ -40993,13 +41100,20 @@ const ITEMS_1422: &[Particle] = &[Particle::Composite {
     min: 1,
 }];
 
-const ITEMS_1423: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1412,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
+const ITEMS_1423: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 2918,
+}];
+
+const ITEMS_1424: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1423,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
+
+const ITEMS_1425: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_1414,
         kind: CompositeKind::Group,
@@ -41030,9 +41144,15 @@ const ITEMS_1423: &[Particle] = &[
         max: 1,
         min: 0,
     },
+    Particle::Composite {
+        items: ITEMS_1424,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
 ];
 
-const ITEMS_1424: &[Particle] = &[
+const ITEMS_1426: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41050,44 +41170,23 @@ const ITEMS_1424: &[Particle] = &[
     },
 ];
 
-const ITEMS_1425: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1424,
+const ITEMS_1427: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1426,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1426: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1425,
+const ITEMS_1428: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1427,
     kind: CompositeKind::Group,
     max: 1,
     min: 0,
 }];
 
-const ITEMS_1427: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1423,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    },
-    Particle::Composite {
-        items: ITEMS_1426,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    },
-];
-
-const ITEMS_1428: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3140,
-}];
-
 const ITEMS_1429: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1427,
+        items: ITEMS_1425,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -41100,30 +41199,28 @@ const ITEMS_1429: &[Particle] = &[
     },
 ];
 
-const PARTICLES_984: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
+const ITEMS_1430: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3140,
+}];
+
+const ITEMS_1431: &[Particle] = &[
+    Particle::Composite {
         items: ITEMS_1429,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
-    }),
-)];
+    },
+    Particle::Composite {
+        items: ITEMS_1430,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    },
+];
 
-const ITEMS_1430: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 1,
-    type_id: 3141,
-}];
-
-const ITEMS_1431: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1430,
-    kind: CompositeKind::Sequence,
-    max: 1,
-    min: 1,
-}];
-
-const PARTICLES_985: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_984: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1431,
@@ -41133,63 +41230,20 @@ const PARTICLES_985: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const PARTICLES_986: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1427,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
+const ITEMS_1432: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 1,
+    type_id: 3141,
+}];
 
-const ITEMS_1432: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1416,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
-    Particle::Composite {
-        items: ITEMS_1420,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
-];
+const ITEMS_1433: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1432,
+    kind: CompositeKind::Sequence,
+    max: 1,
+    min: 1,
+}];
 
-const PARTICLES_987: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1432,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1433: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1414,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
-    Particle::Composite {
-        items: ITEMS_1416,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
-    Particle::Composite {
-        items: ITEMS_1420,
-        kind: CompositeKind::Group,
-        max: 1,
-        min: 0,
-    },
-];
-
-const PARTICLES_988: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_985: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1433,
@@ -41199,7 +41253,73 @@ const PARTICLES_988: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
+const PARTICLES_986: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1429,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
 const ITEMS_1434: &[Particle] = &[
+    Particle::Composite {
+        items: ITEMS_1418,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
+    Particle::Composite {
+        items: ITEMS_1422,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
+];
+
+const PARTICLES_987: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1434,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1435: &[Particle] = &[
+    Particle::Composite {
+        items: ITEMS_1416,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
+    Particle::Composite {
+        items: ITEMS_1418,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
+    Particle::Composite {
+        items: ITEMS_1422,
+        kind: CompositeKind::Group,
+        max: 1,
+        min: 0,
+    },
+];
+
+const PARTICLES_988: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1435,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1436: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41237,14 +41357,14 @@ const ITEMS_1434: &[Particle] = &[
     },
 ];
 
-const ITEMS_1435: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1434,
+const ITEMS_1437: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1436,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1436: &[Particle] = &[
+const ITEMS_1438: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41272,29 +41392,29 @@ const ITEMS_1436: &[Particle] = &[
     },
 ];
 
-const ITEMS_1437: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1436,
+const ITEMS_1439: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1438,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1438: &[Particle] = &[
-    Particle::Composite {
-        items: ITEMS_1435,
-        kind: CompositeKind::Group,
-        max: 0,
-        min: 0,
-    },
+const ITEMS_1440: &[Particle] = &[
     Particle::Composite {
         items: ITEMS_1437,
         kind: CompositeKind::Group,
         max: 0,
         min: 0,
     },
+    Particle::Composite {
+        items: ITEMS_1439,
+        kind: CompositeKind::Group,
+        max: 0,
+        min: 0,
+    },
 ];
 
-const ITEMS_1439: &[Particle] = &[
+const ITEMS_1441: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41311,22 +41431,22 @@ const ITEMS_1439: &[Particle] = &[
         type_id: 3157,
     },
     Particle::Composite {
-        items: ITEMS_1286,
+        items: ITEMS_1288,
         kind: CompositeKind::Group,
         max: 1,
         min: 0,
     },
 ];
 
-const ITEMS_1440: &[Particle] = &[
+const ITEMS_1442: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1438,
+        items: ITEMS_1440,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     },
     Particle::Composite {
-        items: ITEMS_1439,
+        items: ITEMS_1441,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -41336,7 +41456,7 @@ const ITEMS_1440: &[Particle] = &[
 const PARTICLES_989: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1440,
+        items: ITEMS_1442,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
@@ -41346,15 +41466,15 @@ const PARTICLES_989: &[(Versions, Option<Particle>)] = &[(
 const PARTICLES_990: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1438,
+        items: ITEMS_1440,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1441: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1437,
+const ITEMS_1443: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1439,
     kind: CompositeKind::Group,
     max: 0,
     min: 0,
@@ -41363,21 +41483,21 @@ const ITEMS_1441: &[Particle] = &[Particle::Composite {
 const PARTICLES_991: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1441,
+        items: ITEMS_1443,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1442: &[Particle] = &[Particle::Element {
+const ITEMS_1444: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3155,
 }];
 
-const ITEMS_1443: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1442,
+const ITEMS_1445: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1444,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -41386,14 +41506,14 @@ const ITEMS_1443: &[Particle] = &[Particle::Composite {
 const PARTICLES_992: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1443,
+        items: ITEMS_1445,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1444: &[Particle] = &[
+const ITEMS_1446: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41464,14 +41584,14 @@ const ITEMS_1444: &[Particle] = &[
 const PARTICLES_993: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1444,
+        items: ITEMS_1446,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1445: &[Particle] = &[
+const ITEMS_1447: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -41517,60 +41637,6 @@ const PARTICLES_994: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1445,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1446: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 362,
-}];
-
-const PARTICLES_995: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
-            items: ITEMS_1446,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1447: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3210,
-}];
-
-const PARTICLES_996: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
             items: ITEMS_1447,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -41580,12 +41646,12 @@ const PARTICLES_996: &[(Versions, Option<Particle>)] = &[
 ];
 
 const ITEMS_1448: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 0,
-    type_id: 3212,
+    type_id: 362,
 }];
 
-const PARTICLES_997: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_995: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -41609,10 +41675,10 @@ const PARTICLES_997: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1449: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
-    type_id: 3214,
+    type_id: 3210,
 }];
 
-const PARTICLES_998: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_996: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -41633,7 +41699,61 @@ const PARTICLES_998: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1450: &[Particle] = &[
+const ITEMS_1450: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3212,
+}];
+
+const PARTICLES_997: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1450,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1451: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3214,
+}];
+
+const PARTICLES_998: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1451,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1452: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -41659,7 +41779,7 @@ const PARTICLES_999: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1450,
+            items: ITEMS_1452,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -41667,7 +41787,7 @@ const PARTICLES_999: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1451: &[Particle] = &[Particle::Element {
+const ITEMS_1453: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3218,
@@ -41686,7 +41806,7 @@ const PARTICLES_1000: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1451,
+            items: ITEMS_1453,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -41694,7 +41814,7 @@ const PARTICLES_1000: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1452: &[Particle] = &[Particle::Element {
+const ITEMS_1454: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3223,
@@ -41703,14 +41823,14 @@ const ITEMS_1452: &[Particle] = &[Particle::Element {
 const PARTICLES_1001: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1452,
+        items: ITEMS_1454,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1453: &[Particle] = &[Particle::Element {
+const ITEMS_1455: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3220,
@@ -41719,14 +41839,14 @@ const ITEMS_1453: &[Particle] = &[Particle::Element {
 const PARTICLES_1002: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1453,
+        items: ITEMS_1455,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1454: &[Particle] = &[
+const ITEMS_1456: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41797,14 +41917,14 @@ const ITEMS_1454: &[Particle] = &[
 const PARTICLES_1003: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1454,
+        items: ITEMS_1456,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1455: &[Particle] = &[
+const ITEMS_1457: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41820,14 +41940,14 @@ const ITEMS_1455: &[Particle] = &[
 const PARTICLES_1004: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1455,
+        items: ITEMS_1457,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1456: &[Particle] = &[Particle::Element {
+const ITEMS_1458: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3229,
@@ -41836,14 +41956,14 @@ const ITEMS_1456: &[Particle] = &[Particle::Element {
 const PARTICLES_1005: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1456,
+        items: ITEMS_1458,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1457: &[Particle] = &[
+const ITEMS_1459: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -41874,14 +41994,14 @@ const ITEMS_1457: &[Particle] = &[
 const PARTICLES_1006: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1457,
+        items: ITEMS_1459,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
     }),
 )];
 
-const ITEMS_1458: &[Particle] = &[Particle::Element {
+const ITEMS_1460: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3231,
@@ -41890,14 +42010,14 @@ const ITEMS_1458: &[Particle] = &[Particle::Element {
 const PARTICLES_1007: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1458,
+        items: ITEMS_1460,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1459: &[Particle] = &[Particle::Element {
+const ITEMS_1461: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3239,
@@ -41906,14 +42026,14 @@ const ITEMS_1459: &[Particle] = &[Particle::Element {
 const PARTICLES_1008: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1459,
+        items: ITEMS_1461,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1460: &[Particle] = &[
+const ITEMS_1462: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -41939,14 +42059,14 @@ const ITEMS_1460: &[Particle] = &[
 const PARTICLES_1009: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1460,
+        items: ITEMS_1462,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1461: &[Particle] = &[
+const ITEMS_1463: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -41962,14 +42082,14 @@ const ITEMS_1461: &[Particle] = &[
 const PARTICLES_1010: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1461,
+        items: ITEMS_1463,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1462: &[Particle] = &[
+const ITEMS_1464: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -41985,14 +42105,14 @@ const ITEMS_1462: &[Particle] = &[
 const PARTICLES_1011: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1462,
+        items: ITEMS_1464,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1463: &[Particle] = &[Particle::Element {
+const ITEMS_1465: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 661,
@@ -42001,14 +42121,14 @@ const ITEMS_1463: &[Particle] = &[Particle::Element {
 const PARTICLES_1012: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1463,
+        items: ITEMS_1465,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1464: &[Particle] = &[Particle::Element {
+const ITEMS_1466: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 660,
@@ -42017,14 +42137,14 @@ const ITEMS_1464: &[Particle] = &[Particle::Element {
 const PARTICLES_1013: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1464,
+        items: ITEMS_1466,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1465: &[Particle] = &[
+const ITEMS_1467: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42052,21 +42172,21 @@ const ITEMS_1465: &[Particle] = &[
     },
 ];
 
-const ITEMS_1466: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1465,
+const ITEMS_1468: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1467,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1467: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1466,
+const ITEMS_1469: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1468,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1468: &[Particle] = &[
+const ITEMS_1470: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42093,7 +42213,7 @@ const ITEMS_1468: &[Particle] = &[
         type_id: 3252,
     },
     Particle::Composite {
-        items: ITEMS_1467,
+        items: ITEMS_1469,
         kind: CompositeKind::Group,
         max: 1,
         min: 1,
@@ -42128,14 +42248,14 @@ const ITEMS_1468: &[Particle] = &[
 const PARTICLES_1014: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1468,
+        items: ITEMS_1470,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1469: &[Particle] = &[
+const ITEMS_1471: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42166,14 +42286,14 @@ const ITEMS_1469: &[Particle] = &[
 const PARTICLES_1015: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1469,
+        items: ITEMS_1471,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1470: &[Particle] = &[
+const ITEMS_1472: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42204,14 +42324,14 @@ const ITEMS_1470: &[Particle] = &[
 const PARTICLES_1016: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1470,
+        items: ITEMS_1472,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1471: &[Particle] = &[Particle::Element {
+const ITEMS_1473: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 364,
@@ -42220,14 +42340,14 @@ const ITEMS_1471: &[Particle] = &[Particle::Element {
 const PARTICLES_1017: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1471,
+        items: ITEMS_1473,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1472: &[Particle] = &[
+const ITEMS_1474: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42245,8 +42365,8 @@ const ITEMS_1472: &[Particle] = &[
     },
 ];
 
-const ITEMS_1473: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1472,
+const ITEMS_1475: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1474,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
@@ -42255,14 +42375,14 @@ const ITEMS_1473: &[Particle] = &[Particle::Composite {
 const PARTICLES_1018: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1473,
+        items: ITEMS_1475,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1474: &[Particle] = &[
+const ITEMS_1476: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42280,8 +42400,8 @@ const ITEMS_1474: &[Particle] = &[
     },
 ];
 
-const ITEMS_1475: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1474,
+const ITEMS_1477: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1476,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
@@ -42290,14 +42410,14 @@ const ITEMS_1475: &[Particle] = &[Particle::Composite {
 const PARTICLES_1019: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1475,
+        items: ITEMS_1477,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1476: &[Particle] = &[
+const ITEMS_1478: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42310,9 +42430,9 @@ const ITEMS_1476: &[Particle] = &[
     },
 ];
 
-const ITEMS_1477: &[Particle] = &[
+const ITEMS_1479: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1476,
+        items: ITEMS_1478,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
@@ -42327,14 +42447,14 @@ const ITEMS_1477: &[Particle] = &[
 const PARTICLES_1020: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1477,
+        items: ITEMS_1479,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1478: &[Particle] = &[
+const ITEMS_1480: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42362,7 +42482,7 @@ const ITEMS_1478: &[Particle] = &[
     },
 ];
 
-const ITEMS_1479: &[Particle] = &[
+const ITEMS_1481: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -42374,7 +42494,7 @@ const ITEMS_1479: &[Particle] = &[
         type_id: 652,
     },
     Particle::Composite {
-        items: ITEMS_1478,
+        items: ITEMS_1480,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -42389,14 +42509,14 @@ const ITEMS_1479: &[Particle] = &[
 const PARTICLES_1021: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1479,
+        items: ITEMS_1481,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1480: &[Particle] = &[
+const ITEMS_1482: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42424,7 +42544,7 @@ const ITEMS_1480: &[Particle] = &[
     },
 ];
 
-const ITEMS_1481: &[Particle] = &[
+const ITEMS_1483: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -42441,7 +42561,7 @@ const ITEMS_1481: &[Particle] = &[
         type_id: 233,
     },
     Particle::Composite {
-        items: ITEMS_1480,
+        items: ITEMS_1482,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -42456,14 +42576,14 @@ const ITEMS_1481: &[Particle] = &[
 const PARTICLES_1022: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1481,
+        items: ITEMS_1483,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1482: &[Particle] = &[
+const ITEMS_1484: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42476,7 +42596,7 @@ const ITEMS_1482: &[Particle] = &[
     },
 ];
 
-const ITEMS_1483: &[Particle] = &[
+const ITEMS_1485: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42489,14 +42609,14 @@ const ITEMS_1483: &[Particle] = &[
     },
 ];
 
-const ITEMS_1484: &[Particle] = &[
+const ITEMS_1486: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 304,
     },
     Particle::Composite {
-        items: ITEMS_1482,
+        items: ITEMS_1484,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -42517,7 +42637,7 @@ const ITEMS_1484: &[Particle] = &[
         type_id: 364,
     },
     Particle::Composite {
-        items: ITEMS_1483,
+        items: ITEMS_1485,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
@@ -42532,14 +42652,14 @@ const ITEMS_1484: &[Particle] = &[
 const PARTICLES_1023: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1484,
+        items: ITEMS_1486,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1485: &[Particle] = &[
+const ITEMS_1487: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42555,14 +42675,14 @@ const ITEMS_1485: &[Particle] = &[
 const PARTICLES_1024: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1485,
+        items: ITEMS_1487,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1486: &[Particle] = &[Particle::Element {
+const ITEMS_1488: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3252,
@@ -42571,14 +42691,14 @@ const ITEMS_1486: &[Particle] = &[Particle::Element {
 const PARTICLES_1025: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1486,
+        items: ITEMS_1488,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1487: &[Particle] = &[Particle::Element {
+const ITEMS_1489: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3264,
@@ -42587,14 +42707,14 @@ const ITEMS_1487: &[Particle] = &[Particle::Element {
 const PARTICLES_1026: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1487,
+        items: ITEMS_1489,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1488: &[Particle] = &[
+const ITEMS_1490: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42622,7 +42742,7 @@ const ITEMS_1488: &[Particle] = &[
     },
 ];
 
-const ITEMS_1489: &[Particle] = &[
+const ITEMS_1491: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -42634,7 +42754,7 @@ const ITEMS_1489: &[Particle] = &[
         type_id: 653,
     },
     Particle::Composite {
-        items: ITEMS_1488,
+        items: ITEMS_1490,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -42649,14 +42769,14 @@ const ITEMS_1489: &[Particle] = &[
 const PARTICLES_1027: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1489,
+        items: ITEMS_1491,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1490: &[Particle] = &[
+const ITEMS_1492: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42687,14 +42807,14 @@ const ITEMS_1490: &[Particle] = &[
 const PARTICLES_1028: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1490,
+        items: ITEMS_1492,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1491: &[Particle] = &[
+const ITEMS_1493: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42722,7 +42842,7 @@ const ITEMS_1491: &[Particle] = &[
     },
 ];
 
-const ITEMS_1492: &[Particle] = &[
+const ITEMS_1494: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -42739,7 +42859,7 @@ const ITEMS_1492: &[Particle] = &[
         type_id: 234,
     },
     Particle::Composite {
-        items: ITEMS_1491,
+        items: ITEMS_1493,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -42754,14 +42874,14 @@ const ITEMS_1492: &[Particle] = &[
 const PARTICLES_1029: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1492,
+        items: ITEMS_1494,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1493: &[Particle] = &[Particle::Element {
+const ITEMS_1495: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 367,
@@ -42770,16 +42890,16 @@ const ITEMS_1493: &[Particle] = &[Particle::Element {
 const PARTICLES_1030: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1493,
+        items: ITEMS_1495,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1494: &[Particle] = &[
+const ITEMS_1496: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1476,
+        items: ITEMS_1478,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
@@ -42794,14 +42914,14 @@ const ITEMS_1494: &[Particle] = &[
 const PARTICLES_1031: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1494,
+        items: ITEMS_1496,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1495: &[Particle] = &[
+const ITEMS_1497: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42814,7 +42934,7 @@ const ITEMS_1495: &[Particle] = &[
     },
 ];
 
-const ITEMS_1496: &[Particle] = &[
+const ITEMS_1498: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -42827,14 +42947,14 @@ const ITEMS_1496: &[Particle] = &[
     },
 ];
 
-const ITEMS_1497: &[Particle] = &[
+const ITEMS_1499: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 307,
     },
     Particle::Composite {
-        items: ITEMS_1495,
+        items: ITEMS_1497,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -42855,7 +42975,7 @@ const ITEMS_1497: &[Particle] = &[
         type_id: 367,
     },
     Particle::Composite {
-        items: ITEMS_1496,
+        items: ITEMS_1498,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
@@ -42870,14 +42990,14 @@ const ITEMS_1497: &[Particle] = &[
 const PARTICLES_1032: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1497,
+        items: ITEMS_1499,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1498: &[Particle] = &[Particle::Element {
+const ITEMS_1500: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3338,
@@ -42886,14 +43006,14 @@ const ITEMS_1498: &[Particle] = &[Particle::Element {
 const PARTICLES_1033: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1498,
+        items: ITEMS_1500,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1499: &[Particle] = &[Particle::Element {
+const ITEMS_1501: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3368,
@@ -42902,14 +43022,14 @@ const ITEMS_1499: &[Particle] = &[Particle::Element {
 const PARTICLES_1034: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1499,
+        items: ITEMS_1501,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1500: &[Particle] = &[
+const ITEMS_1502: &[Particle] = &[
     Particle::Element {
         max: 3,
         min: 0,
@@ -42945,14 +43065,14 @@ const ITEMS_1500: &[Particle] = &[
 const PARTICLES_1035: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1500,
+        items: ITEMS_1502,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1501: &[Particle] = &[
+const ITEMS_1503: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -42968,14 +43088,14 @@ const ITEMS_1501: &[Particle] = &[
 const PARTICLES_1036: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1501,
+        items: ITEMS_1503,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1502: &[Particle] = &[
+const ITEMS_1504: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 2,
@@ -42991,14 +43111,14 @@ const ITEMS_1502: &[Particle] = &[
 const PARTICLES_1037: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1502,
+        items: ITEMS_1504,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1503: &[Particle] = &[
+const ITEMS_1505: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43014,14 +43134,14 @@ const ITEMS_1503: &[Particle] = &[
 const PARTICLES_1038: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1503,
+        items: ITEMS_1505,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1504: &[Particle] = &[Particle::Element {
+const ITEMS_1506: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3288,
@@ -43030,14 +43150,14 @@ const ITEMS_1504: &[Particle] = &[Particle::Element {
 const PARTICLES_1039: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1504,
+        items: ITEMS_1506,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1505: &[Particle] = &[
+const ITEMS_1507: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -43058,38 +43178,6 @@ const ITEMS_1505: &[Particle] = &[
 const PARTICLES_1040: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1505,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1506: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3290,
-}];
-
-const PARTICLES_1041: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1506,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1507: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3493,
-}];
-
-const PARTICLES_1042: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1507,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -43098,12 +43186,12 @@ const PARTICLES_1042: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1508: &[Particle] = &[Particle::Element {
-    max: 2,
+    max: 0,
     min: 1,
-    type_id: 3293,
+    type_id: 3290,
 }];
 
-const PARTICLES_1043: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1041: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1508,
@@ -43113,7 +43201,39 @@ const PARTICLES_1043: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1509: &[Particle] = &[
+const ITEMS_1509: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3493,
+}];
+
+const PARTICLES_1042: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1509,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1510: &[Particle] = &[Particle::Element {
+    max: 2,
+    min: 1,
+    type_id: 3293,
+}];
+
+const PARTICLES_1043: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1510,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1511: &[Particle] = &[
     Particle::Element {
         max: 2,
         min: 2,
@@ -43149,14 +43269,14 @@ const ITEMS_1509: &[Particle] = &[
 const PARTICLES_1044: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1509,
+        items: ITEMS_1511,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1510: &[Particle] = &[
+const ITEMS_1512: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43177,38 +43297,6 @@ const ITEMS_1510: &[Particle] = &[
 const PARTICLES_1045: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1510,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1511: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 1,
-    type_id: 3955,
-}];
-
-const PARTICLES_1046: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1511,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1512: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3297,
-}];
-
-const PARTICLES_1047: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1512,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -43218,11 +43306,11 @@ const PARTICLES_1047: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1513: &[Particle] = &[Particle::Element {
     max: 1,
-    min: 0,
-    type_id: 3615,
+    min: 1,
+    type_id: 3955,
 }];
 
-const PARTICLES_1048: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1046: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1513,
@@ -43233,12 +43321,12 @@ const PARTICLES_1048: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1514: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3305,
+    max: 0,
+    min: 1,
+    type_id: 3297,
 }];
 
-const PARTICLES_1049: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1047: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1514,
@@ -43249,12 +43337,12 @@ const PARTICLES_1049: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1515: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3304,
+    max: 1,
+    min: 0,
+    type_id: 3615,
 }];
 
-const PARTICLES_1050: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1048: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1515,
@@ -43265,12 +43353,12 @@ const PARTICLES_1050: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1516: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3303,
+    max: 1,
+    min: 0,
+    type_id: 3305,
 }];
 
-const PARTICLES_1051: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1049: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1516,
@@ -43280,7 +43368,39 @@ const PARTICLES_1051: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1517: &[Particle] = &[
+const ITEMS_1517: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3304,
+}];
+
+const PARTICLES_1050: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1517,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1518: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3303,
+}];
+
+const PARTICLES_1051: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1518,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1519: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43296,14 +43416,14 @@ const ITEMS_1517: &[Particle] = &[
 const PARTICLES_1052: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1517,
+        items: ITEMS_1519,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1518: &[Particle] = &[
+const ITEMS_1520: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 2,
@@ -43319,14 +43439,14 @@ const ITEMS_1518: &[Particle] = &[
 const PARTICLES_1053: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1518,
+        items: ITEMS_1520,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1519: &[Particle] = &[Particle::Element {
+const ITEMS_1521: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 4103,
@@ -43335,14 +43455,14 @@ const ITEMS_1519: &[Particle] = &[Particle::Element {
 const PARTICLES_1054: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1519,
+        items: ITEMS_1521,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1520: &[Particle] = &[
+const ITEMS_1522: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -43358,14 +43478,14 @@ const ITEMS_1520: &[Particle] = &[
 const PARTICLES_1055: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1520,
+        items: ITEMS_1522,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1521: &[Particle] = &[
+const ITEMS_1523: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -43381,14 +43501,14 @@ const ITEMS_1521: &[Particle] = &[
 const PARTICLES_1056: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1521,
+        items: ITEMS_1523,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1522: &[Particle] = &[
+const ITEMS_1524: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -43409,38 +43529,6 @@ const ITEMS_1522: &[Particle] = &[
 const PARTICLES_1057: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1522,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1523: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3317,
-}];
-
-const PARTICLES_1058: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1523,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1524: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3321,
-}];
-
-const PARTICLES_1059: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1524,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -43450,11 +43538,11 @@ const PARTICLES_1059: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1525: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 1,
-    type_id: 3318,
+    min: 0,
+    type_id: 3317,
 }];
 
-const PARTICLES_1060: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1058: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1525,
@@ -43465,12 +43553,12 @@ const PARTICLES_1060: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1526: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3316,
+    max: 1,
+    min: 0,
+    type_id: 3321,
 }];
 
-const PARTICLES_1061: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1059: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1526,
@@ -43482,11 +43570,11 @@ const PARTICLES_1061: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1527: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 0,
-    type_id: 3320,
+    min: 1,
+    type_id: 3318,
 }];
 
-const PARTICLES_1062: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1060: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1527,
@@ -43499,10 +43587,10 @@ const PARTICLES_1062: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1528: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3322,
+    type_id: 3316,
 }];
 
-const PARTICLES_1063: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1061: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1528,
@@ -43513,12 +43601,12 @@ const PARTICLES_1063: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1529: &[Particle] = &[Particle::Element {
-    max: 1,
+    max: 0,
     min: 0,
-    type_id: 3590,
+    type_id: 3320,
 }];
 
-const PARTICLES_1064: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1062: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1529,
@@ -43528,7 +43616,39 @@ const PARTICLES_1064: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1530: &[Particle] = &[
+const ITEMS_1530: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3322,
+}];
+
+const PARTICLES_1063: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1530,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1531: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3590,
+}];
+
+const PARTICLES_1064: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1531,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1532: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -43549,14 +43669,14 @@ const ITEMS_1530: &[Particle] = &[
 const PARTICLES_1065: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1530,
+        items: ITEMS_1532,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1531: &[Particle] = &[Particle::Element {
+const ITEMS_1533: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3326,
@@ -43565,14 +43685,14 @@ const ITEMS_1531: &[Particle] = &[Particle::Element {
 const PARTICLES_1066: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1531,
+        items: ITEMS_1533,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1532: &[Particle] = &[
+const ITEMS_1534: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -43598,14 +43718,14 @@ const ITEMS_1532: &[Particle] = &[
 const PARTICLES_1067: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1532,
+        items: ITEMS_1534,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1533: &[Particle] = &[Particle::Element {
+const ITEMS_1535: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3328,
@@ -43614,14 +43734,14 @@ const ITEMS_1533: &[Particle] = &[Particle::Element {
 const PARTICLES_1068: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1533,
+        items: ITEMS_1535,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1534: &[Particle] = &[
+const ITEMS_1536: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43642,14 +43762,14 @@ const ITEMS_1534: &[Particle] = &[
 const PARTICLES_1069: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1534,
+        items: ITEMS_1536,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1535: &[Particle] = &[
+const ITEMS_1537: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -43665,14 +43785,14 @@ const ITEMS_1535: &[Particle] = &[
 const PARTICLES_1070: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1535,
+        items: ITEMS_1537,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1536: &[Particle] = &[Particle::Element {
+const ITEMS_1538: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3335,
@@ -43681,14 +43801,14 @@ const ITEMS_1536: &[Particle] = &[Particle::Element {
 const PARTICLES_1071: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1536,
+        items: ITEMS_1538,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1537: &[Particle] = &[Particle::Element {
+const ITEMS_1539: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3337,
@@ -43697,14 +43817,14 @@ const ITEMS_1537: &[Particle] = &[Particle::Element {
 const PARTICLES_1072: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1537,
+        items: ITEMS_1539,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1538: &[Particle] = &[
+const ITEMS_1540: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -43720,14 +43840,14 @@ const ITEMS_1538: &[Particle] = &[
 const PARTICLES_1073: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1538,
+        items: ITEMS_1540,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1539: &[Particle] = &[
+const ITEMS_1541: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43748,38 +43868,6 @@ const ITEMS_1539: &[Particle] = &[
 const PARTICLES_1074: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1539,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1540: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3343,
-}];
-
-const PARTICLES_1075: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1540,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1541: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3340,
-}];
-
-const PARTICLES_1076: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1541,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -43790,10 +43878,10 @@ const PARTICLES_1076: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1542: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3348,
+    type_id: 3343,
 }];
 
-const PARTICLES_1077: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1075: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1542,
@@ -43804,12 +43892,12 @@ const PARTICLES_1077: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1543: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3352,
+    max: 0,
+    min: 1,
+    type_id: 3340,
 }];
 
-const PARTICLES_1078: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1076: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1543,
@@ -43822,10 +43910,10 @@ const PARTICLES_1078: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1544: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3351,
+    type_id: 3348,
 }];
 
-const PARTICLES_1079: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1077: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1544,
@@ -43836,12 +43924,12 @@ const PARTICLES_1079: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1545: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 0,
-    type_id: 3350,
+    type_id: 3352,
 }];
 
-const PARTICLES_1080: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1078: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1545,
@@ -43854,10 +43942,10 @@ const PARTICLES_1080: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1546: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3339,
+    type_id: 3351,
 }];
 
-const PARTICLES_1081: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1079: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1546,
@@ -43867,7 +43955,39 @@ const PARTICLES_1081: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1547: &[Particle] = &[
+const ITEMS_1547: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3350,
+}];
+
+const PARTICLES_1080: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1547,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1548: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3339,
+}];
+
+const PARTICLES_1081: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1548,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1549: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43883,14 +44003,14 @@ const ITEMS_1547: &[Particle] = &[
 const PARTICLES_1082: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1547,
+        items: ITEMS_1549,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1548: &[Particle] = &[
+const ITEMS_1550: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -43946,14 +44066,14 @@ const ITEMS_1548: &[Particle] = &[
 const PARTICLES_1083: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1548,
+        items: ITEMS_1550,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1549: &[Particle] = &[Particle::Element {
+const ITEMS_1551: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3359,
@@ -43962,14 +44082,14 @@ const ITEMS_1549: &[Particle] = &[Particle::Element {
 const PARTICLES_1084: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1549,
+        items: ITEMS_1551,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1550: &[Particle] = &[Particle::Element {
+const ITEMS_1552: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3358,
@@ -43978,14 +44098,14 @@ const ITEMS_1550: &[Particle] = &[Particle::Element {
 const PARTICLES_1085: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1550,
+        items: ITEMS_1552,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1551: &[Particle] = &[
+const ITEMS_1553: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -44001,14 +44121,14 @@ const ITEMS_1551: &[Particle] = &[
 const PARTICLES_1086: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1551,
+        items: ITEMS_1553,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1552: &[Particle] = &[Particle::Element {
+const ITEMS_1554: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3365,
@@ -44017,14 +44137,14 @@ const ITEMS_1552: &[Particle] = &[Particle::Element {
 const PARTICLES_1087: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1552,
+        items: ITEMS_1554,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1553: &[Particle] = &[Particle::Element {
+const ITEMS_1555: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3960,
@@ -44033,14 +44153,14 @@ const ITEMS_1553: &[Particle] = &[Particle::Element {
 const PARTICLES_1088: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1553,
+        items: ITEMS_1555,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1554: &[Particle] = &[
+const ITEMS_1556: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -44056,38 +44176,6 @@ const ITEMS_1554: &[Particle] = &[
 const PARTICLES_1089: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1554,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1555: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3369,
-}];
-
-const PARTICLES_1090: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1555,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1556: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3372,
-}];
-
-const PARTICLES_1091: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1556,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -44098,10 +44186,10 @@ const PARTICLES_1091: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1557: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3371,
+    type_id: 3369,
 }];
 
-const PARTICLES_1092: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1090: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1557,
@@ -44112,6 +44200,38 @@ const PARTICLES_1092: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1558: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3372,
+}];
+
+const PARTICLES_1091: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1558,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1559: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3371,
+}];
+
+const PARTICLES_1092: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1559,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1560: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3376,
@@ -44130,7 +44250,7 @@ const PARTICLES_1093: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1558,
+            items: ITEMS_1560,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44138,7 +44258,7 @@ const PARTICLES_1093: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1559: &[Particle] = &[
+const ITEMS_1561: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44179,7 +44299,7 @@ const PARTICLES_1094: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1559,
+            items: ITEMS_1561,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44187,7 +44307,7 @@ const PARTICLES_1094: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1560: &[Particle] = &[Particle::Element {
+const ITEMS_1562: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3385,
@@ -44206,7 +44326,7 @@ const PARTICLES_1095: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1560,
+            items: ITEMS_1562,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44214,7 +44334,7 @@ const PARTICLES_1095: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1561: &[Particle] = &[
+const ITEMS_1563: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44245,60 +44365,6 @@ const PARTICLES_1096: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1561,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1562: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3384,
-}];
-
-const PARTICLES_1097: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
-            items: ITEMS_1562,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1563: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3387,
-}];
-
-const PARTICLES_1098: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
             items: ITEMS_1563,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -44310,10 +44376,10 @@ const PARTICLES_1098: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1564: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3389,
+    type_id: 3384,
 }];
 
-const PARTICLES_1099: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1097: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -44334,7 +44400,61 @@ const PARTICLES_1099: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1565: &[Particle] = &[
+const ITEMS_1565: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3387,
+}];
+
+const PARTICLES_1098: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1565,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1566: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3389,
+}];
+
+const PARTICLES_1099: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1566,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1567: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -44360,7 +44480,7 @@ const PARTICLES_1100: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1565,
+            items: ITEMS_1567,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -44368,7 +44488,7 @@ const PARTICLES_1100: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1566: &[Particle] = &[Particle::Element {
+const ITEMS_1568: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3403,
@@ -44387,7 +44507,7 @@ const PARTICLES_1101: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1566,
+            items: ITEMS_1568,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44395,14 +44515,14 @@ const PARTICLES_1101: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1567: &[Particle] = &[Particle::Element {
+const ITEMS_1569: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3397,
 }];
 
-const ITEMS_1568: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1567,
+const ITEMS_1570: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1569,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
@@ -44421,7 +44541,7 @@ const PARTICLES_1102: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1568,
+            items: ITEMS_1570,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -44429,7 +44549,7 @@ const PARTICLES_1102: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1569: &[Particle] = &[Particle::Element {
+const ITEMS_1571: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3399,
@@ -44448,7 +44568,7 @@ const PARTICLES_1103: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1569,
+            items: ITEMS_1571,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44456,7 +44576,7 @@ const PARTICLES_1103: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1570: &[Particle] = &[Particle::Element {
+const ITEMS_1572: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3844,
@@ -44475,7 +44595,7 @@ const PARTICLES_1104: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1570,
+            items: ITEMS_1572,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44483,7 +44603,7 @@ const PARTICLES_1104: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1571: &[Particle] = &[
+const ITEMS_1573: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -44509,7 +44629,7 @@ const PARTICLES_1105: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1571,
+            items: ITEMS_1573,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44517,7 +44637,7 @@ const PARTICLES_1105: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1572: &[Particle] = &[
+const ITEMS_1574: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -44543,7 +44663,7 @@ const PARTICLES_1106: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1572,
+            items: ITEMS_1574,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44551,7 +44671,7 @@ const PARTICLES_1106: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1573: &[Particle] = &[Particle::Element {
+const ITEMS_1575: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3408,
@@ -44570,7 +44690,7 @@ const PARTICLES_1107: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1573,
+            items: ITEMS_1575,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44578,7 +44698,7 @@ const PARTICLES_1107: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1574: &[Particle] = &[
+const ITEMS_1576: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44619,7 +44739,7 @@ const PARTICLES_1108: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1574,
+            items: ITEMS_1576,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44627,7 +44747,7 @@ const PARTICLES_1108: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1575: &[Particle] = &[Particle::Element {
+const ITEMS_1577: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3616,
@@ -44646,7 +44766,7 @@ const PARTICLES_1109: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1575,
+            items: ITEMS_1577,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44654,7 +44774,7 @@ const PARTICLES_1109: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1576: &[Particle] = &[
+const ITEMS_1578: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44680,7 +44800,7 @@ const PARTICLES_1110: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1576,
+            items: ITEMS_1578,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44688,7 +44808,7 @@ const PARTICLES_1110: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1577: &[Particle] = &[
+const ITEMS_1579: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44714,7 +44834,7 @@ const PARTICLES_1111: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1577,
+            items: ITEMS_1579,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -44722,7 +44842,7 @@ const PARTICLES_1111: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1578: &[Particle] = &[
+const ITEMS_1580: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44753,60 +44873,6 @@ const PARTICLES_1112: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1578,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1579: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3421,
-}];
-
-const PARTICLES_1113: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
-            items: ITEMS_1579,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1580: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3423,
-}];
-
-const PARTICLES_1114: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
             items: ITEMS_1580,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -44818,10 +44884,10 @@ const PARTICLES_1114: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1581: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3429,
+    type_id: 3421,
 }];
 
-const PARTICLES_1115: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1113: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -44842,7 +44908,61 @@ const PARTICLES_1115: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1582: &[Particle] = &[
+const ITEMS_1582: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3423,
+}];
+
+const PARTICLES_1114: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1582,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1583: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3429,
+}];
+
+const PARTICLES_1115: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1583,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1584: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -44878,60 +44998,6 @@ const PARTICLES_1116: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1582,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1583: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3434,
-}];
-
-const PARTICLES_1117: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
-            items: ITEMS_1583,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1584: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3433,
-}];
-
-const PARTICLES_1118: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0001),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1110),
-        Some(Particle::Composite {
             items: ITEMS_1584,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -44941,12 +45007,12 @@ const PARTICLES_1118: &[(Versions, Option<Particle>)] = &[
 ];
 
 const ITEMS_1585: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 0,
-    type_id: 3432,
+    type_id: 3434,
 }];
 
-const PARTICLES_1119: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1117: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -44970,10 +45036,10 @@ const PARTICLES_1119: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1586: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3419,
+    type_id: 3433,
 }];
 
-const PARTICLES_1120: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1118: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -44996,11 +45062,11 @@ const PARTICLES_1120: &[(Versions, Option<Particle>)] = &[
 
 const ITEMS_1587: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 1,
-    type_id: 3437,
+    min: 0,
+    type_id: 3432,
 }];
 
-const PARTICLES_1121: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1119: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
@@ -45024,6 +45090,60 @@ const PARTICLES_1121: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1588: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
+    type_id: 3419,
+}];
+
+const PARTICLES_1120: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1588,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1589: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3437,
+}];
+
+const PARTICLES_1121: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0001),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1110),
+        Some(Particle::Composite {
+            items: ITEMS_1589,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1590: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
     type_id: 3441,
 }];
 
@@ -45040,7 +45160,7 @@ const PARTICLES_1122: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1588,
+            items: ITEMS_1590,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -45048,7 +45168,7 @@ const PARTICLES_1122: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1589: &[Particle] = &[Particle::Element {
+const ITEMS_1591: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3442,
@@ -45067,7 +45187,7 @@ const PARTICLES_1123: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1589,
+            items: ITEMS_1591,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -45075,7 +45195,7 @@ const PARTICLES_1123: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1590: &[Particle] = &[Particle::Element {
+const ITEMS_1592: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3934,
@@ -45084,14 +45204,14 @@ const ITEMS_1590: &[Particle] = &[Particle::Element {
 const PARTICLES_1124: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1590,
+        items: ITEMS_1592,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1591: &[Particle] = &[
+const ITEMS_1593: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -45112,38 +45232,6 @@ const ITEMS_1591: &[Particle] = &[
 const PARTICLES_1125: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1591,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1592: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 1,
-    type_id: 3766,
-}];
-
-const PARTICLES_1126: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1592,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1593: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3617,
-}];
-
-const PARTICLES_1127: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1593,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -45152,12 +45240,12 @@ const PARTICLES_1127: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1594: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 1,
-    type_id: 3449,
+    type_id: 3766,
 }];
 
-const PARTICLES_1128: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1126: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1594,
@@ -45168,12 +45256,12 @@ const PARTICLES_1128: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1595: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 0,
-    type_id: 3927,
+    type_id: 3617,
 }];
 
-const PARTICLES_1129: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1127: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1595,
@@ -45183,7 +45271,39 @@ const PARTICLES_1129: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1596: &[Particle] = &[
+const ITEMS_1596: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3449,
+}];
+
+const PARTICLES_1128: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1596,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1597: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3927,
+}];
+
+const PARTICLES_1129: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1597,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1598: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -45234,14 +45354,14 @@ const ITEMS_1596: &[Particle] = &[
 const PARTICLES_1130: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1596,
+        items: ITEMS_1598,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1597: &[Particle] = &[Particle::Element {
+const ITEMS_1599: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3537,
@@ -45250,14 +45370,14 @@ const ITEMS_1597: &[Particle] = &[Particle::Element {
 const PARTICLES_1131: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1597,
+        items: ITEMS_1599,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1598: &[Particle] = &[Particle::Element {
+const ITEMS_1600: &[Particle] = &[Particle::Element {
     max: 65430,
     min: 0,
     type_id: 3460,
@@ -45266,14 +45386,14 @@ const ITEMS_1598: &[Particle] = &[Particle::Element {
 const PARTICLES_1132: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1598,
+        items: ITEMS_1600,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1599: &[Particle] = &[
+const ITEMS_1601: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -45299,14 +45419,14 @@ const ITEMS_1599: &[Particle] = &[
 const PARTICLES_1133: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1599,
+        items: ITEMS_1601,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1600: &[Particle] = &[
+const ITEMS_1602: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45319,7 +45439,7 @@ const ITEMS_1600: &[Particle] = &[
     },
 ];
 
-const ITEMS_1601: &[Particle] = &[
+const ITEMS_1603: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45341,7 +45461,7 @@ const PARTICLES_1134: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1600,
+            items: ITEMS_1602,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -45350,7 +45470,7 @@ const PARTICLES_1134: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1601,
+            items: ITEMS_1603,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -45358,45 +45478,13 @@ const PARTICLES_1134: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1602: &[Particle] = &[Particle::Element {
+const ITEMS_1604: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3475,
 }];
 
 const PARTICLES_1135: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1602,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1603: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3474,
-}];
-
-const PARTICLES_1136: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1603,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1604: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3479,
-}];
-
-const PARTICLES_1137: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1604,
@@ -45406,7 +45494,39 @@ const PARTICLES_1137: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1605: &[Particle] = &[
+const ITEMS_1605: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3474,
+}];
+
+const PARTICLES_1136: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1605,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1606: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3479,
+}];
+
+const PARTICLES_1137: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1606,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1607: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -45427,14 +45547,14 @@ const ITEMS_1605: &[Particle] = &[
 const PARTICLES_1138: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1605,
+        items: ITEMS_1607,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1606: &[Particle] = &[
+const ITEMS_1608: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45447,7 +45567,7 @@ const ITEMS_1606: &[Particle] = &[
     },
 ];
 
-const ITEMS_1607: &[Particle] = &[
+const ITEMS_1609: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45469,7 +45589,7 @@ const PARTICLES_1139: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1606,
+            items: ITEMS_1608,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -45478,7 +45598,7 @@ const PARTICLES_1139: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1607,
+            items: ITEMS_1609,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -45486,7 +45606,7 @@ const PARTICLES_1139: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1608: &[Particle] = &[Particle::Element {
+const ITEMS_1610: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3480,
@@ -45495,14 +45615,14 @@ const ITEMS_1608: &[Particle] = &[Particle::Element {
 const PARTICLES_1140: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1608,
+        items: ITEMS_1610,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1609: &[Particle] = &[
+const ITEMS_1611: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45523,14 +45643,14 @@ const ITEMS_1609: &[Particle] = &[
 const PARTICLES_1141: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1609,
+        items: ITEMS_1611,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
     }),
 )];
 
-const ITEMS_1610: &[Particle] = &[
+const ITEMS_1612: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45546,14 +45666,14 @@ const ITEMS_1610: &[Particle] = &[
 const PARTICLES_1142: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1610,
+        items: ITEMS_1612,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1611: &[Particle] = &[Particle::Element {
+const ITEMS_1613: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3483,
@@ -45562,14 +45682,14 @@ const ITEMS_1611: &[Particle] = &[Particle::Element {
 const PARTICLES_1143: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1611,
+        items: ITEMS_1613,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1612: &[Particle] = &[
+const ITEMS_1614: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -45585,14 +45705,14 @@ const ITEMS_1612: &[Particle] = &[
 const PARTICLES_1144: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1612,
+        items: ITEMS_1614,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1613: &[Particle] = &[
+const ITEMS_1615: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45608,14 +45728,14 @@ const ITEMS_1613: &[Particle] = &[
 const PARTICLES_1145: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1613,
+        items: ITEMS_1615,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1614: &[Particle] = &[Particle::Element {
+const ITEMS_1616: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3488,
@@ -45624,14 +45744,14 @@ const ITEMS_1614: &[Particle] = &[Particle::Element {
 const PARTICLES_1146: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1614,
+        items: ITEMS_1616,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1615: &[Particle] = &[Particle::Element {
+const ITEMS_1617: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3492,
@@ -45640,14 +45760,14 @@ const ITEMS_1615: &[Particle] = &[Particle::Element {
 const PARTICLES_1147: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1615,
+        items: ITEMS_1617,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 0,
     }),
 )];
 
-const ITEMS_1616: &[Particle] = &[
+const ITEMS_1618: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45660,7 +45780,7 @@ const ITEMS_1616: &[Particle] = &[
     },
 ];
 
-const ITEMS_1617: &[Particle] = &[
+const ITEMS_1619: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45682,7 +45802,7 @@ const PARTICLES_1148: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1616,
+            items: ITEMS_1618,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -45691,7 +45811,7 @@ const PARTICLES_1148: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1617,
+            items: ITEMS_1619,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -45699,7 +45819,7 @@ const PARTICLES_1148: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1618: &[Particle] = &[Particle::Element {
+const ITEMS_1620: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3491,
@@ -45708,14 +45828,14 @@ const ITEMS_1618: &[Particle] = &[Particle::Element {
 const PARTICLES_1149: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1618,
+        items: ITEMS_1620,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1619: &[Particle] = &[Particle::Element {
+const ITEMS_1621: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3490,
@@ -45724,14 +45844,14 @@ const ITEMS_1619: &[Particle] = &[Particle::Element {
 const PARTICLES_1150: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1619,
+        items: ITEMS_1621,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1620: &[Particle] = &[
+const ITEMS_1622: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -45757,38 +45877,6 @@ const ITEMS_1620: &[Particle] = &[
 const PARTICLES_1151: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1620,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1621: &[Particle] = &[Particle::Element {
-    max: 65430,
-    min: 1,
-    type_id: 3929,
-}];
-
-const PARTICLES_1152: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1621,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1622: &[Particle] = &[Particle::Element {
-    max: 65430,
-    min: 1,
-    type_id: 3501,
-}];
-
-const PARTICLES_1153: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1622,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -45797,12 +45885,12 @@ const PARTICLES_1153: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1623: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 65430,
     min: 1,
-    type_id: 3504,
+    type_id: 3929,
 }];
 
-const PARTICLES_1154: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1152: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1623,
@@ -45812,7 +45900,39 @@ const PARTICLES_1154: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1624: &[Particle] = &[
+const ITEMS_1624: &[Particle] = &[Particle::Element {
+    max: 65430,
+    min: 1,
+    type_id: 3501,
+}];
+
+const PARTICLES_1153: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1624,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1625: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3504,
+}];
+
+const PARTICLES_1154: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1625,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1626: &[Particle] = &[
     Particle::Element {
         max: 3,
         min: 0,
@@ -45843,14 +45963,14 @@ const ITEMS_1624: &[Particle] = &[
 const PARTICLES_1155: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1624,
+        items: ITEMS_1626,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1625: &[Particle] = &[
+const ITEMS_1627: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -45866,14 +45986,14 @@ const ITEMS_1625: &[Particle] = &[
 const PARTICLES_1156: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1625,
+        items: ITEMS_1627,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1626: &[Particle] = &[Particle::Element {
+const ITEMS_1628: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3508,
@@ -45882,14 +46002,14 @@ const ITEMS_1626: &[Particle] = &[Particle::Element {
 const PARTICLES_1157: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1626,
+        items: ITEMS_1628,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1627: &[Particle] = &[Particle::Element {
+const ITEMS_1629: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3511,
@@ -45898,14 +46018,14 @@ const ITEMS_1627: &[Particle] = &[Particle::Element {
 const PARTICLES_1158: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1627,
+        items: ITEMS_1629,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1628: &[Particle] = &[
+const ITEMS_1630: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -45981,14 +46101,14 @@ const ITEMS_1628: &[Particle] = &[
 const PARTICLES_1159: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1628,
+        items: ITEMS_1630,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1629: &[Particle] = &[Particle::Element {
+const ITEMS_1631: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3539,
@@ -45997,14 +46117,14 @@ const ITEMS_1629: &[Particle] = &[Particle::Element {
 const PARTICLES_1160: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1629,
+        items: ITEMS_1631,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1630: &[Particle] = &[
+const ITEMS_1632: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -46020,14 +46140,14 @@ const ITEMS_1630: &[Particle] = &[
 const PARTICLES_1161: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1630,
+        items: ITEMS_1632,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1631: &[Particle] = &[Particle::Element {
+const ITEMS_1633: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3641,
@@ -46036,14 +46156,14 @@ const ITEMS_1631: &[Particle] = &[Particle::Element {
 const PARTICLES_1162: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1631,
+        items: ITEMS_1633,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1632: &[Particle] = &[Particle::Element {
+const ITEMS_1634: &[Particle] = &[Particle::Element {
     max: 0x4000,
     min: 1,
     type_id: 3677,
@@ -46052,14 +46172,14 @@ const ITEMS_1632: &[Particle] = &[Particle::Element {
 const PARTICLES_1163: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1632,
+        items: ITEMS_1634,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1633: &[Particle] = &[
+const ITEMS_1635: &[Particle] = &[
     Particle::Element {
         max: 3,
         min: 2,
@@ -46075,14 +46195,14 @@ const ITEMS_1633: &[Particle] = &[
 const PARTICLES_1164: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1633,
+        items: ITEMS_1635,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1634: &[Particle] = &[
+const ITEMS_1636: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46098,14 +46218,14 @@ const ITEMS_1634: &[Particle] = &[
 const PARTICLES_1165: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1634,
+        items: ITEMS_1636,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1635: &[Particle] = &[Particle::Element {
+const ITEMS_1637: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3518,
@@ -46114,14 +46234,14 @@ const ITEMS_1635: &[Particle] = &[Particle::Element {
 const PARTICLES_1166: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1635,
+        items: ITEMS_1637,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1636: &[Particle] = &[
+const ITEMS_1638: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46137,14 +46257,14 @@ const ITEMS_1636: &[Particle] = &[
 const PARTICLES_1167: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1636,
+        items: ITEMS_1638,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1637: &[Particle] = &[Particle::Element {
+const ITEMS_1639: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3544,
@@ -46153,14 +46273,14 @@ const ITEMS_1637: &[Particle] = &[Particle::Element {
 const PARTICLES_1168: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1637,
+        items: ITEMS_1639,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1638: &[Particle] = &[Particle::Element {
+const ITEMS_1640: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3735,
@@ -46169,14 +46289,14 @@ const ITEMS_1638: &[Particle] = &[Particle::Element {
 const PARTICLES_1169: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1638,
+        items: ITEMS_1640,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1639: &[Particle] = &[
+const ITEMS_1641: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46197,14 +46317,14 @@ const ITEMS_1639: &[Particle] = &[
 const PARTICLES_1170: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1639,
+        items: ITEMS_1641,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1640: &[Particle] = &[
+const ITEMS_1642: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46220,14 +46340,14 @@ const ITEMS_1640: &[Particle] = &[
 const PARTICLES_1171: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1640,
+        items: ITEMS_1642,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1641: &[Particle] = &[Particle::Element {
+const ITEMS_1643: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3549,
@@ -46236,14 +46356,14 @@ const ITEMS_1641: &[Particle] = &[Particle::Element {
 const PARTICLES_1172: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1641,
+        items: ITEMS_1643,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1642: &[Particle] = &[
+const ITEMS_1644: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -46259,14 +46379,14 @@ const ITEMS_1642: &[Particle] = &[
 const PARTICLES_1173: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1642,
+        items: ITEMS_1644,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1643: &[Particle] = &[
+const ITEMS_1645: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46302,14 +46422,14 @@ const ITEMS_1643: &[Particle] = &[
 const PARTICLES_1174: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1643,
+        items: ITEMS_1645,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1644: &[Particle] = &[
+const ITEMS_1646: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46322,7 +46442,7 @@ const ITEMS_1644: &[Particle] = &[
     },
 ];
 
-const ITEMS_1645: &[Particle] = &[
+const ITEMS_1647: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46344,7 +46464,7 @@ const PARTICLES_1175: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1644,
+            items: ITEMS_1646,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -46353,7 +46473,7 @@ const PARTICLES_1175: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1645,
+            items: ITEMS_1647,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -46361,7 +46481,7 @@ const PARTICLES_1175: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1646: &[Particle] = &[Particle::Element {
+const ITEMS_1648: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3553,
@@ -46370,14 +46490,14 @@ const ITEMS_1646: &[Particle] = &[Particle::Element {
 const PARTICLES_1176: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1646,
+        items: ITEMS_1648,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1647: &[Particle] = &[Particle::Element {
+const ITEMS_1649: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3552,
@@ -46386,14 +46506,14 @@ const ITEMS_1647: &[Particle] = &[Particle::Element {
 const PARTICLES_1177: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1647,
+        items: ITEMS_1649,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1648: &[Particle] = &[
+const ITEMS_1650: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46409,14 +46529,14 @@ const ITEMS_1648: &[Particle] = &[
 const PARTICLES_1178: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1648,
+        items: ITEMS_1650,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1649: &[Particle] = &[Particle::Element {
+const ITEMS_1651: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3558,
@@ -46425,14 +46545,14 @@ const ITEMS_1649: &[Particle] = &[Particle::Element {
 const PARTICLES_1179: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1649,
+        items: ITEMS_1651,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1650: &[Particle] = &[Particle::Element {
+const ITEMS_1652: &[Particle] = &[Particle::Element {
     max: 0xFFFF,
     min: 1,
     type_id: 3557,
@@ -46441,14 +46561,14 @@ const ITEMS_1650: &[Particle] = &[Particle::Element {
 const PARTICLES_1180: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1650,
+        items: ITEMS_1652,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1651: &[Particle] = &[
+const ITEMS_1653: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46469,38 +46589,6 @@ const ITEMS_1651: &[Particle] = &[
 const PARTICLES_1181: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1651,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1652: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3561,
-}];
-
-const PARTICLES_1182: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1652,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1653: &[Particle] = &[Particle::Element {
-    max: 2,
-    min: 1,
-    type_id: 3563,
-}];
-
-const PARTICLES_1183: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1653,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -46510,11 +46598,11 @@ const PARTICLES_1183: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1654: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 1,
-    type_id: 3566,
+    min: 0,
+    type_id: 3561,
 }];
 
-const PARTICLES_1184: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1182: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1654,
@@ -46524,7 +46612,39 @@ const PARTICLES_1184: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1655: &[Particle] = &[
+const ITEMS_1655: &[Particle] = &[Particle::Element {
+    max: 2,
+    min: 1,
+    type_id: 3563,
+}];
+
+const PARTICLES_1183: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1655,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1656: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3566,
+}];
+
+const PARTICLES_1184: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1656,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1657: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46580,14 +46700,14 @@ const ITEMS_1655: &[Particle] = &[
 const PARTICLES_1185: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1655,
+        items: ITEMS_1657,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1656: &[Particle] = &[Particle::Element {
+const ITEMS_1658: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3567,
@@ -46596,14 +46716,14 @@ const ITEMS_1656: &[Particle] = &[Particle::Element {
 const PARTICLES_1186: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1656,
+        items: ITEMS_1658,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1657: &[Particle] = &[Particle::Element {
+const ITEMS_1659: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3569,
@@ -46612,14 +46732,14 @@ const ITEMS_1657: &[Particle] = &[Particle::Element {
 const PARTICLES_1187: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1657,
+        items: ITEMS_1659,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1658: &[Particle] = &[
+const ITEMS_1660: &[Particle] = &[
     Particle::Element {
         max: 2,
         min: 2,
@@ -46635,14 +46755,14 @@ const ITEMS_1658: &[Particle] = &[
 const PARTICLES_1188: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1658,
+        items: ITEMS_1660,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1659: &[Particle] = &[Particle::Element {
+const ITEMS_1661: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3579,
@@ -46651,14 +46771,14 @@ const ITEMS_1659: &[Particle] = &[Particle::Element {
 const PARTICLES_1189: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1659,
+        items: ITEMS_1661,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1660: &[Particle] = &[Particle::Element {
+const ITEMS_1662: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3576,
@@ -46667,14 +46787,14 @@ const ITEMS_1660: &[Particle] = &[Particle::Element {
 const PARTICLES_1190: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1660,
+        items: ITEMS_1662,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1661: &[Particle] = &[
+const ITEMS_1663: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46687,7 +46807,7 @@ const ITEMS_1661: &[Particle] = &[
     },
 ];
 
-const ITEMS_1662: &[Particle] = &[
+const ITEMS_1664: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -46709,7 +46829,7 @@ const PARTICLES_1191: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1661,
+            items: ITEMS_1663,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -46718,7 +46838,7 @@ const PARTICLES_1191: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1662,
+            items: ITEMS_1664,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -46726,45 +46846,13 @@ const PARTICLES_1191: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1663: &[Particle] = &[Particle::Element {
+const ITEMS_1665: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3575,
 }];
 
 const PARTICLES_1192: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1663,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1664: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3574,
-}];
-
-const PARTICLES_1193: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1664,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1665: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3578,
-}];
-
-const PARTICLES_1194: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1665,
@@ -46774,7 +46862,39 @@ const PARTICLES_1194: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1666: &[Particle] = &[
+const ITEMS_1666: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3574,
+}];
+
+const PARTICLES_1193: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1666,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1667: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3578,
+}];
+
+const PARTICLES_1194: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1667,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1668: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46787,7 +46907,7 @@ const ITEMS_1666: &[Particle] = &[
     },
 ];
 
-const ITEMS_1667: &[Particle] = &[
+const ITEMS_1669: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -46809,7 +46929,7 @@ const PARTICLES_1195: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1666,
+            items: ITEMS_1668,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -46818,7 +46938,7 @@ const PARTICLES_1195: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1667,
+            items: ITEMS_1669,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -46826,45 +46946,13 @@ const PARTICLES_1195: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1668: &[Particle] = &[Particle::Element {
+const ITEMS_1670: &[Particle] = &[Particle::Element {
     max: 0xFFFE,
     min: 1,
     type_id: 3580,
 }];
 
 const PARTICLES_1196: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1668,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1669: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3591,
-}];
-
-const PARTICLES_1197: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1669,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1670: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3586,
-}];
-
-const PARTICLES_1198: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1670,
@@ -46877,10 +46965,10 @@ const PARTICLES_1198: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1671: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
-    type_id: 3587,
+    type_id: 3591,
 }];
 
-const PARTICLES_1199: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1197: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1671,
@@ -46891,12 +46979,12 @@ const PARTICLES_1199: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1672: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 1,
-    type_id: 3948,
+    max: 0,
+    min: 0,
+    type_id: 3586,
 }];
 
-const PARTICLES_1200: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1198: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1672,
@@ -46907,12 +46995,12 @@ const PARTICLES_1200: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1673: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3589,
+    max: 1,
+    min: 0,
+    type_id: 3587,
 }];
 
-const PARTICLES_1201: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1199: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1673,
@@ -46923,12 +47011,12 @@ const PARTICLES_1201: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1674: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3592,
+    max: 1,
+    min: 1,
+    type_id: 3948,
 }];
 
-const PARTICLES_1202: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1200: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1674,
@@ -46938,7 +47026,39 @@ const PARTICLES_1202: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1675: &[Particle] = &[
+const ITEMS_1675: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3589,
+}];
+
+const PARTICLES_1201: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1675,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1676: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3592,
+}];
+
+const PARTICLES_1202: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1676,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1677: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47024,14 +47144,14 @@ const ITEMS_1675: &[Particle] = &[
 const PARTICLES_1203: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1675,
+        items: ITEMS_1677,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1676: &[Particle] = &[Particle::Element {
+const ITEMS_1678: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3781,
@@ -47040,14 +47160,14 @@ const ITEMS_1676: &[Particle] = &[Particle::Element {
 const PARTICLES_1204: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1676,
+        items: ITEMS_1678,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1677: &[Particle] = &[Particle::Element {
+const ITEMS_1679: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3687,
@@ -47056,14 +47176,14 @@ const ITEMS_1677: &[Particle] = &[Particle::Element {
 const PARTICLES_1205: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1677,
+        items: ITEMS_1679,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1678: &[Particle] = &[
+const ITEMS_1680: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47104,14 +47224,14 @@ const ITEMS_1678: &[Particle] = &[
 const PARTICLES_1206: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1678,
+        items: ITEMS_1680,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1679: &[Particle] = &[Particle::Element {
+const ITEMS_1681: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3602,
@@ -47120,14 +47240,14 @@ const ITEMS_1679: &[Particle] = &[Particle::Element {
 const PARTICLES_1207: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1679,
+        items: ITEMS_1681,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1680: &[Particle] = &[
+const ITEMS_1682: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47143,28 +47263,28 @@ const ITEMS_1680: &[Particle] = &[
 const PARTICLES_1208: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1680,
+        items: ITEMS_1682,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1681: &[Particle] = &[Particle::Element {
+const ITEMS_1683: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3614,
 }];
 
-const ITEMS_1682: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1681,
+const ITEMS_1684: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1683,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1683: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1682,
+const ITEMS_1685: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1684,
     kind: CompositeKind::Group,
     max: 1,
     min: 0,
@@ -47173,14 +47293,14 @@ const ITEMS_1683: &[Particle] = &[Particle::Composite {
 const PARTICLES_1209: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1683,
+        items: ITEMS_1685,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1684: &[Particle] = &[
+const ITEMS_1686: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47198,7 +47318,7 @@ const ITEMS_1684: &[Particle] = &[
     },
 ];
 
-const ITEMS_1685: &[Particle] = &[
+const ITEMS_1687: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47225,7 +47345,7 @@ const PARTICLES_1210: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_1111),
         Some(Particle::Composite {
-            items: ITEMS_1684,
+            items: ITEMS_1686,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -47234,7 +47354,7 @@ const PARTICLES_1210: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1685,
+            items: ITEMS_1687,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -47242,7 +47362,7 @@ const PARTICLES_1210: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1686: &[Particle] = &[Particle::Element {
+const ITEMS_1688: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3962,
@@ -47251,14 +47371,14 @@ const ITEMS_1686: &[Particle] = &[Particle::Element {
 const PARTICLES_1211: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1686,
+        items: ITEMS_1688,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1687: &[Particle] = &[Particle::Element {
+const ITEMS_1689: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3631,
@@ -47267,14 +47387,14 @@ const ITEMS_1687: &[Particle] = &[Particle::Element {
 const PARTICLES_1212: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1687,
+        items: ITEMS_1689,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1688: &[Particle] = &[
+const ITEMS_1690: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -47292,9 +47412,9 @@ const ITEMS_1688: &[Particle] = &[
     },
 ];
 
-const ITEMS_1689: &[Particle] = &[
+const ITEMS_1691: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1688,
+        items: ITEMS_1690,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -47309,38 +47429,6 @@ const ITEMS_1689: &[Particle] = &[
 const PARTICLES_1213: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1689,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1690: &[Particle] = &[Particle::Element {
-    max: 0xFFFE,
-    min: 1,
-    type_id: 3634,
-}];
-
-const PARTICLES_1214: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1690,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1691: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3630,
-}];
-
-const PARTICLES_1215: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1691,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -47349,12 +47437,12 @@ const PARTICLES_1215: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1692: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3636,
+    max: 0xFFFE,
+    min: 1,
+    type_id: 3634,
 }];
 
-const PARTICLES_1216: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1214: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1692,
@@ -47366,11 +47454,11 @@ const PARTICLES_1216: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1693: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 1,
-    type_id: 3637,
+    min: 0,
+    type_id: 3630,
 }];
 
-const PARTICLES_1217: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1215: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1693,
@@ -47381,12 +47469,12 @@ const PARTICLES_1217: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1694: &[Particle] = &[Particle::Element {
-    max: 0xFFFE,
-    min: 1,
-    type_id: 3639,
+    max: 0,
+    min: 0,
+    type_id: 3636,
 }];
 
-const PARTICLES_1218: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1216: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1694,
@@ -47396,7 +47484,39 @@ const PARTICLES_1218: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1695: &[Particle] = &[
+const ITEMS_1695: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3637,
+}];
+
+const PARTICLES_1217: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1695,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1696: &[Particle] = &[Particle::Element {
+    max: 0xFFFE,
+    min: 1,
+    type_id: 3639,
+}];
+
+const PARTICLES_1218: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1696,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1697: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47409,9 +47529,9 @@ const ITEMS_1695: &[Particle] = &[
     },
 ];
 
-const ITEMS_1696: &[Particle] = &[
+const ITEMS_1698: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1695,
+        items: ITEMS_1697,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -47426,14 +47546,14 @@ const ITEMS_1696: &[Particle] = &[
 const PARTICLES_1219: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1696,
+        items: ITEMS_1698,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1697: &[Particle] = &[Particle::Element {
+const ITEMS_1699: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3643,
@@ -47442,14 +47562,14 @@ const ITEMS_1697: &[Particle] = &[Particle::Element {
 const PARTICLES_1220: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1697,
+        items: ITEMS_1699,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1698: &[Particle] = &[
+const ITEMS_1700: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47465,14 +47585,14 @@ const ITEMS_1698: &[Particle] = &[
 const PARTICLES_1221: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1698,
+        items: ITEMS_1700,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1699: &[Particle] = &[Particle::Element {
+const ITEMS_1701: &[Particle] = &[Particle::Element {
     max: 65430,
     min: 1,
     type_id: 3648,
@@ -47481,14 +47601,14 @@ const ITEMS_1699: &[Particle] = &[Particle::Element {
 const PARTICLES_1222: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1699,
+        items: ITEMS_1701,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1700: &[Particle] = &[
+const ITEMS_1702: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47539,22 +47659,22 @@ const ITEMS_1700: &[Particle] = &[
 const PARTICLES_1223: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1700,
+        items: ITEMS_1702,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
     }),
 )];
 
-const ITEMS_1701: &[Particle] = &[Particle::Element {
+const ITEMS_1703: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3307,
 }];
 
-const ITEMS_1702: &[Particle] = &[
+const ITEMS_1704: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1701,
+        items: ITEMS_1703,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -47565,7 +47685,7 @@ const ITEMS_1702: &[Particle] = &[
         type_id: 3650,
     },
     Particle::Composite {
-        items: ITEMS_1701,
+        items: ITEMS_1703,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -47576,7 +47696,7 @@ const ITEMS_1702: &[Particle] = &[
         type_id: 3583,
     },
     Particle::Composite {
-        items: ITEMS_1701,
+        items: ITEMS_1703,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -47586,14 +47706,14 @@ const ITEMS_1702: &[Particle] = &[
 const PARTICLES_1224: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1702,
+        items: ITEMS_1704,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1703: &[Particle] = &[
+const ITEMS_1705: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47674,38 +47794,6 @@ const ITEMS_1703: &[Particle] = &[
 const PARTICLES_1225: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1703,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1704: &[Particle] = &[Particle::Element {
-    max: 65491,
-    min: 0,
-    type_id: 3654,
-}];
-
-const PARTICLES_1226: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1704,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1705: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3661,
-}];
-
-const PARTICLES_1227: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1705,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -47714,6 +47802,38 @@ const PARTICLES_1227: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1706: &[Particle] = &[Particle::Element {
+    max: 65491,
+    min: 0,
+    type_id: 3654,
+}];
+
+const PARTICLES_1226: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1706,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1707: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3661,
+}];
+
+const PARTICLES_1227: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1707,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1708: &[Particle] = &[Particle::Element {
     max: 255,
     min: 0,
     type_id: 3663,
@@ -47722,14 +47842,14 @@ const ITEMS_1706: &[Particle] = &[Particle::Element {
 const PARTICLES_1228: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1706,
+        items: ITEMS_1708,
         kind: CompositeKind::Sequence,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1707: &[Particle] = &[
+const ITEMS_1709: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -47745,14 +47865,14 @@ const ITEMS_1707: &[Particle] = &[
 const PARTICLES_1229: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1707,
+        items: ITEMS_1709,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1708: &[Particle] = &[Particle::Element {
+const ITEMS_1710: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3668,
@@ -47761,14 +47881,14 @@ const ITEMS_1708: &[Particle] = &[Particle::Element {
 const PARTICLES_1230: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1708,
+        items: ITEMS_1710,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1709: &[Particle] = &[Particle::Element {
+const ITEMS_1711: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3537,
@@ -47777,14 +47897,14 @@ const ITEMS_1709: &[Particle] = &[Particle::Element {
 const PARTICLES_1231: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1709,
+        items: ITEMS_1711,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1710: &[Particle] = &[
+const ITEMS_1712: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -47820,14 +47940,14 @@ const ITEMS_1710: &[Particle] = &[
 const PARTICLES_1232: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1710,
+        items: ITEMS_1712,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1711: &[Particle] = &[
+const ITEMS_1713: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47843,38 +47963,6 @@ const ITEMS_1711: &[Particle] = &[
 const PARTICLES_1233: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1711,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1712: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3670,
-}];
-
-const PARTICLES_1234: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1712,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1713: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3672,
-}];
-
-const PARTICLES_1235: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1713,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -47885,10 +47973,10 @@ const PARTICLES_1235: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1714: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3698,
+    type_id: 3670,
 }];
 
-const PARTICLES_1236: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1234: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1714,
@@ -47898,7 +47986,39 @@ const PARTICLES_1236: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1715: &[Particle] = &[
+const ITEMS_1715: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3672,
+}];
+
+const PARTICLES_1235: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1715,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1716: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3698,
+}];
+
+const PARTICLES_1236: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1716,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1717: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -47934,14 +48054,14 @@ const ITEMS_1715: &[Particle] = &[
 const PARTICLES_1237: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1715,
+        items: ITEMS_1717,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1716: &[Particle] = &[Particle::Element {
+const ITEMS_1718: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3679,
@@ -47950,14 +48070,14 @@ const ITEMS_1716: &[Particle] = &[Particle::Element {
 const PARTICLES_1238: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1716,
+        items: ITEMS_1718,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1717: &[Particle] = &[Particle::Element {
+const ITEMS_1719: &[Particle] = &[Particle::Element {
     max: 0,
     min: 2,
     type_id: 3510,
@@ -47966,14 +48086,14 @@ const ITEMS_1717: &[Particle] = &[Particle::Element {
 const PARTICLES_1239: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1717,
+        items: ITEMS_1719,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1718: &[Particle] = &[
+const ITEMS_1720: &[Particle] = &[
     Particle::Element {
         max: 9,
         min: 1,
@@ -47989,38 +48109,6 @@ const ITEMS_1718: &[Particle] = &[
 const PARTICLES_1240: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1718,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1719: &[Particle] = &[Particle::Element {
-    max: 64,
-    min: 1,
-    type_id: 3831,
-}];
-
-const PARTICLES_1241: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1719,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1720: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3693,
-}];
-
-const PARTICLES_1242: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1720,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -48029,12 +48117,12 @@ const PARTICLES_1242: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1721: &[Particle] = &[Particle::Element {
-    max: 1,
+    max: 64,
     min: 1,
-    type_id: 3673,
+    type_id: 3831,
 }];
 
-const PARTICLES_1243: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1241: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1721,
@@ -48045,12 +48133,12 @@ const PARTICLES_1243: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1722: &[Particle] = &[Particle::Element {
-    max: 10,
+    max: 0,
     min: 1,
-    type_id: 3537,
+    type_id: 3693,
 }];
 
-const PARTICLES_1244: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1242: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1722,
@@ -48060,7 +48148,39 @@ const PARTICLES_1244: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1723: &[Particle] = &[
+const ITEMS_1723: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 1,
+    type_id: 3673,
+}];
+
+const PARTICLES_1243: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1723,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1724: &[Particle] = &[Particle::Element {
+    max: 10,
+    min: 1,
+    type_id: 3537,
+}];
+
+const PARTICLES_1244: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1724,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1725: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -48201,14 +48321,14 @@ const ITEMS_1723: &[Particle] = &[
 const PARTICLES_1245: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1723,
+        items: ITEMS_1725,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1724: &[Particle] = &[Particle::Element {
+const ITEMS_1726: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3572,
@@ -48217,14 +48337,14 @@ const ITEMS_1724: &[Particle] = &[Particle::Element {
 const PARTICLES_1246: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1724,
+        items: ITEMS_1726,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1725: &[Particle] = &[
+const ITEMS_1727: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -48240,14 +48360,14 @@ const ITEMS_1725: &[Particle] = &[
 const PARTICLES_1247: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1725,
+        items: ITEMS_1727,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1726: &[Particle] = &[
+const ITEMS_1728: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -48273,40 +48393,8 @@ const ITEMS_1726: &[Particle] = &[
 const PARTICLES_1248: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1726,
-        kind: CompositeKind::Choice,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1727: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3704,
-}];
-
-const PARTICLES_1249: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1727,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1728: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3726,
-}];
-
-const PARTICLES_1250: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1728,
-        kind: CompositeKind::Sequence,
+        kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
@@ -48314,11 +48402,11 @@ const PARTICLES_1250: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1729: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 0,
-    type_id: 3710,
+    min: 1,
+    type_id: 3704,
 }];
 
-const PARTICLES_1251: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1249: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1729,
@@ -48331,10 +48419,10 @@ const PARTICLES_1251: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1730: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
-    type_id: 3712,
+    type_id: 3726,
 }];
 
-const PARTICLES_1252: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1250: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1730,
@@ -48346,11 +48434,11 @@ const PARTICLES_1252: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1731: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 1,
-    type_id: 3716,
+    min: 0,
+    type_id: 3710,
 }];
 
-const PARTICLES_1253: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1251: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1731,
@@ -48362,11 +48450,11 @@ const PARTICLES_1253: &[(Versions, Option<Particle>)] = &[(
 
 const ITEMS_1732: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 1,
-    type_id: 3714,
+    min: 0,
+    type_id: 3712,
 }];
 
-const PARTICLES_1254: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1252: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1732,
@@ -48379,10 +48467,10 @@ const PARTICLES_1254: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1733: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3718,
+    type_id: 3716,
 }];
 
-const PARTICLES_1255: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1253: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1733,
@@ -48392,7 +48480,39 @@ const PARTICLES_1255: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1734: &[Particle] = &[
+const ITEMS_1734: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3714,
+}];
+
+const PARTICLES_1254: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1734,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1735: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3718,
+}];
+
+const PARTICLES_1255: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1735,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1736: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -48433,38 +48553,6 @@ const ITEMS_1734: &[Particle] = &[
 const PARTICLES_1256: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1734,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1735: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3725,
-}];
-
-const PARTICLES_1257: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1735,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1736: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3721,
-}];
-
-const PARTICLES_1258: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1736,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -48475,10 +48563,10 @@ const PARTICLES_1258: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1737: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3928,
+    type_id: 3725,
 }];
 
-const PARTICLES_1259: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1257: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1737,
@@ -48491,10 +48579,10 @@ const PARTICLES_1259: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1738: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3728,
+    type_id: 3721,
 }];
 
-const PARTICLES_1260: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1258: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1738,
@@ -48504,7 +48592,39 @@ const PARTICLES_1260: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1739: &[Particle] = &[
+const ITEMS_1739: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3928,
+}];
+
+const PARTICLES_1259: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1739,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1740: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3728,
+}];
+
+const PARTICLES_1260: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1740,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1741: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -48520,14 +48640,14 @@ const ITEMS_1739: &[Particle] = &[
 const PARTICLES_1261: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1739,
+        items: ITEMS_1741,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1740: &[Particle] = &[Particle::Element {
+const ITEMS_1742: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3732,
@@ -48536,14 +48656,14 @@ const ITEMS_1740: &[Particle] = &[Particle::Element {
 const PARTICLES_1262: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1740,
+        items: ITEMS_1742,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1741: &[Particle] = &[
+const ITEMS_1743: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -48559,22 +48679,22 @@ const ITEMS_1741: &[Particle] = &[
 const PARTICLES_1263: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1741,
+        items: ITEMS_1743,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1742: &[Particle] = &[Particle::Element {
+const ITEMS_1744: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3324,
 }];
 
-const ITEMS_1743: &[Particle] = &[
+const ITEMS_1745: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1742,
+        items: ITEMS_1744,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -48585,7 +48705,7 @@ const ITEMS_1743: &[Particle] = &[
         type_id: 3738,
     },
     Particle::Composite {
-        items: ITEMS_1742,
+        items: ITEMS_1744,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -48593,38 +48713,6 @@ const ITEMS_1743: &[Particle] = &[
 ];
 
 const PARTICLES_1264: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1743,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1744: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3739,
-}];
-
-const PARTICLES_1265: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1744,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1745: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3736,
-}];
-
-const PARTICLES_1266: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1745,
@@ -48635,12 +48723,12 @@ const PARTICLES_1266: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1746: &[Particle] = &[Particle::Element {
-    max: 0xFFFF,
-    min: 1,
-    type_id: 3741,
+    max: 1,
+    min: 0,
+    type_id: 3739,
 }];
 
-const PARTICLES_1267: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1265: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1746,
@@ -48651,12 +48739,12 @@ const PARTICLES_1267: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1747: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 0,
-    type_id: 3745,
+    type_id: 3736,
 }];
 
-const PARTICLES_1268: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1266: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1747,
@@ -48667,12 +48755,12 @@ const PARTICLES_1268: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1748: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3754,
+    max: 0xFFFF,
+    min: 1,
+    type_id: 3741,
 }];
 
-const PARTICLES_1269: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1267: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1748,
@@ -48682,7 +48770,39 @@ const PARTICLES_1269: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1749: &[Particle] = &[
+const ITEMS_1749: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3745,
+}];
+
+const PARTICLES_1268: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1749,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1750: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3754,
+}];
+
+const PARTICLES_1269: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1750,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1751: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -48708,62 +48828,20 @@ const ITEMS_1749: &[Particle] = &[
 const PARTICLES_1270: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1749,
+        items: ITEMS_1751,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1750: &[Particle] = &[Particle::Element {
+const ITEMS_1752: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3472,
 }];
 
 const PARTICLES_1271: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1750,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const PARTICLES_1272: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1593,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 0,
-    }),
-)];
-
-const ITEMS_1751: &[Particle] = &[Particle::Element {
-    max: 256,
-    min: 1,
-    type_id: 3752,
-}];
-
-const PARTICLES_1273: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1751,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1752: &[Particle] = &[Particle::Element {
-    max: 4,
-    min: 1,
-    type_id: 3747,
-}];
-
-const PARTICLES_1274: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1752,
@@ -48773,13 +48851,23 @@ const PARTICLES_1274: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
+const PARTICLES_1272: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1595,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 0,
+    }),
+)];
+
 const ITEMS_1753: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 256,
     min: 1,
-    type_id: 3760,
+    type_id: 3752,
 }];
 
-const PARTICLES_1275: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1273: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1753,
@@ -48789,7 +48877,39 @@ const PARTICLES_1275: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1754: &[Particle] = &[
+const ITEMS_1754: &[Particle] = &[Particle::Element {
+    max: 4,
+    min: 1,
+    type_id: 3747,
+}];
+
+const PARTICLES_1274: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1754,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1755: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3760,
+}];
+
+const PARTICLES_1275: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1755,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1756: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -48805,14 +48925,14 @@ const ITEMS_1754: &[Particle] = &[
 const PARTICLES_1276: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1754,
+        items: ITEMS_1756,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1755: &[Particle] = &[Particle::Element {
+const ITEMS_1757: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 3946,
@@ -48821,14 +48941,14 @@ const ITEMS_1755: &[Particle] = &[Particle::Element {
 const PARTICLES_1277: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1755,
+        items: ITEMS_1757,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1756: &[Particle] = &[
+const ITEMS_1758: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -48844,14 +48964,14 @@ const ITEMS_1756: &[Particle] = &[
 const PARTICLES_1278: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1756,
+        items: ITEMS_1758,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1757: &[Particle] = &[
+const ITEMS_1759: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -48867,14 +48987,14 @@ const ITEMS_1757: &[Particle] = &[
 const PARTICLES_1279: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1757,
+        items: ITEMS_1759,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1758: &[Particle] = &[Particle::Element {
+const ITEMS_1760: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3767,
@@ -48883,14 +49003,14 @@ const ITEMS_1758: &[Particle] = &[Particle::Element {
 const PARTICLES_1280: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1758,
+        items: ITEMS_1760,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1759: &[Particle] = &[Particle::Element {
+const ITEMS_1761: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3766,
@@ -48899,14 +49019,14 @@ const ITEMS_1759: &[Particle] = &[Particle::Element {
 const PARTICLES_1281: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1759,
+        items: ITEMS_1761,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1760: &[Particle] = &[
+const ITEMS_1762: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -48967,14 +49087,14 @@ const ITEMS_1760: &[Particle] = &[
 const PARTICLES_1282: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1760,
+        items: ITEMS_1762,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1761: &[Particle] = &[
+const ITEMS_1763: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -48987,7 +49107,7 @@ const ITEMS_1761: &[Particle] = &[
     },
 ];
 
-const ITEMS_1762: &[Particle] = &[
+const ITEMS_1764: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49015,7 +49135,7 @@ const ITEMS_1762: &[Particle] = &[
     },
 ];
 
-const ITEMS_1763: &[Particle] = &[
+const ITEMS_1765: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49048,7 +49168,7 @@ const ITEMS_1763: &[Particle] = &[
     },
 ];
 
-const ITEMS_1764: &[Particle] = &[
+const ITEMS_1766: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49105,7 +49225,7 @@ const PARTICLES_1283: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1761,
+            items: ITEMS_1763,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -49114,7 +49234,7 @@ const PARTICLES_1283: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_1110),
         Some(Particle::Composite {
-            items: ITEMS_1762,
+            items: ITEMS_1764,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -49123,7 +49243,7 @@ const PARTICLES_1283: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_0000),
         Some(Particle::Composite {
-            items: ITEMS_1763,
+            items: ITEMS_1765,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -49132,7 +49252,7 @@ const PARTICLES_1283: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1764,
+            items: ITEMS_1766,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -49140,7 +49260,7 @@ const PARTICLES_1283: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1765: &[Particle] = &[Particle::Element {
+const ITEMS_1767: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3773,
@@ -49149,14 +49269,14 @@ const ITEMS_1765: &[Particle] = &[Particle::Element {
 const PARTICLES_1284: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1765,
+        items: ITEMS_1767,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1766: &[Particle] = &[
+const ITEMS_1768: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -49172,14 +49292,14 @@ const ITEMS_1766: &[Particle] = &[
 const PARTICLES_1285: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1766,
+        items: ITEMS_1768,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1767: &[Particle] = &[Particle::Element {
+const ITEMS_1769: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3771,
@@ -49188,14 +49308,14 @@ const ITEMS_1767: &[Particle] = &[Particle::Element {
 const PARTICLES_1286: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1767,
+        items: ITEMS_1769,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1768: &[Particle] = &[
+const ITEMS_1770: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49216,14 +49336,14 @@ const ITEMS_1768: &[Particle] = &[
 const PARTICLES_1287: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1768,
+        items: ITEMS_1770,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1769: &[Particle] = &[
+const ITEMS_1771: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49239,14 +49359,14 @@ const ITEMS_1769: &[Particle] = &[
 const PARTICLES_1288: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1769,
+        items: ITEMS_1771,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1770: &[Particle] = &[Particle::Element {
+const ITEMS_1772: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3783,
@@ -49255,14 +49375,14 @@ const ITEMS_1770: &[Particle] = &[Particle::Element {
 const PARTICLES_1289: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1770,
+        items: ITEMS_1772,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1771: &[Particle] = &[Particle::Element {
+const ITEMS_1773: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3782,
@@ -49271,14 +49391,14 @@ const ITEMS_1771: &[Particle] = &[Particle::Element {
 const PARTICLES_1290: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1771,
+        items: ITEMS_1773,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1772: &[Particle] = &[
+const ITEMS_1774: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49294,14 +49414,14 @@ const ITEMS_1772: &[Particle] = &[
 const PARTICLES_1291: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1772,
+        items: ITEMS_1774,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1773: &[Particle] = &[
+const ITEMS_1775: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49332,7 +49452,7 @@ const PARTICLES_1292: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1773,
+            items: ITEMS_1775,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -49340,45 +49460,13 @@ const PARTICLES_1292: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1774: &[Particle] = &[Particle::Element {
+const ITEMS_1776: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3787,
 }];
 
 const PARTICLES_1293: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1774,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1775: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3786,
-}];
-
-const PARTICLES_1294: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1775,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1776: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3791,
-}];
-
-const PARTICLES_1295: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1776,
@@ -49388,7 +49476,39 @@ const PARTICLES_1295: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1777: &[Particle] = &[
+const ITEMS_1777: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3786,
+}];
+
+const PARTICLES_1294: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1777,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1778: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3791,
+}];
+
+const PARTICLES_1295: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1778,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1779: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49409,14 +49529,14 @@ const ITEMS_1777: &[Particle] = &[
 const PARTICLES_1296: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1777,
+        items: ITEMS_1779,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1778: &[Particle] = &[
+const ITEMS_1780: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49432,52 +49552,20 @@ const ITEMS_1778: &[Particle] = &[
 const PARTICLES_1297: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1778,
+        items: ITEMS_1780,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1779: &[Particle] = &[Particle::Element {
+const ITEMS_1781: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3792,
 }];
 
 const PARTICLES_1298: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1779,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1780: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3797,
-}];
-
-const PARTICLES_1299: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1780,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1781: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3900,
-}];
-
-const PARTICLES_1300: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1781,
@@ -49490,10 +49578,10 @@ const PARTICLES_1300: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1782: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3799,
+    type_id: 3797,
 }];
 
-const PARTICLES_1301: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1299: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1782,
@@ -49503,7 +49591,39 @@ const PARTICLES_1301: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1783: &[Particle] = &[
+const ITEMS_1783: &[Particle] = &[Particle::Element {
+    max: 1,
+    min: 0,
+    type_id: 3900,
+}];
+
+const PARTICLES_1300: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1783,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1784: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3799,
+}];
+
+const PARTICLES_1301: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1784,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1785: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49519,14 +49639,14 @@ const ITEMS_1783: &[Particle] = &[
 const PARTICLES_1302: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1783,
+        items: ITEMS_1785,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1784: &[Particle] = &[Particle::Element {
+const ITEMS_1786: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3594,
@@ -49535,14 +49655,14 @@ const ITEMS_1784: &[Particle] = &[Particle::Element {
 const PARTICLES_1303: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1784,
+        items: ITEMS_1786,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1785: &[Particle] = &[
+const ITEMS_1787: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49568,7 +49688,7 @@ const PARTICLES_1304: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1785,
+            items: ITEMS_1787,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -49576,7 +49696,7 @@ const PARTICLES_1304: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1786: &[Particle] = &[Particle::Element {
+const ITEMS_1788: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3803,
@@ -49585,14 +49705,14 @@ const ITEMS_1786: &[Particle] = &[Particle::Element {
 const PARTICLES_1305: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1786,
+        items: ITEMS_1788,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1787: &[Particle] = &[Particle::Element {
+const ITEMS_1789: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3805,
@@ -49601,14 +49721,14 @@ const ITEMS_1787: &[Particle] = &[Particle::Element {
 const PARTICLES_1306: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1787,
+        items: ITEMS_1789,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1788: &[Particle] = &[
+const ITEMS_1790: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49634,14 +49754,14 @@ const ITEMS_1788: &[Particle] = &[
 const PARTICLES_1307: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1788,
+        items: ITEMS_1790,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1789: &[Particle] = &[
+const ITEMS_1791: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49657,14 +49777,14 @@ const ITEMS_1789: &[Particle] = &[
 const PARTICLES_1308: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1789,
+        items: ITEMS_1791,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1790: &[Particle] = &[
+const ITEMS_1792: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49745,14 +49865,14 @@ const ITEMS_1790: &[Particle] = &[
 const PARTICLES_1309: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1790,
+        items: ITEMS_1792,
         kind: CompositeKind::Sequence,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1791: &[Particle] = &[Particle::Element {
+const ITEMS_1793: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3811,
@@ -49761,14 +49881,14 @@ const ITEMS_1791: &[Particle] = &[Particle::Element {
 const PARTICLES_1310: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1791,
+        items: ITEMS_1793,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1792: &[Particle] = &[
+const ITEMS_1794: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49809,14 +49929,14 @@ const ITEMS_1792: &[Particle] = &[
 const PARTICLES_1311: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1792,
+        items: ITEMS_1794,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1793: &[Particle] = &[Particle::Element {
+const ITEMS_1795: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3814,
@@ -49825,14 +49945,14 @@ const ITEMS_1793: &[Particle] = &[Particle::Element {
 const PARTICLES_1312: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1793,
+        items: ITEMS_1795,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1794: &[Particle] = &[
+const ITEMS_1796: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49863,14 +49983,14 @@ const ITEMS_1794: &[Particle] = &[
 const PARTICLES_1313: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1794,
+        items: ITEMS_1796,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1795: &[Particle] = &[
+const ITEMS_1797: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49891,14 +50011,14 @@ const ITEMS_1795: &[Particle] = &[
 const PARTICLES_1314: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1795,
+        items: ITEMS_1797,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1796: &[Particle] = &[
+const ITEMS_1798: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -49914,14 +50034,14 @@ const ITEMS_1796: &[Particle] = &[
 const PARTICLES_1315: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1796,
+        items: ITEMS_1798,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1797: &[Particle] = &[
+const ITEMS_1799: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -49942,14 +50062,14 @@ const ITEMS_1797: &[Particle] = &[
 const PARTICLES_1316: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1797,
+        items: ITEMS_1799,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1798: &[Particle] = &[Particle::Element {
+const ITEMS_1800: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3823,
@@ -49958,14 +50078,14 @@ const ITEMS_1798: &[Particle] = &[Particle::Element {
 const PARTICLES_1317: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1798,
+        items: ITEMS_1800,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1799: &[Particle] = &[
+const ITEMS_1801: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -49986,14 +50106,14 @@ const ITEMS_1799: &[Particle] = &[
 const PARTICLES_1318: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1799,
+        items: ITEMS_1801,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1800: &[Particle] = &[
+const ITEMS_1802: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -50059,14 +50179,14 @@ const ITEMS_1800: &[Particle] = &[
 const PARTICLES_1319: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1800,
+        items: ITEMS_1802,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1801: &[Particle] = &[
+const ITEMS_1803: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -50082,14 +50202,14 @@ const ITEMS_1801: &[Particle] = &[
 const PARTICLES_1320: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1801,
+        items: ITEMS_1803,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1802: &[Particle] = &[Particle::Element {
+const ITEMS_1804: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3678,
@@ -50098,14 +50218,14 @@ const ITEMS_1802: &[Particle] = &[Particle::Element {
 const PARTICLES_1321: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1802,
+        items: ITEMS_1804,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1803: &[Particle] = &[
+const ITEMS_1805: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50131,38 +50251,6 @@ const ITEMS_1803: &[Particle] = &[
 const PARTICLES_1322: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1803,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1804: &[Particle] = &[Particle::Element {
-    max: 32,
-    min: 1,
-    type_id: 3689,
-}];
-
-const PARTICLES_1323: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1804,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1805: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3840,
-}];
-
-const PARTICLES_1324: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1805,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -50171,12 +50259,12 @@ const PARTICLES_1324: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1806: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3845,
+    max: 32,
+    min: 1,
+    type_id: 3689,
 }];
 
-const PARTICLES_1325: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1323: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1806,
@@ -50186,7 +50274,39 @@ const PARTICLES_1325: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1807: &[Particle] = &[
+const ITEMS_1807: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3840,
+}];
+
+const PARTICLES_1324: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1807,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1808: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3845,
+}];
+
+const PARTICLES_1325: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1808,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1809: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -50202,48 +50322,6 @@ const ITEMS_1807: &[Particle] = &[
 const PARTICLES_1326: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1807,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1808: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3847,
-}];
-
-const PARTICLES_1327: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1808,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const PARTICLES_1328: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1710,
-        kind: CompositeKind::Choice,
-        max: 0,
-        min: 0,
-    }),
-)];
-
-const ITEMS_1809: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3832,
-}];
-
-const PARTICLES_1329: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1809,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -50252,12 +50330,12 @@ const PARTICLES_1329: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1810: &[Particle] = &[Particle::Element {
-    max: 0xFFFF,
+    max: 0,
     min: 1,
-    type_id: 3857,
+    type_id: 3847,
 }];
 
-const PARTICLES_1330: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1327: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1810,
@@ -50267,7 +50345,49 @@ const PARTICLES_1330: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1811: &[Particle] = &[
+const PARTICLES_1328: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1712,
+        kind: CompositeKind::Choice,
+        max: 0,
+        min: 0,
+    }),
+)];
+
+const ITEMS_1811: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3832,
+}];
+
+const PARTICLES_1329: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1811,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1812: &[Particle] = &[Particle::Element {
+    max: 0xFFFF,
+    min: 1,
+    type_id: 3857,
+}];
+
+const PARTICLES_1330: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1812,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1813: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50288,14 +50408,14 @@ const ITEMS_1811: &[Particle] = &[
 const PARTICLES_1331: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1811,
+        items: ITEMS_1813,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1812: &[Particle] = &[
+const ITEMS_1814: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50321,14 +50441,14 @@ const ITEMS_1812: &[Particle] = &[
 const PARTICLES_1332: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1812,
+        items: ITEMS_1814,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1813: &[Particle] = &[
+const ITEMS_1815: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -50344,14 +50464,14 @@ const ITEMS_1813: &[Particle] = &[
 const PARTICLES_1333: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1813,
+        items: ITEMS_1815,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1814: &[Particle] = &[Particle::Element {
+const ITEMS_1816: &[Particle] = &[Particle::Element {
     max: 0x7FFF,
     min: 1,
     type_id: 3851,
@@ -50360,14 +50480,14 @@ const ITEMS_1814: &[Particle] = &[Particle::Element {
 const PARTICLES_1334: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1814,
+        items: ITEMS_1816,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1815: &[Particle] = &[
+const ITEMS_1817: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -50383,14 +50503,14 @@ const ITEMS_1815: &[Particle] = &[
 const PARTICLES_1335: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1815,
+        items: ITEMS_1817,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1816: &[Particle] = &[Particle::Element {
+const ITEMS_1818: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3864,
@@ -50399,14 +50519,14 @@ const ITEMS_1816: &[Particle] = &[Particle::Element {
 const PARTICLES_1336: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1816,
+        items: ITEMS_1818,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1817: &[Particle] = &[
+const ITEMS_1819: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -50442,7 +50562,7 @@ const PARTICLES_1337: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1817,
+            items: ITEMS_1819,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -50450,7 +50570,7 @@ const PARTICLES_1337: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1818: &[Particle] = &[Particle::Element {
+const ITEMS_1820: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3866,
@@ -50459,14 +50579,14 @@ const ITEMS_1818: &[Particle] = &[Particle::Element {
 const PARTICLES_1338: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1818,
+        items: ITEMS_1820,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1819: &[Particle] = &[
+const ITEMS_1821: &[Particle] = &[
     Particle::Element {
         max: 64,
         min: 0,
@@ -50479,9 +50599,9 @@ const ITEMS_1819: &[Particle] = &[
     },
 ];
 
-const ITEMS_1820: &[Particle] = &[
+const ITEMS_1822: &[Particle] = &[
     Particle::Composite {
-        items: ITEMS_1819,
+        items: ITEMS_1821,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -50496,14 +50616,14 @@ const ITEMS_1820: &[Particle] = &[
 const PARTICLES_1339: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1820,
+        items: ITEMS_1822,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1821: &[Particle] = &[
+const ITEMS_1823: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -50519,14 +50639,14 @@ const ITEMS_1821: &[Particle] = &[
 const PARTICLES_1340: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1821,
+        items: ITEMS_1823,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1822: &[Particle] = &[
+const ITEMS_1824: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50587,14 +50707,14 @@ const ITEMS_1822: &[Particle] = &[
 const PARTICLES_1341: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1822,
+        items: ITEMS_1824,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1823: &[Particle] = &[
+const ITEMS_1825: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -50635,7 +50755,7 @@ const PARTICLES_1342: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1823,
+            items: ITEMS_1825,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -50643,7 +50763,7 @@ const PARTICLES_1342: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1824: &[Particle] = &[Particle::Element {
+const ITEMS_1826: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3873,
@@ -50652,14 +50772,14 @@ const ITEMS_1824: &[Particle] = &[Particle::Element {
 const PARTICLES_1343: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1824,
+        items: ITEMS_1826,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1825: &[Particle] = &[
+const ITEMS_1827: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50690,14 +50810,14 @@ const ITEMS_1825: &[Particle] = &[
 const PARTICLES_1344: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1825,
+        items: ITEMS_1827,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1826: &[Particle] = &[
+const ITEMS_1828: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50723,14 +50843,14 @@ const ITEMS_1826: &[Particle] = &[
 const PARTICLES_1345: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1826,
+        items: ITEMS_1828,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1827: &[Particle] = &[Particle::Element {
+const ITEMS_1829: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3876,
@@ -50739,14 +50859,14 @@ const ITEMS_1827: &[Particle] = &[Particle::Element {
 const PARTICLES_1346: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1827,
+        items: ITEMS_1829,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1828: &[Particle] = &[
+const ITEMS_1830: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -50759,7 +50879,7 @@ const ITEMS_1828: &[Particle] = &[
     },
 ];
 
-const ITEMS_1829: &[Particle] = &[
+const ITEMS_1831: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -50781,7 +50901,7 @@ const PARTICLES_1347: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_1111),
         Some(Particle::Composite {
-            items: ITEMS_1828,
+            items: ITEMS_1830,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -50790,7 +50910,7 @@ const PARTICLES_1347: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1829,
+            items: ITEMS_1831,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -50798,45 +50918,13 @@ const PARTICLES_1347: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1830: &[Particle] = &[Particle::Element {
+const ITEMS_1832: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3878,
 }];
 
 const PARTICLES_1348: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1830,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1831: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 3884,
-}];
-
-const PARTICLES_1349: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1831,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1832: &[Particle] = &[Particle::Element {
-    max: 28,
-    min: 0,
-    type_id: 3887,
-}];
-
-const PARTICLES_1350: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1832,
@@ -50849,10 +50937,10 @@ const PARTICLES_1350: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1833: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
-    type_id: 3886,
+    type_id: 3884,
 }];
 
-const PARTICLES_1351: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1349: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1833,
@@ -50862,7 +50950,39 @@ const PARTICLES_1351: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1834: &[Particle] = &[
+const ITEMS_1834: &[Particle] = &[Particle::Element {
+    max: 28,
+    min: 0,
+    type_id: 3887,
+}];
+
+const PARTICLES_1350: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1834,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1835: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 3886,
+}];
+
+const PARTICLES_1351: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1835,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1836: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -50883,14 +51003,14 @@ const ITEMS_1834: &[Particle] = &[
 const PARTICLES_1352: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1834,
+        items: ITEMS_1836,
         kind: CompositeKind::Choice,
         max: 0,
         min: 1,
     }),
 )];
 
-const ITEMS_1835: &[Particle] = &[Particle::Element {
+const ITEMS_1837: &[Particle] = &[Particle::Element {
     max: 2001,
     min: 1,
     type_id: 3891,
@@ -50899,14 +51019,14 @@ const ITEMS_1835: &[Particle] = &[Particle::Element {
 const PARTICLES_1353: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1835,
+        items: ITEMS_1837,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1836: &[Particle] = &[Particle::Element {
+const ITEMS_1838: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3892,
@@ -50915,14 +51035,14 @@ const ITEMS_1836: &[Particle] = &[Particle::Element {
 const PARTICLES_1354: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1836,
+        items: ITEMS_1838,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1837: &[Particle] = &[
+const ITEMS_1839: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -50953,38 +51073,6 @@ const ITEMS_1837: &[Particle] = &[
 const PARTICLES_1355: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1837,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1838: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3896,
-}];
-
-const PARTICLES_1356: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1838,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1839: &[Particle] = &[Particle::Element {
-    max: 256,
-    min: 0,
-    type_id: 3850,
-}];
-
-const PARTICLES_1357: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1839,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -50995,10 +51083,10 @@ const PARTICLES_1357: &[(Versions, Option<Particle>)] = &[(
 const ITEMS_1840: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 3906,
+    type_id: 3896,
 }];
 
-const PARTICLES_1358: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1356: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1840,
@@ -51008,7 +51096,39 @@ const PARTICLES_1358: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1841: &[Particle] = &[
+const ITEMS_1841: &[Particle] = &[Particle::Element {
+    max: 256,
+    min: 0,
+    type_id: 3850,
+}];
+
+const PARTICLES_1357: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1841,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1842: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3906,
+}];
+
+const PARTICLES_1358: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1842,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1843: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51029,14 +51149,14 @@ const ITEMS_1841: &[Particle] = &[
 const PARTICLES_1359: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1841,
+        items: ITEMS_1843,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1842: &[Particle] = &[Particle::Element {
+const ITEMS_1844: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3905,
@@ -51045,14 +51165,14 @@ const ITEMS_1842: &[Particle] = &[Particle::Element {
 const PARTICLES_1360: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1842,
+        items: ITEMS_1844,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1843: &[Particle] = &[
+const ITEMS_1845: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -51068,38 +51188,6 @@ const ITEMS_1843: &[Particle] = &[
 const PARTICLES_1361: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1843,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1844: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3890,
-}];
-
-const PARTICLES_1362: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
-        items: ITEMS_1844,
-        kind: CompositeKind::Sequence,
-        max: 1,
-        min: 1,
-    }),
-)];
-
-const ITEMS_1845: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3911,
-}];
-
-const PARTICLES_1363: &[(Versions, Option<Particle>)] = &[(
-    Versions(0b11_1111),
-    Some(Particle::Composite {
         items: ITEMS_1845,
         kind: CompositeKind::Sequence,
         max: 1,
@@ -51108,12 +51196,12 @@ const PARTICLES_1363: &[(Versions, Option<Particle>)] = &[(
 )];
 
 const ITEMS_1846: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 3913,
+    max: 1,
+    min: 0,
+    type_id: 3890,
 }];
 
-const PARTICLES_1364: &[(Versions, Option<Particle>)] = &[(
+const PARTICLES_1362: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
         items: ITEMS_1846,
@@ -51123,7 +51211,39 @@ const PARTICLES_1364: &[(Versions, Option<Particle>)] = &[(
     }),
 )];
 
-const ITEMS_1847: &[Particle] = &[
+const ITEMS_1847: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3911,
+}];
+
+const PARTICLES_1363: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1847,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1848: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 3913,
+}];
+
+const PARTICLES_1364: &[(Versions, Option<Particle>)] = &[(
+    Versions(0b11_1111),
+    Some(Particle::Composite {
+        items: ITEMS_1848,
+        kind: CompositeKind::Sequence,
+        max: 1,
+        min: 1,
+    }),
+)];
+
+const ITEMS_1849: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -51211,7 +51331,7 @@ const ITEMS_1847: &[Particle] = &[
     },
 ];
 
-const ITEMS_1848: &[Particle] = &[
+const ITEMS_1850: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -51308,7 +51428,7 @@ const PARTICLES_1365: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1847,
+            items: ITEMS_1849,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -51317,7 +51437,7 @@ const PARTICLES_1365: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1848,
+            items: ITEMS_1850,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -51325,7 +51445,7 @@ const PARTICLES_1365: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1849: &[Particle] = &[
+const ITEMS_1851: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51353,7 +51473,7 @@ const ITEMS_1849: &[Particle] = &[
     },
 ];
 
-const ITEMS_1850: &[Particle] = &[
+const ITEMS_1852: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51416,7 +51536,7 @@ const ITEMS_1850: &[Particle] = &[
     },
 ];
 
-const ITEMS_1851: &[Particle] = &[
+const ITEMS_1853: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51498,7 +51618,7 @@ const PARTICLES_1366: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1849,
+            items: ITEMS_1851,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -51507,7 +51627,7 @@ const PARTICLES_1366: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_1110),
         Some(Particle::Composite {
-            items: ITEMS_1850,
+            items: ITEMS_1852,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -51516,7 +51636,7 @@ const PARTICLES_1366: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1851,
+            items: ITEMS_1853,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -51524,7 +51644,7 @@ const PARTICLES_1366: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1852: &[Particle] = &[Particle::Element {
+const ITEMS_1854: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3917,
@@ -51533,14 +51653,14 @@ const ITEMS_1852: &[Particle] = &[Particle::Element {
 const PARTICLES_1367: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1852,
+        items: ITEMS_1854,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1853: &[Particle] = &[
+const ITEMS_1855: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -51736,14 +51856,14 @@ const ITEMS_1853: &[Particle] = &[
 const PARTICLES_1368: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1853,
+        items: ITEMS_1855,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1854: &[Particle] = &[
+const ITEMS_1856: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51781,7 +51901,7 @@ const ITEMS_1854: &[Particle] = &[
     },
 ];
 
-const ITEMS_1855: &[Particle] = &[
+const ITEMS_1857: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51833,7 +51953,7 @@ const PARTICLES_1369: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1854,
+            items: ITEMS_1856,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -51842,7 +51962,7 @@ const PARTICLES_1369: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1110),
         Some(Particle::Composite {
-            items: ITEMS_1855,
+            items: ITEMS_1857,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -51850,7 +51970,7 @@ const PARTICLES_1369: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1856: &[Particle] = &[Particle::Element {
+const ITEMS_1858: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3922,
@@ -51859,14 +51979,14 @@ const ITEMS_1856: &[Particle] = &[Particle::Element {
 const PARTICLES_1370: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1856,
+        items: ITEMS_1858,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1857: &[Particle] = &[
+const ITEMS_1859: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -51887,14 +52007,14 @@ const ITEMS_1857: &[Particle] = &[
 const PARTICLES_1371: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1857,
+        items: ITEMS_1859,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1858: &[Particle] = &[
+const ITEMS_1860: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -51910,14 +52030,14 @@ const ITEMS_1858: &[Particle] = &[
 const PARTICLES_1372: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1858,
+        items: ITEMS_1860,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1859: &[Particle] = &[Particle::Element {
+const ITEMS_1861: &[Particle] = &[Particle::Element {
     max: 0x10_0000,
     min: 1,
     type_id: 3682,
@@ -51926,14 +52046,14 @@ const ITEMS_1859: &[Particle] = &[Particle::Element {
 const PARTICLES_1373: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1859,
+        items: ITEMS_1861,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1860: &[Particle] = &[
+const ITEMS_1862: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52024,14 +52144,14 @@ const ITEMS_1860: &[Particle] = &[
 const PARTICLES_1374: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1860,
+        items: ITEMS_1862,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1861: &[Particle] = &[
+const ITEMS_1863: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52044,7 +52164,7 @@ const ITEMS_1861: &[Particle] = &[
     },
 ];
 
-const ITEMS_1862: &[Particle] = &[
+const ITEMS_1864: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52067,7 +52187,7 @@ const ITEMS_1862: &[Particle] = &[
     },
 ];
 
-const ITEMS_1863: &[Particle] = &[
+const ITEMS_1865: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52099,7 +52219,7 @@ const PARTICLES_1375: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0001),
         Some(Particle::Composite {
-            items: ITEMS_1861,
+            items: ITEMS_1863,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -52108,7 +52228,7 @@ const PARTICLES_1375: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_1110),
         Some(Particle::Composite {
-            items: ITEMS_1862,
+            items: ITEMS_1864,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -52117,7 +52237,7 @@ const PARTICLES_1375: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1863,
+            items: ITEMS_1865,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -52125,7 +52245,7 @@ const PARTICLES_1375: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1864: &[Particle] = &[Particle::Element {
+const ITEMS_1866: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 3952,
@@ -52134,14 +52254,14 @@ const ITEMS_1864: &[Particle] = &[Particle::Element {
 const PARTICLES_1376: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1864,
+        items: ITEMS_1866,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1865: &[Particle] = &[Particle::Element {
+const ITEMS_1867: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3682,
@@ -52150,14 +52270,14 @@ const ITEMS_1865: &[Particle] = &[Particle::Element {
 const PARTICLES_1377: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1865,
+        items: ITEMS_1867,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1866: &[Particle] = &[Particle::Element {
+const ITEMS_1868: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 3966,
@@ -52176,7 +52296,7 @@ const PARTICLES_1378: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1866,
+            items: ITEMS_1868,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -52184,7 +52304,7 @@ const PARTICLES_1378: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1867: &[Particle] = &[Particle::Element {
+const ITEMS_1869: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3618,
@@ -52203,7 +52323,7 @@ const PARTICLES_1379: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1867,
+            items: ITEMS_1869,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -52211,7 +52331,7 @@ const PARTICLES_1379: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1868: &[Particle] = &[
+const ITEMS_1870: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -52237,14 +52357,14 @@ const ITEMS_1868: &[Particle] = &[
 const PARTICLES_1380: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1868,
+        items: ITEMS_1870,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1869: &[Particle] = &[
+const ITEMS_1871: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52260,14 +52380,14 @@ const ITEMS_1869: &[Particle] = &[
 const PARTICLES_1381: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1869,
+        items: ITEMS_1871,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1870: &[Particle] = &[
+const ITEMS_1872: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52300,21 +52420,21 @@ const ITEMS_1870: &[Particle] = &[
     },
 ];
 
-const ITEMS_1871: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1870,
+const ITEMS_1873: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1872,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1872: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1871,
+const ITEMS_1874: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1873,
     kind: CompositeKind::Sequence,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1873: &[Particle] = &[
+const ITEMS_1875: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52326,7 +52446,7 @@ const ITEMS_1873: &[Particle] = &[
         type_id: 431,
     },
     Particle::Composite {
-        items: ITEMS_1872,
+        items: ITEMS_1874,
         kind: CompositeKind::Group,
         max: 1,
         min: 1,
@@ -52341,14 +52461,14 @@ const ITEMS_1873: &[Particle] = &[
 const PARTICLES_1382: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1873,
+        items: ITEMS_1875,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1874: &[Particle] = &[
+const ITEMS_1876: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52369,14 +52489,14 @@ const ITEMS_1874: &[Particle] = &[
 const PARTICLES_1383: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1874,
+        items: ITEMS_1876,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1875: &[Particle] = &[
+const ITEMS_1877: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52392,14 +52512,14 @@ const ITEMS_1875: &[Particle] = &[
 const PARTICLES_1384: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1875,
+        items: ITEMS_1877,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1876: &[Particle] = &[
+const ITEMS_1878: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52417,15 +52537,15 @@ const ITEMS_1876: &[Particle] = &[
     },
 ];
 
-const ITEMS_1877: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1876,
+const ITEMS_1879: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1878,
     kind: CompositeKind::Choice,
     max: 1,
     min: 1,
 }];
 
-const ITEMS_1878: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1877,
+const ITEMS_1880: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1879,
     kind: CompositeKind::Group,
     max: 0,
     min: 0,
@@ -52434,14 +52554,14 @@ const ITEMS_1878: &[Particle] = &[Particle::Composite {
 const PARTICLES_1385: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1878,
+        items: ITEMS_1880,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1879: &[Particle] = &[
+const ITEMS_1881: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52462,14 +52582,14 @@ const ITEMS_1879: &[Particle] = &[
 const PARTICLES_1386: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1879,
+        items: ITEMS_1881,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1880: &[Particle] = &[
+const ITEMS_1882: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52485,14 +52605,14 @@ const ITEMS_1880: &[Particle] = &[
 const PARTICLES_1387: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1880,
+        items: ITEMS_1882,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1881: &[Particle] = &[
+const ITEMS_1883: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52525,7 +52645,7 @@ const ITEMS_1881: &[Particle] = &[
     },
 ];
 
-const ITEMS_1882: &[Particle] = &[
+const ITEMS_1884: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52537,7 +52657,7 @@ const ITEMS_1882: &[Particle] = &[
         type_id: 235,
     },
     Particle::Composite {
-        items: ITEMS_1881,
+        items: ITEMS_1883,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
@@ -52547,14 +52667,14 @@ const ITEMS_1882: &[Particle] = &[
 const PARTICLES_1388: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1882,
+        items: ITEMS_1884,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1883: &[Particle] = &[
+const ITEMS_1885: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52570,14 +52690,14 @@ const ITEMS_1883: &[Particle] = &[
 const PARTICLES_1389: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1883,
+        items: ITEMS_1885,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1884: &[Particle] = &[
+const ITEMS_1886: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52603,14 +52723,14 @@ const ITEMS_1884: &[Particle] = &[
 const PARTICLES_1390: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1884,
+        items: ITEMS_1886,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1885: &[Particle] = &[
+const ITEMS_1887: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52622,7 +52742,7 @@ const ITEMS_1885: &[Particle] = &[
         type_id: 431,
     },
     Particle::Composite {
-        items: ITEMS_1872,
+        items: ITEMS_1874,
         kind: CompositeKind::Group,
         max: 1,
         min: 1,
@@ -52637,14 +52757,14 @@ const ITEMS_1885: &[Particle] = &[
 const PARTICLES_1391: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1885,
+        items: ITEMS_1887,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1886: &[Particle] = &[
+const ITEMS_1888: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52670,14 +52790,14 @@ const ITEMS_1886: &[Particle] = &[
 const PARTICLES_1392: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1886,
+        items: ITEMS_1888,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1887: &[Particle] = &[
+const ITEMS_1889: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52693,14 +52813,14 @@ const ITEMS_1887: &[Particle] = &[
 const PARTICLES_1393: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1887,
+        items: ITEMS_1889,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1888: &[Particle] = &[
+const ITEMS_1890: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52726,14 +52846,14 @@ const ITEMS_1888: &[Particle] = &[
 const PARTICLES_1394: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1888,
+        items: ITEMS_1890,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1889: &[Particle] = &[
+const ITEMS_1891: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52749,14 +52869,14 @@ const ITEMS_1889: &[Particle] = &[
 const PARTICLES_1395: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1889,
+        items: ITEMS_1891,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1890: &[Particle] = &[
+const ITEMS_1892: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52768,7 +52888,7 @@ const ITEMS_1890: &[Particle] = &[
         type_id: 3986,
     },
     Particle::Composite {
-        items: ITEMS_1872,
+        items: ITEMS_1874,
         kind: CompositeKind::Group,
         max: 1,
         min: 1,
@@ -52783,14 +52903,14 @@ const ITEMS_1890: &[Particle] = &[
 const PARTICLES_1396: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1890,
+        items: ITEMS_1892,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1891: &[Particle] = &[
+const ITEMS_1893: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52836,7 +52956,7 @@ const PARTICLES_1397: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1891,
+            items: ITEMS_1893,
             kind: CompositeKind::Choice,
             max: 0,
             min: 0,
@@ -52844,7 +52964,7 @@ const PARTICLES_1397: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1892: &[Particle] = &[Particle::Element {
+const ITEMS_1894: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3619,
@@ -52863,7 +52983,7 @@ const PARTICLES_1398: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1892,
+            items: ITEMS_1894,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -52871,7 +52991,7 @@ const PARTICLES_1398: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1893: &[Particle] = &[
+const ITEMS_1895: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52922,7 +53042,7 @@ const PARTICLES_1399: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1893,
+            items: ITEMS_1895,
             kind: CompositeKind::Choice,
             max: 0,
             min: 0,
@@ -52930,7 +53050,7 @@ const PARTICLES_1399: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1894: &[Particle] = &[
+const ITEMS_1896: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -52961,7 +53081,7 @@ const PARTICLES_1400: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1894,
+            items: ITEMS_1896,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -52969,7 +53089,7 @@ const PARTICLES_1400: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1895: &[Particle] = &[
+const ITEMS_1897: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -52995,7 +53115,7 @@ const PARTICLES_1401: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1895,
+            items: ITEMS_1897,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53003,7 +53123,7 @@ const PARTICLES_1401: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1896: &[Particle] = &[
+const ITEMS_1898: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53029,60 +53149,6 @@ const PARTICLES_1402: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1896,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1897: &[Particle] = &[Particle::Element {
-    max: 1,
-    min: 0,
-    type_id: 3620,
-}];
-
-const PARTICLES_1403: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b01_1111),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b10_0000),
-        Some(Particle::Composite {
-            items: ITEMS_1897,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1898: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 4031,
-}];
-
-const PARTICLES_1404: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b01_1111),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b10_0000),
-        Some(Particle::Composite {
             items: ITEMS_1898,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -53092,12 +53158,12 @@ const PARTICLES_1404: &[(Versions, Option<Particle>)] = &[
 ];
 
 const ITEMS_1899: &[Particle] = &[Particle::Element {
-    max: 0,
+    max: 1,
     min: 0,
-    type_id: 4029,
+    type_id: 3620,
 }];
 
-const PARTICLES_1405: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1403: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_1111),
         Some(Particle::Composite {
@@ -53121,10 +53187,10 @@ const PARTICLES_1405: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1900: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 4030,
+    type_id: 4031,
 }];
 
-const PARTICLES_1406: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1404: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b01_1111),
         Some(Particle::Composite {
@@ -53146,6 +53212,60 @@ const PARTICLES_1406: &[(Versions, Option<Particle>)] = &[
 ];
 
 const ITEMS_1901: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 4029,
+}];
+
+const PARTICLES_1405: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b01_1111),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b10_0000),
+        Some(Particle::Composite {
+            items: ITEMS_1901,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1902: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 4030,
+}];
+
+const PARTICLES_1406: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b01_1111),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b10_0000),
+        Some(Particle::Composite {
+            items: ITEMS_1902,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1903: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3955,
@@ -53154,14 +53274,14 @@ const ITEMS_1901: &[Particle] = &[Particle::Element {
 const PARTICLES_1407: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1901,
+        items: ITEMS_1903,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1902: &[Particle] = &[Particle::Element {
+const ITEMS_1904: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4037,
@@ -53180,7 +53300,7 @@ const PARTICLES_1408: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1902,
+            items: ITEMS_1904,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53188,7 +53308,7 @@ const PARTICLES_1408: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1903: &[Particle] = &[
+const ITEMS_1905: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53214,7 +53334,7 @@ const PARTICLES_1409: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1903,
+            items: ITEMS_1905,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53222,14 +53342,14 @@ const PARTICLES_1409: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1904: &[Particle] = &[Particle::Composite {
+const ITEMS_1906: &[Particle] = &[Particle::Composite {
     items: ITEMS_10,
     kind: CompositeKind::Choice,
     max: 2,
     min: 1,
 }];
 
-const ITEMS_1905: &[Particle] = &[
+const ITEMS_1907: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -53242,8 +53362,8 @@ const ITEMS_1905: &[Particle] = &[
     },
 ];
 
-const ITEMS_1906: &[Particle] = &[Particle::Composite {
-    items: ITEMS_1905,
+const ITEMS_1908: &[Particle] = &[Particle::Composite {
+    items: ITEMS_1907,
     kind: CompositeKind::Choice,
     max: 2,
     min: 1,
@@ -53253,7 +53373,7 @@ const PARTICLES_1410: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0111),
         Some(Particle::Composite {
-            items: ITEMS_1904,
+            items: ITEMS_1906,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53262,7 +53382,7 @@ const PARTICLES_1410: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1906,
+            items: ITEMS_1908,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53270,7 +53390,7 @@ const PARTICLES_1410: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1907: &[Particle] = &[
+const ITEMS_1909: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -53311,7 +53431,7 @@ const PARTICLES_1411: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1907,
+            items: ITEMS_1909,
             kind: CompositeKind::Choice,
             max: 1,
             min: 0,
@@ -53319,7 +53439,7 @@ const PARTICLES_1411: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1908: &[Particle] = &[
+const ITEMS_1910: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53350,60 +53470,6 @@ const PARTICLES_1412: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1908,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1909: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 4046,
-}];
-
-const PARTICLES_1413: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0111),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1000),
-        Some(Particle::Composite {
-            items: ITEMS_1909,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1910: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 0,
-    type_id: 4050,
-}];
-
-const PARTICLES_1414: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0111),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1000),
-        Some(Particle::Composite {
             items: ITEMS_1910,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -53415,10 +53481,10 @@ const PARTICLES_1414: &[(Versions, Option<Particle>)] = &[
 const ITEMS_1911: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
-    type_id: 4049,
+    type_id: 4046,
 }];
 
-const PARTICLES_1415: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1413: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0111),
         Some(Particle::Composite {
@@ -53439,7 +53505,61 @@ const PARTICLES_1415: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1912: &[Particle] = &[
+const ITEMS_1912: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 4050,
+}];
+
+const PARTICLES_1414: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0111),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1000),
+        Some(Particle::Composite {
+            items: ITEMS_1912,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1913: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 4049,
+}];
+
+const PARTICLES_1415: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0111),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1000),
+        Some(Particle::Composite {
+            items: ITEMS_1913,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1914: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -53475,7 +53595,7 @@ const PARTICLES_1416: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1912,
+            items: ITEMS_1914,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53483,7 +53603,7 @@ const PARTICLES_1416: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1913: &[Particle] = &[
+const ITEMS_1915: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -53509,60 +53629,6 @@ const PARTICLES_1417: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1913,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1914: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 4057,
-}];
-
-const PARTICLES_1418: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0111),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1000),
-        Some(Particle::Composite {
-            items: ITEMS_1914,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-];
-
-const ITEMS_1915: &[Particle] = &[Particle::Element {
-    max: 0,
-    min: 1,
-    type_id: 4058,
-}];
-
-const PARTICLES_1419: &[(Versions, Option<Particle>)] = &[
-    (
-        Versions(0b00_0111),
-        Some(Particle::Composite {
-            items: ITEMS_10,
-            kind: CompositeKind::Sequence,
-            max: 1,
-            min: 1,
-        }),
-    ),
-    (
-        Versions(0b11_1000),
-        Some(Particle::Composite {
             items: ITEMS_1915,
             kind: CompositeKind::Sequence,
             max: 1,
@@ -53573,11 +53639,11 @@ const PARTICLES_1419: &[(Versions, Option<Particle>)] = &[
 
 const ITEMS_1916: &[Particle] = &[Particle::Element {
     max: 0,
-    min: 0,
-    type_id: 4055,
+    min: 1,
+    type_id: 4057,
 }];
 
-const PARTICLES_1420: &[(Versions, Option<Particle>)] = &[
+const PARTICLES_1418: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b00_0111),
         Some(Particle::Composite {
@@ -53598,7 +53664,61 @@ const PARTICLES_1420: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1917: &[Particle] = &[
+const ITEMS_1917: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 1,
+    type_id: 4058,
+}];
+
+const PARTICLES_1419: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0111),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1000),
+        Some(Particle::Composite {
+            items: ITEMS_1917,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1918: &[Particle] = &[Particle::Element {
+    max: 0,
+    min: 0,
+    type_id: 4055,
+}];
+
+const PARTICLES_1420: &[(Versions, Option<Particle>)] = &[
+    (
+        Versions(0b00_0111),
+        Some(Particle::Composite {
+            items: ITEMS_10,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+    (
+        Versions(0b11_1000),
+        Some(Particle::Composite {
+            items: ITEMS_1918,
+            kind: CompositeKind::Sequence,
+            max: 1,
+            min: 1,
+        }),
+    ),
+];
+
+const ITEMS_1919: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -53629,7 +53749,7 @@ const PARTICLES_1421: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1917,
+            items: ITEMS_1919,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53637,7 +53757,7 @@ const PARTICLES_1421: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1918: &[Particle] = &[Particle::Element {
+const ITEMS_1920: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4069,
@@ -53656,7 +53776,7 @@ const PARTICLES_1422: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1918,
+            items: ITEMS_1920,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53664,7 +53784,7 @@ const PARTICLES_1422: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1919: &[Particle] = &[Particle::Element {
+const ITEMS_1921: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4064,
@@ -53683,7 +53803,7 @@ const PARTICLES_1423: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1919,
+            items: ITEMS_1921,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53691,7 +53811,7 @@ const PARTICLES_1423: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1920: &[Particle] = &[
+const ITEMS_1922: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53717,7 +53837,7 @@ const PARTICLES_1424: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1920,
+            items: ITEMS_1922,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53725,7 +53845,7 @@ const PARTICLES_1424: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1921: &[Particle] = &[
+const ITEMS_1923: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53751,7 +53871,7 @@ const PARTICLES_1425: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1921,
+            items: ITEMS_1923,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53759,7 +53879,7 @@ const PARTICLES_1425: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1922: &[Particle] = &[Particle::Element {
+const ITEMS_1924: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4066,
@@ -53778,7 +53898,7 @@ const PARTICLES_1426: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1922,
+            items: ITEMS_1924,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53786,7 +53906,7 @@ const PARTICLES_1426: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1923: &[Particle] = &[
+const ITEMS_1925: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53812,7 +53932,7 @@ const PARTICLES_1427: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1923,
+            items: ITEMS_1925,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53820,7 +53940,7 @@ const PARTICLES_1427: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1924: &[Particle] = &[
+const ITEMS_1926: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -53846,7 +53966,7 @@ const PARTICLES_1428: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1924,
+            items: ITEMS_1926,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53854,7 +53974,7 @@ const PARTICLES_1428: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1925: &[Particle] = &[
+const ITEMS_1927: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -53880,7 +54000,7 @@ const PARTICLES_1429: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1925,
+            items: ITEMS_1927,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53888,7 +54008,7 @@ const PARTICLES_1429: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1926: &[Particle] = &[
+const ITEMS_1928: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53914,7 +54034,7 @@ const PARTICLES_1430: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1926,
+            items: ITEMS_1928,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53922,7 +54042,7 @@ const PARTICLES_1430: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1927: &[Particle] = &[Particle::Element {
+const ITEMS_1929: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4071,
@@ -53941,7 +54061,7 @@ const PARTICLES_1431: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1927,
+            items: ITEMS_1929,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53949,7 +54069,7 @@ const PARTICLES_1431: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1928: &[Particle] = &[
+const ITEMS_1930: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -53975,7 +54095,7 @@ const PARTICLES_1432: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1928,
+            items: ITEMS_1930,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -53983,7 +54103,7 @@ const PARTICLES_1432: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1929: &[Particle] = &[
+const ITEMS_1931: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -54014,7 +54134,7 @@ const PARTICLES_1433: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1929,
+            items: ITEMS_1931,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54022,7 +54142,7 @@ const PARTICLES_1433: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1930: &[Particle] = &[
+const ITEMS_1932: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54048,7 +54168,7 @@ const PARTICLES_1434: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1930,
+            items: ITEMS_1932,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54056,7 +54176,7 @@ const PARTICLES_1434: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1931: &[Particle] = &[Particle::Element {
+const ITEMS_1933: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4085,
@@ -54075,7 +54195,7 @@ const PARTICLES_1435: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1931,
+            items: ITEMS_1933,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54083,7 +54203,7 @@ const PARTICLES_1435: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1932: &[Particle] = &[
+const ITEMS_1934: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54109,7 +54229,7 @@ const PARTICLES_1436: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1932,
+            items: ITEMS_1934,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54117,7 +54237,7 @@ const PARTICLES_1436: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1933: &[Particle] = &[Particle::Element {
+const ITEMS_1935: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3625,
@@ -54136,7 +54256,7 @@ const PARTICLES_1437: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1933,
+            items: ITEMS_1935,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54144,7 +54264,7 @@ const PARTICLES_1437: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1934: &[Particle] = &[Particle::Element {
+const ITEMS_1936: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 3626,
@@ -54163,7 +54283,7 @@ const PARTICLES_1438: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1934,
+            items: ITEMS_1936,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54171,7 +54291,7 @@ const PARTICLES_1438: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1935: &[Particle] = &[
+const ITEMS_1937: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54197,7 +54317,7 @@ const PARTICLES_1439: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1935,
+            items: ITEMS_1937,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54205,7 +54325,7 @@ const PARTICLES_1439: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1936: &[Particle] = &[
+const ITEMS_1938: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54236,7 +54356,7 @@ const PARTICLES_1440: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1936,
+            items: ITEMS_1938,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54244,7 +54364,7 @@ const PARTICLES_1440: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1937: &[Particle] = &[Particle::Element {
+const ITEMS_1939: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 4090,
@@ -54263,7 +54383,7 @@ const PARTICLES_1441: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1937,
+            items: ITEMS_1939,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54271,7 +54391,7 @@ const PARTICLES_1441: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1938: &[Particle] = &[
+const ITEMS_1940: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54297,7 +54417,7 @@ const PARTICLES_1442: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1000),
         Some(Particle::Composite {
-            items: ITEMS_1938,
+            items: ITEMS_1940,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54305,7 +54425,7 @@ const PARTICLES_1442: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1939: &[Particle] = &[Particle::Element {
+const ITEMS_1941: &[Particle] = &[Particle::Element {
     max: 0x1FFF_FFFE,
     min: 1,
     type_id: 4100,
@@ -54314,14 +54434,14 @@ const ITEMS_1939: &[Particle] = &[Particle::Element {
 const PARTICLES_1443: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1939,
+        items: ITEMS_1941,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1940: &[Particle] = &[Particle::Element {
+const ITEMS_1942: &[Particle] = &[Particle::Element {
     max: 0x1FFF_FFFE,
     min: 1,
     type_id: 4101,
@@ -54330,14 +54450,14 @@ const ITEMS_1940: &[Particle] = &[Particle::Element {
 const PARTICLES_1444: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1940,
+        items: ITEMS_1942,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1941: &[Particle] = &[
+const ITEMS_1943: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54353,14 +54473,14 @@ const ITEMS_1941: &[Particle] = &[
 const PARTICLES_1445: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1941,
+        items: ITEMS_1943,
         kind: CompositeKind::Sequence,
         max: 1,
         min: 1,
     }),
 )];
 
-const ITEMS_1942: &[Particle] = &[
+const ITEMS_1944: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54391,7 +54511,7 @@ const PARTICLES_1446: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1942,
+            items: ITEMS_1944,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54399,7 +54519,7 @@ const PARTICLES_1446: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1943: &[Particle] = &[
+const ITEMS_1945: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54425,7 +54545,7 @@ const PARTICLES_1447: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1943,
+            items: ITEMS_1945,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54433,7 +54553,7 @@ const PARTICLES_1447: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1944: &[Particle] = &[
+const ITEMS_1946: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54459,7 +54579,7 @@ const PARTICLES_1448: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1944,
+            items: ITEMS_1946,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54467,7 +54587,7 @@ const PARTICLES_1448: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1945: &[Particle] = &[
+const ITEMS_1947: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -54498,7 +54618,7 @@ const PARTICLES_1449: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1945,
+            items: ITEMS_1947,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54506,7 +54626,7 @@ const PARTICLES_1449: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1946: &[Particle] = &[
+const ITEMS_1948: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54519,14 +54639,14 @@ const ITEMS_1946: &[Particle] = &[
     },
 ];
 
-const ITEMS_1947: &[Particle] = &[
+const ITEMS_1949: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
         type_id: 3606,
     },
     Particle::Composite {
-        items: ITEMS_1946,
+        items: ITEMS_1948,
         kind: CompositeKind::Choice,
         max: 1,
         min: 0,
@@ -54546,7 +54666,7 @@ const PARTICLES_1450: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1947,
+            items: ITEMS_1949,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54554,7 +54674,7 @@ const PARTICLES_1450: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1948: &[Particle] = &[
+const ITEMS_1950: &[Particle] = &[
     Particle::Element {
         max: 64,
         min: 0,
@@ -54580,7 +54700,7 @@ const PARTICLES_1451: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_0000),
         Some(Particle::Composite {
-            items: ITEMS_1948,
+            items: ITEMS_1950,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54588,7 +54708,7 @@ const PARTICLES_1451: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1949: &[Particle] = &[Particle::Element {
+const ITEMS_1951: &[Particle] = &[Particle::Element {
     max: 0,
     min: 1,
     type_id: 4122,
@@ -54607,7 +54727,7 @@ const PARTICLES_1452: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1949,
+            items: ITEMS_1951,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54615,7 +54735,7 @@ const PARTICLES_1452: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1950: &[Particle] = &[Particle::Element {
+const ITEMS_1952: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 4115,
@@ -54634,7 +54754,7 @@ const PARTICLES_1453: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1950,
+            items: ITEMS_1952,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54642,7 +54762,7 @@ const PARTICLES_1453: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1951: &[Particle] = &[
+const ITEMS_1953: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -54683,7 +54803,7 @@ const PARTICLES_1454: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1951,
+            items: ITEMS_1953,
             kind: CompositeKind::Choice,
             max: 0,
             min: 1,
@@ -54691,7 +54811,7 @@ const PARTICLES_1454: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1952: &[Particle] = &[
+const ITEMS_1954: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54722,7 +54842,7 @@ const PARTICLES_1455: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1952,
+            items: ITEMS_1954,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54730,7 +54850,7 @@ const PARTICLES_1455: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1953: &[Particle] = &[
+const ITEMS_1955: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 1,
@@ -54756,7 +54876,7 @@ const PARTICLES_1456: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1953,
+            items: ITEMS_1955,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54764,7 +54884,7 @@ const PARTICLES_1456: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1954: &[Particle] = &[
+const ITEMS_1956: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54777,14 +54897,14 @@ const ITEMS_1954: &[Particle] = &[
     },
 ];
 
-const ITEMS_1955: &[Particle] = &[
+const ITEMS_1957: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
         type_id: 4147,
     },
     Particle::Composite {
-        items: ITEMS_1954,
+        items: ITEMS_1956,
         kind: CompositeKind::Choice,
         max: 1,
         min: 1,
@@ -54804,7 +54924,7 @@ const PARTICLES_1457: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1955,
+            items: ITEMS_1957,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54812,7 +54932,7 @@ const PARTICLES_1457: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1956: &[Particle] = &[
+const ITEMS_1958: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54838,7 +54958,7 @@ const PARTICLES_1458: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1956,
+            items: ITEMS_1958,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54846,7 +54966,7 @@ const PARTICLES_1458: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1957: &[Particle] = &[Particle::Element {
+const ITEMS_1959: &[Particle] = &[Particle::Element {
     max: 1,
     min: 1,
     type_id: 4147,
@@ -54865,7 +54985,7 @@ const PARTICLES_1459: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1957,
+            items: ITEMS_1959,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54873,7 +54993,7 @@ const PARTICLES_1459: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1958: &[Particle] = &[
+const ITEMS_1960: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -54899,7 +55019,7 @@ const PARTICLES_1460: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1958,
+            items: ITEMS_1960,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54907,7 +55027,7 @@ const PARTICLES_1460: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1959: &[Particle] = &[Particle::Element {
+const ITEMS_1961: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 4135,
@@ -54926,7 +55046,7 @@ const PARTICLES_1461: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1959,
+            items: ITEMS_1961,
             kind: CompositeKind::Choice,
             max: 1,
             min: 0,
@@ -54934,7 +55054,7 @@ const PARTICLES_1461: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1960: &[Particle] = &[Particle::Element {
+const ITEMS_1962: &[Particle] = &[Particle::Element {
     max: 0,
     min: 0,
     type_id: 4129,
@@ -54953,7 +55073,7 @@ const PARTICLES_1462: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1960,
+            items: ITEMS_1962,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -54961,7 +55081,7 @@ const PARTICLES_1462: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1961: &[Particle] = &[
+const ITEMS_1963: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -55047,7 +55167,7 @@ const PARTICLES_1463: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1961,
+            items: ITEMS_1963,
             kind: CompositeKind::Choice,
             max: 0,
             min: 1,
@@ -55055,7 +55175,7 @@ const PARTICLES_1463: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1962: &[Particle] = &[
+const ITEMS_1964: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -55136,7 +55256,7 @@ const PARTICLES_1464: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1962,
+            items: ITEMS_1964,
             kind: CompositeKind::Choice,
             max: 0,
             min: 1,
@@ -55144,7 +55264,7 @@ const PARTICLES_1464: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1963: &[Particle] = &[
+const ITEMS_1965: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -55185,7 +55305,7 @@ const PARTICLES_1465: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1963,
+            items: ITEMS_1965,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -55193,7 +55313,7 @@ const PARTICLES_1465: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1964: &[Particle] = &[Particle::Element {
+const ITEMS_1966: &[Particle] = &[Particle::Element {
     max: 1,
     min: 0,
     type_id: 4119,
@@ -55212,7 +55332,7 @@ const PARTICLES_1466: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1964,
+            items: ITEMS_1966,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -55220,7 +55340,7 @@ const PARTICLES_1466: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1965: &[Particle] = &[
+const ITEMS_1967: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -55266,7 +55386,7 @@ const PARTICLES_1467: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b11_1100),
         Some(Particle::Composite {
-            items: ITEMS_1965,
+            items: ITEMS_1967,
             kind: CompositeKind::Choice,
             max: 1,
             min: 1,
@@ -55274,7 +55394,7 @@ const PARTICLES_1467: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1966: &[Particle] = &[
+const ITEMS_1968: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 1,
@@ -55615,14 +55735,14 @@ const ITEMS_1966: &[Particle] = &[
 const PARTICLES_1468: &[(Versions, Option<Particle>)] = &[(
     Versions(0b11_1111),
     Some(Particle::Composite {
-        items: ITEMS_1966,
+        items: ITEMS_1968,
         kind: CompositeKind::Choice,
         max: 0,
         min: 0,
     }),
 )];
 
-const ITEMS_1967: &[Particle] = &[
+const ITEMS_1969: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -55653,7 +55773,7 @@ const PARTICLES_1469: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1967,
+            items: ITEMS_1969,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -55661,7 +55781,7 @@ const PARTICLES_1469: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1968: &[Particle] = &[
+const ITEMS_1970: &[Particle] = &[
     Particle::Element {
         max: 1,
         min: 0,
@@ -55687,7 +55807,7 @@ const PARTICLES_1470: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1968,
+            items: ITEMS_1970,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -55695,7 +55815,7 @@ const PARTICLES_1470: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1969: &[Particle] = &[
+const ITEMS_1971: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -55721,7 +55841,7 @@ const PARTICLES_1471: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1969,
+            items: ITEMS_1971,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,
@@ -55729,7 +55849,7 @@ const PARTICLES_1471: &[(Versions, Option<Particle>)] = &[
     ),
 ];
 
-const ITEMS_1970: &[Particle] = &[
+const ITEMS_1972: &[Particle] = &[
     Particle::Element {
         max: 0,
         min: 0,
@@ -55755,7 +55875,7 @@ const PARTICLES_1472: &[(Versions, Option<Particle>)] = &[
     (
         Versions(0b10_0000),
         Some(Particle::Composite {
-            items: ITEMS_1970,
+            items: ITEMS_1972,
             kind: CompositeKind::Sequence,
             max: 1,
             min: 1,

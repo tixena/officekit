@@ -371,6 +371,32 @@ parents = [
   "w:CT_CustomXmlBlock/w:customXml",
 ]
 
+# EG_BlockLevelElts puts the rest of EG_RunLevelElts among a comment's blocks
+# too (wml.xsd, CT_Comment): the tracked changes ins, del, moveFrom and moveTo,
+# and the move and custom XML range marks of EG_RangeMarkupElements. The data
+# leaves those sixteen out of a comment and has them in the nine other types.
+[[choice_member]]
+types = [
+  "w:CT_RunTrackChange/w:ins",
+  "w:CT_RunTrackChange/w:del",
+  "w:CT_RunTrackChange/w:moveFrom",
+  "w:CT_RunTrackChange/w:moveTo",
+  "w:CT_MoveBookmark/w:moveFromRangeStart",
+  "w:CT_MarkupRange/w:moveFromRangeEnd",
+  "w:CT_MoveBookmark/w:moveToRangeStart",
+  "w:CT_MarkupRange/w:moveToRangeEnd",
+  "w:CT_TrackChange/w:customXmlInsRangeStart",
+  "w:CT_Markup/w:customXmlInsRangeEnd",
+  "w:CT_TrackChange/w:customXmlDelRangeStart",
+  "w:CT_Markup/w:customXmlDelRangeEnd",
+  "w:CT_TrackChange/w:customXmlMoveFromRangeStart",
+  "w:CT_Markup/w:customXmlMoveFromRangeEnd",
+  "w:CT_TrackChange/w:customXmlMoveToRangeStart",
+  "w:CT_Markup/w:customXmlMoveToRangeEnd",
+]
+beside = "w:CT_P/w:p"
+parents = ["w:CT_Comment/w:comment"]
+
 # 18. ECMA-376 types the val of buSzPct as ST_TextBulletSizePercent, a text
 # ending in `%` (dml-main.xsd, CT_TextBulletSizePercent), in both classes. The
 # data types it as a whole number of thousandths. PowerPoint 365 reads both in a

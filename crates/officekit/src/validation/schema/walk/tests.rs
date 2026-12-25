@@ -886,3 +886,140 @@ fn math_in_a_sections_or_a_tables_properties_is_still_reported() {
         }
     }
 }
+
+/// The errors of a document of the class `strict` declares with a comments part whose one
+/// comment holds `content` between two paragraphs.
+fn comment_findings(
+    strict: bool,
+    target: OfficeVersion,
+    content: &str,
+) -> Vec<(ErrorCode, String)> {
+    let (relationship, relationships, w) = if strict {
+        (
+            STRICT_OFFICE_DOCUMENT,
+            "http://purl.oclc.org/ooxml/officeDocument/relationships",
+            STRICT_W,
+        )
+    } else {
+        (
+            OFFICE_DOCUMENT,
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+            W,
+        )
+    };
+    let mut package = document(w, relationship, "<w:body><w:p/></w:body>", None);
+    let main = PartName::new("/word/document.xml").unwrap();
+    let part = PartName::new("/word/comments.xml").unwrap();
+    let xml = format!(
+        "<w:comments xmlns:w=\"{w}\"><w:comment w:id=\"1\" w:author=\"x\"><w:p/>{content}<w:p/>\
+         </w:comment></w:comments>"
+    );
+    package
+        .set_part_bytes(
+            &part,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml",
+            xml.as_bytes(),
+        )
+        .unwrap();
+    package
+        .relate(Some(&main), &part, &format!("{relationships}/comments"))
+        .unwrap();
+    found(&package, target)
+}
+
+#[test]
+fn tracked_changes_and_range_marks_among_a_comments_blocks_get_no_error() {
+    let custom = "<w:customXml><w:p/></w:customXml>";
+    let ranged = |kind: &str, id: u8, content: &str| {
+        format!(
+            "<w:move{kind}RangeStart w:id=\"{id}\" w:author=\"x\" \
+             w:date=\"2026-01-01T00:00:00Z\" w:name=\"m\"/>{content}\
+             <w:move{kind}RangeEnd w:id=\"{id}\"/>"
+        )
+    };
+    let moved =
+        |from: &str, to: &str| format!("{}{}", ranged("From", 2, from), ranged("To", 3, to));
+    let marked = |kind: &str| {
+        format!(
+            "<w:customXml{kind}RangeStart w:id=\"4\" w:author=\"x\"/>{custom}\
+             <w:customXml{kind}RangeEnd w:id=\"4\"/>"
+        )
+    };
+    let mut contents = ["ins", "del", "moveFrom", "moveTo"]
+        .map(|kind| {
+            format!("<w:{kind} w:id=\"2\" w:author=\"x\"><w:r><w:t>x</w:t></w:r></w:{kind}>")
+        })
+        .to_vec();
+    contents.extend([
+        moved("<w:p/>", "<w:p/>"),
+        marked("Ins"),
+        marked("Del"),
+        moved(&marked("MoveFrom"), "<w:p/>"),
+        moved("<w:p/>", &marked("MoveTo")),
+    ]);
+    for content in &contents {
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    comment_findings(strict, target, content),
+                    [],
+                    "{strict} {target:?} {content}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_tracked_change_among_a_comments_blocks_is_checked_against_its_type() {
+    for kind in ["ins", "del", "moveFrom", "moveTo"] {
+        let content = format!("<w:{kind} w:id=\"2\" w:author=\"x\"><w:p/></w:{kind}>");
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    comment_findings(strict, target, &content),
+                    [(
+                        ErrorCode::InvalidChild,
+                        format!("/word/comments.xml /w:comments[1]/w:comment[1]/w:{kind}[1]")
+                    )],
+                    "{strict} {target:?} {kind}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_move_range_start_alone_in_a_comment_gets_only_the_semantic_findings() {
+    let start = "<w:moveFromRangeStart w:id=\"2\" w:author=\"x\" \
+                 w:date=\"2026-01-01T00:00:00Z\" w:name=\"m\"/>";
+    let path = "/word/comments.xml /w:comments[1]/w:comment[1]/w:moveFromRangeStart[1]";
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                comment_findings(strict, target, start),
+                [
+                    (ErrorCode::RangeStartWithoutEnd, path.to_owned()),
+                    (ErrorCode::CounterpartNotFound, path.to_owned()),
+                ],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_element_no_block_container_takes_is_still_reported_in_a_comment() {
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                comment_findings(strict, target, "<w:sectPr/>"),
+                [(
+                    ErrorCode::InvalidChild,
+                    "/word/comments.xml /w:comments[1]/w:comment[1]".to_owned()
+                )],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}

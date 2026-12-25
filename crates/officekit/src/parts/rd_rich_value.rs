@@ -337,7 +337,7 @@
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   56e0c42da7ba0afbd49f70a9b253e41ab4cf698c5f784b94c3f4af6f465f3eaa  crates/xtask/data/sdk_corrections.toml
+//   837b8a904b5e61eb34139d6eddbea783a4ffcda14f8c9781eb03a515e24e9d2b  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! A part of Microsoft's extensions, from Office 2019.

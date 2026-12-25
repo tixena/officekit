@@ -347,7 +347,7 @@
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   d4dbc2d7472e7a9de99908cdad18cd87e21151713053217465f792b17f2e33f5  crates/xtask/data/extra_namespaces.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   56e0c42da7ba0afbd49f70a9b253e41ab4cf698c5f784b94c3f4af6f465f3eaa  crates/xtask/data/sdk_corrections.toml
+//   837b8a904b5e61eb34139d6eddbea783a4ffcda14f8c9781eb03a515e24e9d2b  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0
@@ -30159,6 +30159,22 @@ pub static SCHEMA_TYPES: &[SchemaType] = &[
             (98, "commentRangeEnd", 2685, false),
             (98, "commentRangeStart", 2686, false),
             (98, "customXml", 2498, false),
+            (98, "customXmlDelRangeEnd", 2679, false),
+            (98, "customXmlDelRangeStart", 3165, false),
+            (98, "customXmlInsRangeEnd", 2680, false),
+            (98, "customXmlInsRangeStart", 3166, false),
+            (98, "customXmlMoveFromRangeEnd", 2681, false),
+            (98, "customXmlMoveFromRangeStart", 3167, false),
+            (98, "customXmlMoveToRangeEnd", 2682, false),
+            (98, "customXmlMoveToRangeStart", 3168, false),
+            (98, "del", 2995, false),
+            (98, "ins", 2996, false),
+            (98, "moveFrom", 2997, false),
+            (98, "moveFromRangeEnd", 2687, false),
+            (98, "moveFromRangeStart", 2695, false),
+            (98, "moveTo", 2998, false),
+            (98, "moveToRangeEnd", 2688, false),
+            (98, "moveToRangeStart", 2696, false),
             (98, "p", 2932, false),
             (98, "permEnd", 2951, false),
             (98, "permStart", 2952, false),
