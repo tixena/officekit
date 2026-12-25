@@ -4,6 +4,7 @@
 mod breaks;
 mod cells;
 mod drawn;
+mod elsewhere;
 mod formats;
 mod formulas;
 mod notes;
@@ -78,6 +79,7 @@ pub fn change_lines(
     formulas::change(session, &book, &change)?;
     cells::change(session, &book, &change)?;
     ranges::change(session, &book, &change)?;
+    elsewhere::change(session, &change)?;
     references::change(session, &book, &change)?;
     breaks::change(session, &book, &change)?;
     tables::change(session, &book, &change)?;

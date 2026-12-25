@@ -1,11 +1,12 @@
 //! What refuses an insert or a delete: a line the sheet does not have, a cell pushed off it, a cut
-//! array formula, data table or table, a comment pushed off the sheet, a sort map, and a chart or a
-//! pivot table whose cells would move.
+//! array formula, data table or table, a table's column that a query or a slicer names, a comment
+//! pushed off the sheet, a sort map, and a chart, a pivot table or a volatile dependency whose cells
+//! would move.
 
 use officekit_xml::element::Element;
 use officekit_xml::packaging::part_name::PartName;
 
-use super::{Sheets, last_line, notes, parts_of_type, shifted, span, tables};
+use super::{Sheets, elsewhere, last_line, notes, parts_of_type, shifted, span, tables};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
@@ -66,7 +67,8 @@ pub fn check(
     pivot_tables(session, book, change)?;
     pivot_caches(session, book, change)?;
     tables::check(session, book, change)?;
-    notes::check(session, book, change)
+    notes::check(session, book, change)?;
+    elsewhere::check(session, book, change)
 }
 
 /// Refuse a chart that reads cells which would move.

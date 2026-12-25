@@ -20,8 +20,8 @@ use crate::edit::text::child_text;
 use crate::edit::tree::{Loc, S, at_mut, attribute, is_named, locations, set_attribute};
 use crate::edit::workbook::cells::one;
 use crate::edit::workbook::reference::{Sheet, area_text};
-use crate::edit::workbook::{children_mut, sheet_children};
-use crate::parts::styles;
+use crate::edit::workbook::{children_mut, related_parts, sheet_children};
+use crate::parts::{pivot_table, styles};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::same_name;
 use crate::xlsx::formula::shift::{Axis, Change, Edit, Refusal, moved_text, named_lines, shift};
@@ -154,6 +154,14 @@ struct Plan {
     element: Element,
     loc: Loc,
     pieces: Vec<Piece>,
+}
+
+/// The new number of the first rule, in document order, that had each old priority: of the sheet's
+/// own rules, and of those of its extension list.
+#[derive(Default)]
+struct Renumbered {
+    extension: BTreeMap<i64, usize>,
+    own: BTreeMap<i64, usize>,
 }
 
 /// A rule before the change, to work out what its cells hold after it.
@@ -603,10 +611,47 @@ fn range_of(element: &Element) -> Option<String> {
         })
 }
 
+/// Give the conditional formats of the pivot tables of `sheet` the new priorities of the rules they
+/// name. One that names no rule stays.
+fn rename_pivot_rules(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    renumbered: &Renumbered,
+) -> Result<(), EditError> {
+    for part in related_parts(session, sheet, &pivot_table::RELATIONSHIP_TYPE) {
+        let mut renamed: Vec<(Loc, usize)> = Vec::new();
+        for (loc, element) in locations(&session.read(&part)?.root) {
+            let numbers = if is_named(element, S, "conditionalFormat") {
+                &renumbered.own
+            } else if is_named(element, X14, "conditionalFormat") {
+                &renumbered.extension
+            } else {
+                continue;
+            };
+            if let Some(old) =
+                attribute(element, "", "priority").and_then(|text| text.trim().parse::<i64>().ok())
+                && let Some(new) = numbers.get(&old)
+                && i64::try_from(*new) != Ok(old)
+            {
+                renamed.push((loc, *new));
+            }
+        }
+        if !renamed.is_empty() {
+            let root = &mut session.tree(&part)?.root;
+            for (loc, new) in renamed {
+                if let Some(format) = at_mut(root, &loc) {
+                    set_attribute(format, "", "", "priority", &new.to_string());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Number the conditional formatting rules of the sheet `root`, of both lists, from 1 on in the
 /// order of their priorities; two of one priority keep their order in the document, and a tied pair
-/// of one priority keeps one.
-fn renumber(root: &mut Element) {
+/// of one priority keeps one. Returns what each old priority became.
+fn renumber(root: &mut Element) -> Renumbered {
     let mut rules: Vec<(i64, Option<String>, Loc)> = outside_cells(root)
         .filter(|(_, element)| is_named(element, S, "cfRule") || is_named(element, X14, "cfRule"))
         .filter_map(|(loc, element)| {
@@ -620,6 +665,7 @@ fn renumber(root: &mut Element) {
     rules.sort_by_key(|(priority, _, _)| *priority);
     let mut pairs: BTreeMap<(i64, String), usize> = BTreeMap::new();
     let mut last = 0;
+    let mut renumbered = Renumbered::default();
     for (priority, id, loc) in rules {
         let mut next = || {
             last += 1;
@@ -631,8 +677,15 @@ fn renumber(root: &mut Element) {
         };
         if let Some(rule) = at_mut(root, &loc) {
             set_attribute(rule, "", "", "priority", &number.to_string());
+            let numbers = if is_named(rule, X14, "cfRule") {
+                &mut renumbered.extension
+            } else {
+                &mut renumbered.own
+            };
+            numbers.entry(priority).or_insert(number);
         }
     }
+    renumbered
 }
 
 /// Put `elements` in the place of the rule at `loc`, and count its list anew; a list left empty
@@ -774,7 +827,8 @@ fn write(
         replace(root, &loc, elements);
     }
     if is_copied {
-        renumber(root);
+        let renumbered = renumber(root);
+        rename_pivot_rules(copies.session, &sheet.part, &renumbered)?;
     }
     Ok(())
 }

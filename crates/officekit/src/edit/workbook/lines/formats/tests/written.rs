@@ -1,20 +1,24 @@
 //! The rules of a sheet moved, as the editor writes them.
 
+use officekit_xml::name::OfficeVersion;
 use serde_json::{Value, json};
 
 use crate::edit::text::child_text;
 use crate::edit::tree::{attribute, locations};
 use crate::edit::workbook::WorkbookEditor;
-use crate::edit::workbook::lines::tests::{changed, data_of, refused, values};
+use crate::edit::workbook::lines::tests::{changed, data_of, refused, values, with_part};
 use crate::edit::workbook::tests::{
-    DATA, MAIN, NAMESPACES, OTHER, part, put, relate, root, workbook_of, xml,
+    DATA, MAIN, NAMESPACES, OTHER, part, put, relate, root, run, workbook_of, xml,
 };
 use crate::parts::kinds::SpreadsheetKind;
-use crate::parts::{styles, worksheet};
+use crate::parts::{pivot_table, pivot_table_cache_definition, styles, worksheet};
+use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 
+const CACHE: &str = "/xl/pivotCache/pivotCacheDefinition1.xml";
 const EXTENSION: &str = r#"<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings>"#;
 const EXTENSION_END: &str = "</x14:conditionalFormattings></ext></extLst>";
+const PIVOT: &str = "/xl/pivotTables/pivotTable1.xml";
 const STYLES: &str = "/xl/styles.xml";
 const XM: &str = r#"xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main""#;
 
@@ -385,4 +389,78 @@ fn a_differential_format_the_workbook_has_not_is_not_copied() {
     let editor = changed(data_of(&content), "insert_rows", &json!(6_i32), 1);
     assert_eq!(values(&editor, DATA, "cfRule", "priority"), ["1", "2"]);
     assert_eq!(attribute(&root(&editor, DATA), "", "dxfId"), None);
+}
+
+/// `Data` with three rules: one of priority 1 over `D2:D9` that reads the row above, and one of
+/// priority 2 in each list over `A1:B2`, where the pivot table stands whose formats name the
+/// priority `named`.
+fn with_pivot_formats(named: u32) -> Xlsx {
+    let extension = format!(
+        r#"<x14:conditionalFormatting {XM}><x14:cfRule type="expression" priority="2" id="{{DA7ABA51-AAAA-BBBB-0001-000000000002}}"><xm:f>$A$1</xm:f></x14:cfRule><xm:sqref>A1:B2</xm:sqref></x14:conditionalFormatting>"#
+    );
+    let content = format!(
+        "<sheetData/>{}{}{EXTENSION}{extension}{EXTENSION_END}",
+        format_of("D2:D9", &rule(1, 0, "D1&gt;$B$4")),
+        format_of("A1:B2", &rule(2, 0, "$A$1")),
+    );
+    let areas = r#"<pivotAreas count="1"><pivotArea type="all"/></pivotAreas>"#;
+    let pivot = format!(
+        concat!(
+            r#"<pivotTableDefinition {0} name="P" cacheId="1" dataCaption="V"><location ref="A1:B2" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/>"#,
+            r#"<conditionalFormats count="1"><conditionalFormat priority="{1}">{2}</conditionalFormat></conditionalFormats>"#,
+            r#"<extLst><ext uri="{{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition><x14:conditionalFormats count="1">"#,
+            r#"<x14:conditionalFormat priority="{1}" id="{{DA7ABA51-AAAA-BBBB-0001-000000000002}}"/></x14:conditionalFormats></x14:pivotTableDefinition></ext></extLst></pivotTableDefinition>"#,
+        ),
+        NAMESPACES, named, areas
+    );
+    let rest = r#"<pivotCaches><pivotCache cacheId="1" r:id="rId4"/></pivotCaches>"#;
+    let book = workbook_of(SpreadsheetKind::Workbook, &content, "<sheetData/>", rest);
+    let kind = &pivot_table_cache_definition::RELATIONSHIP_TYPE;
+    let cached = with_part(
+        with_formats(book, 1, "<dxf/>"),
+        (MAIN, CACHE),
+        (pivot_table_cache_definition::CONTENT_TYPE, kind),
+        &format!(
+            r#"<pivotCacheDefinition {NAMESPACES}><cacheSource type="worksheet"><worksheetSource ref="A1:B3" sheet="Other"/></cacheSource><cacheFields count="0"/></pivotCacheDefinition>"#
+        ),
+    );
+    let mut xlsx = with_part(
+        cached,
+        (DATA, PIVOT),
+        (pivot_table::CONTENT_TYPE, &pivot_table::RELATIONSHIP_TYPE),
+        &pivot,
+    );
+    relate(&mut xlsx, PIVOT, CACHE, kind);
+    xlsx
+}
+
+#[test]
+fn the_formats_of_a_pivot_table_name_the_rules_they_named() {
+    let editor = changed(with_pivot_formats(2), "insert_rows", &json!(4_i32), 1);
+    assert_eq!(
+        values(&editor, DATA, "conditionalFormatting", "sqref"),
+        ["D2:D4 D6:D10", "D5", "A1:B2"]
+    );
+    assert_eq!(
+        values(&editor, DATA, "cfRule", "priority"),
+        ["1", "2", "3", "4"]
+    );
+    assert_eq!(
+        values(&editor, PIVOT, "conditionalFormat", "priority"),
+        ["3", "4"]
+    );
+}
+
+#[test]
+fn a_pivot_table_whose_formats_keep_their_numbers_is_not_written() {
+    for (named, line) in [(2, 20_i32), (1, 4_i32), (9, 4_i32)] {
+        let before = with_pivot_formats(named);
+        let bytes = before.package().part_bytes(&part(PIVOT)).unwrap();
+        let mut opened =
+            WorkbookEditor::open(before, Validator::new(OfficeVersion::Microsoft365), false);
+        let batch = json!([{"op": "insert_rows", "sheet": "Data", "before": line, "count": 1_i32}]);
+        let applied = run(&mut opened, &batch, false).unwrap();
+        assert_eq!(xml(&opened, PIVOT).as_bytes(), bytes, "{named}");
+        assert!(applied.changed.iter().all(|at| at.part.as_str() != PIVOT));
+    }
 }
