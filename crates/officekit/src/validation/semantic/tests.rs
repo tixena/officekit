@@ -19,10 +19,12 @@ use officekit_markup::wordprocessing::{
     SuggestedFiltering, Table as WordTable, TableCell, TableCellMarginExceptions, TableRow,
     TableWidthUnits, Text, TextRun, TextRunContent, write,
 };
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Document as XmlDocument, Element};
 use officekit_xml::name::OfficeVersion;
 use officekit_xml::packaging::package::{DECLARATION, Package};
 use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::RelationshipType;
 use officekit_xml::write::{Scope, WriteOptions};
 use regex::Regex;
 
@@ -36,6 +38,8 @@ use crate::validation::validator::Validator;
 
 const CALCULATION_CHAIN: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.calcChain+xml";
+const COMMENTS: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml";
+const DRAWING: &str = "application/vnd.openxmlformats-officedocument.drawing+xml";
 const FOOTER: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml";
 const GLOSSARY: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.glossary+xml";
@@ -53,6 +57,7 @@ const NAMESPACES: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordproces
 const RELATIONSHIPS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
 const SETTINGS: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml";
+const STRICT: ConformanceClass = ConformanceClass::Strict;
 const STYLES: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml";
 const SHARED_STRINGS: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml";
@@ -63,9 +68,13 @@ const SPREADSHEET: &str = "xmlns=\"http://schemas.openxmlformats.org/spreadsheet
 const SPREADSHEET_STYLES: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml";
 const TABLE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml";
+const TRANSITIONAL: ConformanceClass = ConformanceClass::Transitional;
+/// The cells and the `shapeId` attributes of two comments.
+const TWO_COMMENTS: [(&str, &str); 2] = [("A1", r#"shapeId="1025""#), ("B1", r#"shapeId="1026""#)];
 const VALID_CHAIN: &str = r#"<c r="C1" i="1"/>"#;
 const VALID_SHEET: &str = r#"<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>2</v></c><c r="C1"><f>B1*2</f><v>4</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c></row></sheetData>"#;
 const VALID_STRINGS: &str = "<si><t>Hello</t></si><si><t>World</t></si>";
+const VML_DRAWING: &str = "application/vnd.openxmlformats-officedocument.vmlDrawing";
 const WORKBOOK: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
 
 /// One part of a package: its name, content type, the part it is related
@@ -1386,6 +1395,250 @@ fn a_formula_and_a_defined_name_on_a_missing_sheet_have_no_finding() {
     );
 }
 
+/// The anchor `kind` around the hidden shape `id`.
+fn anchored(kind: &str, id: u32) -> String {
+    let end = if kind == "oneCellAnchor" {
+        r#"<xdr:ext cx="1314450" cy="784225"/>"#
+    } else {
+        "<xdr:to><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>4</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>"
+    };
+    format!(
+        r#"<xdr:{kind}><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>{end}<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{id}" name="Comment" hidden="1"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:sp><xdr:clientData/></xdr:{kind}>"#
+    )
+}
+
+/// The shape `id` as Excel writes a comment's in a Strict workbook: in the fallback of a block.
+fn fallback(id: u32) -> String {
+    format!(
+        r#"<mc:AlternateContent><mc:Choice xmlns:v="urn:schemas-microsoft-com:vml" Requires="v"/><mc:Fallback>{}</mc:Fallback></mc:AlternateContent>"#,
+        anchored("twoCellAnchor", id)
+    )
+}
+
+/// A workbook of `class` in the form Excel gives a Strict one with comments: one sheet with a
+/// comment for each of `comments`, its cell and its `shapeId` attribute, and a drawing part for
+/// each of `drawings`, the content of its root.
+fn commented(class: ConformanceClass, comments: &[(&str, &str)], drawings: &[&str]) -> Package {
+    let strict = class == ConformanceClass::Strict;
+    let [main, relationships, drawing, art] = if strict {
+        [
+            "http://purl.oclc.org/ooxml/spreadsheetml/main",
+            "http://purl.oclc.org/ooxml/officeDocument/relationships",
+            "http://purl.oclc.org/ooxml/drawingml/spreadsheetDrawing",
+            "http://purl.oclc.org/ooxml/drawingml/main",
+        ]
+    } else {
+        [
+            "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+            "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
+            "http://schemas.openxmlformats.org/drawingml/2006/main",
+        ]
+    };
+    let names = format!(
+        r#"xmlns="{main}" xmlns:r="{relationships}" xmlns:xdr="{drawing}" xmlns:a="{art}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006""#
+    );
+    let book = PartName::new("/xl/workbook.xml").unwrap();
+    let sheet = PartName::new("/xl/worksheets/sheet1.xml").unwrap();
+    let mut package = Package::new();
+    let mut add = |source: Option<&PartName>,
+                   part: &PartName,
+                   content_type: &str,
+                   kind: RelationshipType,
+                   xml: &str| {
+        package
+            .set_part_bytes(part, content_type, xml.as_bytes())
+            .unwrap();
+        package.relate(source, part, kind.in_class(class)).unwrap()
+    };
+    let conformance = if strict {
+        r#" conformance="strict""#
+    } else {
+        ""
+    };
+    add(
+        None,
+        &book,
+        WORKBOOK,
+        RelationshipType::OFFICE_DOCUMENT,
+        &format!(
+            r#"<workbook {names}{conformance}><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>"#
+        ),
+    );
+    let vml = add(
+        Some(&sheet),
+        &PartName::new("/xl/drawings/vmlDrawing1.vml").unwrap(),
+        VML_DRAWING,
+        RelationshipType::VML_DRAWING,
+        r#"<xml xmlns:v="urn:schemas-microsoft-com:vml"/>"#,
+    );
+    let mut first = String::new();
+    for (place, content) in (1_u32..).zip(drawings) {
+        let id = add(
+            Some(&sheet),
+            &PartName::new(&format!("/xl/drawings/drawing{place}.xml")).unwrap(),
+            DRAWING,
+            RelationshipType::DRAWING,
+            &format!("<xdr:wsDr {names}>{content}</xdr:wsDr>"),
+        );
+        if first.is_empty() {
+            first = format!(r#"<drawing r:id="{id}"/>"#);
+        }
+    }
+    add(
+        Some(&book),
+        &sheet,
+        SHEET,
+        RelationshipType::WORKSHEET,
+        &format!(
+            r#"<worksheet {names} xmlns:v="urn:schemas-microsoft-com:vml"><sheetData/>{first}<mc:AlternateContent><mc:Choice Requires="v"><legacyDrawing r:id="{vml}"/></mc:Choice></mc:AlternateContent></worksheet>"#
+        ),
+    );
+    let entries = comments
+        .iter()
+        .map(|(cell, shape)| {
+            format!(
+                r#"<comment ref="{cell}" authorId="0" {shape}><text><t>Check</t></text></comment>"#
+            )
+        })
+        .collect::<Vec<_>>()
+        .concat();
+    add(
+        Some(&sheet),
+        &PartName::new("/xl/comments1.xml").unwrap(),
+        COMMENTS,
+        RelationshipType::COMMENTS,
+        &format!(
+            "<comments {names}><authors><author>A. Writer</author></authors><commentList>{entries}</commentList></comments>"
+        ),
+    );
+    package
+}
+
+#[test]
+fn a_strict_workbooks_comments_with_their_shapes_have_no_finding() {
+    let drawing = [fallback(1025), fallback(1026)].concat();
+    assert_eq!(
+        lines(&commented(STRICT, &TWO_COMMENTS, &[&drawing])),
+        [""; 0]
+    );
+}
+
+#[test]
+fn a_strict_workbooks_comment_whose_shape_no_drawing_holds_is_reported_once() {
+    let drawing = [fallback(1025), fallback(1026)].concat();
+    let [note, thread] = TWO_COMMENTS;
+    let comments = [note, thread, ("A3", r#"shapeId="1027""#)];
+    assert_eq!(
+        lines(&commented(STRICT, &comments, &[&drawing])),
+        [
+            "/xl/comments1.xml /comments[1]/commentList[1]/comment[3]: semantic CommentWithoutShape: the comment on A3 names the shape 1027, which no drawing of its sheet holds"
+        ]
+    );
+}
+
+#[test]
+fn a_strict_workbooks_comments_beside_no_drawing_are_each_reported() {
+    assert_eq!(
+        lines(&commented(STRICT, &TWO_COMMENTS, &[])),
+        [
+            "/xl/comments1.xml /comments[1]/commentList[1]/comment[1]: semantic CommentWithoutShape: the comment on A1 names the shape 1025, which no drawing of its sheet holds",
+            "/xl/comments1.xml /comments[1]/commentList[1]/comment[2]: semantic CommentWithoutShape: the comment on B1 names the shape 1026, which no drawing of its sheet holds"
+        ]
+    );
+}
+
+#[test]
+fn a_strict_workbooks_comment_that_names_no_shape_is_reported() {
+    for shape in [r#"shapeId="0""#, ""] {
+        for drawings in [&[][..], &[&*fallback(1025)]] {
+            assert_eq!(
+                lines(&commented(STRICT, &[("A1", shape)], drawings)),
+                [
+                    "/xl/comments1.xml /comments[1]/commentList[1]/comment[1]: semantic CommentWithoutShape: the comment on A1 names no shape"
+                ],
+                "{shape} {drawings:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_comments_shape_is_found_wherever_a_drawing_of_its_sheet_holds_it() {
+    let two = anchored("twoCellAnchor", 1025);
+    let one = anchored("oneCellAnchor", 1025);
+    let choice = format!(
+        r#"<mc:AlternateContent xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main"><mc:Choice Requires="a14">{two}</mc:Choice><mc:Fallback/></mc:AlternateContent>"#
+    );
+    let fallen = fallback(1025);
+    for drawings in [
+        &[&*two][..],
+        &[&*one],
+        &[&*choice],
+        &[&*fallen],
+        &["", &*two],
+    ] {
+        let found = Validator::new(OfficeVersion::Microsoft365)
+            .validate(&commented(STRICT, &TWO_COMMENTS[..1], drawings), false)
+            .errors;
+        assert!(
+            found
+                .iter()
+                .all(|error| error.code != ErrorCode::CommentWithoutShape),
+            "{drawings:?}: {found:?}"
+        );
+    }
+}
+
+#[test]
+fn a_transitional_workbooks_comments_need_no_shape() {
+    let comments = [
+        ("A1", r#"shapeId="1027""#),
+        ("A2", r#"shapeId="0""#),
+        ("A3", ""),
+    ];
+    for drawings in [&[][..], &[&*fallback(1025)]] {
+        assert_eq!(
+            lines(&commented(TRANSITIONAL, &comments, drawings)),
+            [""; 0],
+            "{drawings:?}"
+        );
+    }
+}
+
+#[test]
+fn a_comments_part_of_no_sheet_or_beside_an_unread_drawing_has_no_missing_shape() {
+    let comments = PartName::new("/xl/comments1.xml").unwrap();
+    let sheet = PartName::new("/xl/worksheets/sheet1.xml").unwrap();
+    let kind = RelationshipType::COMMENTS.strict;
+
+    let mut unrelated = commented(STRICT, &TWO_COMMENTS, &[]);
+    let id = unrelated
+        .related(Some(&sheet))
+        .unwrap()
+        .into_iter()
+        .find(|related| related.type_uri == kind)
+        .unwrap()
+        .id;
+    let book = PartName::new("/xl/workbook.xml").unwrap();
+    unrelated.relate(Some(&book), &comments, kind).unwrap();
+    unrelated.remove_relationship(Some(&sheet), &id).unwrap();
+
+    let mut unread = commented(STRICT, &TWO_COMMENTS, &[""]);
+    let drawing = PartName::new("/xl/drawings/drawing1.xml").unwrap();
+    unread.set_part_bytes(&drawing, DRAWING, b"<xdr").unwrap();
+
+    for package in [unrelated, unread] {
+        let found = lines(&package);
+        assert!(
+            found
+                .iter()
+                .all(|line| !line.contains("CommentWithoutShape")),
+            "{found:?}"
+        );
+    }
+}
+
 /// A new presentation with two slides, each with the shapes `Title`, whose id is 2, and `Body`,
 /// whose id is `body`, and each related to the blank layout; its slide list has an entry for each
 /// of `listed`, the place of a slide.
@@ -1505,6 +1758,11 @@ fn a_row_inserted_above_a_workbooks_defect_keeps_its_key() {
             ErrorCode::NumberCellNotNumber,
             rows(r#"<row r="1"><c r="A1"><v>abc</v></c></row>"#),
             rows(r#"<row r="1"/><row r="2"><c r="A2"><v>abc</v></c></row>"#),
+        ),
+        (
+            ErrorCode::CommentWithoutShape,
+            commented(STRICT, &[("A3", r#"shapeId="1027""#)], &[""]),
+            commented(STRICT, &[("A4", r#"shapeId="1027""#)], &[""]),
         ),
         (
             ErrorCode::CalculationChainCellWithoutFormula,

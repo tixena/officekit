@@ -797,8 +797,9 @@ impl<'package> Run<'package> {
     }
 
     /// Keep, in `errors`, one `CounterpartNotFound` per element whose counterpart no part of its
-    /// Word document holds with the same value, then the calculation chain's errors.
-    pub fn finish(&self, errors: &mut Errors) {
+    /// Word document holds with the same value, then the errors of the calculation chain and of
+    /// a Strict workbook's comments.
+    pub fn finish(&mut self, errors: &mut Errors) {
         for event in &self.counterparts {
             let matched = self.counterparts.iter().any(|other| {
                 (&other.key, &other.document, &other.value)
@@ -818,6 +819,7 @@ impl<'package> Run<'package> {
             }
         }
         self.finish_chain(errors);
+        self.finish_comments(errors);
     }
 
     /// The value of `typed` on the element named `element` in `part` whose `attribute` holds

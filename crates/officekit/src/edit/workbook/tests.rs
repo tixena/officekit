@@ -299,6 +299,14 @@ pub fn editor(xlsx: Xlsx) -> WorkbookEditor {
     opened
 }
 
+/// The editor over `xlsx`, whose findings have the codes `expected`.
+#[cfg(feature = "strict")]
+pub fn editor_with_findings(xlsx: Xlsx, expected: &[ErrorCode]) -> WorkbookEditor {
+    let opened = WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false);
+    assert_eq!(codes(&opened), expected);
+    opened
+}
+
 fn operations_of(batch: &Value) -> Vec<WorkbookOperation> {
     WorkbookOperation::batch_from_json(batch).unwrap()
 }

@@ -1,24 +1,28 @@
 //! The checks of a workbook that no row of the constraint table can say: the order and the places
-//! of rows and cells, shared string indices, number cells, merged ranges and the calculation
-//! chain.
+//! of rows and cells, shared string indices, number cells, merged ranges, the calculation
+//! chain and the shapes of a Strict workbook's comments.
 
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::{String, ToString as _};
 use alloc::vec::Vec;
 use core::mem;
 
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::name::Namespace;
 use officekit_xml::packaging::package::OpenOptions;
 use officekit_xml::packaging::part_name::PartName;
-use officekit_xml::packaging::relationship::Target;
+use officekit_xml::packaging::relationship::{RelationshipType, Target};
 
 use super::{PartChecks, Problem, Run, whole_number};
 use crate::validation::error::{ErrorCode, Errors, Step};
 use crate::validation::schema::simple_types::has_value;
 use crate::validation::schema::types::ValueClass;
+use crate::validation::validator::package_class;
 use crate::xlsx::reference::{Area, CellReference, area, cell, column_name};
 
+const COMMENTS: &str = "WorksheetCommentsPart";
+const DRAWING: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 const RELATIONSHIPS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const STRINGS: &str = "/WorkbookPart/SharedStringTablePart";
 
@@ -26,6 +30,7 @@ const STRINGS: &str = "/WorkbookPart/SharedStringTablePart";
 #[derive(Default)]
 pub(super) struct BookChecks {
     chain: Vec<ChainEntry>,
+    comments: Vec<CommentEntry>,
     /// The cells that hold a formula, by the folded name of their sheet's part.
     formulas: BTreeMap<String, FormulaCells>,
     /// Each sheet's name and its part's folded name, by its `sheetId`; no part when its
@@ -41,6 +46,15 @@ struct ChainEntry {
     part: PartName,
     path: Vec<Step>,
     sheet: i32,
+    shown: String,
+}
+
+/// A comment: its cell as written, the shape it names, and where it is.
+struct CommentEntry {
+    part: PartName,
+    path: Vec<Step>,
+    /// `None` when its `shapeId` is 0, is no number or is absent.
+    shape: Option<u32>,
     shown: String,
 }
 
@@ -192,6 +206,20 @@ impl PartChecks<'_, '_> {
         None
     }
 
+    /// Keep the comment for the end of the run; it finds no error here.
+    fn comment_entry(&mut self, element: &Element, path: &[Step]) -> Option<Problem> {
+        let shown = attribute(element, "ref")?;
+        self.run.workbook.comments.push(CommentEntry {
+            part: self.part.clone(),
+            path: path.to_vec(),
+            shape: attribute(element, "shapeId")
+                .and_then(shape_id)
+                .filter(|id| *id != 0),
+            shown: shown.to_owned(),
+        });
+        None
+    }
+
     /// Rule 6, and the sheet's formula cells kept for rule 8.
     pub(super) fn finish_sheet(&mut self, errors: &mut Errors) {
         for (first, second) in overlaps(&self.sheet.merged) {
@@ -283,6 +311,7 @@ impl PartChecks<'_, '_> {
                 }
                 self.cell_place(element, parent)
             }
+            "x:CT_Comment/x:comment" => self.comment_entry(element, path),
             "x:CT_MergeCell/x:mergeCell" => self.merged_range(element, path),
             "x:CT_Row/x:row" => self.row_place(element),
             "x:CT_Sheet/x:sheet" => self.sheet_entry(element),
@@ -313,6 +342,86 @@ impl Run<'_> {
             };
             errors.push(problem.into_error(&entry.part, &entry.path));
         }
+    }
+
+    /// Rule 9: in a Strict workbook, each comment whose shape no drawing of its sheet holds. A
+    /// comments part no sheet relates to, or whose sheet's drawing does not load, gives none.
+    pub(super) fn finish_comments(&mut self, errors: &mut Errors) {
+        if package_class(self.package) != Some(ConformanceClass::Strict) {
+            return;
+        }
+        let mut drawn: BTreeMap<String, Option<BTreeSet<u32>>> = BTreeMap::new();
+        for entry in mem::take(&mut self.workbook.comments) {
+            let Some(shapes) = drawn
+                .entry(entry.part.folded())
+                .or_insert_with(|| self.shapes_beside(&entry.part))
+            else {
+                continue;
+            };
+            let shape = match entry.shape {
+                Some(id) if shapes.contains(&id) => continue,
+                Some(id) => format!("the shape {id}, which no drawing of its sheet holds"),
+                None => "no shape".to_owned(),
+            };
+            let problem = Problem {
+                arguments: vec![("cell", entry.shown), ("shape", shape)],
+                code: ErrorCode::CommentWithoutShape,
+            };
+            errors.push(problem.into_error(&entry.part, &entry.path));
+        }
+    }
+
+    /// The ids of the shapes a drawing part holds, in either branch of a markup compatibility
+    /// block too; `None` when the part does not load.
+    fn shape_ids_of(&mut self, part: &PartName) -> Option<BTreeSet<u32>> {
+        let package = self.package;
+        let tree = self
+            .trees
+            .entry(part.folded())
+            .or_insert_with(|| package.load_tree(part, OpenOptions::default()).ok())
+            .as_ref()?;
+        let drawing = Namespace::from_uri(DRAWING);
+        let mut ids = BTreeSet::new();
+        let mut open = vec![&tree.root];
+        while let Some(element) = open.pop() {
+            if &*element.name.local == "cNvPr" && element.name.namespace == drawing {
+                ids.extend(attribute(element, "id").and_then(shape_id));
+            }
+            open.extend(element.child_elements());
+        }
+        Some(ids)
+    }
+
+    /// The ids of the shapes in the drawings of the sheets that relate to the comments part
+    /// `comments`; `None` when no sheet does, or when a drawing of one does not load.
+    fn shapes_beside(&mut self, comments: &PartName) -> Option<BTreeSet<u32>> {
+        let mut found = None;
+        for (sheet, rule) in self.parts {
+            if !rule.children.iter().any(|child| child.name == COMMENTS) {
+                continue;
+            }
+            let Ok(related) = self.package.related(Some(sheet)) else {
+                continue;
+            };
+            let holds = related.iter().any(|one| {
+                RelationshipType::COMMENTS.matches(&one.type_uri)
+                    && matches!(&one.target, Target::Part(part) if part.folded() == comments.folded())
+            });
+            if !holds {
+                continue;
+            }
+            let shapes = found.get_or_insert_with(BTreeSet::new);
+            for one in related {
+                if !RelationshipType::DRAWING.matches(&one.type_uri) {
+                    continue;
+                }
+                let Target::Part(drawing) = one.target else {
+                    return None;
+                };
+                shapes.extend(self.shape_ids_of(&drawing)?);
+            }
+        }
+        found
     }
 
     fn string_items_of(&mut self, part: &PartName) -> usize {
@@ -368,6 +477,10 @@ fn overlaps(merged: &[Merged]) -> Vec<(usize, usize)> {
 
 fn row_number(row: &Element) -> Option<u32> {
     attribute(row, "r")?.trim().parse().ok()
+}
+
+fn shape_id(text: &str) -> Option<u32> {
+    text.trim().parse().ok()
 }
 
 fn text(element: &Element) -> String {

@@ -97,6 +97,7 @@ const LEFT_OUT: &[(ErrorCode, &[&str])] = &[
     ),
     (ErrorCode::CellOutOfOrder, &["cell", "previous"]),
     (ErrorCode::CellOutsideRow, &["cell", "row"]),
+    (ErrorCode::CommentWithoutShape, &["cell"]),
     (ErrorCode::IndexedElementNotFound, &["part"]),
     (ErrorCode::NumberCellNotNumber, &["cell"]),
     (ErrorCode::OverlappingMergedRanges, &["other", "range"]),
@@ -287,6 +288,7 @@ codes! {
     OverlappingMergedRanges, Semantic, Error, "the merged range {range} overlaps the merged range {other}";
     NumberCellNotNumber, Semantic, Error, "the cell {cell} holds \"{value}\", which is no number";
     CalculationChainCellWithoutFormula, Semantic, Error, "the calculation chain names the cell {cell} of the sheet {sheet}, which holds no formula";
+    CommentWithoutShape, Semantic, Error, "the comment on {cell} names {shape}";
 }
 
 /// One validation error.
