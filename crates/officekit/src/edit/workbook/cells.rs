@@ -11,7 +11,7 @@ use officekit_xml::values::parse::boolean;
 
 use super::reference::{CellRange, Sheet, area_text, find_sheet};
 use super::strings::{StringRun, count_cells, shared_string};
-use super::value::{CellInput, date_format, serial};
+use super::value::{CellInput, date_format, serial, wrapped_format};
 use super::{child, child_place, children_mut, new_element, sheet_children, tables};
 use crate::edit::EditError;
 use crate::edit::session::Session;
@@ -342,6 +342,11 @@ fn prepared(
             let given = runs.map_or(plain.as_slice(), Vec::as_slice);
             written.kind = Some("s");
             written.value = Some(shared_string(session, given)?.to_string());
+            if text.contains('\n')
+                && let Some(format) = wrapped_format(session, held.style.unwrap_or(0))?
+            {
+                written.style = Some(format);
+            }
         }
     }
     Ok(written)

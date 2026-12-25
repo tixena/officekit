@@ -19,7 +19,7 @@ use super::{CellInput, CellRange, WorkbookEditor, WorkbookOperation, cells};
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
 use crate::edit::tree::{attribute, locations};
-use crate::edit::{Applied, EditError, Refused};
+use crate::edit::{Applied, EditError, Form, Page, Refused};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::{calculation_chain, shared_string_table, styles, table_definition, worksheet};
 #[cfg(feature = "strict")]
@@ -203,6 +203,22 @@ fn with_styles(mut xlsx: Xlsx) -> Xlsx {
     );
     relate(&mut xlsx, MAIN, STYLES, &styles::RELATIONSHIP_TYPE);
     xlsx
+}
+
+/// `xlsx` with the cell formats of [`FORMATS`] and the two `added` after them, numbered from 6.
+fn with_formats(xlsx: Xlsx, added: &str) -> Xlsx {
+    let mut styled = with_styles(xlsx);
+    let content = FORMATS
+        .replace(r#"<cellXfs count="6">"#, r#"<cellXfs count="8">"#)
+        .replace("</cellXfs>", &format!("{added}</cellXfs>"));
+    put(
+        &mut styled,
+        STYLES,
+        styles::CONTENT_TYPE,
+        "styleSheet",
+        &content,
+    );
+    styled
 }
 
 /// A workbook whose sheet `Data` holds the table `Sales` over `A1:C3`, with the columns `Item`,
@@ -830,6 +846,120 @@ fn a_date_takes_a_date_format_unless_the_cell_shows_dates() {
 }
 
 #[test]
+fn a_text_with_a_line_break_wraps_its_cell() {
+    let mut editor = editor(Xlsx::new(SpreadsheetKind::Workbook).unwrap());
+    set(&mut editor, "Sheet1!A1", &json!([["Net\ntotal", "Plain"]]));
+    let sheet = xml(&editor, DATA);
+    assert!(
+        sheet.contains(r#"<c r="A1" s="1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c>"#),
+        "{sheet}"
+    );
+    let formats = xml(&editor, STYLES);
+    let expected = concat!(
+        r#"<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>"#,
+        r#"<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">"#,
+        r#"<alignment wrapText="1"/></xf></cellXfs>"#,
+    );
+    assert!(formats.contains(expected), "{formats}");
+    assert_eq!(editor.findings(), []);
+
+    let range = CellRange::parse("Sheet1!A1").unwrap();
+    let read = |form: Form| {
+        let found = editor.read(&range, form, Page::new(0, 9)).unwrap();
+        found.page.to_json()
+    };
+    assert_eq!(read(Form::Json)[0][0]["value"], "Net\ntotal");
+    let shown = read(Form::Markdown);
+    assert!(shown.as_str().unwrap().contains("Net<br>total"), "{shown}");
+}
+
+#[test]
+fn a_text_with_no_line_break_changes_no_format() {
+    let mut new = editor(workbook(""));
+    set(&mut new, "Data!A1", &json!([["Plain"]]));
+    assert_eq!(style(&new, "A1"), None);
+    assert!(!new.xlsx().package().contains(&part(STYLES)));
+
+    let rows = r#"<row r="1"><c r="A1" s="2"/></row>"#;
+    let mut styled = editor(with_styles(workbook(rows)));
+    let before = xml(&styled, STYLES);
+    set(&mut styled, "Data!A1", &json!([["Plain"]]));
+    assert_eq!(style(&styled, "A1"), Some("2".to_owned()));
+    assert_eq!(xml(&styled, STYLES), before);
+}
+
+#[test]
+fn a_cell_that_wraps_keeps_its_format() {
+    let rows = r#"<row r="1"><c r="A1" s="6"/><c r="B1" s="7"/></row>"#;
+    let mut editor = editor(with_formats(
+        workbook(rows),
+        concat!(
+            r#"<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0"><alignment wrapText="1"/></xf>"#,
+            r#"<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"><alignment wrapText="true"/></xf>"#,
+        ),
+    ));
+    let before = xml(&editor, STYLES);
+    set(&mut editor, "Data!A1", &json!([["a\nb", "c\nd"]]));
+    assert_eq!(style(&editor, "A1"), Some("6".to_owned()));
+    assert_eq!(style(&editor, "B1"), Some("7".to_owned()));
+    assert_eq!(xml(&editor, STYLES), before);
+}
+
+#[test]
+fn cells_of_one_format_share_the_wrapped_one_which_keeps_the_rest() {
+    let rows = r#"<row r="1"><c r="A1" s="6"/><c r="B1" s="6"/><c r="C1" s="7"/></row>"#;
+    let mut editor = editor(with_formats(
+        workbook(rows),
+        concat!(
+            r#"<xf numFmtId="2" fontId="1" fillId="0" borderId="0" xfId="0"><alignment horizontal="center"/><protection locked="0"/></xf>"#,
+            r#"<xf numFmtId="2" fontId="1" fillId="0" borderId="0" xfId="0"><protection locked="0"/></xf>"#,
+        ),
+    ));
+    set(&mut editor, "Data!A1", &json!([["a\nb", "c\nd"]]));
+    assert!(xml(&editor, STYLES).contains(r#"<cellXfs count="9">"#));
+    set(&mut editor, "Data!C1", &json!([["e\nf"]]));
+    let indexes = ["A1", "B1", "C1"].map(|reference| style(&editor, reference).unwrap());
+    assert_eq!(indexes, ["8", "8", "9"]);
+    let formats = xml(&editor, STYLES);
+    assert!(formats.contains(r#"<cellXfs count="10">"#), "{formats}");
+    let expected = concat!(
+        r#"<xf numFmtId="2" fontId="1" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" wrapText="1"/><protection locked="0"/></xf>"#,
+        r#"<xf numFmtId="2" fontId="1" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1"/><protection locked="0"/></xf></cellXfs>"#,
+    );
+    assert!(formats.contains(expected), "{formats}");
+    assert_eq!(editor.findings(), []);
+}
+
+#[test]
+fn a_new_cell_wraps_in_the_format_of_its_row_or_its_column() {
+    let data = r#"<cols><col min="2" max="2" width="9" style="3"/></cols><sheetData><row r="1" s="2" customFormat="1"/></sheetData>"#;
+    let mut editor = editor(with_styles(workbook_of(
+        SpreadsheetKind::Workbook,
+        data,
+        "<sheetData/>",
+        "",
+    )));
+    set(&mut editor, "Data!B1", &json!([["a\nb"], ["c\nd"]]));
+    for (reference, font) in [("B1", "1"), ("B2", "2")] {
+        assert_eq!(format_of(&editor, reference, "fontId"), font);
+        assert_eq!(format_of(&editor, reference, "applyAlignment"), "1");
+    }
+}
+
+#[test]
+fn a_table_header_with_a_line_break_wraps_and_renames_its_column() {
+    let mut editor = editor(sales());
+    set(&mut editor, "Data!B1", &json!([["Net\ntotal"]]));
+    assert_eq!(format_of(&editor, "B1", "applyAlignment"), "1");
+    let table = root(&editor, TABLE);
+    let names: Vec<&str> = super::sheet_children(&table, "tableColumns")
+        .filter_map(|column| attribute(column, "", "name"))
+        .collect();
+    assert_eq!(names, ["Item", "Net_x000a_total", "Qty"]);
+    assert_eq!(editor.findings(), []);
+}
+
+#[test]
 fn a_date_counts_in_the_workbooks_date_system() {
     let mut xlsx = workbook("");
     let main = String::from_utf8(xlsx.package().part_bytes(&part(MAIN)).unwrap()).unwrap();
@@ -1023,6 +1153,22 @@ fn a_strict_workbook_is_edited_in_its_class() {
             "{content}"
         );
     }
+    assert_eq!(editor.findings(), []);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_text_with_a_line_break_wraps_its_cell_in_a_strict_workbook() {
+    let bytes = workbook("").to_bytes_strict().unwrap();
+    let mut editor = editor(Xlsx::from_bytes(bytes, OpenOptions::default()).unwrap());
+    set(&mut editor, "Data!A1", &json!([["Net\ntotal"]]));
+    assert_eq!(style(&editor, "A1"), Some("1".to_owned()));
+    let formats = xml(&editor, STYLES);
+    assert!(
+        formats.contains("http://purl.oclc.org/ooxml/spreadsheetml/main")
+            && formats.contains(r#" applyAlignment="1"><alignment wrapText="1"/></xf></cellXfs>"#),
+        "{formats}"
+    );
     assert_eq!(editor.findings(), []);
 }
 
