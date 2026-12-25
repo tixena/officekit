@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::office_drawing_2007_8_2_chart`: each struct written as its generic
@@ -222,66 +222,72 @@ use officekit_xml::write::Scope;
 /// Write a `DropZoneCategories` as its element, `c14:dropZoneCategories`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn drop_zone_categories(node: &super::DropZoneCategories, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::DROP_ZONE_CATEGORIES_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `DropZoneData` as its element, `c14:dropZoneData`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn drop_zone_data(node: &super::DropZoneData, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::DROP_ZONE_DATA_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `DropZoneFilter` as its element, `c14:dropZoneFilter`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn drop_zone_filter(node: &super::DropZoneFilter, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::DROP_ZONE_FILTER_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `DropZoneSeries` as its element, `c14:dropZoneSeries`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn drop_zone_series(node: &super::DropZoneSeries, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::DROP_ZONE_SERIES_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `DropZonesVisible` as its element, `c14:dropZonesVisible`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn drop_zones_visible(node: &super::DropZonesVisible, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::DROP_ZONES_VISIBLE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `InSketchMode` as its element, `c14:inSketchMode`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn in_sketch_mode(node: &super::InSketchMode, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::IN_SKETCH_MODE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 

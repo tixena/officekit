@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/spreadsheetml/2020/richdatawebimage`, which files write with the prefix `xlrdwi`.
@@ -230,6 +230,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
+const NS_R: Option<NamespaceId> = Some(89);
 const NS_X: Option<NamespaceId> = Some(119);
 const NS_XLRDWI: Option<NamespaceId> = Some(143);
 
@@ -252,21 +253,21 @@ pub static WEB_IMAGE_SRD_SHAPE: officekit_markup_base::Shape = officekit_markup_
 };
 
 pub static ADDRESS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_R, "id")],
     name: (NS_XLRDWI, "address"),
     slots: &[],
     text: false,
 };
 
 pub static BLIP_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_R, "id")],
     name: (NS_XLRDWI, "blip"),
     slots: &[],
     text: false,
 };
 
 pub static MORE_IMAGES_ADDRESS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_R, "id")],
     name: (NS_XLRDWI, "moreImagesAddress"),
     slots: &[],
     text: false,
@@ -287,6 +288,8 @@ pub static WEB_IMAGES_SRD_SHAPE: officekit_markup_base::Shape = officekit_markup
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct AddressWith<X: UserData> {
+    /// The attribute `r:id`, when the element has it.
+    pub id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -307,6 +310,8 @@ officekit_markup_base::unwind_safe!(AddressWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct BlipWith<X: UserData> {
+    /// The attribute `r:id`, when the element has it.
+    pub id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -467,6 +472,8 @@ officekit_markup_base::unwind_safe!(ExtLstWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct MoreImagesAddressWith<X: UserData> {
+    /// The attribute `r:id`, when the element has it.
+    pub id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -581,6 +588,7 @@ impl<X: UserData> AddressWith<X> {
         Y: UserData,
     {
         AddressWith {
+            id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -600,7 +608,10 @@ impl<X: UserData> AddressWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            id: self.id.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -626,6 +637,7 @@ impl<X: UserData> BlipWith<X> {
         Y: UserData,
     {
         BlipWith {
+            id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -645,7 +657,10 @@ impl<X: UserData> BlipWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            id: self.id.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -720,6 +735,7 @@ impl<X: UserData> MoreImagesAddressWith<X> {
         Y: UserData,
     {
         MoreImagesAddressWith {
+            id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -739,7 +755,10 @@ impl<X: UserData> MoreImagesAddressWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            id: self.id.clone(),
+            ..Self::default()
+        }
     }
 }
 

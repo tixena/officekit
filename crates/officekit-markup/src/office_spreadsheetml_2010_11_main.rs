@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/spreadsheetml/2010/11/main`, which files write with the prefix `x15`.
@@ -591,35 +591,80 @@ pub static SURVEY_SHAPE: officekit_markup_base::Shape = officekit_markup_base::S
 };
 
 pub static DESCRIPTION_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[
+        (None, "cssClass"),
+        (None, "bottom"),
+        (None, "top"),
+        (None, "left"),
+        (None, "right"),
+        (None, "width"),
+        (None, "height"),
+        (None, "position"),
+    ],
     name: (NS_X15, "descriptionPr"),
     slots: &[officekit_markup_base::Slot::single((NS_X15, "extLst"))],
     text: false,
 };
 
 pub static QUESTION_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[
+        (None, "cssClass"),
+        (None, "bottom"),
+        (None, "top"),
+        (None, "left"),
+        (None, "right"),
+        (None, "width"),
+        (None, "height"),
+        (None, "position"),
+    ],
     name: (NS_X15, "questionPr"),
     slots: &[officekit_markup_base::Slot::single((NS_X15, "extLst"))],
     text: false,
 };
 
 pub static QUESTIONS_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[
+        (None, "cssClass"),
+        (None, "bottom"),
+        (None, "top"),
+        (None, "left"),
+        (None, "right"),
+        (None, "width"),
+        (None, "height"),
+        (None, "position"),
+    ],
     name: (NS_X15, "questionsPr"),
     slots: &[officekit_markup_base::Slot::single((NS_X15, "extLst"))],
     text: false,
 };
 
 pub static SURVEY_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[
+        (None, "cssClass"),
+        (None, "bottom"),
+        (None, "top"),
+        (None, "left"),
+        (None, "right"),
+        (None, "width"),
+        (None, "height"),
+        (None, "position"),
+    ],
     name: (NS_X15, "surveyPr"),
     slots: &[officekit_markup_base::Slot::single((NS_X15, "extLst"))],
     text: false,
 };
 
 pub static TITLE_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[
+        (None, "cssClass"),
+        (None, "bottom"),
+        (None, "top"),
+        (None, "left"),
+        (None, "right"),
+        (None, "width"),
+        (None, "height"),
+        (None, "position"),
+    ],
     name: (NS_X15, "titlePr"),
     slots: &[officekit_markup_base::Slot::single((NS_X15, "extLst"))],
     text: false,
@@ -739,14 +784,14 @@ pub static TIMELINE_PIVOT_CACHE_DEFINITION_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static BOUNDS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "startDate"), (None, "endDate")],
     name: (NS_X15, "bounds"),
     slots: &[],
     text: false,
 };
 
 pub static SELECTION_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "startDate"), (None, "endDate")],
     name: (NS_X15, "selection"),
     slots: &[],
     text: false,
@@ -993,6 +1038,10 @@ officekit_markup_base::unwind_safe!(AutoFilterWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct BoundsWith<X: UserData> {
+    /// The attribute `endDate`, when the element has it.
+    pub end_date: Option<Box<str>>,
+    /// The attribute `startDate`, when the element has it.
+    pub start_date: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -2863,13 +2912,29 @@ officekit_markup_base::unwind_safe!(DbTablesWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct DescriptionPrWith<X: UserData> {
+    /// The attribute `bottom`, when the element has it.
+    pub bottom: Option<Box<str>>,
+    /// The attribute `cssClass`, when the element has it.
+    pub css_class: Option<Box<str>>,
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `height`, when the element has it.
+    pub height: Option<Box<str>>,
+    /// The attribute `left`, when the element has it.
+    pub left: Option<Box<str>>,
+    /// The attribute `position`, when the element has it.
+    pub position: Option<SurveyPosition>,
+    /// The attribute `right`, when the element has it.
+    pub right: Option<Box<str>>,
+    /// The attribute `top`, when the element has it.
+    pub top: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeSpreadsheetml201011MainDescriptionPr,
+    /// The attribute `width`, when the element has it.
+    pub width: Option<Box<str>>,
 }
 
 /// The `x15:descriptionPr` element of the tree a read gives: [`DescriptionPrWith`] holding nothing
@@ -3528,13 +3593,29 @@ pub enum QuestionFormatMember {
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct QuestionPrWith<X: UserData> {
+    /// The attribute `bottom`, when the element has it.
+    pub bottom: Option<Box<str>>,
+    /// The attribute `cssClass`, when the element has it.
+    pub css_class: Option<Box<str>>,
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `height`, when the element has it.
+    pub height: Option<Box<str>>,
+    /// The attribute `left`, when the element has it.
+    pub left: Option<Box<str>>,
+    /// The attribute `position`, when the element has it.
+    pub position: Option<SurveyPosition>,
+    /// The attribute `right`, when the element has it.
+    pub right: Option<Box<str>>,
+    /// The attribute `top`, when the element has it.
+    pub top: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeSpreadsheetml201011MainQuestionPr,
+    /// The attribute `width`, when the element has it.
+    pub width: Option<Box<str>>,
 }
 
 /// The `x15:questionPr` element of the tree a read gives: [`QuestionPrWith`] holding nothing in
@@ -3608,13 +3689,29 @@ officekit_markup_base::unwind_safe!(QuestionsWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct QuestionsPrWith<X: UserData> {
+    /// The attribute `bottom`, when the element has it.
+    pub bottom: Option<Box<str>>,
+    /// The attribute `cssClass`, when the element has it.
+    pub css_class: Option<Box<str>>,
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `height`, when the element has it.
+    pub height: Option<Box<str>>,
+    /// The attribute `left`, when the element has it.
+    pub left: Option<Box<str>>,
+    /// The attribute `position`, when the element has it.
+    pub position: Option<SurveyPosition>,
+    /// The attribute `right`, when the element has it.
+    pub right: Option<Box<str>>,
+    /// The attribute `top`, when the element has it.
+    pub top: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeSpreadsheetml201011MainQuestionsPr,
+    /// The attribute `width`, when the element has it.
+    pub width: Option<Box<str>>,
 }
 
 /// The `x15:questionsPr` element of the tree a read gives: [`QuestionsPrWith`] holding nothing in
@@ -3684,6 +3781,10 @@ pub enum SXVCellTypeMember {
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SelectionWith<X: UserData> {
+    /// The attribute `endDate`, when the element has it.
+    pub end_date: Option<Box<str>>,
+    /// The attribute `startDate`, when the element has it.
+    pub start_date: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -3896,18 +3997,64 @@ impl Eq for SurveyWith<()> {}
 
 officekit_markup_base::unwind_safe!(SurveyWith);
 
+/// The simple type `ST_SurveyPosition`, kept as its member or as the text the file carried.
+///
+/// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
+/// write gives each back as it was read. `value` gives the member, or a `ValueError` for a kept
+/// text that is no value.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum SurveyPosition {
+    /// A member, spelled as the class being written spells it.
+    Member(SurveyPositionMember),
+    /// Any other spelling, kept as read.
+    Spelled(Box<str>),
+}
+/// The members of the enumeration `ST_SurveyPosition`, in alphabetical order. `as_str` gives the
+/// text of a member.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum SurveyPositionMember {
+    /// The member written `absolute`.
+    Absolute,
+    /// The member written `fixed`.
+    Fixed,
+    /// The member written `inherit`.
+    Inherit,
+    /// The member written `relative`.
+    Relative,
+    /// The member written `static`.
+    Static,
+}
+
 /// The `x15:surveyPr` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_SurveyElementPr`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SurveyPrWith<X: UserData> {
+    /// The attribute `bottom`, when the element has it.
+    pub bottom: Option<Box<str>>,
+    /// The attribute `cssClass`, when the element has it.
+    pub css_class: Option<Box<str>>,
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `height`, when the element has it.
+    pub height: Option<Box<str>>,
+    /// The attribute `left`, when the element has it.
+    pub left: Option<Box<str>>,
+    /// The attribute `position`, when the element has it.
+    pub position: Option<SurveyPosition>,
+    /// The attribute `right`, when the element has it.
+    pub right: Option<Box<str>>,
+    /// The attribute `top`, when the element has it.
+    pub top: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeSpreadsheetml201011MainSurveyPr,
+    /// The attribute `width`, when the element has it.
+    pub width: Option<Box<str>>,
 }
 
 /// The `x15:surveyPr` element of the tree a read gives: [`SurveyPrWith`] holding nothing in
@@ -4365,13 +4512,29 @@ officekit_markup_base::unwind_safe!(TimelinesWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct TitlePrWith<X: UserData> {
+    /// The attribute `bottom`, when the element has it.
+    pub bottom: Option<Box<str>>,
+    /// The attribute `cssClass`, when the element has it.
+    pub css_class: Option<Box<str>>,
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `height`, when the element has it.
+    pub height: Option<Box<str>>,
+    /// The attribute `left`, when the element has it.
+    pub left: Option<Box<str>>,
+    /// The attribute `position`, when the element has it.
+    pub position: Option<SurveyPosition>,
+    /// The attribute `right`, when the element has it.
+    pub right: Option<Box<str>>,
+    /// The attribute `top`, when the element has it.
+    pub top: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeSpreadsheetml201011MainTitlePr,
+    /// The attribute `width`, when the element has it.
+    pub width: Option<Box<str>>,
 }
 
 /// The `x15:titlePr` element of the tree a read gives: [`TitlePrWith`] holding nothing in
@@ -5106,6 +5269,8 @@ impl<X: UserData> BoundsWith<X> {
         Y: UserData,
     {
         BoundsWith {
+            end_date: self.end_date,
+            start_date: self.start_date,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -5125,7 +5290,11 @@ impl<X: UserData> BoundsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            end_date: self.end_date.clone(),
+            start_date: self.start_date.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5949,12 +6118,20 @@ impl<X: UserData> DescriptionPrWith<X> {
         Y: UserData,
     {
         DescriptionPrWith {
+            bottom: self.bottom,
+            css_class: self.css_class,
             ext_lst: officekit_markup_base::into_user_data_optional(
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            height: self.height,
+            left: self.left,
+            position: self.position,
+            right: self.right,
+            top: self.top,
             unknown: self.unknown,
             user_data: Default::default(),
+            width: self.width,
         }
     }
 
@@ -5972,7 +6149,17 @@ impl<X: UserData> DescriptionPrWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            bottom: self.bottom.clone(),
+            css_class: self.css_class.clone(),
+            height: self.height.clone(),
+            left: self.left.clone(),
+            position: self.position.clone(),
+            right: self.right.clone(),
+            top: self.top.clone(),
+            width: self.width.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7413,12 +7600,20 @@ impl<X: UserData> QuestionPrWith<X> {
         Y: UserData,
     {
         QuestionPrWith {
+            bottom: self.bottom,
+            css_class: self.css_class,
             ext_lst: officekit_markup_base::into_user_data_optional(
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            height: self.height,
+            left: self.left,
+            position: self.position,
+            right: self.right,
+            top: self.top,
             unknown: self.unknown,
             user_data: Default::default(),
+            width: self.width,
         }
     }
 
@@ -7436,7 +7631,17 @@ impl<X: UserData> QuestionPrWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            bottom: self.bottom.clone(),
+            css_class: self.css_class.clone(),
+            height: self.height.clone(),
+            left: self.left.clone(),
+            position: self.position.clone(),
+            right: self.right.clone(),
+            top: self.top.clone(),
+            width: self.width.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7616,12 +7821,20 @@ impl<X: UserData> QuestionsPrWith<X> {
         Y: UserData,
     {
         QuestionsPrWith {
+            bottom: self.bottom,
+            css_class: self.css_class,
             ext_lst: officekit_markup_base::into_user_data_optional(
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            height: self.height,
+            left: self.left,
+            position: self.position,
+            right: self.right,
+            top: self.top,
             unknown: self.unknown,
             user_data: Default::default(),
+            width: self.width,
         }
     }
 
@@ -7639,7 +7852,17 @@ impl<X: UserData> QuestionsPrWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            bottom: self.bottom.clone(),
+            css_class: self.css_class.clone(),
+            height: self.height.clone(),
+            left: self.left.clone(),
+            position: self.position.clone(),
+            right: self.right.clone(),
+            top: self.top.clone(),
+            width: self.width.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7806,6 +8029,8 @@ impl<X: UserData> SelectionWith<X> {
         Y: UserData,
     {
         SelectionWith {
+            end_date: self.end_date,
+            start_date: self.start_date,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -7825,7 +8050,11 @@ impl<X: UserData> SelectionWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            end_date: self.end_date.clone(),
+            start_date: self.start_date.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8249,6 +8478,98 @@ impl officekit_markup_base::Write for Survey {
     }
 }
 
+#[cfg(feature = "binary-format")]
+officekit_markup_base::archive_as_spelling!(SurveyPosition);
+
+impl Default for SurveyPosition {
+    fn default() -> Self {
+        Self::Spelled(Box::default())
+    }
+}
+
+impl From<String> for SurveyPosition {
+    fn from(text: String) -> Self {
+        match Self::value_of(&text) {
+            Some(member) if officekit_markup_base::spells(&member, &text) => Self::Member(member),
+            Some(_) | None => Self::Spelled(text.into_boxed_str()),
+        }
+    }
+}
+
+impl From<SurveyPositionMember> for SurveyPosition {
+    fn from(member: SurveyPositionMember) -> Self {
+        Self::Member(member)
+    }
+}
+
+impl Spelling for SurveyPosition {
+    fn spelling(&self, _class: ConformanceClass) -> Cow<'_, str> {
+        match self {
+            Self::Member(member) => Cow::Borrowed(member.as_str()),
+            Self::Spelled(text) => Cow::Borrowed(text),
+        }
+    }
+}
+
+impl fmt::Display for SurveyPositionMember {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl SurveyPositionMember {
+    const MEMBERS: &officekit_markup_base::Members<Self> = &[
+        (Self::Absolute, "absolute", Some(OfficeVersion::Office2013)),
+        (Self::Fixed, "fixed", Some(OfficeVersion::Office2013)),
+        (Self::Relative, "relative", Some(OfficeVersion::Office2013)),
+        (Self::Static, "static", Some(OfficeVersion::Office2013)),
+        (Self::Inherit, "inherit", Some(OfficeVersion::Office2013)),
+    ];
+
+    /// The text the member stands for.
+    #[must_use = "this only returns the text of the member"]
+    pub fn as_str(self) -> &'static str {
+        officekit_markup_base::member_text(Self::MEMBERS, self)
+    }
+
+    /// The Office version that brought the member, from the data of the Open XML SDK, version 3.5.1; `None` for
+    /// ECMA-376's own.
+    #[must_use = "this only returns the Office version of the member"]
+    pub fn introduced(self) -> Option<OfficeVersion> {
+        officekit_markup_base::member_version(Self::MEMBERS, self)
+    }
+}
+
+impl SurveyPosition {
+    /// The value `text` spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when `text` is no value of `ST_SurveyPosition`.
+    pub fn parse(text: &str) -> Result<SurveyPositionMember, ValueError> {
+        Self::value_of(text)
+            .ok_or_else(|| officekit_markup_base::invalid(text, "ST_SurveyPosition"))
+    }
+
+    /// The member the value keeps, or the one its spelling spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when a kept spelling is no value of `ST_SurveyPosition`.
+    pub fn value(&self) -> Result<SurveyPositionMember, ValueError> {
+        match self {
+            Self::Member(member) => Ok(*member),
+            Self::Spelled(text) => Self::parse(text),
+        }
+    }
+
+    /// The value `text` spells; `None` when it spells none.
+    #[must_use = "this only returns the value"]
+    pub fn value_of(text: &str) -> Option<SurveyPositionMember> {
+        officekit_markup_base::member(SurveyPositionMember::MEMBERS, text)
+    }
+}
+
 impl<X: UserData> SurveyPrWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.
@@ -8258,12 +8579,20 @@ impl<X: UserData> SurveyPrWith<X> {
         Y: UserData,
     {
         SurveyPrWith {
+            bottom: self.bottom,
+            css_class: self.css_class,
             ext_lst: officekit_markup_base::into_user_data_optional(
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            height: self.height,
+            left: self.left,
+            position: self.position,
+            right: self.right,
+            top: self.top,
             unknown: self.unknown,
             user_data: Default::default(),
+            width: self.width,
         }
     }
 
@@ -8281,7 +8610,17 @@ impl<X: UserData> SurveyPrWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            bottom: self.bottom.clone(),
+            css_class: self.css_class.clone(),
+            height: self.height.clone(),
+            left: self.left.clone(),
+            position: self.position.clone(),
+            right: self.right.clone(),
+            top: self.top.clone(),
+            width: self.width.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -9258,12 +9597,20 @@ impl<X: UserData> TitlePrWith<X> {
         Y: UserData,
     {
         TitlePrWith {
+            bottom: self.bottom,
+            css_class: self.css_class,
             ext_lst: officekit_markup_base::into_user_data_optional(
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            height: self.height,
+            left: self.left,
+            position: self.position,
+            right: self.right,
+            top: self.top,
             unknown: self.unknown,
             user_data: Default::default(),
+            width: self.width,
         }
     }
 
@@ -9281,7 +9628,17 @@ impl<X: UserData> TitlePrWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            bottom: self.bottom.clone(),
+            css_class: self.css_class.clone(),
+            height: self.height.clone(),
+            left: self.left.clone(),
+            position: self.position.clone(),
+            right: self.right.clone(),
+            top: self.top.clone(),
+            width: self.width.clone(),
+            ..Self::default()
+        }
     }
 }
 

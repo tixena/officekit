@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/2009/07/customui`, which files write with the prefix `mso14`.
@@ -461,14 +461,14 @@ pub static FIRST_COLUMN_SHAPE: officekit_markup_base::Shape = officekit_markup_b
 };
 
 pub static ITEM_BACKSTAGE_ITEM_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "id"), (None, "label"), (None, "getLabel")],
     name: (NS_MSO14, "item"),
     slots: &[],
     text: false,
 };
 
 pub static RADIO_BUTTON_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "id"), (None, "label"), (None, "getLabel")],
     name: (NS_MSO14, "radioButton"),
     slots: &[],
     text: false,
@@ -7582,6 +7582,12 @@ officekit_markup_base::unwind_safe!(ImageControlWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct ItemBackstageItemWith<X: UserData> {
+    /// The attribute `getLabel`, when the element has it.
+    pub get_label: Option<Box<str>>,
+    /// The attribute `id`, when the element has it.
+    pub id: Option<Box<str>>,
+    /// The attribute `label`, when the element has it.
+    pub label: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -8487,6 +8493,12 @@ officekit_markup_base::unwind_safe!(QuickAccessToolbarItemsContentWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct RadioButtonWith<X: UserData> {
+    /// The attribute `getLabel`, when the element has it.
+    pub get_label: Option<Box<str>>,
+    /// The attribute `id`, when the element has it.
+    pub id: Option<Box<str>>,
+    /// The attribute `label`, when the element has it.
+    pub label: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -15604,6 +15616,9 @@ impl<X: UserData> ItemBackstageItemWith<X> {
         Y: UserData,
     {
         ItemBackstageItemWith {
+            get_label: self.get_label,
+            id: self.id,
+            label: self.label,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -15623,7 +15638,12 @@ impl<X: UserData> ItemBackstageItemWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            get_label: self.get_label.clone(),
+            id: self.id.clone(),
+            label: self.label.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -17408,6 +17428,9 @@ impl<X: UserData> RadioButtonWith<X> {
         Y: UserData,
     {
         RadioButtonWith {
+            get_label: self.get_label,
+            id: self.id,
+            label: self.label,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -17427,7 +17450,12 @@ impl<X: UserData> RadioButtonWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            get_label: self.get_label.clone(),
+            id: self.id.clone(),
+            label: self.label.clone(),
+            ..Self::default()
+        }
     }
 }
 

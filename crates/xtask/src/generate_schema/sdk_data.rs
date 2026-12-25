@@ -263,7 +263,7 @@ impl SdkData {
     }
 
     /// Replace each type the table of corrections names with what it gives,
-    /// by every row kind but `[[attribute]]` and `[[base_attributes]]`.
+    /// by every row kind but `[[attribute]]`.
     ///
     /// # Errors
     ///
@@ -275,13 +275,12 @@ impl SdkData {
     }
 
     /// Replace each attribute the table's `[[attribute]]` rows name with what
-    /// it gives, and give each type its `[[base_attributes]]` rows name the
-    /// attributes of its base.
+    /// it gives.
     ///
     /// # Errors
     ///
-    /// Text that is not TOML, a row missing a field, a row naming a type or an
-    /// attribute the data does not have, or a type that derives from no base.
+    /// Text that is not TOML, a row missing a field, or a row naming a type or
+    /// an attribute the data does not have.
     pub fn correct_attributes(&mut self, text: &str) -> Result<()> {
         corrections::apply_attributes(self, text)
     }

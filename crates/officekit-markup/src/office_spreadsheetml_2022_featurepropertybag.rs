@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag`, which files write with the prefix `xfpb`.
@@ -330,7 +330,7 @@ pub static FEATURE_PROPERTY_BAGS_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static FPBS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "count")],
     name: (NS_XFPB, "fpbs"),
     slots: &[
         officekit_markup_base::Slot::list((NS_XFPB, "bagExt")),
@@ -1754,6 +1754,8 @@ pub struct FpbsWith<X: UserData> {
     pub bag: Vec<BagWith<X>>,
     /// The children that are `BagExt`, in order.
     pub bag_ext: Vec<BagExtWith<X>>,
+    /// The attribute `count`, when the element has it.
+    pub count: Option<Box<str>>,
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3451,6 +3453,7 @@ impl<X: UserData> FpbsWith<X> {
                 self.bag_ext,
                 BagExtWith::into_user_data,
             ),
+            count: self.count,
             ext_lst: officekit_markup_base::into_user_data_optional(
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
@@ -3474,7 +3477,10 @@ impl<X: UserData> FpbsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            count: self.count.clone(),
+            ..Self::default()
+        }
     }
 }
 

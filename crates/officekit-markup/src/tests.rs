@@ -8,14 +8,20 @@ use crate::drawing::AnyElementContent;
 use crate::office_drawing_2014_chartex::{
     self as chartex, TextContent, TextDataContent, TickMarksTypeMember,
 };
+use crate::office_drawing_2014_main as a16;
 use crate::office_drawing_2017_model3d::{self as model3d, Model3DExtensionContent};
+use crate::office_powerpoint_2010_main as p14;
 use crate::office_spreadsheetml_2010_11_main::{self as x15, PivotTableData};
+use crate::office_word_2010_wordml::{self as w14, OnOffMember};
 use crate::wordprocessing::{
     self, Document, Paragraph, ParagraphContent, ParagraphWith, TextRun, TextWith,
 };
-use crate::{Read as _, UserData, chart, drawing, spreadsheet, user_data};
+use crate::{Read, Unknown, UserData, chart, drawing, spreadsheet, user_data};
 
+const DECLARE_A16: &str = "xmlns:a16=\"http://schemas.microsoft.com/office/drawing/2014/main\"";
 const DECLARE_CX: &str = "xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"";
+const DECLARE_P14: &str = "xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\"";
+const DECLARE_W14: &str = "xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\"";
 const DECLARE_X15: &str =
     "xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"";
 
@@ -190,6 +196,20 @@ fn to_xml(root: Element) -> String {
     String::from_utf8(document.to_xml(WriteOptions::new(Layout::Compact, false))).unwrap()
 }
 
+/// The node `xml` holds, once `write` has given `xml` back from it.
+fn read_and_write_back<T>(xml: &str, write: fn(&T, &mut Scope) -> Element) -> T
+where
+    T: Read,
+{
+    let node = T::read(&parse(xml.as_bytes()).unwrap().root);
+    assert_eq!(to_xml(write(&node, &mut Scope::default())), xml);
+    node
+}
+
+fn has_no_unknown_attribute(unknown: Option<&Unknown>) -> bool {
+    unknown.is_none_or(|held| held.attributes.is_empty())
+}
+
 /// A `cx:tx` whose `cx:txData` holds `inner`, its namespace declared on the `cx:tx`.
 fn text_xml(inner: &str) -> String {
     format!("<cx:tx {DECLARE_CX}><cx:txData>{inner}</cx:txData></cx:tx>")
@@ -275,6 +295,37 @@ fn an_axis_tick_marks_read_their_type_and_write_it_back() {
                 &mut Scope::default()
             )),
             minor_xml
+        );
+    }
+}
+
+#[test]
+fn an_extension_element_reads_the_attributes_of_its_types_base() {
+    for (attribute, expected) in [(" w14:val=\"1\"", Some(OnOffMember::Value1)), ("", None)] {
+        let xml = format!("<w14:checked {DECLARE_W14}{attribute}/>");
+        let checked: w14::Checked = read_and_write_back(&xml, w14::write::checked);
+        assert_eq!(checked.val, expected.map(Into::into), "{xml}");
+        assert!(
+            has_no_unknown_attribute(checked.unknown.as_deref()),
+            "{xml}"
+        );
+    }
+    for (attribute, expected) in [(" val=\"123\"", Some("123")), ("", None)] {
+        let row_xml = format!("<a16:rowId {DECLARE_A16}{attribute}/>");
+        let row_id: a16::RowId = read_and_write_back(&row_xml, a16::write::row_id);
+        assert_eq!(row_id.val.as_deref(), expected, "{row_xml}");
+        assert!(
+            has_no_unknown_attribute(row_id.unknown.as_deref()),
+            "{row_xml}"
+        );
+
+        let creation_xml = format!("<p14:creationId {DECLARE_P14}{attribute}/>");
+        let creation_id: p14::CreationId =
+            read_and_write_back(&creation_xml, p14::write::creation_id);
+        assert_eq!(creation_id.val.as_deref(), expected, "{creation_xml}");
+        assert!(
+            has_no_unknown_attribute(creation_id.unknown.as_deref()),
+            "{creation_xml}"
         );
     }
 }

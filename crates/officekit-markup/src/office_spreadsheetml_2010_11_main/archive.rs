@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::office_spreadsheetml_2010_11_main` through: the archived
@@ -248,6 +248,8 @@ pub struct AutoFilterMirror {
 #[rkyv(remote = super::Bounds)]
 #[rkyv(attr(non_exhaustive))]
 pub struct BoundsMirror {
+    pub end_date: Option<Box<str>>,
+    pub start_date: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -383,9 +385,17 @@ pub struct DbTablesMirror {
 #[rkyv(remote = super::DescriptionPr)]
 #[rkyv(attr(non_exhaustive))]
 pub struct DescriptionPrMirror {
+    pub bottom: Option<Box<str>>,
+    pub css_class: Option<Box<str>>,
     pub ext_lst: Option<Box<super::ExtLst>>,
+    pub height: Option<Box<str>>,
+    pub left: Option<Box<str>>,
+    pub position: Option<super::SurveyPosition>,
+    pub right: Option<Box<str>>,
+    pub top: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub width: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -633,9 +643,17 @@ pub struct QuestionMirror {
 #[rkyv(remote = super::QuestionPr)]
 #[rkyv(attr(non_exhaustive))]
 pub struct QuestionPrMirror {
+    pub bottom: Option<Box<str>>,
+    pub css_class: Option<Box<str>>,
     pub ext_lst: Option<Box<super::ExtLst>>,
+    pub height: Option<Box<str>>,
+    pub left: Option<Box<str>>,
+    pub position: Option<super::SurveyPosition>,
+    pub right: Option<Box<str>>,
+    pub top: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub width: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -652,9 +670,17 @@ pub struct QuestionsMirror {
 #[rkyv(remote = super::QuestionsPr)]
 #[rkyv(attr(non_exhaustive))]
 pub struct QuestionsPrMirror {
+    pub bottom: Option<Box<str>>,
+    pub css_class: Option<Box<str>>,
     pub ext_lst: Option<Box<super::ExtLst>>,
+    pub height: Option<Box<str>>,
+    pub left: Option<Box<str>>,
+    pub position: Option<super::SurveyPosition>,
+    pub right: Option<Box<str>>,
+    pub top: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub width: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -670,6 +696,8 @@ pub struct RangePrMirror {
 #[rkyv(remote = super::Selection)]
 #[rkyv(attr(non_exhaustive))]
 pub struct SelectionMirror {
+    pub end_date: Option<Box<str>>,
+    pub start_date: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
 }
@@ -763,9 +791,17 @@ pub struct SurveyMirror {
 #[rkyv(remote = super::SurveyPr)]
 #[rkyv(attr(non_exhaustive))]
 pub struct SurveyPrMirror {
+    pub bottom: Option<Box<str>>,
+    pub css_class: Option<Box<str>>,
     pub ext_lst: Option<Box<super::ExtLst>>,
+    pub height: Option<Box<str>>,
+    pub left: Option<Box<str>>,
+    pub position: Option<super::SurveyPosition>,
+    pub right: Option<Box<str>>,
+    pub top: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub width: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -946,9 +982,17 @@ pub struct TimelinesMirror {
 #[rkyv(remote = super::TitlePr)]
 #[rkyv(attr(non_exhaustive))]
 pub struct TitlePrMirror {
+    pub bottom: Option<Box<str>>,
+    pub css_class: Option<Box<str>>,
     pub ext_lst: Option<Box<super::ExtLst>>,
+    pub height: Option<Box<str>>,
+    pub left: Option<Box<str>>,
+    pub position: Option<super::SurveyPosition>,
+    pub right: Option<Box<str>>,
+    pub top: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub width: Option<Box<str>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -1101,6 +1145,8 @@ where
 impl From<BoundsMirror> for super::Bounds {
     fn from(item: BoundsMirror) -> Self {
         Self {
+            end_date: item.end_date,
+            start_date: item.start_date,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -1626,9 +1672,17 @@ where
 impl From<DescriptionPrMirror> for super::DescriptionPr {
     fn from(item: DescriptionPrMirror) -> Self {
         Self {
+            bottom: item.bottom,
+            css_class: item.css_class,
             ext_lst: item.ext_lst,
+            height: item.height,
+            left: item.left,
+            position: item.position,
+            right: item.right,
+            top: item.top,
             unknown: item.unknown,
             user_data: item.user_data,
+            width: item.width,
         }
     }
 }
@@ -2615,9 +2669,17 @@ where
 impl From<QuestionPrMirror> for super::QuestionPr {
     fn from(item: QuestionPrMirror) -> Self {
         Self {
+            bottom: item.bottom,
+            css_class: item.css_class,
             ext_lst: item.ext_lst,
+            height: item.height,
+            left: item.left,
+            position: item.position,
+            right: item.right,
+            top: item.top,
             unknown: item.unknown,
             user_data: item.user_data,
+            width: item.width,
         }
     }
 }
@@ -2694,9 +2756,17 @@ where
 impl From<QuestionsPrMirror> for super::QuestionsPr {
     fn from(item: QuestionsPrMirror) -> Self {
         Self {
+            bottom: item.bottom,
+            css_class: item.css_class,
             ext_lst: item.ext_lst,
+            height: item.height,
+            left: item.left,
+            position: item.position,
+            right: item.right,
+            top: item.top,
             unknown: item.unknown,
             user_data: item.user_data,
+            width: item.width,
         }
     }
 }
@@ -2772,6 +2842,8 @@ where
 impl From<SelectionMirror> for super::Selection {
     fn from(item: SelectionMirror) -> Self {
         Self {
+            end_date: item.end_date,
+            start_date: item.start_date,
             unknown: item.unknown,
             user_data: item.user_data,
         }
@@ -3117,9 +3189,17 @@ where
 impl From<SurveyPrMirror> for super::SurveyPr {
     fn from(item: SurveyPrMirror) -> Self {
         Self {
+            bottom: item.bottom,
+            css_class: item.css_class,
             ext_lst: item.ext_lst,
+            height: item.height,
+            left: item.left,
+            position: item.position,
+            right: item.right,
+            top: item.top,
             unknown: item.unknown,
             user_data: item.user_data,
+            width: item.width,
         }
     }
 }
@@ -3799,9 +3879,17 @@ where
 impl From<TitlePrMirror> for super::TitlePr {
     fn from(item: TitlePrMirror) -> Self {
         Self {
+            bottom: item.bottom,
+            css_class: item.css_class,
             ext_lst: item.ext_lst,
+            height: item.height,
+            left: item.left,
+            position: item.position,
+            right: item.right,
+            top: item.top,
             unknown: item.unknown,
             user_data: item.user_data,
+            width: item.width,
         }
     }
 }

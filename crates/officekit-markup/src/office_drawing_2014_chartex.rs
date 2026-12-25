@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/drawing/2014/chartex`, which files write with the prefix `cx`.
@@ -627,14 +627,14 @@ pub static FMT_OVRS_SHAPE: officekit_markup_base::Shape = officekit_markup_base:
 };
 
 pub static F_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_CX, "f"),
     slots: &[],
     text: true,
 };
 
 pub static NF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "dir")],
     name: (NS_CX, "nf"),
     slots: &[],
     text: true,
@@ -5085,6 +5085,8 @@ officekit_markup_base::unwind_safe!(ExtremeValueWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct FWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<FormulaDirection>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -5191,6 +5193,30 @@ pub type FmtOvrs = FmtOvrsWith<()>;
 impl Eq for FmtOvrsWith<()> {}
 
 officekit_markup_base::unwind_safe!(FmtOvrsWith);
+
+/// The simple type `ST_FormulaDirection`, kept as its member or as the text the file carried.
+///
+/// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
+/// write gives each back as it was read. `value` gives the member, or a `ValueError` for a kept
+/// text that is no value.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FormulaDirection {
+    /// A member, spelled as the class being written spells it.
+    Member(FormulaDirectionMember),
+    /// Any other spelling, kept as read.
+    Spelled(Box<str>),
+}
+/// The members of the enumeration `ST_FormulaDirection`, in alphabetical order. `as_str` gives the
+/// text of a member.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FormulaDirectionMember {
+    /// The member written `col`.
+    Col,
+    /// The member written `row`.
+    Row,
+}
 
 /// The `cx:geoCache` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_GeoCache`.
@@ -6405,6 +6431,8 @@ officekit_markup_base::unwind_safe!(MinorTickMarksWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct NfWith<X: UserData> {
+    /// The attribute `dir`, when the element has it.
+    pub dir: Option<FormulaDirection>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -10856,6 +10884,7 @@ impl<X: UserData> FWith<X> {
         Y: UserData,
     {
         FWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
             value: self.value,
@@ -10877,6 +10906,7 @@ impl<X: UserData> FWith<X> {
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
         Self {
+            dir: self.dir.clone(),
             value: self.value.clone(),
             ..Self::default()
         }
@@ -11097,6 +11127,95 @@ impl officekit_markup_base::Write for FmtOvrs {
     fn write_into(&self, writer: &mut officekit_markup_base::Writer<'_, '_>) {
         let element = write::fmt_ovrs(self, writer.scope());
         writer.known(element);
+    }
+}
+
+#[cfg(feature = "binary-format")]
+officekit_markup_base::archive_as_spelling!(FormulaDirection);
+
+impl Default for FormulaDirection {
+    fn default() -> Self {
+        Self::Spelled(Box::default())
+    }
+}
+
+impl From<String> for FormulaDirection {
+    fn from(text: String) -> Self {
+        match Self::value_of(&text) {
+            Some(member) if officekit_markup_base::spells(&member, &text) => Self::Member(member),
+            Some(_) | None => Self::Spelled(text.into_boxed_str()),
+        }
+    }
+}
+
+impl From<FormulaDirectionMember> for FormulaDirection {
+    fn from(member: FormulaDirectionMember) -> Self {
+        Self::Member(member)
+    }
+}
+
+impl Spelling for FormulaDirection {
+    fn spelling(&self, _class: ConformanceClass) -> Cow<'_, str> {
+        match self {
+            Self::Member(member) => Cow::Borrowed(member.as_str()),
+            Self::Spelled(text) => Cow::Borrowed(text),
+        }
+    }
+}
+
+impl fmt::Display for FormulaDirectionMember {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl FormulaDirectionMember {
+    const MEMBERS: &officekit_markup_base::Members<Self> = &[
+        (Self::Col, "col", Some(OfficeVersion::Office2016)),
+        (Self::Row, "row", Some(OfficeVersion::Office2016)),
+    ];
+
+    /// The text the member stands for.
+    #[must_use = "this only returns the text of the member"]
+    pub fn as_str(self) -> &'static str {
+        officekit_markup_base::member_text(Self::MEMBERS, self)
+    }
+
+    /// The Office version that brought the member, from the data of the Open XML SDK, version 3.5.1; `None` for
+    /// ECMA-376's own.
+    #[must_use = "this only returns the Office version of the member"]
+    pub fn introduced(self) -> Option<OfficeVersion> {
+        officekit_markup_base::member_version(Self::MEMBERS, self)
+    }
+}
+
+impl FormulaDirection {
+    /// The value `text` spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when `text` is no value of `ST_FormulaDirection`.
+    pub fn parse(text: &str) -> Result<FormulaDirectionMember, ValueError> {
+        Self::value_of(text)
+            .ok_or_else(|| officekit_markup_base::invalid(text, "ST_FormulaDirection"))
+    }
+
+    /// The member the value keeps, or the one its spelling spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when a kept spelling is no value of `ST_FormulaDirection`.
+    pub fn value(&self) -> Result<FormulaDirectionMember, ValueError> {
+        match self {
+            Self::Member(member) => Ok(*member),
+            Self::Spelled(text) => Self::parse(text),
+        }
+    }
+
+    /// The value `text` spells; `None` when it spells none.
+    #[must_use = "this only returns the value"]
+    pub fn value_of(text: &str) -> Option<FormulaDirectionMember> {
+        officekit_markup_base::member(FormulaDirectionMember::MEMBERS, text)
     }
 }
 
@@ -13815,6 +13934,7 @@ impl<X: UserData> NfWith<X> {
         Y: UserData,
     {
         NfWith {
+            dir: self.dir,
             unknown: self.unknown,
             user_data: Default::default(),
             value: self.value,
@@ -13836,6 +13956,7 @@ impl<X: UserData> NfWith<X> {
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
         Self {
+            dir: self.dir.clone(),
             value: self.value.clone(),
             ..Self::default()
         }

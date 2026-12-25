@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/word/2010/wordml`, which files write with the prefix `w14`.
@@ -282,14 +282,14 @@ pub static XFRM_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sha
 };
 
 pub static BEVEL_B_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "w"), (NS_W14, "h"), (NS_W14, "prst")],
     name: (NS_W14, "bevelB"),
     slots: &[],
     text: false,
 };
 
 pub static BEVEL_T_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "w"), (NS_W14, "h"), (NS_W14, "prst")],
     name: (NS_W14, "bevelT"),
     slots: &[],
     text: false,
@@ -421,21 +421,21 @@ pub static NUM_SPACING_SHAPE: officekit_markup_base::Shape = officekit_markup_ba
 };
 
 pub static CHECKED_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "checked"),
     slots: &[],
     text: false,
 };
 
 pub static CNTXT_ALTS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "cntxtAlts"),
     slots: &[],
     text: false,
 };
 
 pub static CONFLICT_MODE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "conflictMode"),
     slots: &[],
     text: false,
@@ -443,7 +443,7 @@ pub static CONFLICT_MODE_SHAPE: officekit_markup_base::Shape = officekit_markup_
 
 pub static DISCARD_IMAGE_EDITING_DATA_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(NS_W14, "val")],
         name: (NS_W14, "discardImageEditingData"),
         slots: &[],
         text: false,
@@ -457,63 +457,63 @@ pub static PATH_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sha
 };
 
 pub static LUM_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "lum"),
     slots: &[],
     text: false,
 };
 
 pub static LUM_MOD_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "lumMod"),
     slots: &[],
     text: false,
 };
 
 pub static LUM_OFF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "lumOff"),
     slots: &[],
     text: false,
 };
 
 pub static SAT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "sat"),
     slots: &[],
     text: false,
 };
 
 pub static SAT_MOD_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "satMod"),
     slots: &[],
     text: false,
 };
 
 pub static SAT_OFF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "satOff"),
     slots: &[],
     text: false,
 };
 
 pub static ALPHA_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "alpha"),
     slots: &[],
     text: false,
 };
 
 pub static SHADE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "shade"),
     slots: &[],
     text: false,
 };
 
 pub static TINT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "val")],
     name: (NS_W14, "tint"),
     slots: &[],
     text: false,
@@ -617,14 +617,14 @@ pub static CHECKBOX_SHAPE: officekit_markup_base::Shape = officekit_markup_base:
 };
 
 pub static CHECKED_STATE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "font"), (NS_W14, "val")],
     name: (NS_W14, "checkedState"),
     slots: &[],
     text: false,
 };
 
 pub static UNCHECKED_STATE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(NS_W14, "font"), (NS_W14, "val")],
     name: (NS_W14, "uncheckedState"),
     slots: &[],
     text: false,
@@ -862,6 +862,8 @@ pub struct AlphaWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlAlpha,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:alpha` element of the tree a read gives: [`AlphaWith`] holding nothing in `user_data`.
@@ -895,11 +897,17 @@ officekit_markup_base::unwind_safe!(BevelWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct BevelBWith<X: UserData> {
+    /// The attribute `w14:h`, when the element has it.
+    pub h: Option<Box<str>>,
+    /// The attribute `w14:prst`, when the element has it.
+    pub prst: Option<BevelPresetType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlBevelB,
+    /// The attribute `w14:w`, when the element has it.
+    pub w: Option<Box<str>>,
 }
 
 /// The `w14:bevelB` element of the tree a read gives: [`BevelBWith`] holding nothing in
@@ -910,16 +918,66 @@ impl Eq for BevelBWith<()> {}
 
 officekit_markup_base::unwind_safe!(BevelBWith);
 
+/// The simple type `ST_BevelPresetType`, kept as its member or as the text the file carried.
+///
+/// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
+/// write gives each back as it was read. `value` gives the member, or a `ValueError` for a kept
+/// text that is no value.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum BevelPresetType {
+    /// A member, spelled as the class being written spells it.
+    Member(BevelPresetTypeMember),
+    /// Any other spelling, kept as read.
+    Spelled(Box<str>),
+}
+/// The members of the enumeration `ST_BevelPresetType`, in alphabetical order. `as_str` gives the
+/// text of a member.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum BevelPresetTypeMember {
+    /// The member written `angle`.
+    Angle,
+    /// The member written `artDeco`.
+    ArtDeco,
+    /// The member written `circle`.
+    Circle,
+    /// The member written `convex`.
+    Convex,
+    /// The member written `coolSlant`.
+    CoolSlant,
+    /// The member written `cross`.
+    Cross,
+    /// The member written `divot`.
+    Divot,
+    /// The member written `hardEdge`.
+    HardEdge,
+    /// The member written `relaxedInset`.
+    RelaxedInset,
+    /// The member written `riblet`.
+    Riblet,
+    /// The member written `slope`.
+    Slope,
+    /// The member written `softRound`.
+    SoftRound,
+}
+
 /// The `w14:bevelT` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_Bevel`.
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct BevelTWith<X: UserData> {
+    /// The attribute `w14:h`, when the element has it.
+    pub h: Option<Box<str>>,
+    /// The attribute `w14:prst`, when the element has it.
+    pub prst: Option<BevelPresetType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlBevelT,
+    /// The attribute `w14:w`, when the element has it.
+    pub w: Option<Box<str>>,
 }
 
 /// The `w14:bevelT` element of the tree a read gives: [`BevelTWith`] holding nothing in
@@ -1049,6 +1107,8 @@ pub struct CheckedWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlChecked,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<OnOff>,
 }
 
 /// The `w14:checked` element of the tree a read gives: [`CheckedWith`] holding nothing in
@@ -1064,11 +1124,15 @@ officekit_markup_base::unwind_safe!(CheckedWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct CheckedStateWith<X: UserData> {
+    /// The attribute `w14:font`, when the element has it.
+    pub font: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlCheckedState,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:checkedState` element of the tree a read gives: [`CheckedStateWith`] holding nothing in
@@ -1089,6 +1153,8 @@ pub struct CntxtAltsWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlCntxtAlts,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<OnOff>,
 }
 
 /// The `w14:cntxtAlts` element of the tree a read gives: [`CntxtAltsWith`] holding nothing in
@@ -1133,27 +1199,27 @@ officekit_markup_base::unwind_safe!(ColorContentWith);
 #[non_exhaustive]
 pub enum ColorTransformContentWith<X: UserData> {
     /// The element `w14:alpha`, a `Alpha`.
-    Alpha(AlphaWith<X>),
+    Alpha(Box<AlphaWith<X>>),
     /// The element `w14:hueMod`, a `HueMod`.
     HueMod(Box<HueModWith<X>>),
     /// The element `w14:lum`, a `Lum`.
-    Lum(LumWith<X>),
+    Lum(Box<LumWith<X>>),
     /// The element `w14:lumMod`, a `LumMod`.
-    LumMod(LumModWith<X>),
+    LumMod(Box<LumModWith<X>>),
     /// The element `w14:lumOff`, a `LumOff`.
-    LumOff(LumOffWith<X>),
+    LumOff(Box<LumOffWith<X>>),
     /// An element or node the schemas do not declare at this position.
     Other(Box<Node>),
     /// The element `w14:sat`, a `Sat`.
-    Sat(SatWith<X>),
+    Sat(Box<SatWith<X>>),
     /// The element `w14:satMod`, a `SatMod`.
-    SatMod(SatModWith<X>),
+    SatMod(Box<SatModWith<X>>),
     /// The element `w14:satOff`, a `SatOff`.
-    SatOff(SatOffWith<X>),
+    SatOff(Box<SatOffWith<X>>),
     /// The element `w14:shade`, a `Shade`.
-    Shade(ShadeWith<X>),
+    Shade(Box<ShadeWith<X>>),
     /// The element `w14:tint`, a `Tint`.
-    Tint(TintWith<X>),
+    Tint(Box<TintWith<X>>),
 }
 
 /// [`ColorTransformContentWith`] of the tree a read gives, where no node holds anything in
@@ -1312,6 +1378,8 @@ pub struct ConflictModeWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlConflictMode,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<OnOff>,
 }
 
 /// The `w14:conflictMode` element of the tree a read gives: [`ConflictModeWith`] holding nothing in
@@ -1502,6 +1570,8 @@ pub struct DiscardImageEditingDataWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlDiscardImageEditingData,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<OnOff>,
 }
 
 /// The `w14:discardImageEditingData` element of the tree a read gives:
@@ -2030,6 +2100,8 @@ pub struct LumWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlLum,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:lum` element of the tree a read gives: [`LumWith`] holding nothing in `user_data`.
@@ -2049,6 +2121,8 @@ pub struct LumModWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlLumMod,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:lumMod` element of the tree a read gives: [`LumModWith`] holding nothing in
@@ -2069,6 +2143,8 @@ pub struct LumOffWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlLumOff,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:lumOff` element of the tree a read gives: [`LumOffWith`] holding nothing in
@@ -2723,6 +2799,8 @@ pub struct SatWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlSat,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:sat` element of the tree a read gives: [`SatWith`] holding nothing in `user_data`.
@@ -2742,6 +2820,8 @@ pub struct SatModWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlSatMod,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:satMod` element of the tree a read gives: [`SatModWith`] holding nothing in
@@ -2762,6 +2842,8 @@ pub struct SatOffWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlSatOff,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:satOff` element of the tree a read gives: [`SatOffWith`] holding nothing in
@@ -2884,6 +2966,8 @@ pub struct ShadeWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlShade,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:shade` element of the tree a read gives: [`ShadeWith`] holding nothing in `user_data`.
@@ -3193,6 +3277,8 @@ pub struct TintWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlTint,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:tint` element of the tree a read gives: [`TintWith`] holding nothing in `user_data`.
@@ -3207,11 +3293,15 @@ officekit_markup_base::unwind_safe!(TintWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct UncheckedStateWith<X: UserData> {
+    /// The attribute `w14:font`, when the element has it.
+    pub font: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeWord2010WordmlUncheckedState,
+    /// The attribute `w14:val`, when the element has it.
+    pub val: Option<Box<str>>,
 }
 
 /// The `w14:uncheckedState` element of the tree a read gives: [`UncheckedStateWith`] holding
@@ -3262,6 +3352,7 @@ impl<X: UserData> AlphaWith<X> {
         AlphaWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -3279,7 +3370,10 @@ impl<X: UserData> AlphaWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3350,8 +3444,11 @@ impl<X: UserData> BevelBWith<X> {
         Y: UserData,
     {
         BevelBWith {
+            h: self.h,
+            prst: self.prst,
             unknown: self.unknown,
             user_data: Default::default(),
+            w: self.w,
         }
     }
 
@@ -3369,7 +3466,12 @@ impl<X: UserData> BevelBWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            h: self.h.clone(),
+            prst: self.prst.clone(),
+            w: self.w.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3386,6 +3488,117 @@ impl officekit_markup_base::Write for BevelB {
     }
 }
 
+#[cfg(feature = "binary-format")]
+officekit_markup_base::archive_as_spelling!(BevelPresetType);
+
+impl Default for BevelPresetType {
+    fn default() -> Self {
+        Self::Spelled(Box::default())
+    }
+}
+
+impl From<String> for BevelPresetType {
+    fn from(text: String) -> Self {
+        match Self::value_of(&text) {
+            Some(member) if officekit_markup_base::spells(&member, &text) => Self::Member(member),
+            Some(_) | None => Self::Spelled(text.into_boxed_str()),
+        }
+    }
+}
+
+impl From<BevelPresetTypeMember> for BevelPresetType {
+    fn from(member: BevelPresetTypeMember) -> Self {
+        Self::Member(member)
+    }
+}
+
+impl Spelling for BevelPresetType {
+    fn spelling(&self, _class: ConformanceClass) -> Cow<'_, str> {
+        match self {
+            Self::Member(member) => Cow::Borrowed(member.as_str()),
+            Self::Spelled(text) => Cow::Borrowed(text),
+        }
+    }
+}
+
+impl fmt::Display for BevelPresetTypeMember {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl BevelPresetTypeMember {
+    const MEMBERS: &officekit_markup_base::Members<Self> = &[
+        (
+            Self::RelaxedInset,
+            "relaxedInset",
+            Some(OfficeVersion::Office2010),
+        ),
+        (Self::Circle, "circle", Some(OfficeVersion::Office2010)),
+        (Self::Slope, "slope", Some(OfficeVersion::Office2010)),
+        (Self::Cross, "cross", Some(OfficeVersion::Office2010)),
+        (Self::Angle, "angle", Some(OfficeVersion::Office2010)),
+        (
+            Self::SoftRound,
+            "softRound",
+            Some(OfficeVersion::Office2010),
+        ),
+        (Self::Convex, "convex", Some(OfficeVersion::Office2010)),
+        (
+            Self::CoolSlant,
+            "coolSlant",
+            Some(OfficeVersion::Office2010),
+        ),
+        (Self::Divot, "divot", Some(OfficeVersion::Office2010)),
+        (Self::Riblet, "riblet", Some(OfficeVersion::Office2010)),
+        (Self::HardEdge, "hardEdge", Some(OfficeVersion::Office2010)),
+        (Self::ArtDeco, "artDeco", Some(OfficeVersion::Office2010)),
+    ];
+
+    /// The text the member stands for.
+    #[must_use = "this only returns the text of the member"]
+    pub fn as_str(self) -> &'static str {
+        officekit_markup_base::member_text(Self::MEMBERS, self)
+    }
+
+    /// The Office version that brought the member, from the data of the Open XML SDK, version 3.5.1; `None` for
+    /// ECMA-376's own.
+    #[must_use = "this only returns the Office version of the member"]
+    pub fn introduced(self) -> Option<OfficeVersion> {
+        officekit_markup_base::member_version(Self::MEMBERS, self)
+    }
+}
+
+impl BevelPresetType {
+    /// The value `text` spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when `text` is no value of `ST_BevelPresetType`.
+    pub fn parse(text: &str) -> Result<BevelPresetTypeMember, ValueError> {
+        Self::value_of(text)
+            .ok_or_else(|| officekit_markup_base::invalid(text, "ST_BevelPresetType"))
+    }
+
+    /// The member the value keeps, or the one its spelling spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when a kept spelling is no value of `ST_BevelPresetType`.
+    pub fn value(&self) -> Result<BevelPresetTypeMember, ValueError> {
+        match self {
+            Self::Member(member) => Ok(*member),
+            Self::Spelled(text) => Self::parse(text),
+        }
+    }
+
+    /// The value `text` spells; `None` when it spells none.
+    #[must_use = "this only returns the value"]
+    pub fn value_of(text: &str) -> Option<BevelPresetTypeMember> {
+        officekit_markup_base::member(BevelPresetTypeMember::MEMBERS, text)
+    }
+}
+
 impl<X: UserData> BevelTWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.
@@ -3395,8 +3608,11 @@ impl<X: UserData> BevelTWith<X> {
         Y: UserData,
     {
         BevelTWith {
+            h: self.h,
+            prst: self.prst,
             unknown: self.unknown,
             user_data: Default::default(),
+            w: self.w,
         }
     }
 
@@ -3414,7 +3630,12 @@ impl<X: UserData> BevelTWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            h: self.h.clone(),
+            prst: self.prst.clone(),
+            w: self.w.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3674,6 +3895,7 @@ impl<X: UserData> CheckedWith<X> {
         CheckedWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -3691,7 +3913,10 @@ impl<X: UserData> CheckedWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3717,8 +3942,10 @@ impl<X: UserData> CheckedStateWith<X> {
         Y: UserData,
     {
         CheckedStateWith {
+            font: self.font,
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -3736,7 +3963,11 @@ impl<X: UserData> CheckedStateWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            font: self.font.clone(),
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3764,6 +3995,7 @@ impl<X: UserData> CntxtAltsWith<X> {
         CntxtAltsWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -3781,7 +4013,10 @@ impl<X: UserData> CntxtAltsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -3870,19 +4105,31 @@ impl<X: UserData> ColorTransformContentWith<X> {
         Y: UserData,
     {
         match self {
-            Self::Alpha(node) => ColorTransformContentWith::Alpha(node.into_user_data()),
+            Self::Alpha(node) => {
+                ColorTransformContentWith::Alpha(Box::new((*node).into_user_data()))
+            }
             Self::HueMod(node) => {
                 ColorTransformContentWith::HueMod(Box::new((*node).into_user_data()))
             }
-            Self::Lum(node) => ColorTransformContentWith::Lum(node.into_user_data()),
-            Self::LumMod(node) => ColorTransformContentWith::LumMod(node.into_user_data()),
-            Self::LumOff(node) => ColorTransformContentWith::LumOff(node.into_user_data()),
+            Self::Lum(node) => ColorTransformContentWith::Lum(Box::new((*node).into_user_data())),
+            Self::LumMod(node) => {
+                ColorTransformContentWith::LumMod(Box::new((*node).into_user_data()))
+            }
+            Self::LumOff(node) => {
+                ColorTransformContentWith::LumOff(Box::new((*node).into_user_data()))
+            }
             Self::Other(node) => ColorTransformContentWith::Other(node),
-            Self::Sat(node) => ColorTransformContentWith::Sat(node.into_user_data()),
-            Self::SatMod(node) => ColorTransformContentWith::SatMod(node.into_user_data()),
-            Self::SatOff(node) => ColorTransformContentWith::SatOff(node.into_user_data()),
-            Self::Shade(node) => ColorTransformContentWith::Shade(node.into_user_data()),
-            Self::Tint(node) => ColorTransformContentWith::Tint(node.into_user_data()),
+            Self::Sat(node) => ColorTransformContentWith::Sat(Box::new((*node).into_user_data())),
+            Self::SatMod(node) => {
+                ColorTransformContentWith::SatMod(Box::new((*node).into_user_data()))
+            }
+            Self::SatOff(node) => {
+                ColorTransformContentWith::SatOff(Box::new((*node).into_user_data()))
+            }
+            Self::Shade(node) => {
+                ColorTransformContentWith::Shade(Box::new((*node).into_user_data()))
+            }
+            Self::Tint(node) => ColorTransformContentWith::Tint(Box::new((*node).into_user_data())),
         }
     }
 }
@@ -3894,16 +4141,16 @@ impl officekit_markup_base::Read for ColorTransformContent {
 
     fn read_item(item: officekit_markup_base::Item<'_>) -> Self {
         match item.name() {
-            Some((NS_W14, "alpha")) => Self::Alpha(item.read()),
+            Some((NS_W14, "alpha")) => Self::Alpha(Box::new(item.read())),
             Some((NS_W14, "hueMod")) => Self::HueMod(Box::new(item.read())),
-            Some((NS_W14, "lum")) => Self::Lum(item.read()),
-            Some((NS_W14, "lumMod")) => Self::LumMod(item.read()),
-            Some((NS_W14, "lumOff")) => Self::LumOff(item.read()),
-            Some((NS_W14, "sat")) => Self::Sat(item.read()),
-            Some((NS_W14, "satMod")) => Self::SatMod(item.read()),
-            Some((NS_W14, "satOff")) => Self::SatOff(item.read()),
-            Some((NS_W14, "shade")) => Self::Shade(item.read()),
-            Some((NS_W14, "tint")) => Self::Tint(item.read()),
+            Some((NS_W14, "lum")) => Self::Lum(Box::new(item.read())),
+            Some((NS_W14, "lumMod")) => Self::LumMod(Box::new(item.read())),
+            Some((NS_W14, "lumOff")) => Self::LumOff(Box::new(item.read())),
+            Some((NS_W14, "sat")) => Self::Sat(Box::new(item.read())),
+            Some((NS_W14, "satMod")) => Self::SatMod(Box::new(item.read())),
+            Some((NS_W14, "satOff")) => Self::SatOff(Box::new(item.read())),
+            Some((NS_W14, "shade")) => Self::Shade(Box::new(item.read())),
+            Some((NS_W14, "tint")) => Self::Tint(Box::new(item.read())),
             _ => Self::Other(Box::new(item.into_node())),
         }
     }
@@ -3929,7 +4176,7 @@ impl officekit_markup_base::Write for ColorTransformContent {
 
 impl<X: UserData> From<AlphaWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: AlphaWith<X>) -> Self {
-        Self::Alpha(arm)
+        Self::Alpha(Box::new(arm))
     }
 }
 
@@ -3941,49 +4188,49 @@ impl<X: UserData> From<HueModWith<X>> for ColorTransformContentWith<X> {
 
 impl<X: UserData> From<LumWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: LumWith<X>) -> Self {
-        Self::Lum(arm)
+        Self::Lum(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<LumModWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: LumModWith<X>) -> Self {
-        Self::LumMod(arm)
+        Self::LumMod(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<LumOffWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: LumOffWith<X>) -> Self {
-        Self::LumOff(arm)
+        Self::LumOff(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<SatWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: SatWith<X>) -> Self {
-        Self::Sat(arm)
+        Self::Sat(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<SatModWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: SatModWith<X>) -> Self {
-        Self::SatMod(arm)
+        Self::SatMod(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<SatOffWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: SatOffWith<X>) -> Self {
-        Self::SatOff(arm)
+        Self::SatOff(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<ShadeWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: ShadeWith<X>) -> Self {
-        Self::Shade(arm)
+        Self::Shade(Box::new(arm))
     }
 }
 
 impl<X: UserData> From<TintWith<X>> for ColorTransformContentWith<X> {
     fn from(arm: TintWith<X>) -> Self {
-        Self::Tint(arm)
+        Self::Tint(Box::new(arm))
     }
 }
 
@@ -4322,6 +4569,7 @@ impl<X: UserData> ConflictModeWith<X> {
         ConflictModeWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -4339,7 +4587,10 @@ impl<X: UserData> ConflictModeWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -4732,6 +4983,7 @@ impl<X: UserData> DiscardImageEditingDataWith<X> {
         DiscardImageEditingDataWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -4749,7 +5001,10 @@ impl<X: UserData> DiscardImageEditingDataWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5978,6 +6233,7 @@ impl<X: UserData> LumWith<X> {
         LumWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -5995,7 +6251,10 @@ impl<X: UserData> LumWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6023,6 +6282,7 @@ impl<X: UserData> LumModWith<X> {
         LumModWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -6040,7 +6300,10 @@ impl<X: UserData> LumModWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6068,6 +6331,7 @@ impl<X: UserData> LumOffWith<X> {
         LumOffWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -6085,7 +6349,10 @@ impl<X: UserData> LumOffWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7705,6 +7972,7 @@ impl<X: UserData> SatWith<X> {
         SatWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -7722,7 +7990,10 @@ impl<X: UserData> SatWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7750,6 +8021,7 @@ impl<X: UserData> SatModWith<X> {
         SatModWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -7767,7 +8039,10 @@ impl<X: UserData> SatModWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7795,6 +8070,7 @@ impl<X: UserData> SatOffWith<X> {
         SatOffWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -7812,7 +8088,10 @@ impl<X: UserData> SatOffWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8050,6 +8329,7 @@ impl<X: UserData> ShadeWith<X> {
         ShadeWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -8067,7 +8347,10 @@ impl<X: UserData> ShadeWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8816,6 +9099,7 @@ impl<X: UserData> TintWith<X> {
         TintWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -8833,7 +9117,10 @@ impl<X: UserData> TintWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8859,8 +9146,10 @@ impl<X: UserData> UncheckedStateWith<X> {
         Y: UserData,
     {
         UncheckedStateWith {
+            font: self.font,
             unknown: self.unknown,
             user_data: Default::default(),
+            val: self.val,
         }
     }
 
@@ -8878,7 +9167,11 @@ impl<X: UserData> UncheckedStateWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            font: self.font.clone(),
+            val: self.val.clone(),
+            ..Self::default()
+        }
     }
 }
 

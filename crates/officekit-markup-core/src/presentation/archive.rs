@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The mirrors rkyv archives the structs and enums of `crate::presentation` through: the archived
@@ -3444,18 +3444,18 @@ pub enum SlideTransitionContent {
     CheckerSlideTransition(Box<super::CheckerSlideTransition>),
     CircleSlideTransition(super::CircleSlideTransition),
     CombSlideTransition(Box<super::CombSlideTransition>),
-    Conveyor(super::super::office_powerpoint_2010_main::Conveyor),
+    Conveyor(Box<super::super::office_powerpoint_2010_main::Conveyor>),
     CoverSlideTransition(Box<super::CoverSlideTransition>),
     CutSlideTransition(Box<super::CutSlideTransition>),
     DiamondSlideTransition(super::DiamondSlideTransition),
     DissolveSlideTransition(super::DissolveSlideTransition),
     Doors(Box<super::super::office_powerpoint_2010_main::Doors>),
     FadeSlideTransition(Box<super::FadeSlideTransition>),
-    Ferris(super::super::office_powerpoint_2010_main::Ferris),
+    Ferris(Box<super::super::office_powerpoint_2010_main::Ferris>),
     Flash(super::super::office_powerpoint_2010_main::Flash),
-    Flip(super::super::office_powerpoint_2010_main::Flip),
+    Flip(Box<super::super::office_powerpoint_2010_main::Flip>),
     Flythrough(Box<super::super::office_powerpoint_2010_main::Flythrough>),
-    Gallery(super::super::office_powerpoint_2010_main::Gallery),
+    Gallery(Box<super::super::office_powerpoint_2010_main::Gallery>),
     Glitter(Box<super::super::office_powerpoint_2010_main::Glitter>),
     Honeycomb(super::super::office_powerpoint_2010_main::Honeycomb),
     NewsflashSlideTransition(super::NewsflashSlideTransition),
@@ -3473,7 +3473,7 @@ pub enum SlideTransitionContent {
     Shred(Box<super::super::office_powerpoint_2010_main::Shred>),
     SplitSlideTransition(Box<super::SplitSlideTransition>),
     StripsSlideTransition(Box<super::StripsSlideTransition>),
-    Switch(super::super::office_powerpoint_2010_main::Switch),
+    Switch(Box<super::super::office_powerpoint_2010_main::Switch>),
     Vortex(Box<super::super::office_powerpoint_2010_main::Vortex>),
     Warp(Box<super::super::office_powerpoint_2010_main::Warp>),
     WedgeSlideTransition(super::WedgeSlideTransition),

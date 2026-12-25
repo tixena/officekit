@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_drawing_2012_chart_style`: each struct read from its generic
@@ -241,15 +241,16 @@ pub fn axis_title_from_item(item: officekit_markup_base::Item<'_>) -> super::Axi
     let mut reader = officekit_markup_base::Reader::of(item, &super::AXIS_TITLE_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -332,11 +333,23 @@ pub fn category_axis_axis_props_from_events(
 pub fn category_axis_axis_props_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::CategoryAxisAxisProps {
-    let reader = officekit_markup_base::Reader::of(item, &super::CATEGORY_AXIS_AXIS_PROPS_SHAPE);
-    super::CategoryAxisAxisProps {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::CategoryAxisAxisProps::default();
+    let mut reader =
+        officekit_markup_base::Reader::of(item, &super::CATEGORY_AXIS_AXIS_PROPS_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.visible),
+            1 => field.attribute(&mut node.major_tick),
+            2 => field.attribute(&mut node.minor_tick),
+            3 => field.attribute(&mut node.label_position),
+            4 => field.attribute(&mut node.major_gridlines),
+            5 => field.attribute(&mut node.minor_gridlines),
+            6 => field.attribute(&mut node.title),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `cs:categoryAxis` into a `CategoryAxisStyleEntry`.
@@ -366,15 +379,16 @@ pub fn category_axis_style_entry_from_item(
         officekit_markup_base::Reader::of(item, &super::CATEGORY_AXIS_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -405,15 +419,16 @@ pub fn chart_area_from_item(item: officekit_markup_base::Item<'_>) -> super::Cha
     let mut reader = officekit_markup_base::Reader::of(item, &super::CHART_AREA_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -544,15 +559,16 @@ pub fn data_label_from_item(item: officekit_markup_base::Item<'_>) -> super::Dat
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_LABEL_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -586,15 +602,16 @@ pub fn data_label_callout_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_LABEL_CALLOUT_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -661,15 +678,16 @@ pub fn data_point_from_item(item: officekit_markup_base::Item<'_>) -> super::Dat
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_POINT_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -700,15 +718,16 @@ pub fn data_point3d_from_item(item: officekit_markup_base::Item<'_>) -> super::D
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_POINT3D_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -740,15 +759,16 @@ pub fn data_point_line_from_item(item: officekit_markup_base::Item<'_>) -> super
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_POINT_LINE_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -782,15 +802,16 @@ pub fn data_point_marker_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_POINT_MARKER_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -860,15 +881,16 @@ pub fn data_point_wireframe_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_POINT_WIREFRAME_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -978,15 +1000,16 @@ pub fn data_table_style_entry_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::DATA_TABLE_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1078,15 +1101,16 @@ pub fn down_bar_from_item(item: officekit_markup_base::Item<'_>) -> super::DownB
     let mut reader = officekit_markup_base::Reader::of(item, &super::DOWN_BAR_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1116,15 +1140,16 @@ pub fn drop_line_from_item(item: officekit_markup_base::Item<'_>) -> super::Drop
     let mut reader = officekit_markup_base::Reader::of(item, &super::DROP_LINE_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1155,8 +1180,10 @@ pub fn effect_ref_from_item(item: officekit_markup_base::Item<'_>) -> super::Eff
     let mut reader = officekit_markup_base::Reader::of(item, &super::EFFECT_REF_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.content),
-            1 => field.child(&mut node.style_clr),
+            0 => field.attribute(&mut node.idx),
+            1 => field.attribute(&mut node.mods),
+            2 => field.child(&mut node.content),
+            3 => field.child(&mut node.style_clr),
             _ => {}
         }
     }
@@ -1186,15 +1213,16 @@ pub fn error_bar_from_item(item: officekit_markup_base::Item<'_>) -> super::Erro
     let mut reader = officekit_markup_base::Reader::of(item, &super::ERROR_BAR_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1254,8 +1282,10 @@ pub fn fill_ref_from_item(item: officekit_markup_base::Item<'_>) -> super::FillR
     let mut reader = officekit_markup_base::Reader::of(item, &super::FILL_REF_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.content),
-            1 => field.child(&mut node.style_clr),
+            0 => field.attribute(&mut node.idx),
+            1 => field.attribute(&mut node.mods),
+            2 => field.child(&mut node.content),
+            3 => field.child(&mut node.style_clr),
             _ => {}
         }
     }
@@ -1285,15 +1315,16 @@ pub fn floor_from_item(item: officekit_markup_base::Item<'_>) -> super::Floor {
     let mut reader = officekit_markup_base::Reader::of(item, &super::FLOOR_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1358,15 +1389,16 @@ pub fn gridline_major_from_item(item: officekit_markup_base::Item<'_>) -> super:
     let mut reader = officekit_markup_base::Reader::of(item, &super::GRIDLINE_MAJOR_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1398,15 +1430,16 @@ pub fn gridline_minor_from_item(item: officekit_markup_base::Item<'_>) -> super:
     let mut reader = officekit_markup_base::Reader::of(item, &super::GRIDLINE_MINOR_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1436,15 +1469,16 @@ pub fn hi_lo_line_from_item(item: officekit_markup_base::Item<'_>) -> super::HiL
     let mut reader = officekit_markup_base::Reader::of(item, &super::HI_LO_LINE_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1475,15 +1509,16 @@ pub fn leader_line_from_item(item: officekit_markup_base::Item<'_>) -> super::Le
     let mut reader = officekit_markup_base::Reader::of(item, &super::LEADER_LINE_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1551,15 +1586,16 @@ pub fn legend_style_entry_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::LEGEND_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1620,8 +1656,10 @@ pub fn ln_ref_from_item(item: officekit_markup_base::Item<'_>) -> super::LnRef {
     let mut reader = officekit_markup_base::Reader::of(item, &super::LN_REF_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.content),
-            1 => field.child(&mut node.style_clr),
+            0 => field.attribute(&mut node.idx),
+            1 => field.attribute(&mut node.mods),
+            2 => field.child(&mut node.content),
+            3 => field.child(&mut node.style_clr),
             _ => {}
         }
     }
@@ -1651,15 +1689,16 @@ pub fn plot_area_from_item(item: officekit_markup_base::Item<'_>) -> super::Plot
     let mut reader = officekit_markup_base::Reader::of(item, &super::PLOT_AREA_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1690,15 +1729,16 @@ pub fn plot_area3d_from_item(item: officekit_markup_base::Item<'_>) -> super::Pl
     let mut reader = officekit_markup_base::Reader::of(item, &super::PLOT_AREA3D_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1728,11 +1768,22 @@ pub fn series_axis_axis_props_from_events(
 pub fn series_axis_axis_props_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::SeriesAxisAxisProps {
-    let reader = officekit_markup_base::Reader::of(item, &super::SERIES_AXIS_AXIS_PROPS_SHAPE);
-    super::SeriesAxisAxisProps {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::SeriesAxisAxisProps::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SERIES_AXIS_AXIS_PROPS_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.visible),
+            1 => field.attribute(&mut node.major_tick),
+            2 => field.attribute(&mut node.minor_tick),
+            3 => field.attribute(&mut node.label_position),
+            4 => field.attribute(&mut node.major_gridlines),
+            5 => field.attribute(&mut node.minor_gridlines),
+            6 => field.attribute(&mut node.title),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `cs:seriesAxis` into a `SeriesAxisStyleEntry`.
@@ -1761,15 +1812,16 @@ pub fn series_axis_style_entry_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::SERIES_AXIS_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1800,15 +1852,16 @@ pub fn series_line_from_item(item: officekit_markup_base::Item<'_>) -> super::Se
     let mut reader = officekit_markup_base::Reader::of(item, &super::SERIES_LINE_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1911,15 +1964,16 @@ pub fn title_style_entry_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::TITLE_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -1983,15 +2037,16 @@ pub fn trendline_label_from_item(item: officekit_markup_base::Item<'_>) -> super
     let mut reader = officekit_markup_base::Reader::of(item, &super::TRENDLINE_LABEL_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -2025,15 +2080,16 @@ pub fn trendline_style_entry_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::TRENDLINE_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -2100,15 +2156,16 @@ pub fn up_bar_from_item(item: officekit_markup_base::Item<'_>) -> super::UpBar {
     let mut reader = officekit_markup_base::Reader::of(item, &super::UP_BAR_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -2138,11 +2195,22 @@ pub fn value_axis_axis_props_from_events(
 pub fn value_axis_axis_props_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::ValueAxisAxisProps {
-    let reader = officekit_markup_base::Reader::of(item, &super::VALUE_AXIS_AXIS_PROPS_SHAPE);
-    super::ValueAxisAxisProps {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::ValueAxisAxisProps::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::VALUE_AXIS_AXIS_PROPS_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.visible),
+            1 => field.attribute(&mut node.major_tick),
+            2 => field.attribute(&mut node.minor_tick),
+            3 => field.attribute(&mut node.label_position),
+            4 => field.attribute(&mut node.major_gridlines),
+            5 => field.attribute(&mut node.minor_gridlines),
+            6 => field.attribute(&mut node.title),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `cs:valueAxis` into a `ValueAxisStyleEntry`.
@@ -2171,15 +2239,16 @@ pub fn value_axis_style_entry_from_item(
     let mut reader = officekit_markup_base::Reader::of(item, &super::VALUE_AXIS_STYLE_ENTRY_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }
@@ -2275,15 +2344,16 @@ pub fn wall_from_item(item: officekit_markup_base::Item<'_>) -> super::Wall {
     let mut reader = officekit_markup_base::Reader::of(item, &super::WALL_SHAPE);
     for (index, field) in &mut reader {
         match index {
-            0 => field.child(&mut node.ln_ref),
-            1 => field.child(&mut node.line_width_scale),
-            2 => field.child(&mut node.fill_ref),
-            3 => field.child(&mut node.effect_ref),
-            4 => field.child(&mut node.font_ref),
-            5 => field.child(&mut node.sp_pr),
-            6 => field.child(&mut node.def_r_pr),
-            7 => field.child(&mut node.body_pr),
-            8 => field.child(&mut node.ext_lst),
+            0 => field.attribute(&mut node.mods),
+            1 => field.child(&mut node.ln_ref),
+            2 => field.child(&mut node.line_width_scale),
+            3 => field.child(&mut node.fill_ref),
+            4 => field.child(&mut node.effect_ref),
+            5 => field.child(&mut node.font_ref),
+            6 => field.child(&mut node.sp_pr),
+            7 => field.child(&mut node.def_r_pr),
+            8 => field.child(&mut node.body_pr),
+            9 => field.child(&mut node.ext_lst),
             _ => {}
         }
     }

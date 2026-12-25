@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::office_drawing_2012_chart_style`: each struct written as its generic
@@ -227,6 +227,7 @@ pub fn axis_title(node: &super::AxisTitle, scope: &mut Scope) -> Element {
         &super::AXIS_TITLE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -274,11 +275,18 @@ pub fn body_pr(node: &super::BodyPr, scope: &mut Scope) -> Element {
 /// Write a `CategoryAxisAxisProps` as its element, `cs:categoryAxis`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn category_axis_axis_props(node: &super::CategoryAxisAxisProps, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::CATEGORY_AXIS_AXIS_PROPS_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.visible);
+    writer.attribute(1, &node.major_tick);
+    writer.attribute(2, &node.minor_tick);
+    writer.attribute(3, &node.label_position);
+    writer.attribute(4, &node.major_gridlines);
+    writer.attribute(5, &node.minor_gridlines);
+    writer.attribute(6, &node.title);
     writer.finish()
 }
 
@@ -293,6 +301,7 @@ pub fn category_axis_style_entry(
         &super::CATEGORY_AXIS_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -313,6 +322,7 @@ pub fn chart_area(node: &super::ChartArea, scope: &mut Scope) -> Element {
         &super::CHART_AREA_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -393,6 +403,7 @@ pub fn data_label(node: &super::DataLabel, scope: &mut Scope) -> Element {
         &super::DATA_LABEL_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -413,6 +424,7 @@ pub fn data_label_callout(node: &super::DataLabelCallout, scope: &mut Scope) -> 
         &super::DATA_LABEL_CALLOUT_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -450,6 +462,7 @@ pub fn data_point(node: &super::DataPoint, scope: &mut Scope) -> Element {
         &super::DATA_POINT_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -470,6 +483,7 @@ pub fn data_point3d(node: &super::DataPoint3D, scope: &mut Scope) -> Element {
         &super::DATA_POINT3D_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -490,6 +504,7 @@ pub fn data_point_line(node: &super::DataPointLine, scope: &mut Scope) -> Elemen
         &super::DATA_POINT_LINE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.width_scale);
     writer.child(&node.fill_ref);
@@ -510,6 +525,7 @@ pub fn data_point_marker(node: &super::DataPointMarker, scope: &mut Scope) -> El
         &super::DATA_POINT_MARKER_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -543,6 +559,7 @@ pub fn data_point_wireframe(node: &super::DataPointWireframe, scope: &mut Scope)
         &super::DATA_POINT_WIREFRAME_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -600,6 +617,7 @@ pub fn data_table_style_entry(node: &super::DataTableStyleEntry, scope: &mut Sco
         &super::DATA_TABLE_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -658,6 +676,7 @@ pub fn def_r_pr(node: &super::DefRPr, scope: &mut Scope) -> Element {
 pub fn down_bar(node: &super::DownBar, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::DOWN_BAR_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -675,6 +694,7 @@ pub fn down_bar(node: &super::DownBar, scope: &mut Scope) -> Element {
 pub fn drop_line(node: &super::DropLine, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::DROP_LINE_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.width_scale);
     writer.child(&node.fill_ref);
@@ -695,6 +715,8 @@ pub fn effect_ref(node: &super::EffectRef, scope: &mut Scope) -> Element {
         &super::EFFECT_REF_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.idx);
+    writer.attribute(1, &node.mods);
     writer.child(&node.content);
     writer.child(&node.style_clr);
     writer.finish()
@@ -705,6 +727,7 @@ pub fn effect_ref(node: &super::EffectRef, scope: &mut Scope) -> Element {
 pub fn error_bar(node: &super::ErrorBar, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::ERROR_BAR_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -731,6 +754,8 @@ pub fn ext_lst(node: &super::ExtLst, scope: &mut Scope) -> Element {
 pub fn fill_ref(node: &super::FillRef, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::FILL_REF_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.idx);
+    writer.attribute(1, &node.mods);
     writer.child(&node.content);
     writer.child(&node.style_clr);
     writer.finish()
@@ -741,6 +766,7 @@ pub fn fill_ref(node: &super::FillRef, scope: &mut Scope) -> Element {
 pub fn floor(node: &super::Floor, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::FLOOR_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -773,6 +799,7 @@ pub fn gridline_major(node: &super::GridlineMajor, scope: &mut Scope) -> Element
         &super::GRIDLINE_MAJOR_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -793,6 +820,7 @@ pub fn gridline_minor(node: &super::GridlineMinor, scope: &mut Scope) -> Element
         &super::GRIDLINE_MINOR_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -813,6 +841,7 @@ pub fn hi_lo_line(node: &super::HiLoLine, scope: &mut Scope) -> Element {
         &super::HI_LO_LINE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.width_scale);
     writer.child(&node.fill_ref);
@@ -833,6 +862,7 @@ pub fn leader_line(node: &super::LeaderLine, scope: &mut Scope) -> Element {
         &super::LEADER_LINE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.width_scale);
     writer.child(&node.fill_ref);
@@ -867,6 +897,7 @@ pub fn legend_style_entry(node: &super::LegendStyleEntry, scope: &mut Scope) -> 
         &super::LEGEND_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -896,6 +927,8 @@ pub fn line_width_scale(node: &super::LineWidthScale, scope: &mut Scope) -> Elem
 pub fn ln_ref(node: &super::LnRef, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::LN_REF_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.idx);
+    writer.attribute(1, &node.mods);
     writer.child(&node.content);
     writer.child(&node.style_clr);
     writer.finish()
@@ -906,6 +939,7 @@ pub fn ln_ref(node: &super::LnRef, scope: &mut Scope) -> Element {
 pub fn plot_area(node: &super::PlotArea, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::PLOT_AREA_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -926,6 +960,7 @@ pub fn plot_area3d(node: &super::PlotArea3D, scope: &mut Scope) -> Element {
         &super::PLOT_AREA3D_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -941,11 +976,18 @@ pub fn plot_area3d(node: &super::PlotArea3D, scope: &mut Scope) -> Element {
 /// Write a `SeriesAxisAxisProps` as its element, `cs:seriesAxis`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn series_axis_axis_props(node: &super::SeriesAxisAxisProps, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::SERIES_AXIS_AXIS_PROPS_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.visible);
+    writer.attribute(1, &node.major_tick);
+    writer.attribute(2, &node.minor_tick);
+    writer.attribute(3, &node.label_position);
+    writer.attribute(4, &node.major_gridlines);
+    writer.attribute(5, &node.minor_gridlines);
+    writer.attribute(6, &node.title);
     writer.finish()
 }
 
@@ -957,6 +999,7 @@ pub fn series_axis_style_entry(node: &super::SeriesAxisStyleEntry, scope: &mut S
         &super::SERIES_AXIS_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -977,6 +1020,7 @@ pub fn series_line(node: &super::SeriesLine, scope: &mut Scope) -> Element {
         &super::SERIES_LINE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.width_scale);
     writer.child(&node.fill_ref);
@@ -1024,6 +1068,7 @@ pub fn title_style_entry(node: &super::TitleStyleEntry, scope: &mut Scope) -> El
         &super::TITLE_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -1056,6 +1101,7 @@ pub fn trendline_label(node: &super::TrendlineLabel, scope: &mut Scope) -> Eleme
         &super::TRENDLINE_LABEL_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -1076,6 +1122,7 @@ pub fn trendline_style_entry(node: &super::TrendlineStyleEntry, scope: &mut Scop
         &super::TRENDLINE_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -1110,6 +1157,7 @@ pub fn trendline_trendline_props(
 pub fn up_bar(node: &super::UpBar, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::UP_BAR_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -1125,11 +1173,18 @@ pub fn up_bar(node: &super::UpBar, scope: &mut Scope) -> Element {
 /// Write a `ValueAxisAxisProps` as its element, `cs:valueAxis`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn value_axis_axis_props(node: &super::ValueAxisAxisProps, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::VALUE_AXIS_AXIS_PROPS_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.visible);
+    writer.attribute(1, &node.major_tick);
+    writer.attribute(2, &node.minor_tick);
+    writer.attribute(3, &node.label_position);
+    writer.attribute(4, &node.major_gridlines);
+    writer.attribute(5, &node.minor_gridlines);
+    writer.attribute(6, &node.title);
     writer.finish()
 }
 
@@ -1141,6 +1196,7 @@ pub fn value_axis_style_entry(node: &super::ValueAxisStyleEntry, scope: &mut Sco
         &super::VALUE_AXIS_STYLE_ENTRY_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);
@@ -1181,6 +1237,7 @@ pub fn view3d(node: &super::View3D, scope: &mut Scope) -> Element {
 pub fn wall(node: &super::Wall, scope: &mut Scope) -> Element {
     let mut writer =
         officekit_markup_base::Writer::new(scope, &super::WALL_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.mods);
     writer.child(&node.ln_ref);
     writer.child(&node.line_width_scale);
     writer.child(&node.fill_ref);

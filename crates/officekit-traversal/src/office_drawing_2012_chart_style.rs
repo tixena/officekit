@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The traversals of `officekit_markup::office_drawing_2012_chart_style`: each node's `Transform`, `Visit`,
@@ -295,6 +295,7 @@ impl WriteThrough for office_drawing_2012_chart_style::AxisTitle {
             &office_drawing_2012_chart_style::AXIS_TITLE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -506,11 +507,18 @@ impl WriteThrough for office_drawing_2012_chart_style::CategoryAxisAxisProps {
                 office_drawing_2012_chart_style::write::category_axis_axis_props(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2012_chart_style::CATEGORY_AXIS_AXIS_PROPS_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.visible);
+        through.attribute(1, &self.major_tick);
+        through.attribute(2, &self.minor_tick);
+        through.attribute(3, &self.label_position);
+        through.attribute(4, &self.major_gridlines);
+        through.attribute(5, &self.minor_gridlines);
+        through.attribute(6, &self.title);
         through.finish(ctx)
     }
 
@@ -617,6 +625,7 @@ impl WriteThrough for office_drawing_2012_chart_style::CategoryAxisStyleEntry {
             &office_drawing_2012_chart_style::CATEGORY_AXIS_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -729,6 +738,7 @@ impl WriteThrough for office_drawing_2012_chart_style::ChartArea {
             &office_drawing_2012_chart_style::CHART_AREA_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1129,6 +1139,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataLabel {
             &office_drawing_2012_chart_style::DATA_LABEL_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1242,6 +1253,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataLabelCallout {
             &office_drawing_2012_chart_style::DATA_LABEL_CALLOUT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1444,6 +1456,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataPoint {
             &office_drawing_2012_chart_style::DATA_POINT_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1556,6 +1569,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataPoint3D {
             &office_drawing_2012_chart_style::DATA_POINT3D_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1669,6 +1683,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataPointLine {
             &office_drawing_2012_chart_style::DATA_POINT_LINE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1782,6 +1797,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataPointMarker {
             &office_drawing_2012_chart_style::DATA_POINT_MARKER_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -1982,6 +1998,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataPointWireframe {
             &office_drawing_2012_chart_style::DATA_POINT_WIREFRAME_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -2278,6 +2295,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DataTableStyleEntry {
             &office_drawing_2012_chart_style::DATA_TABLE_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -2546,6 +2564,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DownBar {
             &office_drawing_2012_chart_style::DOWN_BAR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -2658,6 +2677,7 @@ impl WriteThrough for office_drawing_2012_chart_style::DropLine {
             &office_drawing_2012_chart_style::DROP_LINE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -2756,6 +2776,8 @@ impl WriteThrough for office_drawing_2012_chart_style::EffectRef {
             &office_drawing_2012_chart_style::EFFECT_REF_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.idx);
+        through.attribute(1, &self.mods);
         through.scan(&self.content);
         through.choice(&self.content, ctx)?;
         through.child(&self.style_clr, ctx)?;
@@ -2862,6 +2884,7 @@ impl WriteThrough for office_drawing_2012_chart_style::ErrorBar {
             &office_drawing_2012_chart_style::ERROR_BAR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -3048,6 +3071,8 @@ impl WriteThrough for office_drawing_2012_chart_style::FillRef {
             &office_drawing_2012_chart_style::FILL_REF_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.idx);
+        through.attribute(1, &self.mods);
         through.scan(&self.content);
         through.choice(&self.content, ctx)?;
         through.child(&self.style_clr, ctx)?;
@@ -3154,6 +3179,7 @@ impl WriteThrough for office_drawing_2012_chart_style::Floor {
             &office_drawing_2012_chart_style::FLOOR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -3360,6 +3386,7 @@ impl WriteThrough for office_drawing_2012_chart_style::GridlineMajor {
             &office_drawing_2012_chart_style::GRIDLINE_MAJOR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -3472,6 +3499,7 @@ impl WriteThrough for office_drawing_2012_chart_style::GridlineMinor {
             &office_drawing_2012_chart_style::GRIDLINE_MINOR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -3584,6 +3612,7 @@ impl WriteThrough for office_drawing_2012_chart_style::HiLoLine {
             &office_drawing_2012_chart_style::HI_LO_LINE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -3696,6 +3725,7 @@ impl WriteThrough for office_drawing_2012_chart_style::LeaderLine {
             &office_drawing_2012_chart_style::LEADER_LINE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -3897,6 +3927,7 @@ impl WriteThrough for office_drawing_2012_chart_style::LegendStyleEntry {
             &office_drawing_2012_chart_style::LEGEND_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -4081,6 +4112,8 @@ impl WriteThrough for office_drawing_2012_chart_style::LnRef {
             &office_drawing_2012_chart_style::LN_REF_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.idx);
+        through.attribute(1, &self.mods);
         through.scan(&self.content);
         through.choice(&self.content, ctx)?;
         through.child(&self.style_clr, ctx)?;
@@ -4187,6 +4220,7 @@ impl WriteThrough for office_drawing_2012_chart_style::PlotArea {
             &office_drawing_2012_chart_style::PLOT_AREA_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -4299,6 +4333,7 @@ impl WriteThrough for office_drawing_2012_chart_style::PlotArea3D {
             &office_drawing_2012_chart_style::PLOT_AREA3D_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -4388,11 +4423,18 @@ impl WriteThrough for office_drawing_2012_chart_style::SeriesAxisAxisProps {
                 office_drawing_2012_chart_style::write::series_axis_axis_props(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2012_chart_style::SERIES_AXIS_AXIS_PROPS_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.visible);
+        through.attribute(1, &self.major_tick);
+        through.attribute(2, &self.minor_tick);
+        through.attribute(3, &self.label_position);
+        through.attribute(4, &self.major_gridlines);
+        through.attribute(5, &self.minor_gridlines);
+        through.attribute(6, &self.title);
         through.finish(ctx)
     }
 
@@ -4497,6 +4539,7 @@ impl WriteThrough for office_drawing_2012_chart_style::SeriesAxisStyleEntry {
             &office_drawing_2012_chart_style::SERIES_AXIS_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -4609,6 +4652,7 @@ impl WriteThrough for office_drawing_2012_chart_style::SeriesLine {
             &office_drawing_2012_chart_style::SERIES_LINE_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -4928,6 +4972,7 @@ impl WriteThrough for office_drawing_2012_chart_style::TitleStyleEntry {
             &office_drawing_2012_chart_style::TITLE_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -5127,6 +5172,7 @@ impl WriteThrough for office_drawing_2012_chart_style::TrendlineLabel {
             &office_drawing_2012_chart_style::TRENDLINE_LABEL_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -5240,6 +5286,7 @@ impl WriteThrough for office_drawing_2012_chart_style::TrendlineStyleEntry {
             &office_drawing_2012_chart_style::TRENDLINE_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -5442,6 +5489,7 @@ impl WriteThrough for office_drawing_2012_chart_style::UpBar {
             &office_drawing_2012_chart_style::UP_BAR_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -5531,11 +5579,18 @@ impl WriteThrough for office_drawing_2012_chart_style::ValueAxisAxisProps {
                 office_drawing_2012_chart_style::write::value_axis_axis_props(self, out.scope());
             return out.converted(element);
         }
-        let through = super::Through::new(
+        let mut through = super::Through::new(
             out,
             &office_drawing_2012_chart_style::VALUE_AXIS_AXIS_PROPS_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.visible);
+        through.attribute(1, &self.major_tick);
+        through.attribute(2, &self.minor_tick);
+        through.attribute(3, &self.label_position);
+        through.attribute(4, &self.major_gridlines);
+        through.attribute(5, &self.minor_gridlines);
+        through.attribute(6, &self.title);
         through.finish(ctx)
     }
 
@@ -5640,6 +5695,7 @@ impl WriteThrough for office_drawing_2012_chart_style::ValueAxisStyleEntry {
             &office_drawing_2012_chart_style::VALUE_AXIS_STYLE_ENTRY_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;
@@ -5931,6 +5987,7 @@ impl WriteThrough for office_drawing_2012_chart_style::Wall {
             &office_drawing_2012_chart_style::WALL_SHAPE,
             self.unknown.as_deref(),
         );
+        through.attribute(0, &self.mods);
         through.child(&self.ln_ref, ctx)?;
         through.child(&self.line_width_scale, ctx)?;
         through.child(&self.fill_ref, ctx)?;

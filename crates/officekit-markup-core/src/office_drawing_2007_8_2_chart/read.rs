@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_drawing_2007_8_2_chart`: each struct read from its generic
@@ -240,11 +240,15 @@ pub fn drop_zone_categories_from_events(
 pub fn drop_zone_categories_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::DropZoneCategories {
-    let reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_CATEGORIES_SHAPE);
-    super::DropZoneCategories {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::DropZoneCategories::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_CATEGORIES_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `c14:dropZoneData` into a `DropZoneData`.
@@ -266,11 +270,15 @@ pub fn drop_zone_data_from_events(
 /// Read `c14:dropZoneData` into a `DropZoneData` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn drop_zone_data_from_item(item: officekit_markup_base::Item<'_>) -> super::DropZoneData {
-    let reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_DATA_SHAPE);
-    super::DropZoneData {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::DropZoneData::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_DATA_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `c14:dropZoneFilter` into a `DropZoneFilter`.
@@ -293,11 +301,15 @@ pub fn drop_zone_filter_from_events(
 /// events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn drop_zone_filter_from_item(item: officekit_markup_base::Item<'_>) -> super::DropZoneFilter {
-    let reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_FILTER_SHAPE);
-    super::DropZoneFilter {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::DropZoneFilter::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_FILTER_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `c14:dropZoneSeries` into a `DropZoneSeries`.
@@ -320,11 +332,15 @@ pub fn drop_zone_series_from_events(
 /// events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn drop_zone_series_from_item(item: officekit_markup_base::Item<'_>) -> super::DropZoneSeries {
-    let reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_SERIES_SHAPE);
-    super::DropZoneSeries {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::DropZoneSeries::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONE_SERIES_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `c14:dropZonesVisible` into a `DropZonesVisible`.
@@ -349,11 +365,15 @@ pub fn drop_zones_visible_from_events(
 pub fn drop_zones_visible_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::DropZonesVisible {
-    let reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONES_VISIBLE_SHAPE);
-    super::DropZonesVisible {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::DropZonesVisible::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::DROP_ZONES_VISIBLE_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `c14:inSketchMode` into a `InSketchMode`.
@@ -375,11 +395,15 @@ pub fn in_sketch_mode_from_events(
 /// Read `c14:inSketchMode` into a `InSketchMode` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn in_sketch_mode_from_item(item: officekit_markup_base::Item<'_>) -> super::InSketchMode {
-    let reader = officekit_markup_base::Reader::of(item, &super::IN_SKETCH_MODE_SHAPE);
-    super::InSketchMode {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::InSketchMode::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::IN_SKETCH_MODE_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `c14:invertSolidFillFmt` into a `InvertSolidFillFmt`.

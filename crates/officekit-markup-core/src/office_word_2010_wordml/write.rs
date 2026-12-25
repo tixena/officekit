@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::office_word_2010_wordml`: each struct written as its generic
@@ -223,7 +223,10 @@ use officekit_xml::write::Scope;
 /// Write a `Alpha` as its element, `w14:alpha`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn alpha(node: &super::Alpha, scope: &mut Scope) -> Element {
-    officekit_markup_base::Writer::new(scope, &super::ALPHA_SHAPE, node.unknown.as_deref()).finish()
+    let mut writer =
+        officekit_markup_base::Writer::new(scope, &super::ALPHA_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
+    writer.finish()
 }
 
 /// Write a `Bevel` as its element, `w14:bevel`.
@@ -235,16 +238,22 @@ pub fn bevel(node: &super::Bevel, scope: &mut Scope) -> Element {
 /// Write a `BevelB` as its element, `w14:bevelB`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn bevel_b(node: &super::BevelB, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::BEVEL_B_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.w);
+    writer.attribute(1, &node.h);
+    writer.attribute(2, &node.prst);
     writer.finish()
 }
 
 /// Write a `BevelT` as its element, `w14:bevelT`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn bevel_t(node: &super::BevelT, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::BEVEL_T_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.w);
+    writer.attribute(1, &node.h);
+    writer.attribute(2, &node.prst);
     writer.finish()
 }
 
@@ -301,30 +310,34 @@ pub fn checkbox(node: &super::Checkbox, scope: &mut Scope) -> Element {
 /// Write a `Checked` as its element, `w14:checked`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn checked(node: &super::Checked, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::CHECKED_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `CheckedState` as its element, `w14:checkedState`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn checked_state(node: &super::CheckedState, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::CHECKED_STATE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.font);
+    writer.attribute(1, &node.val);
     writer.finish()
 }
 
 /// Write a `CntxtAlts` as its element, `w14:cntxtAlts`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn cntxt_alts(node: &super::CntxtAlts, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::CNTXT_ALTS_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
@@ -414,11 +427,12 @@ pub fn conflict_ins_track_change(
 /// Write a `ConflictMode` as its element, `w14:conflictMode`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn conflict_mode(node: &super::ConflictMode, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::CONFLICT_MODE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
@@ -532,11 +546,12 @@ pub fn discard_image_editing_data(
     node: &super::DiscardImageEditingData,
     scope: &mut Scope,
 ) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::DISCARD_IMAGE_EDITING_DATA_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
@@ -702,22 +717,27 @@ pub fn line_join(
 /// Write a `Lum` as its element, `w14:lum`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn lum(node: &super::Lum, scope: &mut Scope) -> Element {
-    officekit_markup_base::Writer::new(scope, &super::LUM_SHAPE, node.unknown.as_deref()).finish()
+    let mut writer =
+        officekit_markup_base::Writer::new(scope, &super::LUM_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
+    writer.finish()
 }
 
 /// Write a `LumMod` as its element, `w14:lumMod`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn lum_mod(node: &super::LumMod, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::LUM_MOD_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `LumOff` as its element, `w14:lumOff`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn lum_off(node: &super::LumOff, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::LUM_OFF_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
@@ -850,22 +870,27 @@ pub fn round(node: &super::Round, scope: &mut Scope) -> Element {
 /// Write a `Sat` as its element, `w14:sat`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn sat(node: &super::Sat, scope: &mut Scope) -> Element {
-    officekit_markup_base::Writer::new(scope, &super::SAT_SHAPE, node.unknown.as_deref()).finish()
+    let mut writer =
+        officekit_markup_base::Writer::new(scope, &super::SAT_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
+    writer.finish()
 }
 
 /// Write a `SatMod` as its element, `w14:satMod`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn sat_mod(node: &super::SatMod, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::SAT_MOD_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
 /// Write a `SatOff` as its element, `w14:satOff`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn sat_off(node: &super::SatOff, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::SAT_OFF_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
     writer.finish()
 }
 
@@ -895,7 +920,10 @@ pub fn scheme_clr(node: &super::SchemeClr, scope: &mut Scope) -> Element {
 /// Write a `Shade` as its element, `w14:shade`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn shade(node: &super::Shade, scope: &mut Scope) -> Element {
-    officekit_markup_base::Writer::new(scope, &super::SHADE_SHAPE, node.unknown.as_deref()).finish()
+    let mut writer =
+        officekit_markup_base::Writer::new(scope, &super::SHADE_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
+    writer.finish()
 }
 
 /// Write a `Shadow` as its element, `w14:shadow`.
@@ -989,17 +1017,22 @@ pub fn text_outline(node: &super::TextOutline, scope: &mut Scope) -> Element {
 /// Write a `Tint` as its element, `w14:tint`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn tint(node: &super::Tint, scope: &mut Scope) -> Element {
-    officekit_markup_base::Writer::new(scope, &super::TINT_SHAPE, node.unknown.as_deref()).finish()
+    let mut writer =
+        officekit_markup_base::Writer::new(scope, &super::TINT_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.val);
+    writer.finish()
 }
 
 /// Write a `UncheckedState` as its element, `w14:uncheckedState`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn unchecked_state(node: &super::UncheckedState, scope: &mut Scope) -> Element {
-    let writer = officekit_markup_base::Writer::new(
+    let mut writer = officekit_markup_base::Writer::new(
         scope,
         &super::UNCHECKED_STATE_SHAPE,
         node.unknown.as_deref(),
     );
+    writer.attribute(0, &node.font);
+    writer.attribute(1, &node.val);
     writer.finish()
 }
 

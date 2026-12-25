@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/tasks/2019/documenttasks`, which files write with the prefix `t`.
@@ -351,21 +351,21 @@ pub static UNDO_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sha
 };
 
 pub static ASSIGN_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "userId"), (None, "userName"), (None, "userProvider")],
     name: (NS_T, "Assign"),
     slots: &[],
     text: false,
 };
 
 pub static ATTRIBUTION_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "userId"), (None, "userName"), (None, "userProvider")],
     name: (NS_T, "Attribution"),
     slots: &[],
     text: false,
 };
 
 pub static UNASSIGN_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "userId"), (None, "userName"), (None, "userProvider")],
     name: (NS_T, "Unassign"),
     slots: &[],
     text: false,
@@ -432,6 +432,12 @@ pub struct AssignWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeTasks2019DocumenttasksAssign,
+    /// The attribute `userId`, when the element has it.
+    pub user_id: Option<Box<str>>,
+    /// The attribute `userName`, when the element has it.
+    pub user_name: Option<Box<str>>,
+    /// The attribute `userProvider`, when the element has it.
+    pub user_provider: Option<Box<str>>,
 }
 
 /// The `t:Assign` element of the tree a read gives: [`AssignWith`] holding nothing in `user_data`.
@@ -451,6 +457,12 @@ pub struct AttributionWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeTasks2019DocumenttasksAttribution,
+    /// The attribute `userId`, when the element has it.
+    pub user_id: Option<Box<str>>,
+    /// The attribute `userName`, when the element has it.
+    pub user_name: Option<Box<str>>,
+    /// The attribute `userProvider`, when the element has it.
+    pub user_provider: Option<Box<str>>,
 }
 
 /// The `t:Attribution` element of the tree a read gives: [`AttributionWith`] holding nothing in
@@ -1090,7 +1102,7 @@ officekit_markup_base::unwind_safe!(TaskWith);
 #[non_exhaustive]
 pub enum TaskHistoryEventContentWith<X: UserData> {
     /// The element `t:Assign`, a `Assign`.
-    Assign(AssignWith<X>),
+    Assign(Box<AssignWith<X>>),
     /// The element `t:Create`, a `Create`.
     Create(CreateWith<X>),
     /// The element `t:Delete`, a `Delete`.
@@ -1106,7 +1118,7 @@ pub enum TaskHistoryEventContentWith<X: UserData> {
     /// The element `t:SetTitle`, a `SetTitle`.
     SetTitle(Box<SetTitleWith<X>>),
     /// The element `t:Unassign`, a `Unassign`.
-    Unassign(UnassignWith<X>),
+    Unassign(Box<UnassignWith<X>>),
     /// The element `t:UnassignAll`, a `UnassignAll`.
     UnassignAll(UnassignAllWith<X>),
     /// The element `t:Undelete`, a `Undelete`.
@@ -1156,6 +1168,12 @@ pub struct UnassignWith<X: UserData> {
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeTasks2019DocumenttasksUnassign,
+    /// The attribute `userId`, when the element has it.
+    pub user_id: Option<Box<str>>,
+    /// The attribute `userName`, when the element has it.
+    pub user_name: Option<Box<str>>,
+    /// The attribute `userProvider`, when the element has it.
+    pub user_provider: Option<Box<str>>,
 }
 
 /// The `t:Unassign` element of the tree a read gives: [`UnassignWith`] holding nothing in
@@ -1404,6 +1422,9 @@ impl<X: UserData> AssignWith<X> {
         AssignWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            user_id: self.user_id,
+            user_name: self.user_name,
+            user_provider: self.user_provider,
         }
     }
 
@@ -1421,7 +1442,12 @@ impl<X: UserData> AssignWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            user_id: self.user_id.clone(),
+            user_name: self.user_name.clone(),
+            user_provider: self.user_provider.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -1449,6 +1475,9 @@ impl<X: UserData> AttributionWith<X> {
         AttributionWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            user_id: self.user_id,
+            user_name: self.user_name,
+            user_provider: self.user_provider,
         }
     }
 
@@ -1466,7 +1495,12 @@ impl<X: UserData> AttributionWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            user_id: self.user_id.clone(),
+            user_name: self.user_name.clone(),
+            user_provider: self.user_provider.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -2054,7 +2088,9 @@ impl<X: UserData> TaskHistoryEventContentWith<X> {
         Y: UserData,
     {
         match self {
-            Self::Assign(node) => TaskHistoryEventContentWith::Assign(node.into_user_data()),
+            Self::Assign(node) => {
+                TaskHistoryEventContentWith::Assign(Box::new((*node).into_user_data()))
+            }
             Self::Create(node) => TaskHistoryEventContentWith::Create(node.into_user_data()),
             Self::Delete(node) => TaskHistoryEventContentWith::Delete(node.into_user_data()),
             Self::Other(node) => TaskHistoryEventContentWith::Other(node),
@@ -2070,7 +2106,9 @@ impl<X: UserData> TaskHistoryEventContentWith<X> {
             Self::SetTitle(node) => {
                 TaskHistoryEventContentWith::SetTitle(Box::new((*node).into_user_data()))
             }
-            Self::Unassign(node) => TaskHistoryEventContentWith::Unassign(node.into_user_data()),
+            Self::Unassign(node) => {
+                TaskHistoryEventContentWith::Unassign(Box::new((*node).into_user_data()))
+            }
             Self::UnassignAll(node) => {
                 TaskHistoryEventContentWith::UnassignAll(node.into_user_data())
             }
@@ -2089,14 +2127,14 @@ impl officekit_markup_base::Read for TaskHistoryEventContent {
 
     fn read_item(item: officekit_markup_base::Item<'_>) -> Self {
         match item.name() {
-            Some((NS_T, "Assign")) => Self::Assign(item.read()),
+            Some((NS_T, "Assign")) => Self::Assign(Box::new(item.read())),
             Some((NS_T, "Create")) => Self::Create(item.read()),
             Some((NS_T, "Delete")) => Self::Delete(item.read()),
             Some((NS_T, "Priority")) => Self::Priority(Box::new(item.read())),
             Some((NS_T, "Progress")) => Self::Progress(Box::new(item.read())),
             Some((NS_T, "Schedule")) => Self::Schedule(Box::new(item.read())),
             Some((NS_T, "SetTitle")) => Self::SetTitle(Box::new(item.read())),
-            Some((NS_T, "Unassign")) => Self::Unassign(item.read()),
+            Some((NS_T, "Unassign")) => Self::Unassign(Box::new(item.read())),
             Some((NS_T, "UnassignAll")) => Self::UnassignAll(item.read()),
             Some((NS_T, "Undelete")) => Self::Undelete(item.read()),
             Some((NS_T, "Undo")) => Self::Undo(Box::new(item.read())),
@@ -2126,7 +2164,7 @@ impl officekit_markup_base::Write for TaskHistoryEventContent {
 
 impl<X: UserData> From<AssignWith<X>> for TaskHistoryEventContentWith<X> {
     fn from(arm: AssignWith<X>) -> Self {
-        Self::Assign(arm)
+        Self::Assign(Box::new(arm))
     }
 }
 
@@ -2168,7 +2206,7 @@ impl<X: UserData> From<SetTitleWith<X>> for TaskHistoryEventContentWith<X> {
 
 impl<X: UserData> From<UnassignWith<X>> for TaskHistoryEventContentWith<X> {
     fn from(arm: UnassignWith<X>) -> Self {
-        Self::Unassign(arm)
+        Self::Unassign(Box::new(arm))
     }
 }
 
@@ -2256,6 +2294,9 @@ impl<X: UserData> UnassignWith<X> {
         UnassignWith {
             unknown: self.unknown,
             user_data: Default::default(),
+            user_id: self.user_id,
+            user_name: self.user_name,
+            user_provider: self.user_provider,
         }
     }
 
@@ -2273,7 +2314,12 @@ impl<X: UserData> UnassignWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            user_id: self.user_id.clone(),
+            user_name: self.user_name.clone(),
+            user_provider: self.user_provider.clone(),
+            ..Self::default()
+        }
     }
 }
 

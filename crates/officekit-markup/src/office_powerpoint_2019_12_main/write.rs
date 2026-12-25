@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The writers of `crate::office_powerpoint_2019_12_main`: each struct written as its generic
@@ -239,14 +239,18 @@ pub fn anchr(node: &super::Anchr, scope: &mut Scope) -> Element {
 /// Write a `Asgn` as its element, `p1912:asgn`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn asgn(node: &super::Asgn, scope: &mut Scope) -> Element {
-    officekit_markup_base::Writer::new(scope, &super::ASGN_SHAPE, node.unknown.as_deref()).finish()
+    let mut writer =
+        officekit_markup_base::Writer::new(scope, &super::ASGN_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.author_id);
+    writer.finish()
 }
 
 /// Write a `Atrbtn` as its element, `p1912:atrbtn`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn atrbtn(node: &super::Atrbtn, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::ATRBTN_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.author_id);
     writer.finish()
 }
 
@@ -356,8 +360,9 @@ pub fn title(node: &super::Title, scope: &mut Scope) -> Element {
 /// Write a `UnAsgn` as its element, `p1912:unAsgn`.
 #[must_use = "the element written is returned; nothing else keeps it"]
 pub fn un_asgn(node: &super::UnAsgn, scope: &mut Scope) -> Element {
-    let writer =
+    let mut writer =
         officekit_markup_base::Writer::new(scope, &super::UN_ASGN_SHAPE, node.unknown.as_deref());
+    writer.attribute(0, &node.author_id);
     writer.finish()
 }
 

@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_drawing_2017_model3d`: each struct read from its generic
@@ -538,11 +538,17 @@ pub fn illuminance_from_events(
 /// Read `am3d:illuminance` into a `Illuminance` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn illuminance_from_item(item: officekit_markup_base::Item<'_>) -> super::Illuminance {
-    let reader = officekit_markup_base::Reader::of(item, &super::ILLUMINANCE_SHAPE);
-    super::Illuminance {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Illuminance::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ILLUMINANCE_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.n),
+            1 => field.attribute(&mut node.d),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `am3d:intensity` into a `Intensity`.
@@ -564,11 +570,17 @@ pub fn intensity_from_events(
 /// Read `am3d:intensity` into a `Intensity` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn intensity_from_item(item: officekit_markup_base::Item<'_>) -> super::Intensity {
-    let reader = officekit_markup_base::Reader::of(item, &super::INTENSITY_SHAPE);
-    super::Intensity {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Intensity::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::INTENSITY_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.n),
+            1 => field.attribute(&mut node.d),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `am3d:lookAt` into a `LookAt`.
@@ -625,11 +637,17 @@ pub fn meter_per_model_unit_from_events(
 pub fn meter_per_model_unit_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::MeterPerModelUnit {
-    let reader = officekit_markup_base::Reader::of(item, &super::METER_PER_MODEL_UNIT_SHAPE);
-    super::MeterPerModelUnit {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::MeterPerModelUnit::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::METER_PER_MODEL_UNIT_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.n),
+            1 => field.attribute(&mut node.d),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `am3d:model3d` into a `Model3d`.
@@ -1182,11 +1200,17 @@ pub fn sz_positive_ratio_from_events(
 pub fn sz_positive_ratio_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::SzPositiveRatio {
-    let reader = officekit_markup_base::Reader::of(item, &super::SZ_POSITIVE_RATIO_SHAPE);
-    super::SzPositiveRatio {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::SzPositiveRatio::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SZ_POSITIVE_RATIO_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.n),
+            1 => field.attribute(&mut node.d),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `am3d:sz` into a `SzRatio`.

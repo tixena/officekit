@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/drawing/2012/chartStyle`, which files write with the prefix `cs`.
@@ -339,7 +339,15 @@ pub static DEF_R_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base:
 
 pub static CATEGORY_AXIS_AXIS_PROPS_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[
+            (None, "visible"),
+            (None, "majorTick"),
+            (None, "minorTick"),
+            (None, "labelPosition"),
+            (None, "majorGridlines"),
+            (None, "minorGridlines"),
+            (None, "title"),
+        ],
         name: (NS_CS, "categoryAxis"),
         slots: &[],
         text: false,
@@ -347,7 +355,15 @@ pub static CATEGORY_AXIS_AXIS_PROPS_SHAPE: officekit_markup_base::Shape =
 
 pub static SERIES_AXIS_AXIS_PROPS_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[
+            (None, "visible"),
+            (None, "majorTick"),
+            (None, "minorTick"),
+            (None, "labelPosition"),
+            (None, "majorGridlines"),
+            (None, "minorGridlines"),
+            (None, "title"),
+        ],
         name: (NS_CS, "seriesAxis"),
         slots: &[],
         text: false,
@@ -355,7 +371,15 @@ pub static SERIES_AXIS_AXIS_PROPS_SHAPE: officekit_markup_base::Shape =
 
 pub static VALUE_AXIS_AXIS_PROPS_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[
+            (None, "visible"),
+            (None, "majorTick"),
+            (None, "minorTick"),
+            (None, "labelPosition"),
+            (None, "majorGridlines"),
+            (None, "minorGridlines"),
+            (None, "title"),
+        ],
         name: (NS_CS, "valueAxis"),
         slots: &[],
         text: false,
@@ -503,7 +527,7 @@ pub static STYLE_CLR_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 };
 
 pub static AXIS_TITLE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "axisTitle"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -521,7 +545,7 @@ pub static AXIS_TITLE_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 
 pub static CATEGORY_AXIS_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "mods")],
         name: (NS_CS, "categoryAxis"),
         slots: &[
             officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -538,7 +562,7 @@ pub static CATEGORY_AXIS_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static CHART_AREA_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "chartArea"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -555,7 +579,7 @@ pub static CHART_AREA_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 };
 
 pub static DATA_LABEL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dataLabel"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -572,7 +596,7 @@ pub static DATA_LABEL_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 };
 
 pub static DATA_LABEL_CALLOUT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dataLabelCallout"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -589,7 +613,7 @@ pub static DATA_LABEL_CALLOUT_SHAPE: officekit_markup_base::Shape = officekit_ma
 };
 
 pub static DATA_POINT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dataPoint"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -606,7 +630,7 @@ pub static DATA_POINT_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 };
 
 pub static DATA_POINT3D_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dataPoint3D"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -623,7 +647,7 @@ pub static DATA_POINT3D_SHAPE: officekit_markup_base::Shape = officekit_markup_b
 };
 
 pub static DATA_POINT_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dataPointLine"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -640,7 +664,7 @@ pub static DATA_POINT_LINE_SHAPE: officekit_markup_base::Shape = officekit_marku
 };
 
 pub static DATA_POINT_MARKER_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dataPointMarker"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -658,7 +682,7 @@ pub static DATA_POINT_MARKER_SHAPE: officekit_markup_base::Shape = officekit_mar
 
 pub static DATA_POINT_WIREFRAME_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "mods")],
         name: (NS_CS, "dataPointWireframe"),
         slots: &[
             officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -676,7 +700,7 @@ pub static DATA_POINT_WIREFRAME_SHAPE: officekit_markup_base::Shape =
 
 pub static DATA_TABLE_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "mods")],
         name: (NS_CS, "dataTable"),
         slots: &[
             officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -693,7 +717,7 @@ pub static DATA_TABLE_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static DOWN_BAR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "downBar"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -710,7 +734,7 @@ pub static DOWN_BAR_SHAPE: officekit_markup_base::Shape = officekit_markup_base:
 };
 
 pub static DROP_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "dropLine"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -727,7 +751,7 @@ pub static DROP_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 };
 
 pub static ERROR_BAR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "errorBar"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -744,7 +768,7 @@ pub static ERROR_BAR_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 };
 
 pub static FLOOR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "floor"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -761,7 +785,7 @@ pub static FLOOR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sh
 };
 
 pub static GRIDLINE_MAJOR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "gridlineMajor"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -778,7 +802,7 @@ pub static GRIDLINE_MAJOR_SHAPE: officekit_markup_base::Shape = officekit_markup
 };
 
 pub static GRIDLINE_MINOR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "gridlineMinor"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -795,7 +819,7 @@ pub static GRIDLINE_MINOR_SHAPE: officekit_markup_base::Shape = officekit_markup
 };
 
 pub static HI_LO_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "hiLoLine"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -812,7 +836,7 @@ pub static HI_LO_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 };
 
 pub static LEADER_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "leaderLine"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -829,7 +853,7 @@ pub static LEADER_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_ba
 };
 
 pub static LEGEND_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "legend"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -846,7 +870,7 @@ pub static LEGEND_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape = officekit_ma
 };
 
 pub static PLOT_AREA_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "plotArea"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -863,7 +887,7 @@ pub static PLOT_AREA_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 };
 
 pub static PLOT_AREA3D_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "plotArea3D"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -881,7 +905,7 @@ pub static PLOT_AREA3D_SHAPE: officekit_markup_base::Shape = officekit_markup_ba
 
 pub static SERIES_AXIS_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "mods")],
         name: (NS_CS, "seriesAxis"),
         slots: &[
             officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -898,7 +922,7 @@ pub static SERIES_AXIS_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static SERIES_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "seriesLine"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -915,7 +939,7 @@ pub static SERIES_LINE_SHAPE: officekit_markup_base::Shape = officekit_markup_ba
 };
 
 pub static TITLE_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "title"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -933,7 +957,7 @@ pub static TITLE_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape = officekit_mar
 
 pub static TRENDLINE_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "mods")],
         name: (NS_CS, "trendline"),
         slots: &[
             officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -950,7 +974,7 @@ pub static TRENDLINE_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static TRENDLINE_LABEL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "trendlineLabel"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -967,7 +991,7 @@ pub static TRENDLINE_LABEL_SHAPE: officekit_markup_base::Shape = officekit_marku
 };
 
 pub static UP_BAR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "upBar"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -985,7 +1009,7 @@ pub static UP_BAR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::S
 
 pub static VALUE_AXIS_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "mods")],
         name: (NS_CS, "valueAxis"),
         slots: &[
             officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -1002,7 +1026,7 @@ pub static VALUE_AXIS_STYLE_ENTRY_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static WALL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "mods")],
     name: (NS_CS, "wall"),
     slots: &[
         officekit_markup_base::Slot::required((NS_CS, "lnRef")),
@@ -1019,7 +1043,7 @@ pub static WALL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Sha
 };
 
 pub static EFFECT_REF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "idx"), (None, "mods")],
     name: (NS_CS, "effectRef"),
     slots: &[
         officekit_markup_base::Slot::choice(&drawing::COLOR_CONTENT_TAGS),
@@ -1029,7 +1053,7 @@ pub static EFFECT_REF_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 };
 
 pub static FILL_REF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "idx"), (None, "mods")],
     name: (NS_CS, "fillRef"),
     slots: &[
         officekit_markup_base::Slot::choice(&drawing::COLOR_CONTENT_TAGS),
@@ -1039,7 +1063,7 @@ pub static FILL_REF_SHAPE: officekit_markup_base::Shape = officekit_markup_base:
 };
 
 pub static LN_REF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "idx"), (None, "mods")],
     name: (NS_CS, "lnRef"),
     slots: &[
         officekit_markup_base::Slot::choice(&drawing::COLOR_CONTENT_TAGS),
@@ -1105,6 +1129,8 @@ pub struct AxisTitleWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1220,11 +1246,25 @@ pub enum BooleanMember {
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct CategoryAxisAxisPropsWith<X: UserData> {
+    /// The attribute `labelPosition`, when the element has it.
+    pub label_position: Option<TickLabelPosition>,
+    /// The attribute `majorGridlines`, when the element has it.
+    pub major_gridlines: Option<Boolean>,
+    /// The attribute `majorTick`, when the element has it.
+    pub major_tick: Option<TickMark>,
+    /// The attribute `minorGridlines`, when the element has it.
+    pub minor_gridlines: Option<Boolean>,
+    /// The attribute `minorTick`, when the element has it.
+    pub minor_tick: Option<TickMark>,
+    /// The attribute `title`, when the element has it.
+    pub title: Option<Boolean>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing2012ChartStyleCategoryAxisAxisProps,
+    /// The attribute `visible`, when the element has it.
+    pub visible: Option<Boolean>,
 }
 
 /// The `cs:categoryAxis` element of the tree a read gives: [`CategoryAxisAxisPropsWith`] holding
@@ -1256,6 +1296,8 @@ pub struct CategoryAxisStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -1294,6 +1336,8 @@ pub struct ChartAreaWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2532,6 +2576,8 @@ pub struct DataLabelWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2570,6 +2616,8 @@ pub struct DataLabelCalloutWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2670,6 +2718,8 @@ pub struct DataPointWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2708,6 +2758,8 @@ pub struct DataPoint3DWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2744,6 +2796,8 @@ pub struct DataPointLineWith<X: UserData> {
     pub font_ref: Box<FontRefWith<X>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2784,6 +2838,8 @@ pub struct DataPointMarkerWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2846,6 +2902,8 @@ pub struct DataPointWireframeWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -2948,6 +3006,8 @@ pub struct DataTableStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3071,6 +3131,8 @@ pub struct DownBarWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3107,6 +3169,8 @@ pub struct DropLineWith<X: UserData> {
     pub font_ref: Box<FontRefWith<X>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3133,6 +3197,10 @@ officekit_markup_base::unwind_safe!(DropLineWith);
 pub struct EffectRefWith<X: UserData> {
     /// The child that is an item of `drawing::ColorContent`, when there is one.
     pub content: Option<Box<drawing::ColorContentWith<X>>>,
+    /// The attribute `idx`, when the element has it.
+    pub idx: Option<Box<str>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `StyleClr`, when there is one.
     pub style_clr: Option<Box<StyleClrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3171,6 +3239,8 @@ pub struct ErrorBarWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3216,6 +3286,10 @@ officekit_markup_base::unwind_safe!(ExtLstWith);
 pub struct FillRefWith<X: UserData> {
     /// The child that is an item of `drawing::ColorContent`, when there is one.
     pub content: Option<Box<drawing::ColorContentWith<X>>>,
+    /// The attribute `idx`, when the element has it.
+    pub idx: Option<Box<str>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `StyleClr`, when there is one.
     pub style_clr: Option<Box<StyleClrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3254,6 +3328,8 @@ pub struct FloorWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3319,6 +3395,8 @@ pub struct GridlineMajorWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3357,6 +3435,8 @@ pub struct GridlineMinorWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3393,6 +3473,8 @@ pub struct HiLoLineWith<X: UserData> {
     pub font_ref: Box<FontRefWith<X>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3431,6 +3513,8 @@ pub struct LeaderLineWith<X: UserData> {
     pub font_ref: Box<FontRefWith<X>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3527,6 +3611,8 @@ pub struct LegendStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3573,6 +3659,10 @@ officekit_markup_base::unwind_safe!(LineWidthScaleWith);
 pub struct LnRefWith<X: UserData> {
     /// The child that is an item of `drawing::ColorContent`, when there is one.
     pub content: Option<Box<drawing::ColorContentWith<X>>>,
+    /// The attribute `idx`, when the element has it.
+    pub idx: Option<Box<str>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `StyleClr`, when there is one.
     pub style_clr: Option<Box<StyleClrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3648,6 +3738,8 @@ pub struct PlotAreaWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3686,6 +3778,8 @@ pub struct PlotArea3DWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3708,11 +3802,25 @@ officekit_markup_base::unwind_safe!(PlotArea3DWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SeriesAxisAxisPropsWith<X: UserData> {
+    /// The attribute `labelPosition`, when the element has it.
+    pub label_position: Option<TickLabelPosition>,
+    /// The attribute `majorGridlines`, when the element has it.
+    pub major_gridlines: Option<Boolean>,
+    /// The attribute `majorTick`, when the element has it.
+    pub major_tick: Option<TickMark>,
+    /// The attribute `minorGridlines`, when the element has it.
+    pub minor_gridlines: Option<Boolean>,
+    /// The attribute `minorTick`, when the element has it.
+    pub minor_tick: Option<TickMark>,
+    /// The attribute `title`, when the element has it.
+    pub title: Option<Boolean>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing2012ChartStyleSeriesAxisAxisProps,
+    /// The attribute `visible`, when the element has it.
+    pub visible: Option<Boolean>,
 }
 
 /// The `cs:seriesAxis` element of the tree a read gives: [`SeriesAxisAxisPropsWith`] holding
@@ -3744,6 +3852,8 @@ pub struct SeriesAxisStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3780,6 +3890,8 @@ pub struct SeriesLineWith<X: UserData> {
     pub font_ref: Box<FontRefWith<X>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3860,6 +3972,66 @@ impl Eq for StyleClrWith<()> {}
 
 officekit_markup_base::unwind_safe!(StyleClrWith);
 
+/// The simple type `ST_TickLabelPosition`, kept as its member or as the text the file carried.
+///
+/// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
+/// write gives each back as it was read. `value` gives the member, or a `ValueError` for a kept
+/// text that is no value.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum TickLabelPosition {
+    /// A member, spelled as the class being written spells it.
+    Member(TickLabelPositionMember),
+    /// Any other spelling, kept as read.
+    Spelled(Box<str>),
+}
+/// The members of the enumeration `ST_TickLabelPosition`, in alphabetical order. `as_str` gives the
+/// text of a member.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum TickLabelPositionMember {
+    /// The member written `high`.
+    High,
+    /// The member written `low`.
+    Low,
+    /// The member written `nextToAxis`.
+    NextToAxis,
+    /// The member written `ninch`.
+    Ninch,
+    /// The member written `none`.
+    None,
+}
+
+/// The simple type `ST_TickMark`, kept as its member or as the text the file carried.
+///
+/// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
+/// write gives each back as it was read. `value` gives the member, or a `ValueError` for a kept
+/// text that is no value.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum TickMark {
+    /// A member, spelled as the class being written spells it.
+    Member(TickMarkMember),
+    /// Any other spelling, kept as read.
+    Spelled(Box<str>),
+}
+/// The members of the enumeration `ST_TickMark`, in alphabetical order. `as_str` gives the text of
+/// a member.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum TickMarkMember {
+    /// The member written `cross`.
+    Cross,
+    /// The member written `inside`.
+    Inside,
+    /// The member written `ninch`.
+    Ninch,
+    /// The member written `none`.
+    None,
+    /// The member written `outside`.
+    Outside,
+}
+
 /// The simple type `ST_TitlePosition`, kept as its member or as the text the file carried.
 ///
 /// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
@@ -3909,6 +4081,8 @@ pub struct TitleStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -3969,6 +4143,8 @@ pub struct TrendlineLabelWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -4007,6 +4183,8 @@ pub struct TrendlineStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -4071,6 +4249,8 @@ pub struct UpBarWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -4092,11 +4272,25 @@ officekit_markup_base::unwind_safe!(UpBarWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct ValueAxisAxisPropsWith<X: UserData> {
+    /// The attribute `labelPosition`, when the element has it.
+    pub label_position: Option<TickLabelPosition>,
+    /// The attribute `majorGridlines`, when the element has it.
+    pub major_gridlines: Option<Boolean>,
+    /// The attribute `majorTick`, when the element has it.
+    pub major_tick: Option<TickMark>,
+    /// The attribute `minorGridlines`, when the element has it.
+    pub minor_gridlines: Option<Boolean>,
+    /// The attribute `minorTick`, when the element has it.
+    pub minor_tick: Option<TickMark>,
+    /// The attribute `title`, when the element has it.
+    pub title: Option<Boolean>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::OfficeDrawing2012ChartStyleValueAxisAxisProps,
+    /// The attribute `visible`, when the element has it.
+    pub visible: Option<Boolean>,
 }
 
 /// The `cs:valueAxis` element of the tree a read gives: [`ValueAxisAxisPropsWith`] holding nothing
@@ -4128,6 +4322,8 @@ pub struct ValueAxisStyleEntryWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -4569,6 +4765,8 @@ pub struct WallWith<X: UserData> {
     pub line_width_scale: Option<Box<LineWidthScaleWith<X>>>,
     /// The child that is `LnRef`, which the schema requires.
     pub ln_ref: Box<LnRefWith<X>>,
+    /// The attribute `mods`, when the element has it.
+    pub mods: Option<Box<str>>,
     /// The child that is `SpPr`, when there is one.
     pub sp_pr: Option<Box<SpPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -4626,6 +4824,7 @@ impl<X: UserData> AxisTitleWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -4649,7 +4848,10 @@ impl<X: UserData> AxisTitleWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -4869,8 +5071,15 @@ impl<X: UserData> CategoryAxisAxisPropsWith<X> {
         Y: UserData,
     {
         CategoryAxisAxisPropsWith {
+            label_position: self.label_position,
+            major_gridlines: self.major_gridlines,
+            major_tick: self.major_tick,
+            minor_gridlines: self.minor_gridlines,
+            minor_tick: self.minor_tick,
+            title: self.title,
             unknown: self.unknown,
             user_data: Default::default(),
+            visible: self.visible,
         }
     }
 
@@ -4888,7 +5097,16 @@ impl<X: UserData> CategoryAxisAxisPropsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            label_position: self.label_position.clone(),
+            major_gridlines: self.major_gridlines.clone(),
+            major_tick: self.major_tick.clone(),
+            minor_gridlines: self.minor_gridlines.clone(),
+            minor_tick: self.minor_tick.clone(),
+            title: self.title.clone(),
+            visible: self.visible.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -4946,6 +5164,7 @@ impl<X: UserData> CategoryAxisStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -4969,7 +5188,10 @@ impl<X: UserData> CategoryAxisStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5027,6 +5249,7 @@ impl<X: UserData> ChartAreaWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5050,7 +5273,10 @@ impl<X: UserData> ChartAreaWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5219,6 +5445,7 @@ impl<X: UserData> DataLabelWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5242,7 +5469,10 @@ impl<X: UserData> DataLabelWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5300,6 +5530,7 @@ impl<X: UserData> DataLabelCalloutWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5323,7 +5554,10 @@ impl<X: UserData> DataLabelCalloutWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5544,6 +5778,7 @@ impl<X: UserData> DataPointWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5567,7 +5802,10 @@ impl<X: UserData> DataPointWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5625,6 +5863,7 @@ impl<X: UserData> DataPoint3DWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5648,7 +5887,10 @@ impl<X: UserData> DataPoint3DWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5702,6 +5944,7 @@ impl<X: UserData> DataPointLineWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5729,7 +5972,10 @@ impl<X: UserData> DataPointLineWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5787,6 +6033,7 @@ impl<X: UserData> DataPointMarkerWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5810,7 +6057,10 @@ impl<X: UserData> DataPointMarkerWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -5919,6 +6169,7 @@ impl<X: UserData> DataPointWireframeWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -5942,7 +6193,10 @@ impl<X: UserData> DataPointWireframeWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6118,6 +6372,7 @@ impl<X: UserData> DataTableStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6141,7 +6396,10 @@ impl<X: UserData> DataTableStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6340,6 +6598,7 @@ impl<X: UserData> DownBarWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6363,7 +6622,10 @@ impl<X: UserData> DownBarWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6417,6 +6679,7 @@ impl<X: UserData> DropLineWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6444,7 +6707,10 @@ impl<X: UserData> DropLineWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6474,6 +6740,8 @@ impl<X: UserData> EffectRefWith<X> {
                 &mut self.content,
                 drawing::ColorContentWith::into_user_data,
             ),
+            idx: self.idx,
+            mods: self.mods,
             style_clr: officekit_markup_base::into_user_data_optional(
                 &mut self.style_clr,
                 StyleClrWith::into_user_data,
@@ -6497,7 +6765,11 @@ impl<X: UserData> EffectRefWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            idx: self.idx.clone(),
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6555,6 +6827,7 @@ impl<X: UserData> ErrorBarWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6578,7 +6851,10 @@ impl<X: UserData> ErrorBarWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6657,6 +6933,8 @@ impl<X: UserData> FillRefWith<X> {
                 &mut self.content,
                 drawing::ColorContentWith::into_user_data,
             ),
+            idx: self.idx,
+            mods: self.mods,
             style_clr: officekit_markup_base::into_user_data_optional(
                 &mut self.style_clr,
                 StyleClrWith::into_user_data,
@@ -6680,7 +6958,11 @@ impl<X: UserData> FillRefWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            idx: self.idx.clone(),
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6738,6 +7020,7 @@ impl<X: UserData> FloorWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6761,7 +7044,10 @@ impl<X: UserData> FloorWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6878,6 +7164,7 @@ impl<X: UserData> GridlineMajorWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6901,7 +7188,10 @@ impl<X: UserData> GridlineMajorWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -6959,6 +7249,7 @@ impl<X: UserData> GridlineMinorWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -6982,7 +7273,10 @@ impl<X: UserData> GridlineMinorWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7036,6 +7330,7 @@ impl<X: UserData> HiLoLineWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7063,7 +7358,10 @@ impl<X: UserData> HiLoLineWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7117,6 +7415,7 @@ impl<X: UserData> LeaderLineWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7144,7 +7443,10 @@ impl<X: UserData> LeaderLineWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7347,6 +7649,7 @@ impl<X: UserData> LegendStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7370,7 +7673,10 @@ impl<X: UserData> LegendStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7449,6 +7755,8 @@ impl<X: UserData> LnRefWith<X> {
                 &mut self.content,
                 drawing::ColorContentWith::into_user_data,
             ),
+            idx: self.idx,
+            mods: self.mods,
             style_clr: officekit_markup_base::into_user_data_optional(
                 &mut self.style_clr,
                 StyleClrWith::into_user_data,
@@ -7472,7 +7780,11 @@ impl<X: UserData> LnRefWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            idx: self.idx.clone(),
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7625,6 +7937,7 @@ impl<X: UserData> PlotAreaWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7648,7 +7961,10 @@ impl<X: UserData> PlotAreaWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7706,6 +8022,7 @@ impl<X: UserData> PlotArea3DWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7729,7 +8046,10 @@ impl<X: UserData> PlotArea3DWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7755,8 +8075,15 @@ impl<X: UserData> SeriesAxisAxisPropsWith<X> {
         Y: UserData,
     {
         SeriesAxisAxisPropsWith {
+            label_position: self.label_position,
+            major_gridlines: self.major_gridlines,
+            major_tick: self.major_tick,
+            minor_gridlines: self.minor_gridlines,
+            minor_tick: self.minor_tick,
+            title: self.title,
             unknown: self.unknown,
             user_data: Default::default(),
+            visible: self.visible,
         }
     }
 
@@ -7774,7 +8101,16 @@ impl<X: UserData> SeriesAxisAxisPropsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            label_position: self.label_position.clone(),
+            major_gridlines: self.major_gridlines.clone(),
+            major_tick: self.major_tick.clone(),
+            minor_gridlines: self.minor_gridlines.clone(),
+            minor_tick: self.minor_tick.clone(),
+            title: self.title.clone(),
+            visible: self.visible.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7832,6 +8168,7 @@ impl<X: UserData> SeriesAxisStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7855,7 +8192,10 @@ impl<X: UserData> SeriesAxisStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -7909,6 +8249,7 @@ impl<X: UserData> SeriesLineWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -7936,7 +8277,10 @@ impl<X: UserData> SeriesLineWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8088,6 +8432,193 @@ impl officekit_markup_base::Write for StyleClr {
 }
 
 #[cfg(feature = "binary-format")]
+officekit_markup_base::archive_as_spelling!(TickLabelPosition);
+
+impl Default for TickLabelPosition {
+    fn default() -> Self {
+        Self::Spelled(Box::default())
+    }
+}
+
+impl From<String> for TickLabelPosition {
+    fn from(text: String) -> Self {
+        match Self::value_of(&text) {
+            Some(member) if officekit_markup_base::spells(&member, &text) => Self::Member(member),
+            Some(_) | None => Self::Spelled(text.into_boxed_str()),
+        }
+    }
+}
+
+impl From<TickLabelPositionMember> for TickLabelPosition {
+    fn from(member: TickLabelPositionMember) -> Self {
+        Self::Member(member)
+    }
+}
+
+impl Spelling for TickLabelPosition {
+    fn spelling(&self, _class: ConformanceClass) -> Cow<'_, str> {
+        match self {
+            Self::Member(member) => Cow::Borrowed(member.as_str()),
+            Self::Spelled(text) => Cow::Borrowed(text),
+        }
+    }
+}
+
+impl fmt::Display for TickLabelPositionMember {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl TickLabelPositionMember {
+    const MEMBERS: &officekit_markup_base::Members<Self> = &[
+        (Self::High, "high", Some(OfficeVersion::Office2013)),
+        (Self::Low, "low", Some(OfficeVersion::Office2013)),
+        (
+            Self::NextToAxis,
+            "nextToAxis",
+            Some(OfficeVersion::Office2013),
+        ),
+        (Self::None, "none", Some(OfficeVersion::Office2013)),
+        (Self::Ninch, "ninch", Some(OfficeVersion::Office2013)),
+    ];
+
+    /// The text the member stands for.
+    #[must_use = "this only returns the text of the member"]
+    pub fn as_str(self) -> &'static str {
+        officekit_markup_base::member_text(Self::MEMBERS, self)
+    }
+
+    /// The Office version that brought the member, from the data of the Open XML SDK, version 3.5.1; `None` for
+    /// ECMA-376's own.
+    #[must_use = "this only returns the Office version of the member"]
+    pub fn introduced(self) -> Option<OfficeVersion> {
+        officekit_markup_base::member_version(Self::MEMBERS, self)
+    }
+}
+
+impl TickLabelPosition {
+    /// The value `text` spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when `text` is no value of `ST_TickLabelPosition`.
+    pub fn parse(text: &str) -> Result<TickLabelPositionMember, ValueError> {
+        Self::value_of(text)
+            .ok_or_else(|| officekit_markup_base::invalid(text, "ST_TickLabelPosition"))
+    }
+
+    /// The member the value keeps, or the one its spelling spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when a kept spelling is no value of `ST_TickLabelPosition`.
+    pub fn value(&self) -> Result<TickLabelPositionMember, ValueError> {
+        match self {
+            Self::Member(member) => Ok(*member),
+            Self::Spelled(text) => Self::parse(text),
+        }
+    }
+
+    /// The value `text` spells; `None` when it spells none.
+    #[must_use = "this only returns the value"]
+    pub fn value_of(text: &str) -> Option<TickLabelPositionMember> {
+        officekit_markup_base::member(TickLabelPositionMember::MEMBERS, text)
+    }
+}
+
+#[cfg(feature = "binary-format")]
+officekit_markup_base::archive_as_spelling!(TickMark);
+
+impl Default for TickMark {
+    fn default() -> Self {
+        Self::Spelled(Box::default())
+    }
+}
+
+impl From<String> for TickMark {
+    fn from(text: String) -> Self {
+        match Self::value_of(&text) {
+            Some(member) if officekit_markup_base::spells(&member, &text) => Self::Member(member),
+            Some(_) | None => Self::Spelled(text.into_boxed_str()),
+        }
+    }
+}
+
+impl From<TickMarkMember> for TickMark {
+    fn from(member: TickMarkMember) -> Self {
+        Self::Member(member)
+    }
+}
+
+impl Spelling for TickMark {
+    fn spelling(&self, _class: ConformanceClass) -> Cow<'_, str> {
+        match self {
+            Self::Member(member) => Cow::Borrowed(member.as_str()),
+            Self::Spelled(text) => Cow::Borrowed(text),
+        }
+    }
+}
+
+impl fmt::Display for TickMarkMember {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl TickMarkMember {
+    const MEMBERS: &officekit_markup_base::Members<Self> = &[
+        (Self::Cross, "cross", Some(OfficeVersion::Office2013)),
+        (Self::Inside, "inside", Some(OfficeVersion::Office2013)),
+        (Self::None, "none", Some(OfficeVersion::Office2013)),
+        (Self::Outside, "outside", Some(OfficeVersion::Office2013)),
+        (Self::Ninch, "ninch", Some(OfficeVersion::Office2013)),
+    ];
+
+    /// The text the member stands for.
+    #[must_use = "this only returns the text of the member"]
+    pub fn as_str(self) -> &'static str {
+        officekit_markup_base::member_text(Self::MEMBERS, self)
+    }
+
+    /// The Office version that brought the member, from the data of the Open XML SDK, version 3.5.1; `None` for
+    /// ECMA-376's own.
+    #[must_use = "this only returns the Office version of the member"]
+    pub fn introduced(self) -> Option<OfficeVersion> {
+        officekit_markup_base::member_version(Self::MEMBERS, self)
+    }
+}
+
+impl TickMark {
+    /// The value `text` spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when `text` is no value of `ST_TickMark`.
+    pub fn parse(text: &str) -> Result<TickMarkMember, ValueError> {
+        Self::value_of(text).ok_or_else(|| officekit_markup_base::invalid(text, "ST_TickMark"))
+    }
+
+    /// The member the value keeps, or the one its spelling spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when a kept spelling is no value of `ST_TickMark`.
+    pub fn value(&self) -> Result<TickMarkMember, ValueError> {
+        match self {
+            Self::Member(member) => Ok(*member),
+            Self::Spelled(text) => Self::parse(text),
+        }
+    }
+
+    /// The value `text` spells; `None` when it spells none.
+    #[must_use = "this only returns the value"]
+    pub fn value_of(text: &str) -> Option<TickMarkMember> {
+        officekit_markup_base::member(TickMarkMember::MEMBERS, text)
+    }
+}
+
+#[cfg(feature = "binary-format")]
 officekit_markup_base::archive_as_spelling!(TitlePosition);
 
 impl Default for TitlePosition {
@@ -8218,6 +8749,7 @@ impl<X: UserData> TitleStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -8241,7 +8773,10 @@ impl<X: UserData> TitleStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8348,6 +8883,7 @@ impl<X: UserData> TrendlineLabelWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -8371,7 +8907,10 @@ impl<X: UserData> TrendlineLabelWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8429,6 +8968,7 @@ impl<X: UserData> TrendlineStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -8452,7 +8992,10 @@ impl<X: UserData> TrendlineStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8563,6 +9106,7 @@ impl<X: UserData> UpBarWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -8586,7 +9130,10 @@ impl<X: UserData> UpBarWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8612,8 +9159,15 @@ impl<X: UserData> ValueAxisAxisPropsWith<X> {
         Y: UserData,
     {
         ValueAxisAxisPropsWith {
+            label_position: self.label_position,
+            major_gridlines: self.major_gridlines,
+            major_tick: self.major_tick,
+            minor_gridlines: self.minor_gridlines,
+            minor_tick: self.minor_tick,
+            title: self.title,
             unknown: self.unknown,
             user_data: Default::default(),
+            visible: self.visible,
         }
     }
 
@@ -8631,7 +9185,16 @@ impl<X: UserData> ValueAxisAxisPropsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            label_position: self.label_position.clone(),
+            major_gridlines: self.major_gridlines.clone(),
+            major_tick: self.major_tick.clone(),
+            minor_gridlines: self.minor_gridlines.clone(),
+            minor_tick: self.minor_tick.clone(),
+            title: self.title.clone(),
+            visible: self.visible.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8689,6 +9252,7 @@ impl<X: UserData> ValueAxisStyleEntryWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -8712,7 +9276,10 @@ impl<X: UserData> ValueAxisStyleEntryWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -8878,6 +9445,7 @@ impl<X: UserData> WallWith<X> {
                 *self.ln_ref,
                 LnRefWith::into_user_data,
             ),
+            mods: self.mods,
             sp_pr: officekit_markup_base::into_user_data_optional(
                 &mut self.sp_pr,
                 SpPrWith::into_user_data,
@@ -8901,7 +9469,10 @@ impl<X: UserData> WallWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            mods: self.mods.clone(),
+            ..Self::default()
+        }
     }
 }
 

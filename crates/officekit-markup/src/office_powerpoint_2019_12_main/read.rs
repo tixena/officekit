@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_powerpoint_2019_12_main`: each struct read from its generic
@@ -292,11 +292,15 @@ pub fn asgn_from_events(
 /// Read `p1912:asgn` into a `Asgn` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn asgn_from_item(item: officekit_markup_base::Item<'_>) -> super::Asgn {
-    let reader = officekit_markup_base::Reader::of(item, &super::ASGN_SHAPE);
-    super::Asgn {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Asgn::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ASGN_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.author_id);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p1912:atrbtn` into a `Atrbtn`.
@@ -317,11 +321,15 @@ pub fn atrbtn_from_events(
 /// Read `p1912:atrbtn` into a `Atrbtn` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn atrbtn_from_item(item: officekit_markup_base::Item<'_>) -> super::Atrbtn {
-    let reader = officekit_markup_base::Reader::of(item, &super::ATRBTN_SHAPE);
-    super::Atrbtn {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Atrbtn::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ATRBTN_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.author_id);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p1912:comment` into a `Comment`.
@@ -627,11 +635,15 @@ pub fn un_asgn_from_events(
 /// Read `p1912:unAsgn` into a `UnAsgn` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn un_asgn_from_item(item: officekit_markup_base::Item<'_>) -> super::UnAsgn {
-    let reader = officekit_markup_base::Reader::of(item, &super::UN_ASGN_SHAPE);
-    super::UnAsgn {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::UnAsgn::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::UN_ASGN_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.author_id);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `p1912:unasgnAll` into a `UnasgnAll`.

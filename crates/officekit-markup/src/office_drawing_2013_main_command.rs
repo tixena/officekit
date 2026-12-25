@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/drawing/2013/main/command`, which files write with the prefix `oac`.
@@ -833,7 +833,15 @@ pub static HLINK_MK_LST_SHAPE: officekit_markup_base::Shape = officekit_markup_b
 
 pub static HLINK_CLICK_HYPERLINK_PROPS_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[
+            (None, "source"),
+            (None, "action"),
+            (None, "tgtFrame"),
+            (None, "tooltip"),
+            (None, "highlightClick"),
+            (None, "endSnd"),
+            (None, "sndName"),
+        ],
         name: (NS_OAC, "hlinkClick"),
         slots: &[officekit_markup_base::Slot::single((NS_OAC, "sndData"))],
         text: false,
@@ -841,7 +849,15 @@ pub static HLINK_CLICK_HYPERLINK_PROPS_SHAPE: officekit_markup_base::Shape =
 
 pub static HLINK_HOVER_HYPERLINK_PROPS_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[
+            (None, "source"),
+            (None, "action"),
+            (None, "tgtFrame"),
+            (None, "tooltip"),
+            (None, "highlightClick"),
+            (None, "endSnd"),
+            (None, "sndName"),
+        ],
         name: (NS_OAC, "hlinkHover"),
         slots: &[officekit_markup_base::Slot::single((NS_OAC, "sndData"))],
         text: false,
@@ -1084,7 +1100,7 @@ pub static PIC_MK_LST_SHAPE: officekit_markup_base::Shape = officekit_markup_bas
 };
 
 pub static FILL_RECT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "l"), (None, "t"), (None, "r"), (None, "b")],
     name: (NS_OAC, "fillRect"),
     slots: &[],
     text: false,
@@ -1092,7 +1108,7 @@ pub static FILL_RECT_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 
 pub static SRC_RECT_RELATIVE_RECT_PROPS_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
-        attributes: &[],
+        attributes: &[(None, "l"), (None, "t"), (None, "r"), (None, "b")],
         name: (NS_OAC, "srcRect"),
         slots: &[],
         text: false,
@@ -4592,6 +4608,14 @@ officekit_markup_base::unwind_safe!(FillModeWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct FillRectWith<X: UserData> {
+    /// The attribute `b`, when the element has it.
+    pub b: Option<Box<str>>,
+    /// The attribute `l`, when the element has it.
+    pub l: Option<Box<str>>,
+    /// The attribute `r`, when the element has it.
+    pub r: Option<Box<str>>,
+    /// The attribute `t`, when the element has it.
+    pub t: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -4968,8 +4992,22 @@ officekit_markup_base::unwind_safe!(HlinkClickEmptyWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct HlinkClickHyperlinkPropsWith<X: UserData> {
+    /// The attribute `action`, when the element has it.
+    pub action: Option<Box<str>>,
+    /// The attribute `endSnd`, when the element has it.
+    pub end_snd: Option<Box<str>>,
+    /// The attribute `highlightClick`, when the element has it.
+    pub highlight_click: Option<Box<str>>,
     /// The child that is `SndData`, when there is one.
     pub snd_data: Option<Box<SndDataWith<X>>>,
+    /// The attribute `sndName`, when the element has it.
+    pub snd_name: Option<Box<str>>,
+    /// The attribute `source`, when the element has it.
+    pub source: Option<Box<str>>,
+    /// The attribute `tgtFrame`, when the element has it.
+    pub tgt_frame: Option<Box<str>>,
+    /// The attribute `tooltip`, when the element has it.
+    pub tooltip: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -5010,8 +5048,22 @@ officekit_markup_base::unwind_safe!(HlinkHoverEmptyWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct HlinkHoverHyperlinkPropsWith<X: UserData> {
+    /// The attribute `action`, when the element has it.
+    pub action: Option<Box<str>>,
+    /// The attribute `endSnd`, when the element has it.
+    pub end_snd: Option<Box<str>>,
+    /// The attribute `highlightClick`, when the element has it.
+    pub highlight_click: Option<Box<str>>,
     /// The child that is `SndData`, when there is one.
     pub snd_data: Option<Box<SndDataWith<X>>>,
+    /// The attribute `sndName`, when the element has it.
+    pub snd_name: Option<Box<str>>,
+    /// The attribute `source`, when the element has it.
+    pub source: Option<Box<str>>,
+    /// The attribute `tgtFrame`, when the element has it.
+    pub tgt_frame: Option<Box<str>>,
+    /// The attribute `tooltip`, when the element has it.
+    pub tooltip: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -5952,6 +6004,14 @@ officekit_markup_base::unwind_safe!(SrcRectEmptyWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct SrcRectRelativeRectPropsWith<X: UserData> {
+    /// The attribute `b`, when the element has it.
+    pub b: Option<Box<str>>,
+    /// The attribute `l`, when the element has it.
+    pub l: Option<Box<str>>,
+    /// The attribute `r`, when the element has it.
+    pub r: Option<Box<str>>,
+    /// The attribute `t`, when the element has it.
+    pub t: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -9198,6 +9258,10 @@ impl<X: UserData> FillRectWith<X> {
         Y: UserData,
     {
         FillRectWith {
+            b: self.b,
+            l: self.l,
+            r: self.r,
+            t: self.t,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -9217,7 +9281,13 @@ impl<X: UserData> FillRectWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            b: self.b.clone(),
+            l: self.l.clone(),
+            r: self.r.clone(),
+            t: self.t.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -10047,10 +10117,17 @@ impl<X: UserData> HlinkClickHyperlinkPropsWith<X> {
         Y: UserData,
     {
         HlinkClickHyperlinkPropsWith {
+            action: self.action,
+            end_snd: self.end_snd,
+            highlight_click: self.highlight_click,
             snd_data: officekit_markup_base::into_user_data_optional(
                 &mut self.snd_data,
                 SndDataWith::into_user_data,
             ),
+            snd_name: self.snd_name,
+            source: self.source,
+            tgt_frame: self.tgt_frame,
+            tooltip: self.tooltip,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -10070,7 +10147,16 @@ impl<X: UserData> HlinkClickHyperlinkPropsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            action: self.action.clone(),
+            end_snd: self.end_snd.clone(),
+            highlight_click: self.highlight_click.clone(),
+            snd_name: self.snd_name.clone(),
+            source: self.source.clone(),
+            tgt_frame: self.tgt_frame.clone(),
+            tooltip: self.tooltip.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -10141,10 +10227,17 @@ impl<X: UserData> HlinkHoverHyperlinkPropsWith<X> {
         Y: UserData,
     {
         HlinkHoverHyperlinkPropsWith {
+            action: self.action,
+            end_snd: self.end_snd,
+            highlight_click: self.highlight_click,
             snd_data: officekit_markup_base::into_user_data_optional(
                 &mut self.snd_data,
                 SndDataWith::into_user_data,
             ),
+            snd_name: self.snd_name,
+            source: self.source,
+            tgt_frame: self.tgt_frame,
+            tooltip: self.tooltip,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -10164,7 +10257,16 @@ impl<X: UserData> HlinkHoverHyperlinkPropsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            action: self.action.clone(),
+            end_snd: self.end_snd.clone(),
+            highlight_click: self.highlight_click.clone(),
+            snd_name: self.snd_name.clone(),
+            source: self.source.clone(),
+            tgt_frame: self.tgt_frame.clone(),
+            tooltip: self.tooltip.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -12213,6 +12315,10 @@ impl<X: UserData> SrcRectRelativeRectPropsWith<X> {
         Y: UserData,
     {
         SrcRectRelativeRectPropsWith {
+            b: self.b,
+            l: self.l,
+            r: self.r,
+            t: self.t,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -12232,7 +12338,13 @@ impl<X: UserData> SrcRectRelativeRectPropsWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            b: self.b.clone(),
+            l: self.l.clone(),
+            r: self.r.clone(),
+            t: self.t.clone(),
+            ..Self::default()
+        }
     }
 }
 

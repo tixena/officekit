@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021`, which files write with the prefix `xxl21`.
@@ -224,17 +224,18 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
+const NS_R: Option<NamespaceId> = Some(89);
 const NS_XXL21: Option<NamespaceId> = Some(165);
 
 pub static ABSOLUTE_URL_SHAPE: crate::Shape = crate::Shape {
-    attributes: &[],
+    attributes: &[(NS_R, "id")],
     name: (NS_XXL21, "absoluteUrl"),
     slots: &[],
     text: false,
 };
 
 pub static RELATIVE_URL_SHAPE: crate::Shape = crate::Shape {
-    attributes: &[],
+    attributes: &[(NS_R, "id")],
     name: (NS_XXL21, "relativeUrl"),
     slots: &[],
     text: false,
@@ -255,6 +256,8 @@ pub static ALTERNATE_URLS_SHAPE: crate::Shape = crate::Shape {
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct AbsoluteUrlWith<X: UserData> {
+    /// The attribute `r:id`, when the element has it.
+    pub id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<crate::Unknown>>,
@@ -303,6 +306,8 @@ crate::unwind_safe!(AlternateUrlsWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct RelativeUrlWith<X: UserData> {
+    /// The attribute `r:id`, when the element has it.
+    pub id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<crate::Unknown>>,
@@ -327,6 +332,7 @@ impl<X: UserData> AbsoluteUrlWith<X> {
         Y: UserData,
     {
         AbsoluteUrlWith {
+            id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -346,7 +352,10 @@ impl<X: UserData> AbsoluteUrlWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            id: self.id.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -431,6 +440,7 @@ impl<X: UserData> RelativeUrlWith<X> {
         Y: UserData,
     {
         RelativeUrlWith {
+            id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -450,7 +460,10 @@ impl<X: UserData> RelativeUrlWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            id: self.id.clone(),
+            ..Self::default()
+        }
     }
 }
 

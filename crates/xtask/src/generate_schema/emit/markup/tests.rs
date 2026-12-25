@@ -149,7 +149,8 @@ const CHARTEX_NAMESPACES: &str = r#"[
 
 /// Three choices of extension types: `cx:txData`'s, whose first branch is `cx:f` with an
 /// optional `cx:v` after it; `cx:pick`'s, one element each branch; and `cx:rows`'s, whose one
-/// branch repeats `cx:f`.
+/// branch repeats `cx:f`. `cx:f` derives from a base with `dir` and has an `id` of its own;
+/// `cx:pick` derives from no base, though its schema type has a row with an attribute.
 const CHARTEX_DATA: &str = r#"{
  "TargetNamespace": "http://schemas.microsoft.com/office/drawing/2014/chartex",
  "Types": [
@@ -162,6 +163,7 @@ const CHARTEX_DATA: &str = r#"{
      ]},
      {"Name": "xsd:string/cx:v"}
    ]}},
+  {"Name": "cx:CT_Pick/", "Attributes": [{"QName": ":dir", "Type": "StringValue"}]},
   {"Name": "cx:CT_Pick/cx:pick",
    "Children": [{"Name": "cx:CT_Formula/cx:f"}, {"Name": "xsd:string/cx:v"}],
    "Particle": {"Kind": "Choice", "Items": [
@@ -173,7 +175,9 @@ const CHARTEX_DATA: &str = r#"{
    "Particle": {"Kind": "Choice", "Items": [
      {"Kind": "Sequence", "Items": [{"Name": "cx:CT_Formula/cx:f", "Occurs": [{"Min": 1}]}]}
    ]}},
-  {"Name": "cx:CT_Formula/cx:f", "IsDerived": true, "IsLeafText": true},
+  {"Name": "cx:CT_Formula/", "IsLeafText": true, "Attributes": [{"QName": ":dir", "Type": "StringValue"}]},
+  {"Name": "cx:CT_Formula/cx:f", "IsDerived": true, "IsLeafText": true,
+   "Attributes": [{"QName": ":id", "Type": "StringValue"}]},
   {"Name": "xsd:string/cx:v", "IsDerived": true, "IsLeafText": true}
 ]}"#;
 
@@ -526,6 +530,20 @@ fn a_simple_typed_element_with_no_such_base_in_the_data_takes_no_attribute() {
     let catalog = sml_catalog();
     assert_eq!(text_node_attributes(&catalog, "plain"), []);
     assert_eq!(text_node_attributes(&catalog, "lone"), []);
+}
+
+#[test]
+fn a_derived_type_of_the_data_takes_the_attributes_of_its_base_before_its_own() {
+    let (catalog, _) = chartex_catalog();
+    let names = |local: &str| -> Vec<&str> {
+        word_node(&catalog, local)
+            .attributes
+            .iter()
+            .map(|attribute| attribute.local.as_str())
+            .collect()
+    };
+    assert_eq!(names("f"), ["dir", "id"]);
+    assert_eq!(names("pick"), [] as [&str; 0]);
 }
 
 #[test]

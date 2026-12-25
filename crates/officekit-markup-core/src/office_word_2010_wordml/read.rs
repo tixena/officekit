@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   6aa8451b5a35f47b522c69aaa3c13f9ef41289ea5ffba692bb6a77ba27aadb8b  crates/xtask/data/sdk_corrections.toml
+//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The readers of `crate::office_word_2010_wordml`: each struct read from its generic
@@ -236,11 +236,15 @@ pub fn alpha_from_events(
 /// Read `w14:alpha` into a `Alpha` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn alpha_from_item(item: officekit_markup_base::Item<'_>) -> super::Alpha {
-    let reader = officekit_markup_base::Reader::of(item, &super::ALPHA_SHAPE);
-    super::Alpha {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Alpha::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::ALPHA_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:bevel` into a `Bevel`.
@@ -286,11 +290,18 @@ pub fn bevel_b_from_events(
 /// Read `w14:bevelB` into a `BevelB` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn bevel_b_from_item(item: officekit_markup_base::Item<'_>) -> super::BevelB {
-    let reader = officekit_markup_base::Reader::of(item, &super::BEVEL_B_SHAPE);
-    super::BevelB {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::BevelB::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::BEVEL_B_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.w),
+            1 => field.attribute(&mut node.h),
+            2 => field.attribute(&mut node.prst),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:bevelT` into a `BevelT`.
@@ -311,11 +322,18 @@ pub fn bevel_t_from_events(
 /// Read `w14:bevelT` into a `BevelT` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn bevel_t_from_item(item: officekit_markup_base::Item<'_>) -> super::BevelT {
-    let reader = officekit_markup_base::Reader::of(item, &super::BEVEL_T_SHAPE);
-    super::BevelT {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::BevelT::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::BEVEL_T_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.w),
+            1 => field.attribute(&mut node.h),
+            2 => field.attribute(&mut node.prst),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:cNvContentPartPr` into a `CNvContentPartPr`.
@@ -470,11 +488,15 @@ pub fn checked_from_events(
 /// Read `w14:checked` into a `Checked` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn checked_from_item(item: officekit_markup_base::Item<'_>) -> super::Checked {
-    let reader = officekit_markup_base::Reader::of(item, &super::CHECKED_SHAPE);
-    super::Checked {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Checked::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::CHECKED_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:checkedState` into a `CheckedState`.
@@ -496,11 +518,17 @@ pub fn checked_state_from_events(
 /// Read `w14:checkedState` into a `CheckedState` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn checked_state_from_item(item: officekit_markup_base::Item<'_>) -> super::CheckedState {
-    let reader = officekit_markup_base::Reader::of(item, &super::CHECKED_STATE_SHAPE);
-    super::CheckedState {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::CheckedState::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::CHECKED_STATE_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.font),
+            1 => field.attribute(&mut node.val),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:cntxtAlts` into a `CntxtAlts`.
@@ -522,11 +550,15 @@ pub fn cntxt_alts_from_events(
 /// Read `w14:cntxtAlts` into a `CntxtAlts` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn cntxt_alts_from_item(item: officekit_markup_base::Item<'_>) -> super::CntxtAlts {
-    let reader = officekit_markup_base::Reader::of(item, &super::CNTXT_ALTS_SHAPE);
-    super::CntxtAlts {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::CntxtAlts::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::CNTXT_ALTS_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read one item of `ColorContent` from its element: the arm of its tag, or `Other`.
@@ -712,11 +744,15 @@ pub fn conflict_mode_from_events(
 /// Read `w14:conflictMode` into a `ConflictMode` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn conflict_mode_from_item(item: officekit_markup_base::Item<'_>) -> super::ConflictMode {
-    let reader = officekit_markup_base::Reader::of(item, &super::CONFLICT_MODE_SHAPE);
-    super::ConflictMode {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::ConflictMode::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::CONFLICT_MODE_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:contentPart` into a `ContentPart`.
@@ -989,11 +1025,16 @@ pub fn discard_image_editing_data_from_events(
 pub fn discard_image_editing_data_from_item(
     item: officekit_markup_base::Item<'_>,
 ) -> super::DiscardImageEditingData {
-    let reader = officekit_markup_base::Reader::of(item, &super::DISCARD_IMAGE_EDITING_DATA_SHAPE);
-    super::DiscardImageEditingData {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::DiscardImageEditingData::default();
+    let mut reader =
+        officekit_markup_base::Reader::of(item, &super::DISCARD_IMAGE_EDITING_DATA_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:docId` into a `DocId`.
@@ -1427,11 +1468,15 @@ pub fn lum_from_events(
 /// Read `w14:lum` into a `Lum` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn lum_from_item(item: officekit_markup_base::Item<'_>) -> super::Lum {
-    let reader = officekit_markup_base::Reader::of(item, &super::LUM_SHAPE);
-    super::Lum {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Lum::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::LUM_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:lumMod` into a `LumMod`.
@@ -1452,11 +1497,15 @@ pub fn lum_mod_from_events(
 /// Read `w14:lumMod` into a `LumMod` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn lum_mod_from_item(item: officekit_markup_base::Item<'_>) -> super::LumMod {
-    let reader = officekit_markup_base::Reader::of(item, &super::LUM_MOD_SHAPE);
-    super::LumMod {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::LumMod::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::LUM_MOD_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:lumOff` into a `LumOff`.
@@ -1477,11 +1526,15 @@ pub fn lum_off_from_events(
 /// Read `w14:lumOff` into a `LumOff` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn lum_off_from_item(item: officekit_markup_base::Item<'_>) -> super::LumOff {
-    let reader = officekit_markup_base::Reader::of(item, &super::LUM_OFF_SHAPE);
-    super::LumOff {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::LumOff::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::LUM_OFF_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:miter` into a `Miter`.
@@ -1846,11 +1899,15 @@ pub fn sat_from_events(
 /// Read `w14:sat` into a `Sat` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn sat_from_item(item: officekit_markup_base::Item<'_>) -> super::Sat {
-    let reader = officekit_markup_base::Reader::of(item, &super::SAT_SHAPE);
-    super::Sat {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Sat::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SAT_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:satMod` into a `SatMod`.
@@ -1871,11 +1928,15 @@ pub fn sat_mod_from_events(
 /// Read `w14:satMod` into a `SatMod` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn sat_mod_from_item(item: officekit_markup_base::Item<'_>) -> super::SatMod {
-    let reader = officekit_markup_base::Reader::of(item, &super::SAT_MOD_SHAPE);
-    super::SatMod {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::SatMod::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SAT_MOD_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:satOff` into a `SatOff`.
@@ -1896,11 +1957,15 @@ pub fn sat_off_from_events(
 /// Read `w14:satOff` into a `SatOff` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn sat_off_from_item(item: officekit_markup_base::Item<'_>) -> super::SatOff {
-    let reader = officekit_markup_base::Reader::of(item, &super::SAT_OFF_SHAPE);
-    super::SatOff {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::SatOff::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SAT_OFF_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:scene3d` into a `Scene3d`.
@@ -1985,11 +2050,15 @@ pub fn shade_from_events(
 /// Read `w14:shade` into a `Shade` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn shade_from_item(item: officekit_markup_base::Item<'_>) -> super::Shade {
-    let reader = officekit_markup_base::Reader::of(item, &super::SHADE_SHAPE);
-    super::Shade {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Shade::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::SHADE_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:shadow` into a `Shadow`.
@@ -2239,11 +2308,15 @@ pub fn tint_from_events(
 /// Read `w14:tint` into a `Tint` from an element, or from its start tag and events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn tint_from_item(item: officekit_markup_base::Item<'_>) -> super::Tint {
-    let reader = officekit_markup_base::Reader::of(item, &super::TINT_SHAPE);
-    super::Tint {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::Tint::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::TINT_SHAPE);
+    for (index, field) in &mut reader {
+        if index == 0 {
+            field.attribute(&mut node.val);
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:uncheckedState` into a `UncheckedState`.
@@ -2266,11 +2339,17 @@ pub fn unchecked_state_from_events(
 /// events.
 #[must_use = "the node read is returned; nothing else keeps it"]
 pub fn unchecked_state_from_item(item: officekit_markup_base::Item<'_>) -> super::UncheckedState {
-    let reader = officekit_markup_base::Reader::of(item, &super::UNCHECKED_STATE_SHAPE);
-    super::UncheckedState {
-        user_data: (),
-        unknown: reader.finish(),
+    let mut node = super::UncheckedState::default();
+    let mut reader = officekit_markup_base::Reader::of(item, &super::UNCHECKED_STATE_SHAPE);
+    for (index, field) in &mut reader {
+        match index {
+            0 => field.attribute(&mut node.font),
+            1 => field.attribute(&mut node.val),
+            _ => {}
+        }
     }
+    node.unknown = reader.finish();
+    node
 }
 
 /// Read `w14:xfrm` into a `Xfrm`.
