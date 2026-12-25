@@ -80,8 +80,8 @@ pub use comments::CommentEntry;
 pub use file::EditedFile;
 pub use operation::{Content, ElementOperation, Operation};
 pub use presentation::{
-    AddedPicture, PresentationEditor, PresentationMarkdown, PresentationOperation, SlideAnchor,
-    SlideComment, SlideCommentKind, SlideEntry, SlideMatch, SlideRef,
+    AddedPicture, PresentationEditor, PresentationMarkdown, PresentationOperation, SectionEntry,
+    SlideAnchor, SlideComment, SlideCommentKind, SlideEntry, SlideMatch, SlideRef,
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 
@@ -172,6 +172,14 @@ pub enum EditError {
     /// The search expression does not compile.
     #[error("the search does not compile: {0}")]
     Query(String),
+    /// The presentation has no section of this number.
+    #[error("the presentation has {count} sections, and no section {number}")]
+    Section {
+        /// How many sections the presentation lists.
+        count: usize,
+        /// The number asked for.
+        number: u32,
+    },
     /// The presentation has no slide of this number.
     #[error("the presentation has {count} slides, and no slide {number}")]
     Slide {

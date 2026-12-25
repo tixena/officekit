@@ -12,6 +12,7 @@ use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use officekit_xml::parse::parse;
 
 use super::outline::layout_name;
+use super::sections;
 use crate::edit::session::{Session, drop_bound_declarations, is_type};
 use crate::edit::text::{TextMarkup, paragraphs};
 use crate::edit::tree::{
@@ -132,6 +133,21 @@ pub fn entry(listed: &[Listed], number: u32) -> Result<&Listed, EditError> {
             count: listed.len(),
             number,
         })
+}
+
+/// The id of the `p:sldId` or `p14:sldId` `held`.
+pub fn slide_id(held: &Element) -> Option<u32> {
+    held.attribute(&Namespace::None, "id")?.parse().ok()
+}
+
+/// The id of each entry of `p:sldIdLst` of `presentation`, in order; `None` for one with no id.
+pub fn slide_ids(presentation: &Element) -> Vec<Option<u32>> {
+    child(presentation, P, "sldIdLst")
+        .into_iter()
+        .flat_map(Element::child_elements)
+        .filter(|held| is_named(held, P, "sldId"))
+        .map(slide_id)
+        .collect()
 }
 
 /// Whether the slide `root` is hidden.
@@ -564,6 +580,7 @@ fn list_slide(
     mark(&mut held);
     let place = place_after(list, after);
     list.children.insert(place, Node::Element(held));
+    sections::follow(presentation, u32::try_from(id).ok().as_slice(), class);
     Ok(())
 }
 
@@ -598,7 +615,8 @@ fn place_after(list: &Element, number: u32) -> usize {
         .map_or(0, |((index, _), _)| index + 1)
 }
 
-/// Move the entry of slide `number` so that it is number `to`.
+/// Move the entry of slide `number` so that it is number `to`, in the section of the slide then
+/// before it. A slide moved to its own number stays in its section.
 ///
 /// # Errors
 ///
@@ -609,16 +627,21 @@ pub fn move_slide(session: &mut Session<Pptx>, number: u32, to: u32) -> Result<(
     let listed = all(session.file())?;
     entry(&listed, number)?.held()?;
     entry(&listed, to)?;
+    let class = session.class();
     let main = session.file().presentation_part().clone();
     let presentation = &mut session.tree(&main)?.root;
     let index = slide_list(presentation);
     let list = at_mut(presentation, &[index]).ok_or(EditError::Part(main))?;
     let mut moved = list.children.remove(place_after(list, number) - 1);
-    if let Node::Element(held) = &mut moved {
+    let id = if let Node::Element(held) = &mut moved {
         mark(held);
-    }
+        slide_id(held).filter(|_| number != to)
+    } else {
+        None
+    };
     let place = place_after(list, to - 1);
     list.children.insert(place, moved);
+    sections::follow(presentation, id.as_slice(), class);
     Ok(())
 }
 
@@ -634,6 +657,9 @@ pub fn delete_slide(session: &mut Session<Pptx>, number: u32) -> Result<(), Edit
     let listed = all(session.file())?;
     let part = entry(&listed, number)?.held()?;
     drop_references(session, part)?;
+    let class = session.class();
+    let main = session.file().presentation_part().clone();
+    sections::follow(&mut session.tree(&main)?.root, &[], class);
     session.remove_part(part)
 }
 
@@ -726,13 +752,19 @@ pub fn duplicate_slide(
 /// Remove from the slide `root` the extension that names its modern comments part, and the
 /// `p:extLst` it leaves empty.
 pub fn drop_comments_extension(root: &mut Element) {
+    drop_extension(root, COMMENTS_EXTENSION);
+}
+
+/// Remove from the part `root` each `p:ext` of the `uri` `wanted`, and the `p:extLst` it leaves
+/// empty.
+pub fn drop_extension(root: &mut Element, wanted: &str) {
     let places: Vec<Loc> = locations(root)
         .into_iter()
         .filter(|(_, element)| {
             is_named(element, P, "ext")
                 && element
                     .attribute(&Namespace::None, "uri")
-                    .is_some_and(|uri| uri.eq_ignore_ascii_case(COMMENTS_EXTENSION))
+                    .is_some_and(|uri| uri.eq_ignore_ascii_case(wanted))
         })
         .map(|(loc, _)| loc)
         .collect();

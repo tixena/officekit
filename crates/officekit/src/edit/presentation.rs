@@ -8,6 +8,7 @@ mod outline;
 mod picture;
 mod read;
 mod search;
+mod sections;
 mod slides;
 #[cfg(test)]
 mod tests;
@@ -16,6 +17,7 @@ mod text;
 pub use comments::{SlideAnchor, SlideComment};
 pub use outline::SlideEntry;
 pub use search::SlideMatch;
+pub use sections::SectionEntry;
 pub use slides::SlideRef;
 
 use core::future;
@@ -180,6 +182,14 @@ pub enum PresentationOperation {
         /// The slide's number.
         slide: u32,
     },
+    /// Start a section at a slide: it takes the slides from there to the end of the section they
+    /// were in. In a presentation with no sections, the slides ahead go to a `Default Section`.
+    AddSection {
+        /// The number of the slide the section starts at.
+        before: u32,
+        /// The section's name.
+        name: String,
+    },
     /// Add a slide with an empty copy of each placeholder of a layout, except the date, the footer
     /// and the slide number.
     AddSlide {
@@ -193,8 +203,15 @@ pub enum PresentationOperation {
         /// The name of the comment or reply.
         comment: String,
     },
+    /// Remove a section and keep its slides, which join the section before it, or the next one for
+    /// the first section.
+    DeleteSection {
+        /// The section's number.
+        section: u32,
+    },
     /// Delete a slide, its notes, its comments, every other part only it relates, and what names
-    /// it: its entries in the custom shows and the outline view, and the links that jump to it.
+    /// it: its entries in the custom shows, the outline view and the sections, and the links that
+    /// jump to it.
     DeleteSlide {
         /// The slide's number.
         slide: u32,
@@ -208,12 +225,26 @@ pub enum PresentationOperation {
     },
     /// `delete`, `insert_after`, `insert_before`, `move` or `replace`, by address.
     Element(ElementOperation),
+    /// Move a section with its slides.
+    MoveSection {
+        /// The number of the section it follows, 0 to be the first, as it is before the move.
+        after: u32,
+        /// The section's number before the move.
+        section: u32,
+    },
     /// Move a slide.
     MoveSlide {
         /// The slide's number.
         slide: u32,
         /// Its number once moved.
         to: u32,
+    },
+    /// Rename a section.
+    RenameSection {
+        /// The new name.
+        name: String,
+        /// The section's number.
+        section: u32,
     },
     /// Replace the text from `start` to `end`, within one paragraph, with `text`; the new text
     /// takes the formatting of the run `start` is in.
@@ -333,8 +364,10 @@ impl PresentationOperation {
     /// with `slide`, `picture` and, when given, `at` as `[x, y]` and `size` as `[cx, cy]`,
     /// `add_comment` with `slide`, `text`, `author`, `kind` (`modern` or `legacy`) and, when given,
     /// `shape` for a modern one or `at` as `[x, y]` for a legacy one, `reply_comment` with
-    /// `comment`, `text` and `author`, `resolve_comment` with `comment` and `resolved`, and
-    /// `delete_comment` with `comment`.
+    /// `comment`, `text` and `author`, `resolve_comment` with `comment` and `resolved`,
+    /// `delete_comment` with `comment`, `add_section` with `name` and `before`, `rename_section`
+    /// with `section` and `name`, `move_section` with `section` and `after`, and `delete_section`
+    /// with `section`.
     ///
     /// ```rust
     /// use officekit::edit::PresentationOperation;
@@ -373,9 +406,16 @@ impl PresentationOperation {
                 size: pair_of(value, "size")?,
                 slide: number("slide")?,
             }),
+            "add_section" => Ok(Self::AddSection {
+                before: number("before")?,
+                name: text("name")?.to_owned(),
+            }),
             "add_slide" => Ok(Self::AddSlide {
                 after: number("after")?,
                 layout: text("layout")?.to_owned(),
+            }),
+            "delete_section" => Ok(Self::DeleteSection {
+                section: number("section")?,
             }),
             "delete_slide" => Ok(Self::DeleteSlide {
                 slide: number("slide")?,
@@ -384,9 +424,17 @@ impl PresentationOperation {
                 after: number("after")?,
                 slide: number("slide")?,
             }),
+            "move_section" => Ok(Self::MoveSection {
+                after: number("after")?,
+                section: number("section")?,
+            }),
             "move_slide" => Ok(Self::MoveSlide {
                 slide: number("slide")?,
                 to: number("to")?,
+            }),
+            "rename_section" => Ok(Self::RenameSection {
+                name: text("name")?.to_owned(),
+                section: number("section")?,
             }),
             "replace_text" => Ok(Self::ReplaceText {
                 end: position("end")?,
@@ -525,6 +573,15 @@ where
         search::search(&self.gate.file, query)
     }
 
+    /// The sections, in order; empty when the presentation has no section list.
+    ///
+    /// # Errors
+    ///
+    /// The errors of reading the presentation part.
+    pub fn sections(&self) -> Result<Vec<SectionEntry>, EditError> {
+        sections::list(&self.gate.file)
+    }
+
     /// The same editor, with `markdown` converting markdown reads and markdown content.
     #[must_use = "this only builds the value"]
     pub fn with_markdown<N>(self, markdown: N) -> PresentationEditor<N>
@@ -581,16 +638,26 @@ where
             };
             picture::add_picture(session, markdown, system, *slide, picture, frame).await
         }
+        PresentationOperation::AddSection { before, name } => {
+            sections::add(session, now, name, *before)
+        }
         PresentationOperation::AddSlide { after, layout } => {
             slides::add_slide(session, layout, *after)
         }
         PresentationOperation::DeleteComment { comment } => comments::delete(session, comment),
+        PresentationOperation::DeleteSection { section } => sections::delete(session, *section),
         PresentationOperation::DeleteSlide { slide } => slides::delete_slide(session, *slide),
         PresentationOperation::DuplicateSlide { after, slide } => {
             slides::duplicate_slide(session, *slide, *after)
         }
         PresentationOperation::Element(element) => element.apply(session),
+        PresentationOperation::MoveSection { after, section } => {
+            sections::move_section(session, *section, *after)
+        }
         PresentationOperation::MoveSlide { slide, to } => slides::move_slide(session, *slide, *to),
+        PresentationOperation::RenameSection { name, section } => {
+            sections::rename(session, *section, name)
+        }
         PresentationOperation::ReplaceText { end, start, text } => {
             text::replace_text(session, start, end, text)
         }
