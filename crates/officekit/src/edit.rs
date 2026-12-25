@@ -18,6 +18,9 @@
 //! Markdown, in a read or in an operation's content, goes through a [`Markdown`] converter the
 //! caller gives with [`Editor::with_markdown`]; the crate `officekit-markdown` has one.
 //!
+//! A [`PresentationEditor`] does the same for a [`Pptx`](crate::pptx::Pptx) with
+//! [`PresentationOperation`]s, and names a slide by its number.
+//!
 //! ```rust
 //! # #[cfg(feature = "transitional")]
 //! # fn main() -> Result<(), Box<dyn core::error::Error>> {
@@ -62,6 +65,7 @@ mod file;
 mod gate;
 pub mod json;
 mod operation;
+mod presentation;
 mod session;
 mod settings;
 mod stamp;
@@ -74,6 +78,9 @@ pub use address::{Address, Position};
 pub use comments::CommentEntry;
 pub use file::EditedFile;
 pub use operation::{Content, ElementOperation, Operation};
+pub use presentation::{
+    PresentationEditor, PresentationOperation, SlideEntry, SlideMatch, SlideRef,
+};
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 
 use core::future;
@@ -93,6 +100,7 @@ use crate::validation::error::ValidationError;
 use crate::validation::validator::Validator;
 use gate::Gate;
 use session::{related_part, resolve};
+use text::TextMarkup;
 use tree::{W, is_w, path_of};
 
 /// A Word document open for editing.
@@ -154,6 +162,22 @@ pub enum EditError {
     /// The search expression does not compile.
     #[error("the search does not compile: {0}")]
     Query(String),
+    /// The presentation has no slide of this number.
+    #[error("the presentation has {count} slides, and no slide {number}")]
+    Slide {
+        /// How many slides the presentation lists.
+        count: usize,
+        /// The number asked for.
+        number: u32,
+    },
+    /// The presentation lists the slide, and its relationship names no part of the package.
+    #[error("slide {number} has no part: its relationship `{relationship}` names none")]
+    SlidePart {
+        /// The slide's number.
+        number: u32,
+        /// The relationship id the slide's entry has, empty when it has none.
+        relationship: String,
+    },
     /// A payload uses a prefix no `namespaces` object in its scope declares.
     #[error("the prefix `{0}` is not declared")]
     UndeclaredPrefix(String),
@@ -532,35 +556,9 @@ where
         for part in session::stories(&self.gate.file)? {
             let document = self.gate.file.package().tree_at(&part)?;
             let root = &document.root;
-            for paragraph in text::paragraphs(root) {
-                let paragraph_text = text::paragraph_text(root, &paragraph);
-                for (start, end) in text::find_all(query, &paragraph_text.text)? {
-                    let (Some((start_run, start_offset)), Some((end_run, end_offset))) = (
-                        paragraph_text.position_at(start, false),
-                        paragraph_text.position_at(end, true),
-                    ) else {
-                        continue;
-                    };
-                    let address =
-                        |loc: &[usize]| Address::new(part.clone(), path_of(root, loc, class));
-                    let hidden = paragraph_text
-                        .runs
-                        .iter()
-                        .any(|run| run.hidden && run.start < end && start < run.start + run.len);
-                    found.push(Match {
-                        end: Position::new(address(&end_run), end_offset),
-                        hidden,
-                        paragraph: address(&paragraph),
-                        paragraph_text: paragraph_text.text.clone(),
-                        start: Position::new(address(&start_run), start_offset),
-                        text: paragraph_text
-                            .text
-                            .chars()
-                            .skip(start)
-                            .take(end - start)
-                            .collect(),
-                    });
-                }
+            for paragraph in text::paragraphs(TextMarkup::Word, root) {
+                let source = (&part, root, class);
+                found.extend(text::matches(query, TextMarkup::Word, source, &paragraph)?);
             }
         }
         Ok(found)

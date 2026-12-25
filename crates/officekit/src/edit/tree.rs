@@ -9,7 +9,9 @@ use officekit_xml::name::{Namespace, QName};
 
 use crate::validation::error::Step;
 
+pub const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 pub const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+pub const P: &str = "http://schemas.openxmlformats.org/presentationml/2006/main";
 pub const R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 pub const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 pub const W14: &str = "http://schemas.microsoft.com/office/word/2010/wordml";
