@@ -1,6 +1,6 @@
 //! The workbook editor: write the cells of a workbook by their references, insert and delete its rows
-//! and columns, and change any of its elements, with every change accepted only when it adds no
-//! finding of the validator.
+//! and columns, add, rename, move and delete its sheets, and change any of its elements, with every
+//! change accepted only when it adds no finding of the validator.
 //!
 //! A [`WorkbookEditor`] opens any [`Xlsx`] and applies batches of [`WorkbookOperation`]s as the
 //! Word [`Editor`](super::Editor) does. A cell is named by its sheet and its A1 reference, a
@@ -46,6 +46,7 @@
 mod cells;
 mod lines;
 mod reference;
+mod sheets;
 mod strings;
 mod tables;
 #[cfg(test)]
@@ -92,6 +93,13 @@ pub struct WorkbookEditor<M = NoMarkdown> {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum WorkbookOperation {
+    /// Add an empty worksheet.
+    AddSheet {
+        /// The sheet it goes after; `None` puts it first.
+        after: Option<String>,
+        /// The new sheet's name.
+        name: String,
+    },
     /// Insert or delete rows or columns, moving every reference to the cells that move.
     ChangeLines {
         /// Whether rows or columns are inserted or deleted.
@@ -106,8 +114,27 @@ pub enum WorkbookOperation {
         /// The cells.
         range: CellRange,
     },
+    /// Delete a sheet and the parts only it relates. Refused while anything outside it names it.
+    DeleteSheet {
+        /// The sheet's name.
+        sheet: String,
+    },
     /// Insert, replace, delete or move an element of any part.
     Element(ElementOperation),
+    /// Move a sheet in the workbook's order.
+    MoveSheet {
+        /// The sheet it goes after; `None` puts it first.
+        after: Option<String>,
+        /// The sheet's name.
+        sheet: String,
+    },
+    /// Rename a sheet, and give every reference to it the new name.
+    RenameSheet {
+        /// The new name.
+        name: String,
+        /// The sheet's name before.
+        sheet: String,
+    },
     /// Write values into the cells from one cell on, row by row.
     SetCells {
         /// The cell the first value goes into.
@@ -197,11 +224,15 @@ impl<M> WorkbookEditor<M> {
 impl WorkbookOperation {
     fn apply(&self, session: &mut Session<Xlsx>, now: SystemTime) -> Result<(), EditError> {
         match self {
+            Self::AddSheet { after, name } => sheets::add(session, name, after.as_deref()),
             Self::ChangeLines { axis, edit, sheet } => {
                 lines::change_lines(session, sheet, *axis, *edit, now)
             }
             Self::ClearCells { range } => cells::clear(session, range),
+            Self::DeleteSheet { sheet } => sheets::delete(session, sheet),
             Self::Element(operation) => operation.apply(session),
+            Self::MoveSheet { after, sheet } => sheets::move_to(session, sheet, after.as_deref()),
+            Self::RenameSheet { name, sheet } => sheets::rename(session, sheet, name),
             Self::SetCells { at, values } => cells::set(session, at, values),
         }
     }
@@ -223,13 +254,17 @@ impl WorkbookOperation {
 
     /// The operation an object gives: `op` names it, one of the five of
     /// [`ElementOperation::from_json`], `set_cells`, `clear_cells`, `insert_rows`, `delete_rows`,
-    /// `insert_columns` or `delete_columns`.
+    /// `insert_columns`, `delete_columns`, `add_sheet`, `rename_sheet`, `move_sheet` or
+    /// `delete_sheet`.
     ///
     /// `set_cells` has `at`, one cell, and `values`, an array of rows; each value is a string, a
     /// number, a boolean, `null` to clear the cell, `{"formula": "SUM(B1:B3)"}`, or
     /// `{"date": "2026-12-17"}`, with a time after a `T`. `clear_cells` has `range`.
-    /// The last four have `sheet`, a worksheet's name, `count`, and the line the change starts at:
-    /// `before` for an insert, `at` for a delete, a row's number or a column's letters.
+    /// The four on rows and columns have `sheet`, a worksheet's name, `count`, and the line the
+    /// change starts at: `before` for an insert, `at` for a delete, a row's number or a column's
+    /// letters. `add_sheet` has `name`, `rename_sheet` has `sheet` and `name`, `move_sheet` and
+    /// `delete_sheet` have `sheet`. `add_sheet` and `move_sheet` take `after`, the name of the sheet
+    /// before the new place, which is the first one without it.
     ///
     /// # Errors
     ///
@@ -246,7 +281,29 @@ impl WorkbookOperation {
                 .and_then(Value::as_str)
                 .ok_or_else(|| missing(key))
         };
+        let after = || match value.get("after") {
+            None | Some(Value::Null) => Ok(None),
+            Some(Value::String(name)) => Ok(Some(name.clone())),
+            Some(_) => Err(EditError::Batch(format!(
+                "`after` is no sheet's name in {value}"
+            ))),
+        };
         match text("op")? {
+            "add_sheet" => Ok(Self::AddSheet {
+                after: after()?,
+                name: text("name")?.to_owned(),
+            }),
+            "delete_sheet" => Ok(Self::DeleteSheet {
+                sheet: text("sheet")?.to_owned(),
+            }),
+            "move_sheet" => Ok(Self::MoveSheet {
+                after: after()?,
+                sheet: text("sheet")?.to_owned(),
+            }),
+            "rename_sheet" => Ok(Self::RenameSheet {
+                name: text("name")?.to_owned(),
+                sheet: text("sheet")?.to_owned(),
+            }),
             "delete_columns" => Self::lines_from_json(value, Axis::Columns, false),
             "delete_rows" => Self::lines_from_json(value, Axis::Rows, false),
             "insert_columns" => Self::lines_from_json(value, Axis::Columns, true),
@@ -384,6 +441,11 @@ fn children_mut<'tree>(
 /// says.
 fn new_element(prefix: &str, local: &str) -> Element {
     Element::new(qname(prefix, local, S))
+}
+
+/// The whole number an attribute states.
+fn number(text: &str) -> Option<u32> {
+    text.trim().parse().ok()
 }
 
 /// The part the workbook part relates with `kind`; when it relates none, one added with the root

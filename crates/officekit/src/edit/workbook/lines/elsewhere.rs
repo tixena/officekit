@@ -12,7 +12,7 @@ use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::tree::{Loc, S, at_mut, attribute, is_named, locations, set_attribute};
 use crate::edit::workbook::cells::{blocked, one};
-use crate::edit::workbook::sheet_children;
+use crate::edit::workbook::{number, sheet_children};
 use crate::parts::{chart_drawing, connections, drawings, volatile_dependencies};
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::same_name;
@@ -121,10 +121,6 @@ where
         Err(Refusal::Unread(_)) => Ok(None),
         Err(refusal @ Refusal::SeveralSheets(_)) => Err(refused(shown(), &refusal)),
     }
-}
-
-fn number(text: &str) -> Option<u32> {
-    text.trim().parse().ok()
 }
 
 /// Move the cells that the query parameters of the connections `part` read.

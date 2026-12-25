@@ -23,12 +23,12 @@ use crate::xlsx::formula::shift::{Axis, Change, Edit};
 use crate::xlsx::reference::{Area, area};
 use crate::xlsx::value::unescape;
 
-const C: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+pub const C: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 const C15: &str = "http://schemas.microsoft.com/office/drawing/2012/chart";
 const CX: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
 
 /// The elements of a chart that hold a formula, by the content type of its part.
-const CHART_FORMULAS: [(&str, &[(&str, &str)]); 2] = [
+pub const CHART_FORMULAS: [(&str, &[(&str, &str)]); 2] = [
     (chart::CONTENT_TYPE, &[(C, "f"), (C15, "f"), (C15, "sqref")]),
     (extended_chart::CONTENT_TYPE, &[(CX, "f")]),
 ];

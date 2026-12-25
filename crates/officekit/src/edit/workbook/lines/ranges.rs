@@ -8,7 +8,7 @@ use officekit_xml::element::{Element, Node};
 use super::{Sheets, last_line, moved_area, range_text, refused};
 use crate::edit::EditError;
 use crate::edit::session::Session;
-use crate::edit::tree::{Loc, S, at, at_mut, attribute, is_named, set_attribute};
+use crate::edit::tree::{Loc, R, S, at, at_mut, attribute, is_named, set_attribute};
 use crate::edit::workbook::cells::{contains, drop_attributes, one};
 use crate::edit::workbook::reference::{Sheet, area_text};
 use crate::edit::workbook::{child_place, children_mut};
@@ -101,6 +101,10 @@ fn locations(
         let Node::Element(link) = node else {
             continue;
         };
+        // With a relationship, the location is a place in another file.
+        if attribute(link, R, "id").is_some() {
+            continue;
+        }
         let Some(text) = attribute(link, "", "location") else {
             continue;
         };

@@ -31,7 +31,7 @@ const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetD
 pub const XVML: &str = "urn:schemas-microsoft-com:office:excel";
 
 /// The attributes that hold a formula, but `textlink`, which several elements have.
-const ATTRIBUTES: [(&str, &str, &str); 9] = [
+pub const ATTRIBUTES: [(&str, &str, &str); 9] = [
     (A14, "cameraTool", "cellRange"),
     (S, "controlPr", "linkedCell"),
     (S, "controlPr", "listFillRange"),
@@ -44,7 +44,7 @@ const ATTRIBUTES: [(&str, &str, &str); 9] = [
 ];
 
 /// The elements of a VML shape whose text is a formula.
-const TEXTS: [&str; 6] = [
+pub const TEXTS: [&str; 6] = [
     "FmlaGroup",
     "FmlaLink",
     "FmlaMacro",
@@ -227,7 +227,7 @@ fn drawn_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<(PartName, bool
 }
 
 /// Whether the VML part `part` holds an element that can hold a formula.
-fn holds_formula(session: &Session<Xlsx>, part: &PartName) -> Result<bool, EditError> {
+pub fn holds_formula(session: &Session<Xlsx>, part: &PartName) -> Result<bool, EditError> {
     let bytes = session.file().package().part_bytes(part)?;
     Ok(bytes.windows(4).any(|window| window == b"Fmla"))
 }
