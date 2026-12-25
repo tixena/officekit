@@ -227,7 +227,7 @@ pub fn set(
 
 /// Give each row and cell of the worksheet `root` that has no `r` the one its place implies, so
 /// that one put before it moves none.
-fn number_explicitly(root: &mut Element) {
+pub fn number_explicitly(root: &mut Element) {
     let unnumbered: Vec<(usize, u32)> = rows(root)
         .filter(|(_, _, row)| attribute(row, "", "r").is_none())
         .map(|(place, number, _)| (place, number))
@@ -638,7 +638,7 @@ fn put(held: &mut Element, written: Written) {
 }
 
 /// Remove the attributes `locals` of no namespace.
-fn drop_attributes(element: &mut Element, locals: &[&str]) {
+pub fn drop_attributes(element: &mut Element, locals: &[&str]) {
     element.attributes.retain(|found| {
         found.name.namespace != Namespace::None || !locals.contains(&&*found.name.local)
     });

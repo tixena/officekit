@@ -3,12 +3,11 @@
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
-use officekit_xml::packaging::relationship::Target;
 
 use super::cells::{Inputs, blocked, cells, contains, one};
 use super::reference::{Sheet, worksheets};
 use super::value::CellInput;
-use super::{child_place, children_mut, sheet_children};
+use super::{child_place, children_mut, related_parts, sheet_children};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
@@ -236,16 +235,6 @@ fn read(session: &mut Session<Xlsx>, part: &PartName) -> Result<Option<Table>, E
 }
 
 /// The parts of the tables of the sheet `sheet`.
-fn table_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<PartName> {
-    let package = session.file().package();
-    package
-        .relationships_of(Some(sheet))
-        .into_iter()
-        .filter_map(Result::ok)
-        .filter(|related| table_definition::RELATIONSHIP_TYPE.matches(&related.type_uri))
-        .filter_map(|related| match related.target {
-            Target::Part(part) if package.contains(&part) => Some(part),
-            Target::Part(_) | Target::External(_) | _ => None,
-        })
-        .collect()
+pub fn table_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<PartName> {
+    related_parts(session, sheet, &table_definition::RELATIONSHIP_TYPE)
 }

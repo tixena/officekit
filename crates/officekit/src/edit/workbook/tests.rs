@@ -27,11 +27,11 @@ use crate::xlsx::formula::Given;
 use crate::xlsx::reference::{Area, LAST_COLUMN, LAST_ROW};
 
 const CHAIN: &str = "/xl/calcChain.xml";
-const DATA: &str = "/xl/worksheets/sheet1.xml";
-const MAIN: &str = "/xl/workbook.xml";
-const NAMESPACES: &str = r#"xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
-const OTHER: &str = "/xl/worksheets/sheet2.xml";
-const STRINGS: &str = "/xl/sharedStrings.xml";
+pub const DATA: &str = "/xl/worksheets/sheet1.xml";
+pub const MAIN: &str = "/xl/workbook.xml";
+pub const NAMESPACES: &str = r#"xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
+pub const OTHER: &str = "/xl/worksheets/sheet2.xml";
+pub const STRINGS: &str = "/xl/sharedStrings.xml";
 const STYLES: &str = "/xl/styles.xml";
 const TABLE: &str = "/xl/tables/table1.xml";
 
@@ -50,18 +50,18 @@ const FORMATS: &str = concat!(
     r#"<xf numFmtId="20" fontId="1" fillId="0" borderId="0" xfId="0"/></cellXfs>"#,
 );
 
-fn part(name: &str) -> PartName {
+pub fn part(name: &str) -> PartName {
     PartName::new(name).unwrap()
 }
 
-fn put(xlsx: &mut Xlsx, name: &str, content_type: &str, root: &str, content: &str) {
+pub fn put(xlsx: &mut Xlsx, name: &str, content_type: &str, root: &str, content: &str) {
     let xml = format!("<{root} {NAMESPACES}>{content}</{root}>");
     xlsx.package_mut()
         .set_part_bytes(&part(name), content_type, xml.as_bytes())
         .unwrap();
 }
 
-fn relate(xlsx: &mut Xlsx, source: &str, target: &str, kind: &RelationshipType) {
+pub fn relate(xlsx: &mut Xlsx, source: &str, target: &str, kind: &RelationshipType) {
     xlsx.package_mut()
         .relate(Some(&part(source)), &part(target), kind.transitional)
         .unwrap();
@@ -69,7 +69,7 @@ fn relate(xlsx: &mut Xlsx, source: &str, target: &str, kind: &RelationshipType) 
 
 /// A workbook of `kind` with the sheet `Data` holding `data`, the sheet `Other` holding `other`,
 /// and `rest` after its sheet list.
-fn workbook_of(kind: SpreadsheetKind, data: &str, other: &str, rest: &str) -> Xlsx {
+pub fn workbook_of(kind: SpreadsheetKind, data: &str, other: &str, rest: &str) -> Xlsx {
     let mut xlsx = Xlsx::new(kind).unwrap();
     put(&mut xlsx, DATA, worksheet::CONTENT_TYPE, "worksheet", data);
     put(
@@ -94,12 +94,12 @@ fn workbook_of(kind: SpreadsheetKind, data: &str, other: &str, rest: &str) -> Xl
 }
 
 /// A workbook whose sheet `Data` has the rows `rows`.
-fn workbook(rows: &str) -> Xlsx {
+pub fn workbook(rows: &str) -> Xlsx {
     let data = format!("<sheetData>{rows}</sheetData>");
     workbook_of(SpreadsheetKind::Workbook, &data, "<sheetData/>", "")
 }
 
-fn with_chain(mut xlsx: Xlsx, cell: &str) -> Xlsx {
+pub fn with_chain(mut xlsx: Xlsx, cell: &str) -> Xlsx {
     let content = format!(r#"<c r="{cell}" i="1"/>"#);
     let kind = calculation_chain::CONTENT_TYPE;
     put(&mut xlsx, CHAIN, kind, "calcChain", &content);
@@ -112,7 +112,7 @@ fn with_chain(mut xlsx: Xlsx, cell: &str) -> Xlsx {
     xlsx
 }
 
-fn with_strings(mut xlsx: Xlsx, attributes: &str, items: &str) -> Xlsx {
+pub fn with_strings(mut xlsx: Xlsx, attributes: &str, items: &str) -> Xlsx {
     let xml = format!("<sst {NAMESPACES} {attributes}>{items}</sst>");
     xlsx.package_mut()
         .set_part_bytes(
@@ -144,7 +144,7 @@ fn with_styles(mut xlsx: Xlsx) -> Xlsx {
 
 /// A workbook whose sheet `Data` holds the table `Sales` over `A1:C3`, with the columns `Item`,
 /// `Total` and `Qty`, and whose sheet `Other` and defined name `Sum` name its column `Total`.
-fn sales() -> Xlsx {
+pub fn sales() -> Xlsx {
     let data = concat!(
         r#"<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row>"#,
         r#"<row r="2"><c r="B2"><v>4</v></c><c r="C2"><f>Sales[[#This Row],[Total]]*2</f><v>8</v></c></row>"#,
@@ -175,7 +175,7 @@ fn sales() -> Xlsx {
 }
 
 /// The editor over `xlsx`, which has no finding.
-fn editor(xlsx: Xlsx) -> WorkbookEditor {
+pub fn editor(xlsx: Xlsx) -> WorkbookEditor {
     let opened = WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false);
     assert_eq!(opened.findings(), []);
     opened
@@ -185,7 +185,11 @@ fn operations_of(batch: &Value) -> Vec<WorkbookOperation> {
     WorkbookOperation::batch_from_json(batch).unwrap()
 }
 
-fn run(editor: &mut WorkbookEditor, batch: &Value, dry_run: bool) -> Result<Applied, Box<Refused>> {
+pub fn run(
+    editor: &mut WorkbookEditor,
+    batch: &Value,
+    dry_run: bool,
+) -> Result<Applied, Box<Refused>> {
     let operations = operations_of(batch);
     ready_now(editor.apply(&MemorySystem::new(), &operations, dry_run))
 }
@@ -205,7 +209,7 @@ fn set(editor: &mut WorkbookEditor, at: &str, values: &Value) -> Vec<String> {
 }
 
 /// Why `operation` is refused, the workbook left as it was.
-fn refusal(editor: &mut WorkbookEditor, operation: &Value) -> String {
+pub fn refusal(editor: &mut WorkbookEditor, operation: &Value) -> String {
     let before = editor.xlsx().package().to_bytes().unwrap();
     let refused = run(editor, &json!([operation]), false).unwrap_err();
     assert!(editor.xlsx().package().to_bytes().unwrap() == before);
@@ -214,11 +218,11 @@ fn refusal(editor: &mut WorkbookEditor, operation: &Value) -> String {
     error.to_string()
 }
 
-fn xml(editor: &WorkbookEditor, name: &str) -> String {
+pub fn xml(editor: &WorkbookEditor, name: &str) -> String {
     String::from_utf8(editor.xlsx().package().part_bytes(&part(name)).unwrap()).unwrap()
 }
 
-fn root(editor: &WorkbookEditor, name: &str) -> Element {
+pub fn root(editor: &WorkbookEditor, name: &str) -> Element {
     parse(xml(editor, name).as_bytes()).unwrap().root
 }
 
@@ -240,7 +244,7 @@ fn held(editor: &WorkbookEditor, name: &str, reference: &str) -> [Option<String>
     [own("t"), own("s"), text_in(cell, "f"), text_in(cell, "v")]
 }
 
-fn formula(editor: &WorkbookEditor, name: &str, reference: &str) -> Option<String> {
+pub fn formula(editor: &WorkbookEditor, name: &str, reference: &str) -> Option<String> {
     let [_, _, text, _] = held(editor, name, reference);
     text
 }
@@ -250,7 +254,7 @@ fn style(editor: &WorkbookEditor, reference: &str) -> Option<String> {
     index
 }
 
-fn value(editor: &WorkbookEditor, reference: &str) -> Option<String> {
+pub fn value(editor: &WorkbookEditor, reference: &str) -> Option<String> {
     let [_, _, _, stored] = held(editor, DATA, reference);
     stored
 }
@@ -267,7 +271,7 @@ fn asks_to_calculate(editor: &WorkbookEditor) -> bool {
     xml(editor, MAIN).contains(r#"fullCalcOnLoad="1""#)
 }
 
-fn has_chain(editor: &WorkbookEditor) -> bool {
+pub fn has_chain(editor: &WorkbookEditor) -> bool {
     let package = editor.xlsx().package();
     let kept = package.contains(&part(CHAIN));
     let kind = &calculation_chain::RELATIONSHIP_TYPE;
