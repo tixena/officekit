@@ -49,6 +49,16 @@ use parse::{Condition, Token};
 use crate::drawing::color::Rgba;
 use crate::xlsx::color::Palette;
 
+/// What of a date a format code shows.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum DateShown {
+    /// A day, a month or a year, and no time of day.
+    Date,
+    /// One of those, and a time of day.
+    DateTime,
+}
+
 /// The colour a section names (section 18.8.31, "Specify colors").
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -133,6 +143,13 @@ pub struct NumberFormat {
 }
 
 impl NumberFormat {
+    /// What of a date the first section for numbers that shows one shows; `None` for a code that
+    /// shows none, a time of day alone among them.
+    #[must_use = "this only returns the value"]
+    pub fn date_shown(&self) -> Option<DateShown> {
+        self.numbers.iter().find_map(date::date_shown)
+    }
+
     /// What kind of value the code writes.
     #[must_use = "this only returns the value"]
     pub fn kind(&self) -> FormatKind {

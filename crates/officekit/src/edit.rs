@@ -18,6 +18,8 @@
 //! Markdown, in a read or in an operation's content, goes through a [`Markdown`] converter the
 //! caller gives with [`Editor::with_markdown`]; the crate `officekit-markdown` has one.
 //!
+//! A [`WorkbookEditor`] does the same for a workbook, its cells named as formulas name them.
+//!
 //! A [`PresentationEditor`] does the same for a [`Pptx`](crate::pptx::Pptx) with
 //! [`PresentationOperation`]s, and names a slide by its number; its markdown goes through a
 //! [`PresentationMarkdown`] converter.
@@ -74,6 +76,7 @@ mod stamp;
 mod tests;
 mod text;
 mod tree;
+mod workbook;
 
 pub use address::{Address, Position};
 pub use comments::CommentEntry;
@@ -84,6 +87,7 @@ pub use presentation::{
     SlideAnchor, SlideComment, SlideCommentKind, SlideEntry, SlideMatch, SlideRef,
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
+pub use workbook::{CellInput, CellRange, WorkbookEditor, WorkbookOperation};
 
 use core::future;
 use std::io;
@@ -122,6 +126,14 @@ pub enum EditError {
     /// A batch or one of its operations is not in the form the editor reads.
     #[error("not an operation: {0}")]
     Batch(String),
+    /// Cells the operation cannot write, and why: `Data!F1:G2 is a merged range`.
+    #[error("{range} {reason}")]
+    Blocked {
+        /// The cells, or what else blocks the operation.
+        range: String,
+        /// What about them blocks it.
+        reason: String,
+    },
     /// The operation would drop content it must keep, or that its content cannot carry: the
     /// addresses of the elements that blocked it.
     #[error("{reason}: {}", addresses_text(.addresses))]
@@ -131,6 +143,9 @@ pub enum EditError {
         /// Why they block it.
         reason: String,
     },
+    /// The text is not a cell reference.
+    #[error("not a cell reference: {0}")]
+    CellReference(String),
     /// The document has no comment with this id.
     #[error("no comment has the id {0}")]
     Comment(u32),
@@ -154,6 +169,14 @@ pub enum EditError {
     /// Markdown was given, and the editor has no markdown converter.
     #[error("the editor has no markdown converter")]
     NoMarkdown,
+    /// The workbook has no worksheet of this name.
+    #[error("no worksheet is called `{name}`; the workbook has {}", .sheets.join(", "))]
+    NoSheet {
+        /// The name asked for.
+        name: String,
+        /// The names of the workbook's worksheets.
+        sheets: Vec<String>,
+    },
     /// The element is not a container of blocks.
     #[error("{0} holds no blocks")]
     NotAContainer(Address),

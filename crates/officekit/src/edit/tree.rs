@@ -14,6 +14,7 @@ pub const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/200
 pub const P: &str = "http://schemas.openxmlformats.org/presentationml/2006/main";
 pub const P14: &str = "http://schemas.microsoft.com/office/powerpoint/2010/main";
 pub const R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+pub const S: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 pub const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 pub const W14: &str = "http://schemas.microsoft.com/office/word/2010/wordml";
 pub const W15: &str = "http://schemas.microsoft.com/office/word/2012/wordml";

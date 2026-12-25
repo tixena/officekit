@@ -506,7 +506,7 @@ fn is_range(read: &[(Token, usize)], index: usize) -> bool {
 
 /// Whether a sheet's name stands in apostrophes before a `!`: it holds a character other than a
 /// letter, a digit or `_`, starts with a digit, or reads as a cell, as R1C1, or as a logical.
-fn needs_quotes(name: &str) -> bool {
+pub(crate) fn needs_quotes(name: &str) -> bool {
     let plain = name
         .chars()
         .all(|character| character.is_alphanumeric() || character == '_');

@@ -14,7 +14,7 @@ use officekit_xml::write::{Layout, WriteOptions};
 
 use super::address::Address;
 use super::file::EditedFile;
-use super::tree::{Loc, find, path_of, take_marks};
+use super::tree::{Loc, at, find, path_of, take_marks};
 use super::{EditError, stamp};
 use crate::docx::Docx;
 
@@ -36,6 +36,9 @@ pub struct Session<F> {
     file: F,
     /// The GUIDs given out in this batch.
     issued: BTreeSet<String>,
+    /// The `Id` of each relationship the batch marked, by the folded name of its relationship
+    /// part: the package writes such a part again from its relationships, which keep no mark.
+    related: BTreeMap<String, (PartName, BTreeSet<String>)>,
     touched: BTreeMap<String, PartName>,
     trees: BTreeMap<String, (PartName, Document)>,
 }
@@ -109,8 +112,9 @@ where
         ))
     }
 
-    /// The addresses of every element the batch marked, its marks removed. A touched part the
-    /// copy no longer holds has none: the package deletes a relationship part it empties.
+    /// The addresses of every element the batch marked, its marks removed, then those of the
+    /// relationships it marked. A touched part the copy no longer holds has none: the package
+    /// deletes a relationship part it empties.
     ///
     /// # Errors
     ///
@@ -134,6 +138,22 @@ where
                     part.clone(),
                     path_of(&document.root, &loc, class),
                 ));
+            }
+        }
+        let related: Vec<(PartName, BTreeSet<String>)> = self
+            .related
+            .values()
+            .filter(|(part, _)| self.file.file_package().contains(part))
+            .cloned()
+            .collect();
+        for (part, ids) in related {
+            let root = &self.read(&part)?.root;
+            for (index, node) in root.children.iter().enumerate() {
+                if let Node::Element(element) = node
+                    && relationship_id(element).is_some_and(|id| ids.contains(id))
+                {
+                    found.push(Address::new(part.clone(), path_of(root, &[index], class)));
+                }
             }
         }
         Ok(found)
@@ -231,6 +251,7 @@ where
             changed: BTreeSet::new(),
             file,
             issued: BTreeSet::new(),
+            related: BTreeMap::new(),
             touched: BTreeMap::new(),
             trees: BTreeMap::new(),
         }
@@ -335,6 +356,26 @@ where
     /// The errors of [`flush`](Self::flush).
     pub fn settle(&mut self, part: &PartName) -> Result<(), EditError> {
         if part.extension() == "rels" {
+            let document = self.tree(part)?;
+            let ids: Vec<String> = take_marks(&mut document.root)
+                .iter()
+                .filter_map(|loc| at(&document.root, loc))
+                .filter_map(relationship_id)
+                .map(str::to_owned)
+                .collect();
+            let held: BTreeSet<String> = document
+                .root
+                .child_elements()
+                .filter_map(relationship_id)
+                .map(str::to_owned)
+                .collect();
+            let (_, related) = self
+                .related
+                .entry(part.folded())
+                .or_insert_with(|| (part.clone(), BTreeSet::new()));
+            related.extend(ids);
+            // The package may give the `Id` of a deleted relationship to a new one.
+            related.retain(|id| held.contains(id));
             self.flush()?;
         }
         Ok(())
@@ -433,6 +474,10 @@ fn parts_of(package: &Package, source: Option<&PartName>) -> Vec<PartName> {
             Target::External(_) | _ => None,
         })
         .collect()
+}
+
+fn relationship_id(element: &Element) -> Option<&str> {
+    element.attribute(&Namespace::None, "Id")
 }
 
 /// The part `source` relates with a relationship of type `kind`; `None` when it relates none.
