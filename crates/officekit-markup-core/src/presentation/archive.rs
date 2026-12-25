@@ -917,6 +917,7 @@ pub struct ConnectionShapeMirror {
 #[rkyv(remote = super::ContentPart)]
 #[rkyv(attr(non_exhaustive))]
 pub struct ContentPartMirror {
+    pub bw_mode: Option<super::super::drawing::BlackAndWhiteMode>,
     pub id: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -5739,6 +5740,7 @@ where
 impl From<ContentPartMirror> for super::ContentPart {
     fn from(item: ContentPartMirror) -> Self {
         Self {
+            bw_mode: item.bw_mode,
             id: item.id,
             unknown: item.unknown,
             user_data: item.user_data,

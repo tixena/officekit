@@ -877,7 +877,7 @@ pub static CONDITION_SHAPE: officekit_markup_base::Shape = officekit_markup_base
 };
 
 pub static CONTENT_PART_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_R, "id")],
+    attributes: &[(NS_R, "id"), (NS_P14, "bwMode")],
     name: (NS_P, "contentPart"),
     slots: &[],
     text: false,
@@ -4459,6 +4459,8 @@ officekit_markup_base::unwind_safe!(ConnectionShapeWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct ContentPartWith<X: UserData> {
+    /// The attribute `p14:bwMode`, when the element has it.
+    pub bw_mode: Option<super::drawing::BlackAndWhiteMode>,
     /// The attribute `r:id`, when the element has it.
     pub id: Option<Box<str>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
@@ -14740,6 +14742,7 @@ impl<X: UserData> ContentPartWith<X> {
         Y: UserData,
     {
         ContentPartWith {
+            bw_mode: self.bw_mode,
             id: self.id,
             unknown: self.unknown,
             user_data: Default::default(),
@@ -14761,6 +14764,7 @@ impl<X: UserData> ContentPartWith<X> {
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
         Self {
+            bw_mode: self.bw_mode.clone(),
             id: self.id.clone(),
             ..Self::default()
         }

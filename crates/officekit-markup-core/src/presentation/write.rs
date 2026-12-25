@@ -1013,6 +1013,7 @@ pub fn content_part(node: &super::ContentPart, scope: &mut Scope) -> Element {
         node.unknown.as_deref(),
     );
     writer.attribute(0, &node.id);
+    writer.attribute(1, &node.bw_mode);
     writer.finish()
 }
 

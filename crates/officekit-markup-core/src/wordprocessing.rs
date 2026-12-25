@@ -1554,7 +1554,12 @@ pub static DELETED_MATH_CONTROL_CHARACTER_SHAPE: officekit_markup_base::Shape =
     };
 
 pub static DEL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_W, "id"), (NS_W, "author"), (NS_W, "date")],
+    attributes: &[
+        (NS_W, "id"),
+        (NS_W, "author"),
+        (NS_W, "date"),
+        (NS_W16DU, "dateUtc"),
+    ],
     name: (NS_W, "del"),
     slots: &[officekit_markup_base::Slot::required((NS_W, "rPr"))],
     text: false,
@@ -12554,6 +12559,8 @@ pub struct DelWith<X: UserData> {
     pub author: Option<Box<str>>,
     /// The attribute `w:date`, when the element has it.
     pub date: Option<StandardDateAndTimeStorageFormat>,
+    /// The attribute `w16du:dateUtc`, when the element has it.
+    pub date_utc: Option<Box<str>>,
     /// The attribute `w:id`, when the element has it.
     pub id: Option<DecimalNumberValue>,
     /// The child that is `PreviousRunProperties`, which the schema requires.
@@ -41763,6 +41770,7 @@ impl<X: UserData> DelWith<X> {
         DelWith {
             author: self.author,
             date: self.date,
+            date_utc: self.date_utc,
             id: self.id,
             previous_run_properties: officekit_markup_base::into_user_data_required(
                 *self.previous_run_properties,
@@ -41790,6 +41798,7 @@ impl<X: UserData> DelWith<X> {
         Self {
             author: self.author.clone(),
             date: self.date.clone(),
+            date_utc: self.date_utc.clone(),
             id: self.id.clone(),
             ..Self::default()
         }

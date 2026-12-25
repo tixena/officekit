@@ -14,14 +14,17 @@ use crate::office_powerpoint_2010_main as p14;
 use crate::office_spreadsheetml_2010_11_main::{self as x15, PivotTableData};
 use crate::office_word_2010_wordml::{self as w14, OnOffMember};
 use crate::wordprocessing::{
-    self, Document, InsertedRunContent, Paragraph, ParagraphContent, ParagraphWith,
+    self, Del, Document, InsertedRunContent, Paragraph, ParagraphContent, ParagraphWith,
     TableCellInsertion, TextRun, TextWith,
 };
-use crate::{Read, Unknown, UserData, chart, drawing, spreadsheet, user_data};
+use crate::{Read, Unknown, UserData, chart, drawing, presentation, spreadsheet, user_data};
 
 const DECLARE_A16: &str = "xmlns:a16=\"http://schemas.microsoft.com/office/drawing/2014/main\"";
 const DECLARE_CX: &str = "xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"";
+const DECLARE_P: &str = "xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"";
 const DECLARE_P14: &str = "xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\"";
+const DECLARE_R: &str =
+    "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
 const DECLARE_W: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"";
 const DECLARE_W14: &str = "xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\"";
 const DECLARE_W16DU: &str =
@@ -364,6 +367,38 @@ fn a_tracked_change_reads_the_extension_attribute_of_its_types_base() {
             has_no_unknown_attribute(cell.unknown.as_deref()),
             "{cell_xml}"
         );
+    }
+}
+
+#[test]
+fn a_math_controls_deletion_reads_the_extension_attribute_the_data_gives_it() {
+    for (attribute, expected) in [
+        (
+            " w16du:dateUtc=\"2026-12-25T14:00:00Z\"",
+            Some("2026-12-25T14:00:00Z"),
+        ),
+        ("", None),
+    ] {
+        let xml = format!(
+            "<w:del {DECLARE_W} {DECLARE_W16DU} w:id=\"1\" w:author=\"x\" \
+             w:date=\"2026-12-25T10:00:00Z\"{attribute}><w:rPr/></w:del>"
+        );
+        let del: Del = read_and_write_back(&xml, wordprocessing::write::del);
+        assert_eq!(del.date_utc.as_deref(), expected, "{xml}");
+        assert!(has_no_unknown_attribute(del.unknown.as_deref()), "{xml}");
+    }
+}
+
+#[test]
+fn a_slides_content_part_reads_the_extension_attribute_the_data_gives_it() {
+    for (attribute, present) in [(" p14:bwMode=\"auto\"", true), ("", false)] {
+        let xml = format!(
+            "<p:contentPart {DECLARE_P} {DECLARE_P14} {DECLARE_R} r:id=\"rId1\"{attribute}/>"
+        );
+        let part: presentation::ContentPart =
+            read_and_write_back(&xml, presentation::write::content_part);
+        assert_eq!(part.bw_mode.is_some(), present, "{xml}");
+        assert!(has_no_unknown_attribute(part.unknown.as_deref()), "{xml}");
     }
 }
 

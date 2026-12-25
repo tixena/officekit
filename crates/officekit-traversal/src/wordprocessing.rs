@@ -13372,6 +13372,7 @@ impl WriteThrough for wordprocessing::Del {
         through.attribute(0, &self.id);
         through.attribute(1, &self.author);
         through.attribute(2, &self.date);
+        through.attribute(3, &self.date_utc);
         through.child(&self.previous_run_properties, ctx)?;
         through.finish(ctx)
     }

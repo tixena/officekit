@@ -5372,7 +5372,8 @@ pub fn del_from_item(item: officekit_markup_base::Item<'_>) -> super::Del {
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.author),
             2 => field.attribute(&mut node.date),
-            3 => field.child(&mut node.previous_run_properties),
+            3 => field.attribute(&mut node.date_utc),
+            4 => field.child(&mut node.previous_run_properties),
             _ => {}
         }
     }

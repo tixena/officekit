@@ -5231,6 +5231,7 @@ impl WriteThrough for presentation::ContentPart {
             self.unknown.as_deref(),
         );
         through.attribute(0, &self.id);
+        through.attribute(1, &self.bw_mode);
         through.finish(ctx)
     }
 

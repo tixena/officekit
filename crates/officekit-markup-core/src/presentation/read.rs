@@ -2004,8 +2004,10 @@ pub fn content_part_from_item(item: officekit_markup_base::Item<'_>) -> super::C
     let mut node = super::ContentPart::default();
     let mut reader = officekit_markup_base::Reader::of(item, &super::CONTENT_PART_SHAPE);
     for (index, field) in &mut reader {
-        if index == 0 {
-            field.attribute(&mut node.id);
+        match index {
+            0 => field.attribute(&mut node.id),
+            1 => field.attribute(&mut node.bw_mode),
+            _ => {}
         }
     }
     node.unknown = reader.finish();

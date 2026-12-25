@@ -2424,6 +2424,7 @@ pub fn del(node: &super::Del, scope: &mut Scope) -> Element {
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.author);
     writer.attribute(2, &node.date);
+    writer.attribute(3, &node.date_utc);
     writer.child(&node.previous_run_properties);
     writer.finish()
 }

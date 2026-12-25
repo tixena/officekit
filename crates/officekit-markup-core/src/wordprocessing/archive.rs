@@ -1744,6 +1744,7 @@ pub struct DefaultTextBoxFormFieldStringMirror {
 pub struct DelMirror {
     pub author: Option<Box<str>>,
     pub date: Option<super::StandardDateAndTimeStorageFormat>,
+    pub date_utc: Option<Box<str>>,
     pub id: Option<super::DecimalNumberValue>,
     pub previous_run_properties: Box<super::PreviousRunProperties>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -14959,6 +14960,7 @@ impl From<DelMirror> for super::Del {
         Self {
             author: item.author,
             date: item.date,
+            date_utc: item.date_utc,
             id: item.id,
             previous_run_properties: item.previous_run_properties,
             unknown: item.unknown,

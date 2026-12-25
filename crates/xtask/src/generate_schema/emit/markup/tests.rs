@@ -6,7 +6,7 @@ use os_shim::mock::MemorySystem;
 use super::names::{Overrides, Titles};
 use super::render::layout::{self, Expr};
 use super::structs::{Attribute, Body, Catalog, Child, Node, Occurs, Target, Value};
-use super::{Crate, Data, assign, enums, namespaces, render};
+use super::{Crate, Data, Source, assign, enums, namespaces, render};
 use crate::generate_schema::model::SchemaSet;
 use crate::generate_schema::sdk_data::SdkData;
 
@@ -189,6 +189,53 @@ source = "choice in CT_TextData"
 types = ["CT_Pick", "CT_TextData"]
 "#;
 
+/// The namespaces of the renamed types: the standard's `w` and Microsoft's `w14`.
+const RENAMED_NAMESPACES: &str = r#"[
+  {"Prefix": "w", "Uri": "urn:w"},
+  {"Prefix": "w14", "Uri": "urn:w14", "Version": "Office2010"}
+]"#;
+
+/// `w:first` and `w:second`: each holds a `w:del` of a type of its own, and a `w:note` and a
+/// `w:mark` of one type.
+const RENAMED: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns="urn:w" targetNamespace="urn:w" elementFormDefault="qualified">
+  <xsd:complexType name="CT_A"/>
+  <xsd:complexType name="CT_Other"/>
+  <xsd:complexType name="CT_Shared"/>
+  <xsd:complexType name="CT_First">
+    <xsd:sequence>
+      <xsd:element name="del" type="CT_A"/>
+      <xsd:element name="note" type="CT_Shared"/>
+      <xsd:element name="mark" type="CT_Shared"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Second">
+    <xsd:sequence>
+      <xsd:element name="del" type="CT_Other"/>
+      <xsd:element name="note" type="CT_Shared"/>
+      <xsd:element name="mark" type="CT_Shared"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="first" type="CT_First"/>
+  <xsd:element name="second" type="CT_Second"/>
+</xsd:schema>"#;
+
+/// The data types the `w:del` of `w:first` `CT_B`, and gives `w:note` and `w:mark` a type under
+/// each parent: only one of `w:note`'s has an attribute, and `w:mark`'s share one of two.
+const RENAMED_DATA: &str = r#"{"TargetNamespace": "urn:w", "Types": [
+  {"Name": "w:CT_First/w:first",
+   "Children": [{"Name": "w:CT_B/w:del"}, {"Name": "w:CT_NoteOne/w:note"}, {"Name": "w:CT_MarkOne/w:mark"}]},
+  {"Name": "w:CT_Second/w:second",
+   "Children": [{"Name": "w:CT_Other/w:del"}, {"Name": "w:CT_NoteTwo/w:note"}, {"Name": "w:CT_MarkTwo/w:mark"}]},
+  {"Name": "w:CT_B/w:del", "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}]},
+  {"Name": "w:CT_Other/w:del"},
+  {"Name": "w:CT_NoteOne/w:note", "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}]},
+  {"Name": "w:CT_NoteTwo/w:note"},
+  {"Name": "w:CT_MarkOne/w:mark", "Attributes": [
+    {"QName": "w14:own", "Type": "StringValue"}, {"QName": "w14:utc", "Type": "StringValue"}]},
+  {"Name": "w:CT_MarkTwo/w:mark", "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}]}
+]}"#;
+
 /// The catalog of the three choices of `CHARTEX_DATA`, and its rendered chartex module.
 fn chartex_catalog() -> (Catalog, String) {
     let system = MemorySystem::new()
@@ -338,6 +385,36 @@ fn required_module() -> String {
         .unwrap()
 }
 
+/// The typed tree of the types the data names otherwise than the standard.
+fn renamed_catalog() -> Catalog {
+    let system = MemorySystem::new()
+        .with_file("/data/namespaces.json", RENAMED_NAMESPACES.as_bytes())
+        .unwrap()
+        .with_file("/data/typed/namespaces.json", b"[]")
+        .unwrap()
+        .with_file("/data/parts/none.json", br#"{"Name": "None"}"#)
+        .unwrap()
+        .with_file("/data/schematrons.json", b"[]")
+        .unwrap()
+        .with_file("/data/schemas/w.json", RENAMED_DATA.as_bytes())
+        .unwrap()
+        .with_file("/xsd/wml.xsd", RENAMED.as_bytes())
+        .unwrap();
+    let sdk = SdkData::read(&system, Path::new("data")).unwrap();
+    let transitional = SchemaSet::read(&system, &["/xsd/wml.xsd"]).unwrap();
+    let strict = SchemaSet::default();
+    let rows = namespaces::rows(&sdk, &transitional, &strict, &SchemaSet::default()).unwrap();
+    Catalog::build(
+        &Data::new(&sdk, &transitional),
+        &strict,
+        &rows,
+        &Titles::read("", ""),
+        &Overrides::parse("").unwrap(),
+        &[],
+    )
+    .unwrap()
+}
+
 /// The struct of the tag `wp:local`.
 fn word_node<'catalog>(catalog: &'catalog Catalog, local: &str) -> &'catalog Node {
     catalog
@@ -353,6 +430,27 @@ fn children_of(node: &Node) -> Option<&[Child]> {
         return None;
     };
     Some(children)
+}
+
+/// The attributes of the struct of a type and a tag of the renamed types.
+fn renamed_attributes<'catalog>(
+    catalog: &'catalog Catalog,
+    schema_type: &str,
+    tag: &str,
+) -> Vec<&'catalog str> {
+    catalog
+        .nodes
+        .iter()
+        .find(|node| {
+            node.key.tag.local == tag
+                && matches!(&node.key.source, Source::Xsd(type_ref)
+                    if type_ref.name().is_some_and(|name| name.local == schema_type))
+        })
+        .unwrap()
+        .attributes
+        .iter()
+        .map(|attribute| attribute.local.as_str())
+        .collect()
 }
 
 fn text_node_attributes(catalog: &Catalog, tag: &str) -> Vec<Attribute> {
@@ -544,6 +642,26 @@ fn a_derived_type_of_the_data_takes_the_attributes_of_its_base_before_its_own() 
     };
     assert_eq!(names("f"), ["dir", "id"]);
     assert_eq!(names("pick"), [] as [&str; 0]);
+}
+
+#[test]
+fn a_type_the_data_names_otherwise_takes_the_attributes_of_the_datas_type_under_its_parent() {
+    let catalog = renamed_catalog();
+    assert_eq!(renamed_attributes(&catalog, "CT_A", "del"), ["utc"]);
+    assert_eq!(
+        renamed_attributes(&catalog, "CT_Other", "del"),
+        [] as [&str; 0]
+    );
+}
+
+#[test]
+fn a_type_whose_parents_disagree_takes_only_the_attributes_they_all_give() {
+    let catalog = renamed_catalog();
+    assert_eq!(
+        renamed_attributes(&catalog, "CT_Shared", "note"),
+        [] as [&str; 0]
+    );
+    assert_eq!(renamed_attributes(&catalog, "CT_Shared", "mark"), ["utc"]);
 }
 
 #[test]

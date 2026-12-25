@@ -619,6 +619,32 @@ impl<'data> Builder<'data> {
         ))
     }
 
+    /// The data's types for an ECMA struct whose own name the data lacks: the
+    /// child of the same tag in each data type whose struct holds this one,
+    /// `w:CT_MathCtrlDel/w:del` for the `w:CT_RPrChange` in `w:CT_MathCtrlIns`.
+    fn data_names_under_parents(&self, key: &NodeKey) -> Vec<&'data str> {
+        let data = self.data;
+        let Some(prefix) = self.prefix(&key.tag.namespace) else {
+            return Vec::new();
+        };
+        let suffix = format!("/{prefix}:{}", key.tag.local);
+        data.sdk
+            .types
+            .iter()
+            .flat_map(|(parent, data_type)| {
+                data_type
+                    .children
+                    .iter()
+                    .filter(|child| child.ends_with(&suffix))
+                    .map(move |child| (parent, child.as_str()))
+            })
+            .filter(|(parent, child)| {
+                data.resolve(child).as_ref() == Some(key) || schema_holds(data, parent, key)
+            })
+            .map(|(_, child)| child)
+            .collect()
+    }
+
     /// The value of an attribute of the data, by its class: an enumeration's
     /// newtype, `ST_OnOff`'s for `OnOffValue`, else the text.
     fn data_value(&mut self, class: &str) -> Result<Value> {
@@ -755,6 +781,35 @@ impl<'data> Builder<'data> {
             }
         }
         Ok((module, types, sources.clone()))
+    }
+
+    /// The extension attributes the data gives an ECMA struct: its own type's,
+    /// else those every type the data gives its tag under its parents declares.
+    fn extension_attributes(&self, key: &NodeKey) -> Vec<&'data DataAttribute> {
+        let sdk = self.data.sdk;
+        let Some(name) = self.data_name(key) else {
+            return Vec::new();
+        };
+        let names = match sdk.types.get_key_value(&name) {
+            Some((own, _)) => vec![own.as_str()],
+            None => self.data_names_under_parents(key),
+        };
+        names
+            .into_iter()
+            .map(|data_type| {
+                sdk.extensions_in(data_type)
+                    .into_iter()
+                    .filter_map(|extension| match extension.content {
+                        ExtensionContent::Attribute(found) => Some(found),
+                        ExtensionContent::Element(_) => None,
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .reduce(|mut common, other| {
+                common.retain(|found| other.iter().any(|known| known.qname == found.qname));
+                common
+            })
+            .unwrap_or_default()
     }
 
     /// The enum of an `xsd:all` type's children, registered on first use.
@@ -1817,17 +1872,12 @@ impl<'data> Builder<'data> {
         for attribute in &complex.attributes {
             attributes.push(self.xsd_attribute(attribute)?);
         }
-        let data_name = self.data_name(key);
-        if let Some(name) = &data_name {
-            for extension in self.data.sdk.extensions_in(name) {
-                if let ExtensionContent::Attribute(found) = extension.content {
-                    let attribute = self.data_attribute(found)?;
-                    if !attributes.iter().any(|known: &Attribute| {
-                        known.local == attribute.local && known.namespace == attribute.namespace
-                    }) {
-                        attributes.push(attribute);
-                    }
-                }
+        for found in self.extension_attributes(key) {
+            let attribute = self.data_attribute(found)?;
+            if !attributes.iter().any(|known: &Attribute| {
+                known.local == attribute.local && known.namespace == attribute.namespace
+            }) {
+                attributes.push(attribute);
             }
         }
         match &complex.content {
@@ -1866,6 +1916,28 @@ impl<'data> Builder<'data> {
         let key = simple_types::Key::Xsd(name.clone());
         self.simple(&key)
     }
+}
+
+/// Whether the schema type of the data type `parent`'s struct holds the struct of `key`.
+fn schema_holds(data: &Data<'_>, parent: &str, key: &NodeKey) -> bool {
+    let Some(NodeKey {
+        source: Source::Xsd(type_ref),
+        tag: _tag,
+    }) = data.resolve(parent)
+    else {
+        return false;
+    };
+    let transitional = data.transitional;
+    type_ref
+        .name()
+        .and_then(|name| Some((transitional.complex_types.get(&name)?, name)))
+        .is_some_and(|(declared, name)| {
+            let Content::Particle(particle) = transitional.effective(declared).content else {
+                return false;
+            };
+            enums::flatten(transitional, &particle, &name.namespace)
+                .contains(&Entry::Element(key.clone()))
+        })
 }
 
 /// Whether a slot holds an element of `tag`.
