@@ -1,29 +1,35 @@
 //! The tables an insert or a delete moves: their ranges, their columns with the header cells of
-//! those added, the formulas of their columns, and every formula that names a deleted column.
+//! those added, the formulas of their columns, and every formula that names a deleted column. A
+//! table that loses every column is deleted, and one that loses every data row keeps the first,
+//! empty.
 
 #[cfg(test)]
 mod tests;
 
+use alloc::collections::BTreeSet;
 use core::iter;
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
 
 use super::formats::{formula_of, outside_cells, write_formula};
-use super::references::move_held;
+use super::ranges::retain_children;
+use super::references::{move_held, remove_view_filters};
 use super::{Sheets, last_line, parts_of_type, range_text, refused, shifted, span, with_span};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
-use crate::edit::tree::{Loc, S, at_mut, attribute, is_named, locations, set_attribute};
-use crate::edit::workbook::cells::{blocked, one, set};
+use crate::edit::tree::{Loc, R, S, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::workbook::cells::{blocked, drop_attributes, one, remove, set};
 use crate::edit::workbook::reference::{CellRange, Sheet};
-use crate::edit::workbook::tables::{COLUMN_FORMULAS, Table, read, rewrite_formulas, table_parts};
+use crate::edit::workbook::tables::{
+    COLUMN_FORMULAS, Table, may_name_column, read, rewrite_formulas, table_parts,
+};
 use crate::edit::workbook::value::CellInput;
-use crate::edit::workbook::{child, children_mut, new_element, related_parts};
+use crate::edit::workbook::{child, children_mut, new_element, related_parts, sheet_children};
 use crate::parts::{query_table, slicer_cache};
 use crate::xlsx::Xlsx;
-use crate::xlsx::formula::shift::{Axis, Change, Edit, Refusal, without_column};
+use crate::xlsx::formula::shift::{Axis, Change, Edit, Refusal, without_column, without_table};
 use crate::xlsx::formula::{ParseError, same_column};
 use crate::xlsx::reference::{Area, area};
 
@@ -52,9 +58,8 @@ pub fn change(
     Ok(())
 }
 
-/// Refuse a change that deletes a table's header row, its totals row, all its data rows or all its
-/// columns, that pushes a part of it off the sheet, that changes the columns of one a query fills,
-/// or that deletes a column a slicer names.
+/// Refuse a change that deletes a table's header row, that pushes a part of a table off the sheet,
+/// that changes the columns of one a query fills, or that deletes a column a slicer names.
 ///
 /// # Errors
 ///
@@ -95,42 +100,105 @@ pub fn check(
                 continue;
             }
         };
-        let is_gone = |(from, to): (u32, u32)| from <= to && at <= from && to < end;
         if change.axis == Axis::Columns {
-            if is_gone((first, last)) {
-                return Err(refusal(
-                    (first, last),
-                    format!("holds every column of the table `{name}`, which must keep one"),
-                ));
-            }
             if at <= last && first < end {
                 not_queried(session, &book.changed, &table)?;
                 not_sliced(session, &book.changed, &table, (at.max(first), end - 1))?;
             }
             continue;
         }
-        let data = (
-            first.saturating_add(table.header_rows),
-            last.saturating_sub(table.totals_rows),
-        );
-        let header = (first, data.0 - 1);
-        let totals = (data.1 + 1, last);
-        for (lines, what) in [(header, "header"), (totals, "totals")] {
-            if lines.0 <= lines.1 && at <= lines.1 && lines.0 < end {
-                return Err(refusal(
-                    lines,
-                    format!("is the {what} row of the table `{name}`, which must keep it"),
-                ));
-            }
-        }
-        if is_gone(data) {
+        let data = table.data_rows().0;
+        if first < data && at < data && first < end {
             return Err(refusal(
-                data,
-                format!("holds every data row of the table `{name}`, which must keep one"),
+                (first, data - 1),
+                format!("is the header row of the table `{name}`, which must keep it"),
             ));
         }
     }
     Ok(())
+}
+
+/// Delete the tables of the changed sheet whose every column `change` deletes, and write `#REF!`
+/// for each reference to them.
+///
+/// # Errors
+///
+/// [`EditError::Blocked`], naming the place of a formula that cannot be read.
+pub fn delete(
+    session: &mut Session<Xlsx>,
+    book: &Sheets,
+    change: &Change<'_>,
+) -> Result<(), EditError> {
+    if change.axis == Axis::Rows {
+        return Ok(());
+    }
+    for part in table_parts(session, &book.changed.part) {
+        let Some(table) = read(session, &part)? else {
+            continue;
+        };
+        if is_deleted(change, span(Axis::Columns, table.area)) {
+            rewrite_all(
+                session,
+                book,
+                &table,
+                |text| !text.trim().is_empty(),
+                |text, own| without_table(text, &table.name, own),
+            )?;
+            remove_table(session, &book.changed.part, &part)?;
+        }
+    }
+    Ok(())
+}
+
+/// Remove from the changed sheet the cells of each of `tables` in the rows `kept`, and say in the
+/// part of one left with one data row that the row is empty.
+///
+/// # Errors
+///
+/// [`EditError::Blocked`] for an array formula or a data table the row is a part of.
+pub fn empty(
+    session: &mut Session<Xlsx>,
+    book: &Sheets,
+    tables: &[Table],
+    kept: &BTreeSet<u32>,
+) -> Result<(), EditError> {
+    for table in tables {
+        let (first, last) = table.data_rows();
+        let rows: Vec<u32> = kept.range(first..=last).copied().collect();
+        for row in &rows {
+            let cells = CellRange {
+                area: with_span(Axis::Rows, table.area, (*row, *row)),
+                sheet: book.changed.name.clone(),
+            };
+            remove(session, &cells)?;
+        }
+        if rows.len() == 1 {
+            let root = &mut session.tree(&table.part)?.root;
+            set_attribute(root, "", "", "insertRow", "1");
+        }
+    }
+    Ok(())
+}
+
+/// The tables of the changed sheet whose every data row `change` deletes.
+///
+/// # Errors
+///
+/// The errors of reading the tables.
+pub fn emptied(
+    session: &mut Session<Xlsx>,
+    book: &Sheets,
+    change: &Change<'_>,
+) -> Result<Vec<Table>, EditError> {
+    let mut found = Vec::new();
+    if change.axis == Axis::Rows {
+        for part in table_parts(session, &book.changed.part) {
+            found.extend(
+                read(session, &part)?.filter(|table| is_deleted(change, table.data_rows())),
+            );
+        }
+    }
+    Ok(found)
 }
 
 /// Add `count` columns at `index` of the table `root`, whose columns are named `taken`; their
@@ -227,6 +295,15 @@ fn free_column_name(taken: &[String]) -> String {
     }
 }
 
+/// Whether `change` deletes every one of the lines `first` to `last`, of which there is one or more.
+const fn is_deleted(change: &Change<'_>, (first, last): (u32, u32)) -> bool {
+    if let Edit::Delete { at, count } = change.edit {
+        first <= last && at <= first && last < at.saturating_add(count)
+    } else {
+        false
+    }
+}
+
 /// `cells` of a table after `change`, which [`check`] let through. Unlike those of a formula's
 /// area, its lines are counted one by one up to the sheet's edge, as its columns are.
 fn moved_table(change: &Change<'_>, cells: Area) -> Area {
@@ -271,6 +348,7 @@ fn move_table(
     }
     table.area = moved;
     if change.axis == Axis::Rows {
+        remove_totals(root, (last, table.totals_rows), change);
         return Ok(());
     }
     let index = |column: u32| usize::try_from(column - first).unwrap_or(usize::MAX);
@@ -382,25 +460,75 @@ fn remove_columns(root: &mut Element, from: usize, to: usize) {
     }
 }
 
-/// Write `#REF!` for each reference to the columns `deleted` of `table`, in every formula of the
-/// workbook.
-fn without_columns(
+/// Remove the table `part` of the sheet `sheet`, its `tablePart`, and its filters in the sheet's
+/// views.
+fn remove_table(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    part: &PartName,
+) -> Result<(), EditError> {
+    let ids: Vec<String> = sheet_children(&session.read(sheet)?.root, "tableParts")
+        .filter_map(|entry| attribute(entry, R, "id").map(str::to_owned))
+        .collect();
+    let mut gone = Vec::new();
+    for id in ids {
+        if session
+            .target_of(sheet, &id)?
+            .is_some_and(|target| target.folded() == part.folded())
+        {
+            gone.push(id);
+        }
+    }
+    retain_children(&mut session.tree(sheet)?.root, "tableParts", |entry| {
+        attribute(entry, R, "id").is_none_or(|id| !gone.iter().any(|held| held == id))
+    });
+    if let Some(id) = attribute(&session.read(part)?.root, "", "id").map(str::to_owned) {
+        remove_view_filters(session, sheet, &id)?;
+    }
+    session.remove_part(part)
+}
+
+/// Say in the table `root`, whose last `count` rows up to `last` are totals, which of them `change`
+/// leaves. Its columns keep what their totals were.
+fn remove_totals(root: &mut Element, (last, count): (u32, u32), change: &Change<'_>) {
+    let Edit::Delete { at, count: lines } = change.edit else {
+        return;
+    };
+    let end = last.saturating_add(1);
+    let gone = at
+        .saturating_add(lines)
+        .min(end)
+        .saturating_sub(at.max(end.saturating_sub(count)));
+    if gone == 0 {
+        return;
+    }
+    if gone < count {
+        let left = (count - gone).to_string();
+        set_attribute(root, "", "", "totalsRowCount", &left);
+    } else {
+        drop_attributes(root, &["totalsRowCount"]);
+        set_attribute(root, "", "", "totalsRowShown", "0");
+    }
+}
+
+/// Rewrite with `rewritten` every formula of the workbook that `is_read` picks, for `table` of the
+/// changed sheet, as [`rewrite_formulas`] does, those outside the cells of the sheets among them.
+fn rewrite_all<R>(
     session: &mut Session<Xlsx>,
     book: &Sheets,
     table: &Table,
-    deleted: &[String],
-) -> Result<(), EditError> {
-    let without = |text: &str, own: bool| -> Result<String, ParseError> {
-        deleted.iter().try_fold(text.to_owned(), |held, column| {
-            without_column(&held, &table.name, own, column)
-        })
-    };
-    rewrite_formulas(session, &book.changed.part, table, without)?;
+    is_read: fn(&str) -> bool,
+    rewritten: R,
+) -> Result<(), EditError>
+where
+    R: Fn(&str, bool) -> Result<String, ParseError>,
+{
+    rewrite_formulas(session, &book.changed.part, table, is_read, &rewritten)?;
     for sheet in iter::once(&book.changed).chain(&book.others) {
         let mut changed: Vec<(Loc, String)> = Vec::new();
         for (loc, element) in outside_cells(&session.read(&sheet.part)?.root) {
-            if let Some(text) = formula_of(element).filter(|text| text.contains('[')) {
-                let written = without(&text, false)
+            if let Some(text) = formula_of(element).filter(|text| is_read(text)) {
+                let written = rewritten(&text, false)
                     .map_err(|error| refused(sheet.name.clone(), &Refusal::Unread(error)))?;
                 if written != text {
                     changed.push((loc, written));
@@ -410,6 +538,21 @@ fn without_columns(
         write(session, &sheet.part, changed)?;
     }
     Ok(())
+}
+
+/// Write `#REF!` for each reference to the columns `deleted` of `table`, in every formula of the
+/// workbook.
+fn without_columns(
+    session: &mut Session<Xlsx>,
+    book: &Sheets,
+    table: &Table,
+    deleted: &[String],
+) -> Result<(), EditError> {
+    rewrite_all(session, book, table, may_name_column, |text, own| {
+        deleted.iter().try_fold(text.to_owned(), |held, column| {
+            without_column(&held, &table.name, own, column)
+        })
+    })
 }
 
 /// Give the elements of `part` at the places of `formulas` their new texts.

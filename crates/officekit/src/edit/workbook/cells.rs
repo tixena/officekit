@@ -219,6 +219,28 @@ pub fn place(
     write(session, sheet, &targets, inputs, runs)
 }
 
+/// Remove the cells of `range` from their rows.
+pub fn remove(session: &mut Session<Xlsx>, range: &CellRange) -> Result<(), EditError> {
+    clear(session, range)?;
+    let sheet = find_sheet(session, &range.sheet)?;
+    let root = &mut session.tree(&sheet.part)?.root;
+    number_explicitly(root);
+    for data in children_mut(root, "sheetData") {
+        for row in children_mut(data, "row") {
+            let before = row.children.len();
+            row.children.retain(|node| {
+                named(node, "c")
+                    .and_then(|held| attribute(held, "", "r").and_then(cell))
+                    .is_none_or(|at| !contains(range.area, (at.row, at.column)))
+            });
+            if row.children.len() != before {
+                mark(row);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// The area `values` reach from the one cell `at` of `sheet`; `None` when they reach no cell.
 fn reach(sheet: &Sheet, at: Area, values: &[Vec<CellInput>]) -> Result<Option<Area>, EditError> {
     let (row, column) = one_cell(sheet, at)?;
@@ -729,6 +751,7 @@ fn write(
     check_merged(root, sheet, inputs)?;
     check_ranges(root, sheet, targets)?;
     tables::write_headers(session, sheet, inputs)?;
+    tables::fill_insert_rows(session, sheet, inputs)?;
     let current = &session.read(&sheet.part)?.root;
     let passed = handoffs(current, sheet, inputs)?;
     let mut found = held(current, inputs);

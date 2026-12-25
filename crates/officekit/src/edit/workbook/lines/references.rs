@@ -9,6 +9,7 @@ use alloc::collections::BTreeMap;
 use core::iter;
 
 use officekit_xml::element::{Element, Node};
+use officekit_xml::packaging::part_name::PartName;
 
 use super::formats::{X14, XM, is_rule, outside_cells};
 use super::ranges::{left_cell, move_view};
@@ -355,6 +356,25 @@ fn moved_ranges(text: &str, change: &Change<'_>) -> Option<String> {
         .map(|(part, cells)| range_text(*cells, part))
         .collect();
     (!written.is_empty()).then(|| written.join(" "))
+}
+
+/// Remove from the named views of the sheet `sheet` the filters of the table whose id is `table`.
+pub fn remove_view_filters(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    table: &str,
+) -> Result<(), EditError> {
+    for part in related_parts(session, sheet, &named_sheet_views::RELATIONSHIP_TYPE) {
+        for node in &mut session.tree(&part)?.root.children {
+            if let Node::Element(view) = node {
+                retain(view, |held| {
+                    !is_named(held, XNSV, "nsvFilter")
+                        || attribute(held, "", "tableId").map(str::trim) != Some(table.trim())
+                });
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Keep each child element of `list` that `keep` says, with the `count` it states; the places among

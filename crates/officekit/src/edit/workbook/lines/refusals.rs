@@ -1,7 +1,7 @@
 //! What refuses an insert or a delete: a line the sheet does not have, a cell pushed off it, a cut
-//! array formula, data table or table, a table's column that a query or a slicer names, a comment
-//! pushed off the sheet, a sort map, and a chart, a pivot table or a volatile dependency whose cells
-//! would move.
+//! array formula, data table or table, a table's header row, a table's column that a query or a
+//! slicer names, a comment pushed off the sheet, a sort map, and a chart, a pivot table or a
+//! volatile dependency whose cells would move.
 
 use officekit_xml::element::Element;
 use officekit_xml::packaging::part_name::PartName;
@@ -40,7 +40,8 @@ struct Source {
     sheet: Option<String>,
 }
 
-/// Refuse `change` when something of the workbook does not allow it.
+/// Refuse `change` when something of the workbook does not allow it. `runs` are the changes made
+/// for it, without the rows its tables keep.
 ///
 /// # Errors
 ///
@@ -49,6 +50,7 @@ pub fn check(
     session: &mut Session<Xlsx>,
     book: &Sheets,
     change: &Change<'_>,
+    runs: &[Change<'_>],
 ) -> Result<(), EditError> {
     lines(change)?;
     let sheet = &book.changed;
@@ -62,13 +64,18 @@ pub fn check(
             ),
         });
     }
-    stored_cells(&session.read(&sheet.part)?.root, book, change)?;
-    charts(session, change)?;
-    pivot_tables(session, book, change)?;
-    pivot_caches(session, book, change)?;
+    for run in runs {
+        stored_cells(&session.read(&sheet.part)?.root, book, run)?;
+        charts(session, run)?;
+        pivot_tables(session, book, run)?;
+        pivot_caches(session, book, run)?;
+    }
     tables::check(session, book, change)?;
-    notes::check(session, book, change)?;
-    elsewhere::check(session, book, change)
+    for run in runs {
+        notes::check(session, book, run)?;
+        elsewhere::check(session, book, run)?;
+    }
+    Ok(())
 }
 
 /// Refuse a chart that reads cells which would move.

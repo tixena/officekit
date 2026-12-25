@@ -12,6 +12,9 @@ use crate::xlsx::Xlsx;
 
 const EXTENSION: &str = r#"<extLst><ext uri="{05C60535-1F16-4fd2-B633-F4F36F0B64E0}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">"#;
 
+/// The part of the named views of `Data`.
+const VIEWS: &str = "/xl/namedSheetViews/namedSheetView1.xml";
+
 /// The extension list of a sheet with one sparkline that reads `text`, in `C2`.
 fn sparkline(text: &str) -> String {
     format!(
@@ -228,20 +231,30 @@ fn a_named_view_counts_its_columns_as_a_filter_does() {
     assert_eq!(read(&before), ["A1:C9", "1 2", "1 2", "2", "C2:C9"]);
 }
 
-#[test]
-fn a_named_view_of_a_table_counts_from_the_table() {
-    let name = "/xl/namedSheetViews/namedSheetView1.xml";
-    let xlsx = with_part(
+/// The workbook of [`sales`] with a named view that filters its table.
+fn viewed() -> Xlsx {
+    with_part(
         sales(),
-        (DATA, name),
+        (DATA, VIEWS),
         (
             named_sheet_views::CONTENT_TYPE,
             &named_sheet_views::RELATIONSHIP_TYPE,
         ),
         r#"<namedSheetViews xmlns="http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews"><namedSheetView name="v" id="{B1C1A1F0-0000-4000-8000-000000000001}"><nsvFilter filterId="{B1C1A1F0-0000-4000-8000-000000000002}" tableId="1"><columnFilter colId="0"/><columnFilter colId="2"/></nsvFilter></namedSheetView></namedSheetViews>"#,
-    );
-    let editor = changed(xlsx, "insert_columns", &json!("B"), 1);
-    assert_eq!(values(&editor, name, "columnFilter", "colId"), ["0", "3"]);
+    )
+}
+
+#[test]
+fn a_named_view_of_a_table_counts_from_the_table() {
+    let editor = changed(viewed(), "insert_columns", &json!("B"), 1);
+    assert_eq!(values(&editor, VIEWS, "columnFilter", "colId"), ["0", "3"]);
+}
+
+#[test]
+fn a_named_view_loses_its_filter_of_a_deleted_table() {
+    let editor = changed(viewed(), "delete_columns", &json!("A"), 3);
+    assert_eq!(values(&editor, VIEWS, "nsvFilter", "tableId").concat(), "");
+    assert_eq!(values(&editor, VIEWS, "namedSheetView", "name"), ["v"]);
 }
 
 #[test]
