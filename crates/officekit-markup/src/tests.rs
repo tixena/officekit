@@ -5,7 +5,9 @@ use officekit_xml::parse::parse;
 use officekit_xml::write::{Layout, Scope, WriteOptions};
 
 use crate::drawing::AnyElementContent;
-use crate::office_drawing_2014_chartex::{self as chartex, TextContent, TextDataContent};
+use crate::office_drawing_2014_chartex::{
+    self as chartex, TextContent, TextDataContent, TickMarksTypeMember,
+};
 use crate::office_drawing_2017_model3d::{self as model3d, Model3DExtensionContent};
 use crate::office_spreadsheetml_2010_11_main::{self as x15, PivotTableData};
 use crate::wordprocessing::{
@@ -242,6 +244,39 @@ fn a_text_data_of_a_lone_cached_text_reads_it_as_its_one_item_and_writes_it_back
         to_xml(chartex::write::tx(&text, &mut Scope::default())),
         xml
     );
+}
+
+#[test]
+fn an_axis_tick_marks_read_their_type_and_write_it_back() {
+    for (attribute, expected) in [
+        (" type=\"in\"", Some(TickMarksTypeMember::In)),
+        (" type=\"out\"", Some(TickMarksTypeMember::Out)),
+        (" type=\"cross\"", Some(TickMarksTypeMember::Cross)),
+        (" type=\"none\"", Some(TickMarksTypeMember::None)),
+        ("", None),
+    ] {
+        let major_xml = format!("<cx:majorTickMarks {DECLARE_CX}{attribute}/>");
+        let major = chartex::MajorTickMarks::read(&parse(major_xml.as_bytes()).unwrap().root);
+        assert_eq!(major.r#type, expected.map(Into::into), "{major_xml}");
+        assert_eq!(
+            to_xml(chartex::write::major_tick_marks(
+                &major,
+                &mut Scope::default()
+            )),
+            major_xml
+        );
+
+        let minor_xml = format!("<cx:minorTickMarks {DECLARE_CX}{attribute}/>");
+        let minor = chartex::MinorTickMarks::read(&parse(minor_xml.as_bytes()).unwrap().root);
+        assert_eq!(minor.r#type, expected.map(Into::into), "{minor_xml}");
+        assert_eq!(
+            to_xml(chartex::write::minor_tick_marks(
+                &minor,
+                &mut Scope::default()
+            )),
+            minor_xml
+        );
+    }
 }
 
 #[test]

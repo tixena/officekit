@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   2275494690c79cb5ae9db746ae38f99eeeccb05b87a1069edfee49e77573d050  crates/xtask/data/sdk_corrections.toml
+//   f040f19516f2cd6a0500ad9bc0f252e7ce6b5b5c454dac111d38ee7a31bba1d5  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/drawing/2014/chartex`, which files write with the prefix `cx`.
@@ -1238,14 +1238,14 @@ pub static TICK_LABELS_SHAPE: officekit_markup_base::Shape = officekit_markup_ba
 };
 
 pub static MAJOR_TICK_MARKS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "type")],
     name: (NS_CX, "majorTickMarks"),
     slots: &[officekit_markup_base::Slot::single((NS_CX, "extLst"))],
     text: false,
 };
 
 pub static MINOR_TICK_MARKS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[],
+    attributes: &[(None, "type")],
     name: (NS_CX, "minorTickMarks"),
     slots: &[officekit_markup_base::Slot::single((NS_CX, "extLst"))],
     text: false,
@@ -6206,6 +6206,8 @@ officekit_markup_base::unwind_safe!(MajorGridlinesWith);
 pub struct MajorTickMarksWith<X: UserData> {
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `type`, when the element has it.
+    pub r#type: Option<TickMarksType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -6381,6 +6383,8 @@ officekit_markup_base::unwind_safe!(MinorGridlinesWith);
 pub struct MinorTickMarksWith<X: UserData> {
     /// The child that is `ExtLst`, when there is one.
     pub ext_lst: Option<Box<ExtLstWith<X>>>,
+    /// The attribute `type`, when the element has it.
+    pub r#type: Option<TickMarksType>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -7497,6 +7501,34 @@ pub type TickLabels = TickLabelsWith<()>;
 impl Eq for TickLabelsWith<()> {}
 
 officekit_markup_base::unwind_safe!(TickLabelsWith);
+
+/// The simple type `ST_TickMarksType`, kept as its member or as the text the file carried.
+///
+/// A read keeps the member a text spells as its canonical spelling, and any other text as it was; a
+/// write gives each back as it was read. `value` gives the member, or a `ValueError` for a kept
+/// text that is no value.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum TickMarksType {
+    /// A member, spelled as the class being written spells it.
+    Member(TickMarksTypeMember),
+    /// Any other spelling, kept as read.
+    Spelled(Box<str>),
+}
+/// The members of the enumeration `ST_TickMarksType`, in alphabetical order. `as_str` gives the
+/// text of a member.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum TickMarksTypeMember {
+    /// The member written `cross`.
+    Cross,
+    /// The member written `in`.
+    In,
+    /// The member written `none`.
+    None,
+    /// The member written `out`.
+    Out,
+}
 
 /// The `cx:title` element, declared by the schema data of the Open XML SDK, version 3.5.1. Its
 /// schema type is `CT_AxisTitle`.
@@ -13334,6 +13366,7 @@ impl<X: UserData> MajorTickMarksWith<X> {
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            r#type: self.r#type,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -13353,7 +13386,10 @@ impl<X: UserData> MajorTickMarksWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            r#type: self.r#type.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -13730,6 +13766,7 @@ impl<X: UserData> MinorTickMarksWith<X> {
                 &mut self.ext_lst,
                 ExtLstWith::into_user_data,
             ),
+            r#type: self.r#type,
             unknown: self.unknown,
             user_data: Default::default(),
         }
@@ -13749,7 +13786,10 @@ impl<X: UserData> MinorTickMarksWith<X> {
     /// This node's attributes, copied, with no declared child and no unknown content.
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
-        Self::default()
+        Self {
+            r#type: self.r#type.clone(),
+            ..Self::default()
+        }
     }
 }
 
@@ -16534,6 +16574,96 @@ impl officekit_markup_base::Write for TickLabels {
     fn write_into(&self, writer: &mut officekit_markup_base::Writer<'_, '_>) {
         let element = write::tick_labels(self, writer.scope());
         writer.known(element);
+    }
+}
+
+#[cfg(feature = "binary-format")]
+officekit_markup_base::archive_as_spelling!(TickMarksType);
+
+impl Default for TickMarksType {
+    fn default() -> Self {
+        Self::Spelled(Box::default())
+    }
+}
+
+impl From<String> for TickMarksType {
+    fn from(text: String) -> Self {
+        match Self::value_of(&text) {
+            Some(member) if officekit_markup_base::spells(&member, &text) => Self::Member(member),
+            Some(_) | None => Self::Spelled(text.into_boxed_str()),
+        }
+    }
+}
+
+impl From<TickMarksTypeMember> for TickMarksType {
+    fn from(member: TickMarksTypeMember) -> Self {
+        Self::Member(member)
+    }
+}
+
+impl Spelling for TickMarksType {
+    fn spelling(&self, _class: ConformanceClass) -> Cow<'_, str> {
+        match self {
+            Self::Member(member) => Cow::Borrowed(member.as_str()),
+            Self::Spelled(text) => Cow::Borrowed(text),
+        }
+    }
+}
+
+impl fmt::Display for TickMarksTypeMember {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl TickMarksTypeMember {
+    const MEMBERS: &officekit_markup_base::Members<Self> = &[
+        (Self::In, "in", Some(OfficeVersion::Office2016)),
+        (Self::Out, "out", Some(OfficeVersion::Office2016)),
+        (Self::Cross, "cross", Some(OfficeVersion::Office2016)),
+        (Self::None, "none", Some(OfficeVersion::Office2016)),
+    ];
+
+    /// The text the member stands for.
+    #[must_use = "this only returns the text of the member"]
+    pub fn as_str(self) -> &'static str {
+        officekit_markup_base::member_text(Self::MEMBERS, self)
+    }
+
+    /// The Office version that brought the member, from the data of the Open XML SDK, version 3.5.1; `None` for
+    /// ECMA-376's own.
+    #[must_use = "this only returns the Office version of the member"]
+    pub fn introduced(self) -> Option<OfficeVersion> {
+        officekit_markup_base::member_version(Self::MEMBERS, self)
+    }
+}
+
+impl TickMarksType {
+    /// The value `text` spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when `text` is no value of `ST_TickMarksType`.
+    pub fn parse(text: &str) -> Result<TickMarksTypeMember, ValueError> {
+        Self::value_of(text).ok_or_else(|| officekit_markup_base::invalid(text, "ST_TickMarksType"))
+    }
+
+    /// The member the value keeps, or the one its spelling spells.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` when a kept spelling is no value of `ST_TickMarksType`.
+    pub fn value(&self) -> Result<TickMarksTypeMember, ValueError> {
+        match self {
+            Self::Member(member) => Ok(*member),
+            Self::Spelled(text) => Self::parse(text),
+        }
+    }
+
+    /// The value `text` spells; `None` when it spells none.
+    #[must_use = "this only returns the value"]
+    pub fn value_of(text: &str) -> Option<TickMarksTypeMember> {
+        officekit_markup_base::member(TickMarksTypeMember::MEMBERS, text)
     }
 }
 
