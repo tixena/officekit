@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_WOE: Option<NamespaceId> = Some(111);
+const NS_WOE: Option<NamespaceId> = Some(112);
 
 impl Strict for office_word_2020_oembed::Oembed {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

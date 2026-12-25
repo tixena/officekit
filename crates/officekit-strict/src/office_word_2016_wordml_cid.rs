@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_W16CID: Option<NamespaceId> = Some(102);
+const NS_W16CID: Option<NamespaceId> = Some(103);
 
 impl Strict for office_word_2016_wordml_cid::CommentId {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

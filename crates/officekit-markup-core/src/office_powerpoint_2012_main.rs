@@ -224,8 +224,8 @@ pub mod write;
 use officekit_markup_base::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_P: Option<NamespaceId> = Some(64);
-const NS_P15: Option<NamespaceId> = Some(66);
+const NS_P: Option<NamespaceId> = Some(65);
+const NS_P15: Option<NamespaceId> = Some(67);
 
 pub static CLR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_O: Option<NamespaceId> = Some(60);
+const NS_O: Option<NamespaceId> = Some(61);
 
 impl Strict for vml_office_drawing::Callout {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

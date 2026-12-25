@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XPDL: Option<NamespaceId> = Some(151);
+const NS_XPDL: Option<NamespaceId> = Some(152);
 
 pub static PIVOT_TABLE_DEFINITION16_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

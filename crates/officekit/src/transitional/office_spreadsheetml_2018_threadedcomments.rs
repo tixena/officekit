@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLTC: Option<NamespaceId> = Some(145);
+const NS_XLTC: Option<NamespaceId> = Some(146);
 
 impl Transitional for office_spreadsheetml_2018_threadedcomments::ExtLst {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_LC: Option<NamespaceId> = Some(50);
+const NS_LC: Option<NamespaceId> = Some(51);
 
 impl Transitional for locked_canvas::LockedCanvasContainer {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

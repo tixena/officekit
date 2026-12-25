@@ -226,7 +226,7 @@ use officekit_xml::element::Node;
 use officekit_xml::name::NamespaceId;
 
 const NS_AP: Option<NamespaceId> = Some(16);
-const NS_VT: Option<NamespaceId> = Some(96);
+const NS_VT: Option<NamespaceId> = Some(97);
 
 pub static APPLICATION_VERSION_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

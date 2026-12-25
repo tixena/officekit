@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_DGM14: Option<NamespaceId> = Some(43);
+const NS_DGM14: Option<NamespaceId> = Some(44);
 
 impl Transitional for office_drawing_2010_diagram::CNvPr {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

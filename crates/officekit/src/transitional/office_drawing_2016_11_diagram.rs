@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_DGM1611: Option<NamespaceId> = Some(44);
+const NS_DGM1611: Option<NamespaceId> = Some(45);
 
 impl Transitional for office_drawing_2016_11_diagram::AutoBuNodeInfo {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

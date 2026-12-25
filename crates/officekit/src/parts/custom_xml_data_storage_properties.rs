@@ -379,12 +379,12 @@ impl PartRoot for custom_xml_data_properties::CustomXMLDataProperties {
     const LOCAL_NAME: &'static str = "datastoreItem";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 46, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 47, Self::LOCAL_NAME)?;
         Ok(custom_xml_data_properties::read::custom_xml_data_properties_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 46, Self::LOCAL_NAME)?;
+        super::check_root(root, 47, Self::LOCAL_NAME)?;
         Ok(custom_xml_data_properties::read::custom_xml_data_properties(root))
     }
 

@@ -379,12 +379,12 @@ impl PartRoot for wordprocessing::StyleDefinitions {
     const LOCAL_NAME: &'static str = "styles";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 97, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 98, Self::LOCAL_NAME)?;
         Ok(wordprocessing::read::style_definitions_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 97, Self::LOCAL_NAME)?;
+        super::check_root(root, 98, Self::LOCAL_NAME)?;
         Ok(wordprocessing::read::style_definitions(root))
     }
 

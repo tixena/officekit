@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_DGM1612: Option<NamespaceId> = Some(45);
+const NS_DGM1612: Option<NamespaceId> = Some(46);
 
 impl Strict for office_drawing_2016_12_diagram::LstStyle {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

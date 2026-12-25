@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLMSFORMS: Option<NamespaceId> = Some(135);
+const NS_XLMSFORMS: Option<NamespaceId> = Some(136);
 
 impl Transitional for office_spreadsheetml_2023_ms_forms::ExtLst {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

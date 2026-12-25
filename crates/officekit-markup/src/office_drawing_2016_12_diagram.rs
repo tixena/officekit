@@ -231,7 +231,7 @@ use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_DGM1612: Option<NamespaceId> = Some(45);
+const NS_DGM1612: Option<NamespaceId> = Some(46);
 
 pub static SP_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "bwMode")],

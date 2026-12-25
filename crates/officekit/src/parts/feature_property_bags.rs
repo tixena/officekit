@@ -377,7 +377,7 @@ impl PartRoot for office_spreadsheetml_2022_featurepropertybag::FeaturePropertyB
     const LOCAL_NAME: &'static str = "FeaturePropertyBags";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 131, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 132, Self::LOCAL_NAME)?;
         Ok(
             office_spreadsheetml_2022_featurepropertybag::read::feature_property_bags_from_item(
                 root,
@@ -386,7 +386,7 @@ impl PartRoot for office_spreadsheetml_2022_featurepropertybag::FeaturePropertyB
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 131, Self::LOCAL_NAME)?;
+        super::check_root(root, 132, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2022_featurepropertybag::read::feature_property_bags(root))
     }
 

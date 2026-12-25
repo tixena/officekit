@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XXLNP: Option<NamespaceId> = Some(165);
+const NS_XXLNP: Option<NamespaceId> = Some(166);
 
 pub static EXTERNAL_LINKS_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "autoRefresh")],

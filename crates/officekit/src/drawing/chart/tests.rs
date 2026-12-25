@@ -37,6 +37,8 @@ use officekit_markup::spreadsheet::SheetVisibilityTypesMember;
 use officekit_markup::spreadsheet_drawing::{ObjectContent, WorksheetDrawingContent};
 use officekit_markup::{Read as _, Write, generic};
 use officekit_xml::element::Node;
+use officekit_xml::mc::MarkupCompatibility;
+use officekit_xml::name::OfficeVersion;
 use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
@@ -74,6 +76,8 @@ const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const C: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 const CS: &str = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
 const CX: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
+const CX1: &str = "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex";
+const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const S: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
@@ -223,14 +227,30 @@ fn the_style_and_the_colour_style_parts_are_held() {
     assert!(loaded.style.is_some() && loaded.colours.is_some());
 }
 
-fn drawing_with_frame(data: &str) -> String {
+/// A sheet's drawing whose one anchor holds `object`.
+fn drawing_with(object: &str) -> String {
     format!(
-        "<xdr:wsDr xmlns:xdr=\"{XDR}\" xmlns:a=\"{A}\" xmlns:r=\"{R}\"><xdr:absoluteAnchor><xdr:pos x=\"0\" y=\"0\"/><xdr:ext cx=\"7772400\" cy=\"5029200\"/><xdr:graphicFrame macro=\"\"><xdr:nvGraphicFramePr><xdr:cNvPr id=\"2\" name=\"Chart 1\"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></xdr:xfrm><a:graphic>{data}</a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:absoluteAnchor></xdr:wsDr>"
+        "<xdr:wsDr xmlns:xdr=\"{XDR}\" xmlns:a=\"{A}\" xmlns:r=\"{R}\"><xdr:absoluteAnchor><xdr:pos x=\"0\" y=\"0\"/><xdr:ext cx=\"7772400\" cy=\"5029200\"/>{object}<xdr:clientData/></xdr:absoluteAnchor></xdr:wsDr>"
     )
 }
 
-fn first_frame_reference(package: &Package, drawing: &PartName) -> Option<String> {
-    let root = drawings::load(package, drawing, OpenOptions::default()).unwrap();
+/// A graphic frame whose graphic holds `data`.
+fn frame(data: &str) -> String {
+    format!(
+        "<xdr:graphicFrame macro=\"\"><xdr:nvGraphicFramePr><xdr:cNvPr id=\"2\" name=\"Chart 1\"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></xdr:xfrm><a:graphic>{data}</a:graphic></xdr:graphicFrame>"
+    )
+}
+
+fn drawing_with_frame(data: &str) -> String {
+    drawing_with(&frame(data))
+}
+
+fn first_frame_reference(
+    package: &Package,
+    drawing: &PartName,
+    options: OpenOptions,
+) -> Option<String> {
+    let root = drawings::load(package, drawing, options).unwrap();
     root.content.iter().find_map(|item| {
         let WorksheetDrawingContent::AbsoluteAnchorShapeSize(anchor) = item else {
             return None;
@@ -264,11 +284,43 @@ fn a_frame_that_names_a_newer_chart_gives_the_extended_root() {
         &chart,
         RelationshipType::CHART_EX.transitional,
     );
-    let id = first_frame_reference(&package, &drawing).unwrap();
+    let id = first_frame_reference(&package, &drawing, OpenOptions::default()).unwrap();
     assert_eq!(id, "rId9");
     let loaded = found(&package, &drawing, &id);
     assert!(matches!(loaded.space, Chart::Extended(_)));
     assert!(loaded.drawing.is_none());
+}
+
+#[test]
+fn a_newer_charts_frame_in_a_choice_that_requires_cx1_is_read_from_office_2016_on() {
+    let frame = frame(&format!(
+        "<a:graphicData uri=\"{CX}\"><cx:chart xmlns:cx=\"{CX}\" r:id=\"rId9\"/></a:graphicData>"
+    ));
+    let shape = "<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr><xdr:cNvPr id=\"0\" name=\"\"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr/></xdr:sp>";
+    let mut package = Package::new();
+    let drawing = set(
+        &mut package,
+        "/xl/drawings/drawing1.xml",
+        &drawing_with(&format!(
+            "<mc:AlternateContent xmlns:mc=\"{MC}\"><mc:Choice xmlns:cx1=\"{CX1}\" Requires=\"cx1\">{frame}</mc:Choice><mc:Fallback>{shape}</mc:Fallback></mc:AlternateContent>"
+        )),
+    );
+    for (target, expected) in [
+        (OfficeVersion::Office2010, None),
+        (OfficeVersion::Office2013, None),
+        (OfficeVersion::Office2016, Some("rId9")),
+        (OfficeVersion::Office2019, Some("rId9")),
+        (OfficeVersion::Office2021, Some("rId9")),
+        (OfficeVersion::Microsoft365, Some("rId9")),
+    ] {
+        let mut options = OpenOptions::default();
+        options.markup_compatibility = MarkupCompatibility::Process { target };
+        assert_eq!(
+            first_frame_reference(&package, &drawing, options).as_deref(),
+            expected,
+            "{target:?}"
+        );
+    }
 }
 
 #[test]
@@ -282,7 +334,7 @@ fn a_standard_frames_reference_is_read() {
         )),
     );
     assert_eq!(
-        first_frame_reference(&package, &drawing).as_deref(),
+        first_frame_reference(&package, &drawing, OpenOptions::default()).as_deref(),
         Some("rId4")
     );
 }

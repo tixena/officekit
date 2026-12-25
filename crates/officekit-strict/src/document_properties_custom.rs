@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_OP: Option<NamespaceId> = Some(63);
+const NS_OP: Option<NamespaceId> = Some(64);
 
 impl Strict for document_properties_custom::CustomFileProperties {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

@@ -224,7 +224,7 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_XXL21: Option<NamespaceId> = Some(164);
+const NS_XXL21: Option<NamespaceId> = Some(165);
 
 pub static ABSOLUTE_URL_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

@@ -230,8 +230,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_P: Option<NamespaceId> = Some(64);
-const NS_P223: Option<NamespaceId> = Some(75);
+const NS_P: Option<NamespaceId> = Some(65);
+const NS_P223: Option<NamespaceId> = Some(76);
 
 pub static RXN_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "type")],

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XCALCF: Option<NamespaceId> = Some(127);
+const NS_XCALCF: Option<NamespaceId> = Some(128);
 
 impl Transitional for office_spreadsheetml_2018_calcfeatures::CalcFeatures {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

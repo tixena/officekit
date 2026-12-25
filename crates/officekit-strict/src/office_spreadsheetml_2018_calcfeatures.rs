@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XCALCF: Option<NamespaceId> = Some(127);
+const NS_XCALCF: Option<NamespaceId> = Some(128);
 
 impl Strict for office_spreadsheetml_2018_calcfeatures::CalcFeatures {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

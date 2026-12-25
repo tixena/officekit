@@ -379,12 +379,12 @@ impl PartRoot for wordprocessing::CommentsCollection {
     const LOCAL_NAME: &'static str = "comments";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 97, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 98, Self::LOCAL_NAME)?;
         Ok(wordprocessing::read::comments_collection_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 97, Self::LOCAL_NAME)?;
+        super::check_root(root, 98, Self::LOCAL_NAME)?;
         Ok(wordprocessing::read::comments_collection(root))
     }
 

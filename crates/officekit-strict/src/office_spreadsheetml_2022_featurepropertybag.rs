@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XFPB: Option<NamespaceId> = Some(131);
+const NS_XFPB: Option<NamespaceId> = Some(132);
 
 impl Strict for office_spreadsheetml_2022_featurepropertybag::A {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

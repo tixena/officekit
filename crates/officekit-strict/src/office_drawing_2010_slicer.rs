@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_SLE: Option<NamespaceId> = Some(91);
+const NS_SLE: Option<NamespaceId> = Some(92);
 
 impl Strict for office_drawing_2010_slicer::ExtLst {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

@@ -234,7 +234,7 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_XLPCALC: Option<NamespaceId> = Some(137);
+const NS_XLPCALC: Option<NamespaceId> = Some(138);
 
 pub static AGGREGATION_INFO_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "aggregationType"), (None, "sourceField")],

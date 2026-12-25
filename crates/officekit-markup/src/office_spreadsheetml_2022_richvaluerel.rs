@@ -230,9 +230,9 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_R: Option<NamespaceId> = Some(88);
-const NS_X: Option<NamespaceId> = Some(118);
-const NS_XLRVREL: Option<NamespaceId> = Some(144);
+const NS_R: Option<NamespaceId> = Some(89);
+const NS_X: Option<NamespaceId> = Some(119);
+const NS_XLRVREL: Option<NamespaceId> = Some(145);
 
 pub static EXT_LST_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

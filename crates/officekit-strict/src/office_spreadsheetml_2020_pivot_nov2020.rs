@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XXPIM: Option<NamespaceId> = Some(166);
+const NS_XXPIM: Option<NamespaceId> = Some(167);
 
 impl Strict for office_spreadsheetml_2020_pivot_nov2020::DataFieldFutureData {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

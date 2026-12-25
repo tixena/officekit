@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_MSO14: Option<NamespaceId> = Some(58);
+const NS_MSO14: Option<NamespaceId> = Some(59);
 
 impl Transitional for office_2009_07_customui::Backstage {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XLECS: Option<NamespaceId> = Some(133);
+const NS_XLECS: Option<NamespaceId> = Some(134);
 
 pub static EXTERNAL_CODE_SERVICE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

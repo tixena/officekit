@@ -227,6 +227,41 @@ pub struct Validator {
 }
 
 impl SdkData {
+    /// Add the namespaces of the table `text`, its `[[namespace]]` rows, to the data's.
+    ///
+    /// # Errors
+    ///
+    /// Text that is not TOML, a row without its prefix, URI, version or reason, an unknown
+    /// Office version, or a URI the data already has.
+    pub fn add_namespaces(&mut self, text: &str) -> Result<()> {
+        let table: toml::Table = text
+            .parse()
+            .context("the table of extra namespaces is not TOML")?;
+        let rows = table
+            .get("namespace")
+            .and_then(toml::Value::as_array)
+            .context("the table of extra namespaces has no `[[namespace]]` rows")?;
+        for row in rows {
+            let field = |key: &str| {
+                row.get(key)
+                    .and_then(toml::Value::as_str)
+                    .filter(|value| !value.trim().is_empty())
+                    .with_context(|| format!("a row of the extra namespaces without `{key}`"))
+            };
+            let uri = field("uri")?;
+            field("reason")?;
+            if self.namespaces.iter().any(|known| known.uri == uri) {
+                bail!("the extra namespace {uri} is already in namespaces.json");
+            }
+            self.namespaces.push(DataNamespace {
+                prefix: field("prefix")?.to_owned(),
+                uri: uri.to_owned(),
+                version: Some(named_version("version", field("version")?)?),
+            });
+        }
+        Ok(())
+    }
+
     /// Replace each type the table of corrections names with what it gives,
     /// by every row kind but `[[attribute]]`.
     ///
@@ -578,6 +613,20 @@ fn namespace(entry: &Value) -> Result<DataNamespace> {
     })
 }
 
+/// The version the data spells `text`, the value of `name`.
+fn named_version(name: &str, text: &str) -> Result<DataVersion> {
+    Ok(match text {
+        "Microsoft365" => DataVersion::Microsoft365,
+        "Office2007" => DataVersion::Office2007,
+        "Office2010" => DataVersion::Office2010,
+        "Office2013" => DataVersion::Office2013,
+        "Office2016" => DataVersion::Office2016,
+        "Office2019" => DataVersion::Office2019,
+        "Office2021" => DataVersion::Office2021,
+        _ => bail!("`{name}` is an unknown Office version, `{text}`"),
+    })
+}
+
 fn occurs(entry: &Value) -> Result<Occurs> {
     Ok(Occurs {
         include_version: flag(entry, "IncludeVersion")?,
@@ -680,17 +729,6 @@ fn validator(entry: &Value) -> Result<Validator> {
 /// An absent version is `None`.
 fn version(entry: &Value, name: &str) -> Result<Option<DataVersion>> {
     text(entry, name)?
-        .map(|text| {
-            Ok(match text.as_str() {
-                "Microsoft365" => DataVersion::Microsoft365,
-                "Office2007" => DataVersion::Office2007,
-                "Office2010" => DataVersion::Office2010,
-                "Office2013" => DataVersion::Office2013,
-                "Office2016" => DataVersion::Office2016,
-                "Office2019" => DataVersion::Office2019,
-                "Office2021" => DataVersion::Office2021,
-                _ => bail!("`{name}` is an unknown Office version, `{text}`"),
-            })
-        })
+        .map(|text| named_version(name, &text))
         .transpose()
 }

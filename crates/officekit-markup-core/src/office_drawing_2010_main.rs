@@ -227,7 +227,7 @@ use officekit_xml::name::NamespaceId;
 
 const NS_A: Option<NamespaceId> = Some(0);
 const NS_A14: Option<NamespaceId> = Some(1);
-const NS_R: Option<NamespaceId> = Some(88);
+const NS_R: Option<NamespaceId> = Some(89);
 
 pub static CAMERA_TOOL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "cellRange"), (None, "spid")],

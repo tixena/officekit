@@ -224,7 +224,7 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_SL: Option<NamespaceId> = Some(90);
+const NS_SL: Option<NamespaceId> = Some(91);
 
 pub static CUSTOM_XML_SCHEMA_REFERENCE_SHAPE: crate::Shape = crate::Shape {
     attributes: &[

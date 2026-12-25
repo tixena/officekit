@@ -238,11 +238,11 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_R: Option<NamespaceId> = Some(88);
-const NS_X: Option<NamespaceId> = Some(118);
-const NS_X14: Option<NamespaceId> = Some(120);
-const NS_X15: Option<NamespaceId> = Some(122);
-const NS_XNE: Option<NamespaceId> = Some(149);
+const NS_R: Option<NamespaceId> = Some(89);
+const NS_X: Option<NamespaceId> = Some(119);
+const NS_X14: Option<NamespaceId> = Some(121);
+const NS_X15: Option<NamespaceId> = Some(123);
+const NS_XNE: Option<NamespaceId> = Some(150);
 
 pub static SLICER_CACHE_PIVOT_TABLES_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

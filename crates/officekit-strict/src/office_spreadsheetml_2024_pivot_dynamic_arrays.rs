@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLPDA: Option<NamespaceId> = Some(138);
+const NS_XLPDA: Option<NamespaceId> = Some(139);
 
 impl Strict for office_spreadsheetml_2024_pivot_dynamic_arrays::PivotCacheDynamicArray {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

@@ -234,13 +234,13 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_O: Option<NamespaceId> = Some(60);
-const NS_PVML: Option<NamespaceId> = Some(87);
-const NS_R: Option<NamespaceId> = Some(88);
-const NS_V: Option<NamespaceId> = Some(95);
-const NS_W: Option<NamespaceId> = Some(97);
-const NS_W10: Option<NamespaceId> = Some(98);
-const NS_XVML: Option<NamespaceId> = Some(162);
+const NS_O: Option<NamespaceId> = Some(61);
+const NS_PVML: Option<NamespaceId> = Some(88);
+const NS_R: Option<NamespaceId> = Some(89);
+const NS_V: Option<NamespaceId> = Some(96);
+const NS_W: Option<NamespaceId> = Some(98);
+const NS_W10: Option<NamespaceId> = Some(99);
+const NS_XVML: Option<NamespaceId> = Some(163);
 
 pub static ARC_SEGMENT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[

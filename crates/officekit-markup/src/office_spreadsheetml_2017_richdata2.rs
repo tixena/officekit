@@ -237,8 +237,8 @@ use officekit_xml::stream::writer::PartWriter;
 use officekit_xml::values::ValueError;
 use std::io;
 
-const NS_X: Option<NamespaceId> = Some(118);
-const NS_XLRD2: Option<NamespaceId> = Some(141);
+const NS_X: Option<NamespaceId> = Some(119);
+const NS_XLRD2: Option<NamespaceId> = Some(142);
 
 pub static DXFS_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "count")],

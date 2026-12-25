@@ -231,10 +231,10 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::{Patterns, ValueError};
 
-const NS_M: Option<NamespaceId> = Some(52);
-const NS_W: Option<NamespaceId> = Some(97);
-const NS_W14: Option<NamespaceId> = Some(99);
-const NS_XML: Option<NamespaceId> = Some(148);
+const NS_M: Option<NamespaceId> = Some(53);
+const NS_W: Option<NamespaceId> = Some(98);
+const NS_W14: Option<NamespaceId> = Some(100);
+const NS_XML: Option<NamespaceId> = Some(149);
 
 pub static ACCENT_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

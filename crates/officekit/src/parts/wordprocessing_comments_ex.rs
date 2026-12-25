@@ -378,12 +378,12 @@ impl PartRoot for office_word_2012_wordml::CommentsEx {
     const LOCAL_NAME: &'static str = "commentsEx";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 100, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 101, Self::LOCAL_NAME)?;
         Ok(office_word_2012_wordml::read::comments_ex_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 100, Self::LOCAL_NAME)?;
+        super::check_root(root, 101, Self::LOCAL_NAME)?;
         Ok(office_word_2012_wordml::read::comments_ex(root))
     }
 

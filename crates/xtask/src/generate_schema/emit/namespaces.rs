@@ -22,6 +22,9 @@ mod tests;
 /// Where the table is written, from the workspace root.
 pub const TABLE_PATH: &str = "crates/officekit-xml/src/name/table.rs";
 
+/// The hand-maintained table of the namespaces SDK 3.5.1's data lacks, from the workspace root.
+pub const EXTRA_NAMESPACES_PATH: &str = "crates/xtask/data/extra_namespaces.toml";
+
 /// The line that follows [`header`] on a table derived from Unicode data.
 pub const UNICODE_NOTICE: &str = "// Derived from Unicode data; the Unicode License v3 notice is in \
                                   the crate's LICENSE-UNICODE.";
@@ -63,7 +66,10 @@ pub fn emit<S>(system: &S, inputs: &Inputs, out: &Path) -> Result<Summary>
 where
     S: System + ?Sized,
 {
-    let data = SdkData::read(system, &inputs.sdk_data)?;
+    let mut data = SdkData::read(system, &inputs.sdk_data)?;
+    let extra_text = ready_now(system.read_to_string(Path::new(EXTRA_NAMESPACES_PATH)))
+        .with_context(|| format!("cannot read {EXTRA_NAMESPACES_PATH}"))?;
+    data.add_namespaces(&extra_text)?;
     let transitional = SchemaSet::read(system, &inputs.transitional_schemas)?;
     let strict = SchemaSet::read(system, &inputs.strict_schemas)?;
     let open_specifications: Vec<&PathBuf> = inputs
@@ -79,7 +85,12 @@ where
     read.extend(open_specifications.into_iter().cloned());
     read.push(inputs.sdk_data.join("namespaces.json"));
     let text = render(
-        &header(inputs.checksums(), inputs.tools(), &read, &[])?,
+        &header(
+            inputs.checksums(),
+            inputs.tools(),
+            &read,
+            &[(Path::new(EXTRA_NAMESPACES_PATH), extra_text.as_bytes())],
+        )?,
         &rows,
     );
 

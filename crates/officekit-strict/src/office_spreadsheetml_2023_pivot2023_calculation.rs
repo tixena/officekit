@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLPCALC: Option<NamespaceId> = Some(137);
+const NS_XLPCALC: Option<NamespaceId> = Some(138);
 
 impl Strict for office_spreadsheetml_2023_pivot2023_calculation::AggregationInfo {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

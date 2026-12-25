@@ -229,8 +229,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_PC: Option<NamespaceId> = Some(81);
-const NS_PC2: Option<NamespaceId> = Some(82);
+const NS_PC: Option<NamespaceId> = Some(82);
+const NS_PC2: Option<NamespaceId> = Some(83);
 
 pub static CM_RPLY_MK_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "id")],
