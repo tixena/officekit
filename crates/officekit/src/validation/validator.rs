@@ -224,7 +224,7 @@ pub(crate) fn document_rule(package: &Package) -> Option<&'static PartRule> {
 
 /// The class the package declares through its `officeDocument`
 /// relationship type.
-fn package_class(package: &Package) -> Option<ConformanceClass> {
+pub(crate) fn package_class(package: &Package) -> Option<ConformanceClass> {
     package.related(None).ok()?.into_iter().find_map(|related| {
         if related.type_uri == RelationshipType::OFFICE_DOCUMENT.strict {
             Some(ConformanceClass::Strict)

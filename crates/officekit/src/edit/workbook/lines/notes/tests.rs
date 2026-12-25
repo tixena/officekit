@@ -9,11 +9,15 @@ use crate::edit::tree::locations;
 use crate::edit::workbook::WorkbookEditor;
 use crate::edit::workbook::lines::tests::{change, changed, data_of, refused, values, with_part};
 #[cfg(feature = "strict")]
-use crate::edit::workbook::tests::{ABSOLUTE, copies, excel_strict, run, workbook};
+use crate::edit::workbook::tests::{
+    ABSOLUTE, copies, editor_with_findings, excel_strict, run, workbook,
+};
 use crate::edit::workbook::tests::{DATA, NAMESPACES, editor, part, root, xml};
 #[cfg(feature = "strict")]
 use crate::parts::drawings;
 use crate::parts::{spreadsheet_comments, vml_drawing, worksheet_threaded_comments};
+#[cfg(feature = "strict")]
+use crate::validation::error::ErrorCode;
 use crate::xlsx::Xlsx;
 use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW};
 
@@ -444,7 +448,10 @@ fn a_comment_that_names_no_shape_takes_the_box_on_its_cell() {
                 written.as_bytes(),
             )
             .unwrap();
-        let editor = changed(xlsx, "insert_rows", &json!(3_i32), 1);
+        let mut editor = editor_with_findings(xlsx, &[ErrorCode::CommentWithoutShape]);
+        let insert =
+            json!([{"op": "insert_rows", "sheet": "Data", "before": 3_i32, "count": 1_i32}]);
+        run(&mut editor, &insert, false).unwrap();
         assert_eq!(texts_of(&editor, COMMENTS, "row"), ["0", "4"]);
     }
 }

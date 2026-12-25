@@ -46,8 +46,8 @@ fn count(kind: Finding) -> usize {
 }
 
 #[test]
-fn there_are_60_codes_each_found_again_by_its_name() {
-    assert_eq!(ErrorCode::ALL.len(), 60);
+fn there_are_61_codes_each_found_again_by_its_name() {
+    assert_eq!(ErrorCode::ALL.len(), 61);
     for code in ErrorCode::ALL {
         assert_eq!(ErrorCode::parse(code.as_str()), Some(*code));
     }
@@ -57,7 +57,7 @@ fn there_are_60_codes_each_found_again_by_its_name() {
 #[test]
 fn the_codes_split_into_their_kinds() {
     assert_eq!(count(Finding::Schema), 17);
-    assert_eq!(count(Finding::Semantic), 25);
+    assert_eq!(count(Finding::Semantic), 26);
     assert_eq!(count(Finding::MarkupCompatibility), 13);
     assert_eq!(count(Finding::Package), 5);
 }

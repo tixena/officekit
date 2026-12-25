@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use super::thread_note;
 #[cfg(feature = "strict")]
-use crate::edit::workbook::tests::{ABSOLUTE, copies, excel_strict};
+use crate::edit::workbook::tests::{ABSOLUTE, copies, editor_with_findings, excel_strict};
 use crate::edit::workbook::tests::{
     DATA, MAIN, OTHER, editor, part, refusal, relate, run, workbook, workbook_of, xml,
 };
@@ -1017,7 +1017,7 @@ fn a_comment_that_names_no_shape_deletes_no_drawn_one() {
             copies.replace(r#"id="1025""#, r#"id="0""#).as_bytes(),
         )
         .unwrap();
-    let mut editor = editor(xlsx);
+    let mut editor = editor_with_findings(xlsx, &[ErrorCode::CommentWithoutShape]);
     commit(
         &mut editor,
         &json!([{"op": "delete_comment", "comment": "note:Data!A1"}]),
