@@ -1,6 +1,7 @@
 //! The presentation editor: find, read and change the slides of one presentation, with every
 //! change accepted only when it adds no finding of the validator.
 
+mod comments;
 mod markdown;
 mod notes;
 mod outline;
@@ -12,17 +13,20 @@ mod slides;
 mod tests;
 mod text;
 
+pub use comments::{SlideAnchor, SlideComment};
 pub use outline::SlideEntry;
 pub use search::SlideMatch;
 pub use slides::SlideRef;
 
 use core::future;
+use std::time::SystemTime;
 
 use officekit_xml::element::Element;
 use officekit_xml::packaging::part_name::PartName;
 use os_shim::System;
 use serde_json::Value;
 
+use self::comments::NewComment;
 use self::picture::Frame;
 use super::address::{Address, Position};
 use super::gate::Gate;
@@ -130,10 +134,40 @@ pub struct AddedPicture {
     pub width: u32,
 }
 
+/// The kind of a presentation comment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SlideCommentKind {
+    /// A `p:cm`, as `PowerPoint` wrote before modern comments.
+    Legacy,
+    /// A `p188:cm`, as `PowerPoint` 365 writes.
+    Modern,
+}
+
 /// One change of a presentation batch.
+///
+/// A modern comment is named by its GUID, a legacy one by `legacy:`, its author's id and its index:
+/// `legacy:0:3`.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum PresentationOperation {
+    /// Add a comment to a slide, or to a shape of it.
+    AddComment {
+        /// The `x` and `y` of a legacy comment, as `p:pos` holds them; 0, 0 when `None`. Refused
+        /// for a modern one.
+        at: Option<(i64, i64)>,
+        /// The author's name.
+        author: String,
+        /// The kind of comment to write.
+        kind: SlideCommentKind,
+        /// The `p:sp`, `p:pic`, `p:graphicFrame`, `p:grpSp` or `p:cxnSp` a modern comment is on;
+        /// the slide when `None`. Refused for a legacy one.
+        shape: Option<Address>,
+        /// The slide's number.
+        slide: u32,
+        /// The text, plain; a line of it is a paragraph of a modern comment.
+        text: String,
+    },
     /// Put a picture on a slide, over its other shapes.
     AddPicture {
         /// The `x` and `y` of its top left corner in English Metric Units; centred when `None`.
@@ -153,6 +187,11 @@ pub enum PresentationOperation {
         after: u32,
         /// The layout's name, or its `type` (`blank`) when it has no name, whatever the case.
         layout: String,
+    },
+    /// Delete a comment with its replies, or one reply.
+    DeleteComment {
+        /// The name of the comment or reply.
+        comment: String,
     },
     /// Delete a slide, its notes, its comments, every other part only it relates, and what names
     /// it: its entries in the custom shows and the outline view, and the links that jump to it.
@@ -185,6 +224,22 @@ pub enum PresentationOperation {
         start: Position,
         /// The new text; a line break becomes `a:br`.
         text: String,
+    },
+    /// Add a reply to a modern comment.
+    ReplyComment {
+        /// The author's name.
+        author: String,
+        /// The comment's name.
+        comment: String,
+        /// The text, plain; each line is a paragraph.
+        text: String,
+    },
+    /// Mark a modern comment resolved or open.
+    ResolveComment {
+        /// The comment's name.
+        comment: String,
+        /// Whether it is resolved.
+        resolved: bool,
     },
     /// Replace the speaker notes of a slide, adding its notes slide, and the presentation's notes
     /// master, when there is none.
@@ -274,8 +329,12 @@ impl PresentationOperation {
     /// `insert_after`, `replace` and `move`, whose content is `"json": <element or array>`,
     /// `replace_text`, `set_text` with `shape` and `markdown`, `set_notes` with `slide` and
     /// `markdown`, `add_slide` with `layout` and `after`, `duplicate_slide` with `slide` and
-    /// `after`, `delete_slide` with `slide`, `move_slide` with `slide` and `to`, and `add_picture`
-    /// with `slide`, `picture` and, when given, `at` as `[x, y]` and `size` as `[cx, cy]`.
+    /// `after`, `delete_slide` with `slide`, `move_slide` with `slide` and `to`, `add_picture`
+    /// with `slide`, `picture` and, when given, `at` as `[x, y]` and `size` as `[cx, cy]`,
+    /// `add_comment` with `slide`, `text`, `author`, `kind` (`modern` or `legacy`) and, when given,
+    /// `shape` for a modern one or `at` as `[x, y]` for a legacy one, `reply_comment` with
+    /// `comment`, `text` and `author`, `resolve_comment` with `comment` and `resolved`, and
+    /// `delete_comment` with `comment`.
     ///
     /// ```rust
     /// use officekit::edit::PresentationOperation;
@@ -300,42 +359,18 @@ impl PresentationOperation {
         if let Some(operation) = ElementOperation::from_json(value)? {
             return Ok(Self::Element(operation));
         }
-        let missing = |key: &str| EditError::Batch(format!("`{key}` is missing in {value}"));
-        let text = |key: &str| {
-            value
-                .get(key)
-                .and_then(Value::as_str)
-                .ok_or_else(|| missing(key))
-        };
-        let position = |key: &str| Position::from_json(value.get(key).ok_or_else(|| missing(key))?);
-        let number = |key: &str| {
-            value
-                .get(key)
-                .and_then(Value::as_u64)
-                .and_then(|found| u32::try_from(found).ok())
-                .ok_or_else(|| missing(key))
-        };
-        let pair = |key: &str| {
-            value
-                .get(key)
-                .map(|found| {
-                    found
-                        .as_array()
-                        .and_then(|sides| match &**sides {
-                            [first, second] => first.as_i64().zip(second.as_i64()),
-                            _ => None,
-                        })
-                        .ok_or_else(|| {
-                            EditError::Batch(format!("`{key}` is not two whole numbers in {value}"))
-                        })
-                })
-                .transpose()
-        };
+        if let Some(operation) = comments::from_json(value)? {
+            return Ok(operation);
+        }
+        let text = |key: &str| text_of(value, key);
+        let position =
+            |key: &str| Position::from_json(value.get(key).ok_or_else(|| missing(value, key))?);
+        let number = |key: &str| number_of(value, key);
         match text("op")? {
             "add_picture" => Ok(Self::AddPicture {
-                at: pair("at")?,
+                at: pair_of(value, "at")?,
                 picture: text("picture")?.to_owned(),
-                size: pair("size")?,
+                size: pair_of(value, "size")?,
                 slide: number("slide")?,
             }),
             "add_slide" => Ok(Self::AddSlide {
@@ -406,12 +441,22 @@ where
         S: System + ?Sized,
     {
         let mut session = self.gate.begin()?;
+        let now = system.now();
         for (index, operation) in batch.iter().enumerate() {
-            apply(&mut session, &self.markdown, system, operation)
+            apply(&mut session, &self.markdown, system, now, operation)
                 .await
                 .map_err(|error| Refused::at(index, error))?;
         }
         self.gate.finish(session, dry_run)
+    }
+
+    /// Every comment, slide by slide: a slide's modern comments, then its legacy ones.
+    ///
+    /// # Errors
+    ///
+    /// The errors of reading the presentation, slide, comments and authors parts.
+    pub fn comments(&self) -> Result<Vec<SlideComment>, EditError> {
+        comments::list(&self.gate.file)
     }
 
     /// The findings the file had when it was opened, or after the last committed batch.
@@ -493,11 +538,12 @@ where
     }
 }
 
-/// Apply `operation` to the session's trees.
+/// Apply `operation` to the session's trees; `now` is the time the batch writes.
 async fn apply<M, S>(
     session: &mut Session<Pptx>,
     markdown: &M,
     system: &S,
+    now: SystemTime,
     operation: &PresentationOperation,
 ) -> Result<(), EditError>
 where
@@ -505,6 +551,24 @@ where
     S: System + ?Sized,
 {
     match operation {
+        PresentationOperation::AddComment {
+            at,
+            author,
+            kind,
+            shape,
+            slide,
+            text,
+        } => {
+            let comment = NewComment {
+                at: *at,
+                author,
+                kind: *kind,
+                shape: shape.as_ref(),
+                slide: *slide,
+                text,
+            };
+            comments::add(session, now, &comment)
+        }
         PresentationOperation::AddPicture {
             at,
             picture,
@@ -520,6 +584,7 @@ where
         PresentationOperation::AddSlide { after, layout } => {
             slides::add_slide(session, layout, *after)
         }
+        PresentationOperation::DeleteComment { comment } => comments::delete(session, comment),
         PresentationOperation::DeleteSlide { slide } => slides::delete_slide(session, *slide),
         PresentationOperation::DuplicateSlide { after, slide } => {
             slides::duplicate_slide(session, *slide, *after)
@@ -528,6 +593,14 @@ where
         PresentationOperation::MoveSlide { slide, to } => slides::move_slide(session, *slide, *to),
         PresentationOperation::ReplaceText { end, start, text } => {
             text::replace_text(session, start, end, text)
+        }
+        PresentationOperation::ReplyComment {
+            author,
+            comment,
+            text,
+        } => comments::reply(session, now, comment, author, text),
+        PresentationOperation::ResolveComment { comment, resolved } => {
+            comments::resolve(session, comment, *resolved)
         }
         PresentationOperation::SetNotes {
             markdown: text,
@@ -538,4 +611,44 @@ where
             shape,
         } => markdown::set_text(session, markdown, system, shape, text).await,
     }
+}
+
+/// The refusal of the operation `value`, which has no `key` of the kind it needs.
+fn missing(value: &Value, key: &str) -> EditError {
+    EditError::Batch(format!("`{key}` is missing in {value}"))
+}
+
+/// The whole number `key` holds in the operation `value`.
+fn number_of(value: &Value, key: &str) -> Result<u32, EditError> {
+    value
+        .get(key)
+        .and_then(Value::as_u64)
+        .and_then(|found| u32::try_from(found).ok())
+        .ok_or_else(|| missing(value, key))
+}
+
+/// The two whole numbers `key` holds in the operation `value`; `None` without `key`.
+fn pair_of(value: &Value, key: &str) -> Result<Option<(i64, i64)>, EditError> {
+    value
+        .get(key)
+        .map(|found| {
+            found
+                .as_array()
+                .and_then(|sides| match &**sides {
+                    [first, second] => first.as_i64().zip(second.as_i64()),
+                    _ => None,
+                })
+                .ok_or_else(|| {
+                    EditError::Batch(format!("`{key}` is not two whole numbers in {value}"))
+                })
+        })
+        .transpose()
+}
+
+/// The text `key` holds in the operation `value`.
+fn text_of<'value>(value: &'value Value, key: &str) -> Result<&'value str, EditError> {
+    value
+        .get(key)
+        .and_then(Value::as_str)
+        .ok_or_else(|| missing(value, key))
 }

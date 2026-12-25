@@ -80,8 +80,8 @@ pub use comments::CommentEntry;
 pub use file::EditedFile;
 pub use operation::{Content, ElementOperation, Operation};
 pub use presentation::{
-    AddedPicture, PresentationEditor, PresentationMarkdown, PresentationOperation, SlideEntry,
-    SlideMatch, SlideRef,
+    AddedPicture, PresentationEditor, PresentationMarkdown, PresentationOperation, SlideAnchor,
+    SlideComment, SlideCommentKind, SlideEntry, SlideMatch, SlideRef,
 };
 pub use text::{Match, OutlineEntry, OutlineKind, Query};
 

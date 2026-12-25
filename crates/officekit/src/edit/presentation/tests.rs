@@ -17,29 +17,29 @@ use crate::parts::{
 use crate::pptx::Pptx;
 use crate::validation::validator::Validator;
 
-const AUTHORS: &str = "/ppt/authors.xml";
+pub const AUTHORS: &str = "/ppt/authors.xml";
 const BOLD: &str = r#"<a:rPr lang="en-US" b="1"/>"#;
 const CHART: &str = "/ppt/charts/chart1.xml";
-const COMMENT_AUTHORS: &str = "/ppt/commentAuthors.xml";
-const FIRST: &str = "/ppt/slides/slide1.xml";
+pub const COMMENT_AUTHORS: &str = "/ppt/commentAuthors.xml";
+pub const FIRST: &str = "/ppt/slides/slide1.xml";
 const IMAGE: &str = "/ppt/media/image1.png";
 const LAYOUT: &str = "/ppt/slideLayouts/slideLayout1.xml";
-const LEGACY: &str = "/ppt/comments/comment1.xml";
+pub const LEGACY: &str = "/ppt/comments/comment1.xml";
 const MASTER: &str = "/ppt/slideMasters/slideMaster1.xml";
-const MODERN: &str = "/ppt/comments/modernComment_100_0.xml";
+pub const MODERN: &str = "/ppt/comments/modernComment_100_0.xml";
 const MOVIE: &str = "/ppt/media/media1.mp4";
 const NAMESPACES: &str = r#"xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main""#;
 const NOTES: &str = "/ppt/notesSlides/notesSlide1.xml";
 const NOTES_MASTER: &str = "/ppt/notesMasters/notesMaster1.xml";
-const PRESENTATION: &str = "/ppt/presentation.xml";
-const SECOND: &str = "/ppt/slides/slide2.xml";
+pub const PRESENTATION: &str = "/ppt/presentation.xml";
+pub const SECOND: &str = "/ppt/slides/slide2.xml";
 const THIRD: &str = "/ppt/slides/slide3.xml";
 const TREE: &str = "/p:sld[1]/p:cSld[1]/p:spTree[1]";
 const TREE_PROPERTIES: &str =
     r#"<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"#;
 const WORKBOOK: &str = "/ppt/embeddings/Microsoft_Excel_Sheet.xlsx";
 
-fn part(name: &str) -> PartName {
+pub fn part(name: &str) -> PartName {
     PartName::new(name).unwrap()
 }
 
@@ -48,16 +48,16 @@ fn address(text: &str) -> Address {
 }
 
 /// The address `path` names under the shape tree of slide part `number`.
-fn on_slide(number: usize, path: &str) -> Address {
+pub fn on_slide(number: usize, path: &str) -> Address {
     address(&format!("/ppt/slides/slide{number}.xml {TREE}{path}"))
 }
 
-fn xml(pptx: &Pptx, name: &str) -> String {
+pub fn xml(pptx: &Pptx, name: &str) -> String {
     String::from_utf8(pptx.package().part_bytes(&part(name)).unwrap()).unwrap()
 }
 
 /// Change the text of the part `name` with `change`.
-fn rewrite(pptx: &mut Pptx, name: &str, change: impl Fn(&str) -> String) {
+pub fn rewrite(pptx: &mut Pptx, name: &str, change: impl Fn(&str) -> String) {
     let changed = change(&xml(pptx, name));
     let content_type = pptx.package().content_type(&part(name)).unwrap().to_owned();
     pptx.package_mut()
@@ -72,7 +72,7 @@ fn sheet(root: &str, attributes: &str, shapes: &str) -> String {
     )
 }
 
-fn slide_of(shapes: &str) -> String {
+pub fn slide_of(shapes: &str) -> String {
     sheet("sld", "", shapes)
 }
 
@@ -97,7 +97,7 @@ fn shape(id: u32, placeholder: &str, y: Option<u32>, paragraphs: &str) -> String
 }
 
 /// A text box at `y` with one paragraph of one run.
-fn text_box(id: u32, y: u32, text: &str) -> String {
+pub fn text_box(id: u32, y: u32, text: &str) -> String {
     shape(id, "", Some(y), &paragraph(&run(text)))
 }
 
@@ -107,7 +107,7 @@ fn frame(id: u32, uri: &str, content: &str) -> String {
     )
 }
 
-fn table(id: u32, text: &str) -> String {
+pub fn table(id: u32, text: &str) -> String {
     let content = format!(
         r#"<a:tbl><a:tblGrid><a:gridCol w="100"/></a:tblGrid><a:tr h="100"><a:tc><a:txBody><a:bodyPr/>{}</a:txBody></a:tc></a:tr></a:tbl>"#,
         paragraph(&run(text))
@@ -119,7 +119,7 @@ fn table(id: u32, text: &str) -> String {
     )
 }
 
-fn group(id: u32, y: u32, shapes: &str) -> String {
+pub fn group(id: u32, y: u32, shapes: &str) -> String {
     format!(
         r#"<p:grpSp><p:nvGrpSpPr><p:cNvPr id="{id}" name="Group {id}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="{y}"/><a:ext cx="100" cy="100"/><a:chOff x="0" y="0"/><a:chExt cx="100" cy="100"/></a:xfrm></p:grpSpPr>{shapes}</p:grpSp>"#
     )
@@ -176,7 +176,7 @@ fn deck_of(kind: PresentationKind, contents: &[String]) -> Pptx {
     pptx
 }
 
-fn deck(contents: &[String]) -> Pptx {
+pub fn deck(contents: &[String]) -> Pptx {
     deck_of(PresentationKind::Presentation, contents)
 }
 
@@ -207,7 +207,7 @@ fn add_notes(pptx: &mut Pptx, text: &str) {
         .unwrap();
 }
 
-fn open(pptx: Pptx) -> PresentationEditor {
+pub fn open(pptx: Pptx) -> PresentationEditor {
     PresentationEditor::open(pptx, Validator::new(OfficeVersion::Microsoft365), false)
 }
 
@@ -935,7 +935,7 @@ fn set_text_and_set_notes_read_from_json() {
 }
 
 /// Store `content` as the part `name` and relate it from `source`; the relationship's id.
-fn put(
+pub fn put(
     pptx: &mut Pptx,
     source: &str,
     (name, content_type, kind): (&str, &str, RelationshipType),
@@ -958,7 +958,7 @@ fn relate(pptx: &mut Pptx, source: &str, target: &str, kind: RelationshipType) {
 }
 
 /// The id, the type and the target of each relationship of the part `name`.
-fn relationships(pptx: &Pptx, name: &str) -> Vec<(String, String, String)> {
+pub fn relationships(pptx: &Pptx, name: &str) -> Vec<(String, String, String)> {
     pptx.package()
         .related(Some(&part(name)))
         .unwrap()
@@ -976,7 +976,7 @@ fn relationships(pptx: &Pptx, name: &str) -> Vec<(String, String, String)> {
 }
 
 /// The targets of the relationships of the part `name` whose type ends with `kind`.
-fn targets(pptx: &Pptx, name: &str, kind: &str) -> Vec<String> {
+pub fn targets(pptx: &Pptx, name: &str, kind: &str) -> Vec<String> {
     relationships(pptx, name)
         .into_iter()
         .filter(|(_, held, _)| held == kind)
@@ -984,7 +984,7 @@ fn targets(pptx: &Pptx, name: &str, kind: &str) -> Vec<String> {
         .collect()
 }
 
-fn has(pptx: &Pptx, name: &str) -> bool {
+pub fn has(pptx: &Pptx, name: &str) -> bool {
     pptx.package().contains(&part(name))
 }
 
@@ -1036,7 +1036,7 @@ fn with_layout(contents: &[String]) -> Pptx {
 }
 
 /// The editor over `pptx`, which validates.
-fn valid(pptx: Pptx) -> PresentationEditor {
+pub fn valid(pptx: Pptx) -> PresentationEditor {
     let editor = open(pptx);
     assert_eq!(editor.findings(), []);
     editor
@@ -1302,7 +1302,7 @@ fn a_deleted_slide_takes_its_notes_and_its_comments() {
     assert_eq!(slide_list(pptx), listed(&[("257", SECOND)]));
 }
 
-fn picture(id: u32, relationship: &str) -> String {
+pub fn picture(id: u32, relationship: &str) -> String {
     format!(
         r#"<p:pic><p:nvPicPr><p:cNvPr id="{id}" name="Picture"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="{relationship}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr/></p:pic>"#
     )

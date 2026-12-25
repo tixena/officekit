@@ -24,7 +24,7 @@ use crate::pptx::Pptx;
 use crate::validation::error::Step;
 
 /// The `uri` of the `p:ext` that names a slide's modern comments part.
-const COMMENTS_EXTENSION: &str = "{6950BFC3-D8DA-4A85-94F7-54DA5524770B}";
+pub const COMMENTS_EXTENSION: &str = "{6950BFC3-D8DA-4A85-94F7-54DA5524770B}";
 
 /// The lowest id a `p:sldId` may have.
 const FIRST_SLIDE_ID: u64 = 256;
@@ -689,7 +689,7 @@ fn is_reference(element: &Element) -> bool {
 }
 
 /// Remove the elements at `places`, which are in document order, under `root`.
-fn remove_places(root: &mut Element, places: &[Loc]) {
+pub fn remove_places(root: &mut Element, places: &[Loc]) {
     for loc in places.iter().rev() {
         if let Some((index, parent)) = loc.split_last()
             && let Some(holder) = at_mut(root, parent)
@@ -725,7 +725,7 @@ pub fn duplicate_slide(
 
 /// Remove from the slide `root` the extension that names its modern comments part, and the
 /// `p:extLst` it leaves empty.
-fn drop_comments_extension(root: &mut Element) {
+pub fn drop_comments_extension(root: &mut Element) {
     let places: Vec<Loc> = locations(root)
         .into_iter()
         .filter(|(_, element)| {
