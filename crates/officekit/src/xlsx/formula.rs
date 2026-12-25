@@ -42,6 +42,7 @@ mod logic;
 mod lookups;
 mod parse;
 mod shared;
+pub mod shift;
 mod sums;
 mod text;
 pub mod value;
