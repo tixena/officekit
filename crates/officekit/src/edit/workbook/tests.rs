@@ -31,7 +31,7 @@ use crate::xlsx::reference::{Area, LAST_COLUMN, LAST_ROW};
 const CHAIN: &str = "/xl/calcChain.xml";
 pub const DATA: &str = "/xl/worksheets/sheet1.xml";
 pub const MAIN: &str = "/xl/workbook.xml";
-const NAMESPACES: &str = r#"xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
+pub const NAMESPACES: &str = r#"xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
 pub const OTHER: &str = "/xl/worksheets/sheet2.xml";
 pub const STRINGS: &str = "/xl/sharedStrings.xml";
 const STYLES: &str = "/xl/styles.xml";
@@ -56,7 +56,7 @@ pub fn part(name: &str) -> PartName {
     PartName::new(name).unwrap()
 }
 
-fn put(xlsx: &mut Xlsx, name: &str, content_type: &str, root: &str, content: &str) {
+pub fn put(xlsx: &mut Xlsx, name: &str, content_type: &str, root: &str, content: &str) {
     let xml = format!("<{root} {NAMESPACES}>{content}</{root}>");
     xlsx.package_mut()
         .set_part_bytes(&part(name), content_type, xml.as_bytes())
@@ -101,7 +101,7 @@ pub fn workbook(rows: &str) -> Xlsx {
     workbook_of(SpreadsheetKind::Workbook, &data, "<sheetData/>", "")
 }
 
-fn with_chain(mut xlsx: Xlsx, cell: &str) -> Xlsx {
+pub fn with_chain(mut xlsx: Xlsx, cell: &str) -> Xlsx {
     let content = format!(r#"<c r="{cell}" i="1"/>"#);
     let kind = calculation_chain::CONTENT_TYPE;
     put(&mut xlsx, CHAIN, kind, "calcChain", &content);
@@ -114,7 +114,7 @@ fn with_chain(mut xlsx: Xlsx, cell: &str) -> Xlsx {
     xlsx
 }
 
-fn with_strings(mut xlsx: Xlsx, attributes: &str, items: &str) -> Xlsx {
+pub fn with_strings(mut xlsx: Xlsx, attributes: &str, items: &str) -> Xlsx {
     let xml = format!("<sst {NAMESPACES} {attributes}>{items}</sst>");
     xlsx.package_mut()
         .set_part_bytes(
@@ -224,7 +224,7 @@ pub fn xml(editor: &WorkbookEditor, name: &str) -> String {
     String::from_utf8(editor.xlsx().package().part_bytes(&part(name)).unwrap()).unwrap()
 }
 
-fn root(editor: &WorkbookEditor, name: &str) -> Element {
+pub fn root(editor: &WorkbookEditor, name: &str) -> Element {
     parse(xml(editor, name).as_bytes()).unwrap().root
 }
 
@@ -273,7 +273,7 @@ fn asks_to_calculate(editor: &WorkbookEditor) -> bool {
     xml(editor, MAIN).contains(r#"fullCalcOnLoad="1""#)
 }
 
-fn has_chain(editor: &WorkbookEditor) -> bool {
+pub fn has_chain(editor: &WorkbookEditor) -> bool {
     let package = editor.xlsx().package();
     let kept = package.contains(&part(CHAIN));
     let kind = &calculation_chain::RELATIONSHIP_TYPE;

@@ -1,5 +1,6 @@
-//! The workbook editor: write the cells of a workbook by their references, and change any of its
-//! elements, with every change accepted only when it adds no finding of the validator.
+//! The workbook editor: write the cells of a workbook by their references, insert and delete its rows
+//! and columns, and change any of its elements, with every change accepted only when it adds no
+//! finding of the validator.
 //!
 //! A [`WorkbookEditor`] opens any [`Xlsx`] and applies batches of [`WorkbookOperation`]s as the
 //! Word [`Editor`](super::Editor) does. A cell is named by its sheet and its A1 reference, a
@@ -62,6 +63,7 @@ mod cells;
 mod comments;
 mod grid;
 mod hyperlinks;
+mod lines;
 mod markdown;
 mod outline;
 mod read;
@@ -90,7 +92,7 @@ use std::time::SystemTime;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::error::PackageError;
 use officekit_xml::packaging::part_name::PartName;
-use officekit_xml::packaging::relationship::RelationshipType;
+use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use officekit_xml::parse::parse;
 use os_shim::System;
 use serde_json::Value;
@@ -104,6 +106,8 @@ use crate::validation::error::ValidationError;
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::Given;
+use crate::xlsx::formula::shift::{Axis, Edit};
+use crate::xlsx::reference::{Area, area};
 use crate::xlsx::sheets::SheetKind;
 
 /// A workbook open for editing.
@@ -128,6 +132,15 @@ pub enum WorkbookOperation {
         kind: WorkbookCommentKind,
         /// The text.
         text: String,
+    },
+    /// Insert or delete rows or columns, moving every reference to the cells that move.
+    ChangeLines {
+        /// Whether rows or columns are inserted or deleted.
+        axis: Axis,
+        /// The lines inserted or deleted.
+        edit: Edit,
+        /// The worksheet's name.
+        sheet: String,
     },
     /// Remove the values and the formulas of a range, keeping its cells' formats.
     ClearCells {
@@ -342,6 +355,9 @@ impl WorkbookOperation {
                 kind,
                 text,
             } => comments::add(session, now, cell, *kind, (author, text)),
+            Self::ChangeLines { axis, edit, sheet } => {
+                lines::change_lines(session, sheet, *axis, *edit, now)
+            }
             Self::ClearCells { range } => cells::clear(session, range),
             Self::DeleteComment { comment } => comments::remove(session, comment),
             Self::Element(operation) => operation.apply(session),
@@ -374,8 +390,9 @@ impl WorkbookOperation {
     }
 
     /// The operation an object gives: `op` names it, one of the five of
-    /// [`ElementOperation::from_json`], `set_cells`, `set_markdown`, `clear_cells`,
-    /// `add_comment`, `reply_comment`, `resolve_comment` or `delete_comment`.
+    /// [`ElementOperation::from_json`], `set_cells`, `set_markdown`, `clear_cells`, `insert_rows`,
+    /// `delete_rows`, `insert_columns`, `delete_columns`, `add_comment`, `reply_comment`,
+    /// `resolve_comment` or `delete_comment`.
     ///
     /// `set_cells` has `at`, one cell, and `values`, an array of rows; each value is a string, a
     /// number, a boolean, `null` to clear the cell, `{"formula": "SUM(B1:B3)"}`, or
@@ -387,6 +404,10 @@ impl WorkbookOperation {
     /// The others name a comment by the id [`WorkbookEditor::comments`] gives it, in `comment`:
     /// `reply_comment` has `text` and `author` too, and `resolve_comment` has `resolved`, `true` or
     /// `false`.
+    ///
+    /// `insert_rows`, `delete_rows`, `insert_columns` and `delete_columns` have `sheet`, a
+    /// worksheet's name, `count`, and the line the change starts at: `before` for an insert, `at`
+    /// for a delete, a row's number or a column's letters.
     ///
     /// # Errors
     ///
@@ -418,6 +439,10 @@ impl WorkbookOperation {
                 },
                 text: text("text")?.to_owned(),
             }),
+            "delete_columns" => Self::lines_from_json(value, Axis::Columns, false),
+            "delete_rows" => Self::lines_from_json(value, Axis::Rows, false),
+            "insert_columns" => Self::lines_from_json(value, Axis::Columns, true),
+            "insert_rows" => Self::lines_from_json(value, Axis::Rows, true),
             "clear_cells" => Ok(Self::ClearCells {
                 range: CellRange::parse(text("range")?)?,
             }),
@@ -460,6 +485,41 @@ impl WorkbookOperation {
                 "no operation is called `{other}`"
             ))),
         }
+    }
+
+    /// The insert or the delete of lines of `axis` that `value` gives.
+    fn lines_from_json(value: &Value, axis: Axis, inserts: bool) -> Result<Self, EditError> {
+        let key = if inserts { "before" } else { "at" };
+        let wrong =
+            |name: &str, what: &str| EditError::Batch(format!("`{name}` is no {what} in {value}"));
+        let number = |name: &str| {
+            let given = value.get(name).and_then(Value::as_u64)?;
+            u32::try_from(given).ok()
+        };
+        let at = match axis {
+            Axis::Columns => value
+                .get(key)
+                .and_then(Value::as_str)
+                .and_then(|letters| area(&format!("{letters}:{letters}")))
+                .filter(Area::whole_columns)
+                .map(|column| column.first_column)
+                .ok_or_else(|| wrong(key, "column's letters"))?,
+            Axis::Rows => number(key).ok_or_else(|| wrong(key, "row number"))?,
+        };
+        let count = number("count").ok_or_else(|| wrong("count", "number of lines"))?;
+        Ok(Self::ChangeLines {
+            axis,
+            edit: if inserts {
+                Edit::Insert { at, count }
+            } else {
+                Edit::Delete { at, count }
+            },
+            sheet: value
+                .get("sheet")
+                .and_then(Value::as_str)
+                .ok_or_else(|| wrong("sheet", "sheet's name"))?
+                .to_owned(),
+        })
     }
 }
 
@@ -555,6 +615,25 @@ fn related_or_added(
         .root;
     root.set_class(session.class());
     session.add_part(kind, content_type, template, root)
+}
+
+/// The parts the sheet `sheet` relates with `kind` that the package holds.
+fn related_parts(
+    session: &Session<Xlsx>,
+    sheet: &PartName,
+    kind: &RelationshipType,
+) -> Vec<PartName> {
+    let package = session.file().package();
+    package
+        .relationships_of(Some(sheet))
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|related| kind.matches(&related.type_uri))
+        .filter_map(|related| match related.target {
+            Target::Part(part) if package.contains(&part) => Some(part),
+            Target::Part(_) | Target::External(_) | _ => None,
+        })
+        .collect()
 }
 
 /// The child elements of the child `local` of `root`.
