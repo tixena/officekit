@@ -11,13 +11,20 @@ use crate::edit::workbook::WorkbookEditor;
 use crate::edit::workbook::lines::tests::{
     changed, data_of, refused, refused_as_it_is, values, with_part,
 };
-use crate::edit::workbook::tests::{DATA, OTHER, root, run, workbook, workbook_of, xml};
+use crate::edit::workbook::tests::{DATA, OTHER, refusal, root, run, workbook, workbook_of, xml};
+#[cfg(feature = "strict")]
+use crate::edit::workbook::tests::{excel_strict, part};
 use crate::parts::kinds::SpreadsheetKind;
+#[cfg(feature = "strict")]
+use crate::parts::spreadsheet_comments;
 use crate::parts::{chart, chart_drawing, control_properties, drawings, vml_drawing};
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
+use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW};
 
 const CHART: &str = "/xl/charts/chart1.xml";
+#[cfg(feature = "strict")]
+const COMMENTS: &str = "/xl/comments1.xml";
 const CONTROL: &str = "/xl/ctrlProps/ctrlProp1.xml";
 const DRAWING: &str = "/xl/drawings/drawing1.xml";
 const USER_SHAPES: &str = "/xl/drawings/drawing2.xml";
@@ -28,6 +35,92 @@ const CONTROL_NAMESPACES: &str = r#"xmlns:mc="http://schemas.openxmlformats.org/
 
 /// The ends of an anchor from row 7 to row 12 and column 1 to column 4, zero-based.
 const ENDS: &str = "<xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>7</xdr:row><xdr:rowOff>95250</xdr:rowOff></xdr:from><xdr:to><xdr:col>4</xdr:col><xdr:colOff>9</xdr:colOff><xdr:row>12</xdr:row><xdr:rowOff>7</xdr:rowOff></xdr:to>";
+
+/// The zero-based columns and rows an anchor goes from and to.
+type Ends = [(u32, u32); 2];
+
+/// What stands on the cells of `Data`.
+#[derive(Clone, Copy)]
+enum Held {
+    Control,
+    /// A shape of the sheet's drawing, its anchor with these attributes.
+    Drawing(&'static str),
+    Object,
+    /// A VML shape that is no note.
+    Vml,
+}
+
+impl Held {
+    /// A workbook that holds it from the first of `ends` to the second.
+    fn over(self, [(left, top), (right, bottom)]: Ends) -> Xlsx {
+        let anchor = ENDS
+            .replace("<xdr:col>1<", &format!("<xdr:col>{left}<"))
+            .replace("<xdr:row>7<", &format!("<xdr:row>{top}<"))
+            .replace("<xdr:col>4<", &format!("<xdr:col>{right}<"))
+            .replace("<xdr:row>12<", &format!("<xdr:row>{bottom}<"));
+        match self {
+            Self::Control => data_of(&format!(
+                r#"<sheetData/><controls {CONTROL_NAMESPACES}><control shapeId="1025" r:id="rId9"><controlPr><anchor>{anchor}</anchor></controlPr></control></controls>"#
+            )),
+            Self::Drawing(attributes) => with_drawing(
+                data_of(r#"<sheetData/><drawing r:id="rId1"/>"#),
+                DATA,
+                &format!(
+                    "<xdr:twoCellAnchor{attributes}>{anchor}{}</xdr:twoCellAnchor>",
+                    shape("")
+                ),
+            ),
+            Self::Object => data_of(&format!(
+                r#"<sheetData/><oleObjects {CONTROL_NAMESPACES}><oleObject progId="Package" shapeId="1026" r:id="rId9"><objectPr><anchor>{anchor}</anchor></objectPr></oleObject></oleObjects>"#
+            )),
+            Self::Vml => with_part(
+                data_of(r#"<sheetData/><legacyDrawing r:id="rId1"/>"#),
+                (DATA, VML),
+                (vml_drawing::CONTENT_TYPE, &vml_drawing::RELATIONSHIP_TYPE),
+                &format!(
+                    r#"<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:x="urn:schemas-microsoft-com:office:excel"><v:shape id="a"><x:ClientData ObjectType="Drop"><x:Anchor>{left}, 5, {top}, 6, {right}, 7, {bottom}, 8</x:Anchor></x:ClientData></v:shape></xml>"#
+                ),
+            ),
+        }
+    }
+
+    /// The columns, the rows and the offsets `editor` holds of it.
+    fn places(self, editor: &WorkbookEditor) -> Vec<String> {
+        let (of, locals): (_, &[&str]) = match self {
+            Self::Control | Self::Object => (DATA, &["col", "colOff", "row", "rowOff"]),
+            Self::Drawing(_) => (DRAWING, &["col", "colOff", "row", "rowOff"]),
+            Self::Vml => (VML, &["Anchor"]),
+        };
+        let found: Vec<String> = locals
+            .iter()
+            .flat_map(|local| texts(editor, of, local))
+            .collect();
+        assert_ne!(found, Vec::<String>::new());
+        found
+    }
+}
+
+/// An editor of `xlsx`, whatever the validator says of it.
+fn opened(xlsx: Xlsx) -> WorkbookEditor {
+    WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false)
+}
+
+/// The operation `op` on `Data`, which inserts `count` lines before `line` or deletes them from it.
+fn operation(op: &str, line: &Value, count: u32) -> Value {
+    let key = if op.starts_with("insert") {
+        "before"
+    } else {
+        "at"
+    };
+    json!({"op": op, "sheet": "Data", key: line, "count": count})
+}
+
+/// `xlsx` after one operation on `Data`, whatever the validator says of it.
+fn as_it_is(xlsx: Xlsx, op: &str, line: &Value, count: u32) -> WorkbookEditor {
+    let mut editor = opened(xlsx);
+    run(&mut editor, &json!([operation(op, line, count)]), false).unwrap();
+    editor
+}
 
 /// A shape whose attributes are `attributes`.
 fn shape(attributes: &str) -> String {
@@ -69,10 +162,7 @@ fn texts(editor: &WorkbookEditor, of: &str, local: &str) -> Vec<String> {
 
 /// `xlsx` after one row is inserted before row 3 of `Data`, whatever the validator says of it.
 fn inserted_as_it_is(xlsx: Xlsx) -> WorkbookEditor {
-    let mut opened = WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false);
-    let batch = json!([{"op": "insert_rows", "sheet": "Data", "before": 3_i32, "count": 1_i32}]);
-    run(&mut opened, &batch, false).unwrap();
-    opened
+    as_it_is(xlsx, "insert_rows", &json!(3_i32), 1)
 }
 
 /// The control properties `content`, related from the sheet `sheet`.
@@ -128,39 +218,105 @@ fn an_end_whose_line_is_deleted_goes_to_the_next_one() {
 }
 
 #[test]
-fn an_end_pushed_off_the_sheet_stops_at_its_last_line() {
-    let near = |text: &str| {
-        text.replace("<xdr:row>7<", "<xdr:row>1048570<")
-            .replace("<xdr:row>12<", "<xdr:row>1048573<")
-    };
-    let insert = |attributes: &str, count: u32| {
-        let anchor = format!(
-            "<xdr:twoCellAnchor{attributes}>{}{}</xdr:twoCellAnchor>",
-            near(ENDS),
-            shape("")
-        );
-        let control = format!(
-            r#"<sheetData/><drawing r:id="rId1"/><oleObjects {CONTROL_NAMESPACES}><oleObject progId="Package" shapeId="1026" r:id="rId9"><objectPr><anchor>{0}</anchor></objectPr></oleObject></oleObjects><controls {CONTROL_NAMESPACES}><control shapeId="1025" r:id="rId9"><controlPr><anchor>{0}</anchor></controlPr></control></controls>"#,
-            near(ENDS)
-        );
-        let xlsx = with_drawing(data_of(&control), DATA, &anchor);
-        let mut opened =
-            WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false);
-        let batch =
-            json!([{"op": "insert_rows", "sheet": "Data", "before": 3_i32, "count": count}]);
-        run(&mut opened, &batch, false).unwrap();
-        let held = texts(&opened, DATA, "row");
-        assert_eq!(held[..2], held[2..]);
-        assert_eq!(texts(&opened, DRAWING, "rowOff"), ["95250", "7"]);
-        assert_eq!(texts(&opened, DATA, "rowOff"), ["95250", "7", "95250", "7"]);
-        (texts(&opened, DRAWING, "row"), held[..2].to_vec())
-    };
-    let rows = |from: &str, to: &str| vec![from.to_owned(), to.to_owned()];
-    let cut = rows("1048573", "1048575");
-    let last = rows("1048575", "1048575");
+fn an_insert_that_pushes_an_end_off_the_sheet_is_refused() {
+    let rows = |first, last| [(1, first), (4, last)];
+    let columns = |first, last| [(first, 7), (last, 12)];
+    for held in [
+        Held::Drawing(""),
+        Held::Drawing(r#" editAs="oneCell""#),
+        Held::Control,
+        Held::Object,
+        Held::Vml,
+    ] {
+        for (op, line, at, start, fitted) in [
+            (
+                "insert_rows",
+                json!(3_i32),
+                "B1048571",
+                rows(LAST_ROW - 6, LAST_ROW - 3),
+                rows(LAST_ROW - 4, LAST_ROW - 1),
+            ),
+            (
+                "insert_columns",
+                json!("C"),
+                "XEY8",
+                columns(LAST_COLUMN - 6, LAST_COLUMN - 3),
+                columns(LAST_COLUMN - 4, LAST_COLUMN - 1),
+            ),
+        ] {
+            let moved = as_it_is(held.over(start), op, &line, 2);
+            assert_eq!(held.places(&moved), held.places(&opened(held.over(fitted))));
+            for count in [3, 9] {
+                assert_eq!(
+                    refusal(&mut opened(held.over(start)), &operation(op, &line, count)),
+                    format!(
+                        "Data!{at} holds a drawing that would be pushed past the sheet's last row or column"
+                    )
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn an_anchor_an_insert_would_invert_at_the_last_row_is_refused() {
+    let inverted = Held::Drawing("").over([(1, LAST_ROW - 3), (4, LAST_ROW - 1)]);
+    let text = refused(inverted, "insert_rows", &json!(1_i32), 2);
+    assert!(text.starts_with("Data!B1048574 holds a drawing"), "{text}");
+}
+
+#[test]
+fn an_anchor_that_no_insert_pushes_refuses_nothing() {
+    let near = [(1, LAST_ROW - 6), (4, LAST_ROW - 3)];
+    let absolute = Held::Drawing(r#" editAs="absolute""#);
+    let kept = as_it_is(absolute.over(near), "insert_rows", &json!(3_i32), 9);
+    assert_eq!(
+        absolute.places(&kept),
+        absolute.places(&opened(absolute.over(near)))
+    );
+    // The first end stays, and the second goes with it.
+    let one_cell = Held::Drawing(r#" editAs="oneCell""#);
+    let between = as_it_is(one_cell.over(near), "insert_rows", &json!(LAST_ROW - 4), 3);
+    assert_eq!(
+        one_cell.places(&between),
+        one_cell.places(&opened(one_cell.over(near)))
+    );
+}
+
+#[test]
+fn a_delete_refuses_no_anchor_that_ends_past_the_sheet() {
+    let past = [(1, LAST_ROW - 6), (4, LAST_ROW)];
     for attributes in ["", r#" editAs="oneCell""#] {
-        assert_eq!(insert(attributes, 3), (cut.clone(), cut.clone()));
-        assert_eq!(insert(attributes, 9), (last.clone(), last.clone()));
+        let held = Held::Drawing(attributes);
+        let deleted = as_it_is(held.over(past), "delete_rows", &json!(LAST_ROW - 3), 1);
+        assert_eq!(
+            texts(&deleted, DRAWING, "row"),
+            ["1048570", "1048575"],
+            "{attributes}"
+        );
+    }
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn the_copies_of_a_comment_box_stop_at_the_last_row() {
+    let mut xlsx = excel_strict("");
+    for (name, content_type) in [
+        (COMMENTS, spreadsheet_comments::CONTENT_TYPE),
+        (DRAWING, drawings::CONTENT_TYPE),
+    ] {
+        let held = String::from_utf8(xlsx.package().part_bytes(&part(name)).unwrap()).unwrap();
+        let near = held
+            .replace("<xdr:row>0<", "<xdr:row>1048570<")
+            .replace("<xdr:row>4<", "<xdr:row>1048573<");
+        xlsx.package_mut()
+            .set_part_bytes(&part(name), content_type, near.as_bytes())
+            .unwrap();
+    }
+    let editor = as_it_is(xlsx, "insert_rows", &json!(3_i32), 3);
+    for name in [COMMENTS, DRAWING] {
+        assert_eq!(texts(&editor, name, "row"), ["1048573", "1048575"]);
+        assert_eq!(texts(&editor, name, "rowOff"), ["12700", "57150"]);
     }
 }
 

@@ -17,6 +17,7 @@ use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
 use crate::edit::tree::{Loc, MC, R, S, at, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::workbook::cells::{blocked, one};
 use crate::edit::workbook::reference::Sheet;
 use crate::edit::workbook::{number, related_parts, sheet_children};
 use crate::parts::{
@@ -103,7 +104,8 @@ enum Write {
 ///
 /// # Errors
 ///
-/// [`EditError::Blocked`], naming the part, for a formula that cannot be moved.
+/// [`EditError::Blocked`], naming the part, for a formula that cannot be moved, and naming the cell,
+/// for an anchor that is not a comment's with an end an insert would push off the sheet.
 pub fn change(
     session: &mut Session<Xlsx>,
     book: &Sheets,
@@ -144,29 +146,42 @@ pub fn change(
 }
 
 /// What moves `anchor`, which is at `loc`: each end with its line, or, for `is_one_cell`, the
-/// second by as much as the first.
+/// second by as much as the first. An end pushed off the sheet refuses the change, or, when the
+/// anchor `is_copy` of a comment's box, stops at the last line.
 fn anchor_writes(
     anchor: &Element,
     loc: &[usize],
-    is_one_cell: bool,
+    (is_one_cell, is_copy): (bool, bool),
+    sheet: &Sheet,
     change: &Change<'_>,
-) -> Vec<(Loc, Write)> {
+) -> Result<Vec<(Loc, Write)>, EditError> {
     let Some(from) = End::of(anchor, loc, "from", change.axis) else {
-        return Vec::new();
+        return Ok(Vec::new());
+    };
+    let edge = last_line(change.axis) - 1;
+    let placed = |place: Option<(u32, bool)>| {
+        place
+            .or_else(|| is_copy.then_some((edge, true)))
+            .ok_or_else(|| {
+                let [column, row] = [Axis::Columns, Axis::Rows]
+                    .map(|axis| End::of(anchor, loc, "from", axis).map_or(0, |end| end.line));
+                pushed_off(sheet, column, row)
+            })
     };
     let old = from.line;
-    let start = moved_end(old, change);
+    let start = placed(moved_end(old, change))?;
     let mut found = from.writes(start);
     if let Some(to) = End::of(anchor, loc, "to", change.axis) {
         let stop = if is_one_cell {
             let line = to.line.saturating_add(start.0).saturating_sub(old);
-            (line.min(last_line(change.axis) - 1), true)
+            let is_pushed = line > edge && line > to.line;
+            (!is_pushed).then_some((line.min(edge), true))
         } else {
             moved_end(to.line, change)
         };
-        found.extend(to.writes(stop));
+        found.extend(to.writes(placed(stop)?));
     }
-    found
+    Ok(found)
 }
 
 /// Make `written` in `part`, which is left alone when there is nothing to write.
@@ -384,31 +399,39 @@ fn named_part(
 
 /// The `x:Anchor` `text` of a shape that is no note, each end moved with its line; `None` when it
 /// stays.
-fn moved_box(text: &str, change: &Change<'_>) -> Option<String> {
+fn moved_box(text: &str, sheet: &Sheet, change: &Change<'_>) -> Result<Option<String>, EditError> {
+    let Some(ends) = box_lines(text, change.axis) else {
+        return Ok(None);
+    };
     let mut numbers = Vec::new();
-    for (place, line) in box_lines(text, change.axis)? {
-        let (moved, is_offset_kept) = moved_end(line, change);
+    for (place, line) in ends {
+        let (moved, is_offset_kept) = moved_end(line, change).ok_or_else(|| {
+            let [column, row] = [Axis::Columns, Axis::Rows]
+                .map(|axis| box_lines(text, axis).map_or(0, |[(_, first), _]| first));
+            pushed_off(sheet, column, row)
+        })?;
         numbers.push((place, moved));
         if !is_offset_kept {
             numbers.push((place + 1, 0));
         }
     }
     let moved = with_numbers(text, &numbers);
-    (moved != text).then_some(moved)
+    Ok((moved != text).then_some(moved))
 }
 
-/// Where the zero-based line `line` of an anchor's end goes, and whether its offset stays.
-fn moved_end(line: u32, change: &Change<'_>) -> (u32, bool) {
+/// Where the zero-based line `line` of an anchor's end goes, and whether its offset stays; `None`
+/// when an insert would push it past the sheet's last line.
+fn moved_end(line: u32, change: &Change<'_>) -> Option<(u32, bool)> {
     let number = line.saturating_add(1);
     if let Some((moved, _)) = change.lines(number, number) {
-        (moved - 1, true)
+        Some((moved - 1, true))
     } else if let Edit::Delete { at, count } = change.edit
         && (at..at.saturating_add(count)).contains(&number)
     {
         // The first line left after the deleted ones takes the number `at`.
-        (at - 1, false)
+        Some((at - 1, false))
     } else {
-        (last_line(change.axis) - 1, true)
+        None
     }
 }
 
@@ -428,6 +451,17 @@ fn part_of<'tree>(element: &'tree Element, local: &str) -> Option<(usize, &'tree
                 None
             }
         })
+}
+
+/// The refusal of an insert that pushes off `sheet` an end of the drawing whose first end is in the
+/// zero-based `column` and `row`.
+fn pushed_off(sheet: &Sheet, column: u32, row: u32) -> EditError {
+    let number = |line: u32, axis| line.saturating_add(1).min(last_line(axis));
+    blocked(
+        sheet,
+        one((number(row, Axis::Rows), number(column, Axis::Columns))),
+        "holds a drawing that would be pushed past the sheet's last row or column",
+    )
 }
 
 /// `text`, numbers with commas between them, with each of `numbers` at its place.
@@ -467,6 +501,7 @@ where
         })
     };
     let mut found = Vec::new();
+    let mut comment: Option<Loc> = None;
     for (loc, element) in elements {
         let names = ATTRIBUTES
             .iter()
@@ -490,21 +525,28 @@ where
         };
         if is_cell_anchor(element) {
             let resizing = attribute(element, "", "editAs");
-            if resizing != Some("absolute") {
-                let is_one_cell = resizing == Some("oneCell");
-                found.extend(anchor_writes(element, &loc, is_one_cell, change));
-            } else if is_comment_copy(element, shape_ids) {
-                found.extend(anchor_writes(element, &loc, false, change));
-            } else {
-                // An absolute anchor stays where it is.
+            let is_copy = is_comment_copy(element, shape_ids);
+            // An absolute anchor stays where it is, but for a comment's.
+            if is_copy || resizing != Some("absolute") {
+                let kind = (resizing == Some("oneCell"), is_copy);
+                found.extend(anchor_writes(element, &loc, kind, sheet, change)?);
             }
+        } else if is_named(element, S, "commentPr") {
+            comment = Some(loc);
         } else if is_named(element, S, "anchor") {
-            found.extend(anchor_writes(element, &loc, false, change));
+            let is_copy = comment.as_ref().is_some_and(|above| loc.starts_with(above));
+            found.extend(anchor_writes(
+                element,
+                &loc,
+                (false, is_copy),
+                sheet,
+                change,
+            )?);
         } else if is_named(element, XVML, "ClientData") && !is_note(element) {
             for (index, node) in element.children.iter().enumerate() {
                 if let Node::Element(held) = node
                     && is_named(held, XVML, "Anchor")
-                    && let Some(text) = moved_box(&child_text(held), change)
+                    && let Some(text) = moved_box(&child_text(held), sheet, change)?
                 {
                     found.push(([&*loc, &[index]].concat(), Write::Text(text)));
                 }
