@@ -8,7 +8,7 @@ use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use serde_json::{Value, json};
 
-use super::reference::Sheet;
+use super::reference::{Sheet, on_sheet};
 use super::{child, sheet_children};
 use crate::edit::EditError;
 use crate::edit::text::child_text;
@@ -135,6 +135,13 @@ impl NameEntry {
 }
 
 impl SheetOutline {
+    /// The used range as a formula names it, `Data!A1:G5`; the whole sheet, `Data!`, when it
+    /// states none.
+    #[must_use = "this only returns the value"]
+    pub fn reference(&self) -> String {
+        on_sheet(&self.name, self.used.as_deref().unwrap_or_default())
+    }
+
     /// The entry as JSON.
     #[must_use = "this only returns the value"]
     pub fn to_json(&self) -> Value {

@@ -6,6 +6,7 @@ use officekit_xml::name::Namespace;
 use officekit_xml::packaging::package::Package;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::RelationshipType;
+use serde_json::{Value, json};
 
 use super::slides::{
     Listed, Notes, all, child, is_hidden, members, members_of_groups, notes, placeholder,
@@ -43,6 +44,25 @@ pub struct SlideEntry {
     /// The text of its title placeholder, else of its top-most shape that holds text; empty when
     /// it has neither.
     pub title: String,
+}
+
+impl SlideEntry {
+    /// The entry as JSON.
+    #[must_use = "this only returns the value"]
+    pub fn to_json(&self) -> Value {
+        json!({
+            "number": self.number,
+            "title": self.title,
+            "layout": self.layout,
+            "hidden": self.hidden,
+            "part": self.part.as_ref().map(PartName::as_str),
+            "shapes": self.shapes,
+            "pictures": self.pictures,
+            "tables": self.tables,
+            "charts": self.charts,
+            "notes": self.notes,
+        })
+    }
 }
 
 /// One entry per slide of `pptx`, in order.

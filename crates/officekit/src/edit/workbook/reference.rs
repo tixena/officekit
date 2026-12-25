@@ -76,12 +76,7 @@ impl From<SheetEntry> for Sheet {
 impl Sheet {
     /// `cells` of this sheet as a formula names them.
     pub fn shown(&self, cells: Area) -> String {
-        let name = if needs_quotes(&self.name) {
-            format!("'{}'", self.name.replace('\'', "''"))
-        } else {
-            self.name.clone()
-        };
-        format!("{name}!{}", area_text(cells))
+        on_sheet(&self.name, &area_text(cells))
     }
 }
 
@@ -139,6 +134,15 @@ fn sheet_name(written: &str) -> Option<String> {
         written.to_owned()
     };
     (!name.is_empty()).then_some(name)
+}
+
+/// `cells`, written in the A1 style, of the sheet `name` as a formula names them.
+pub fn on_sheet(name: &str, cells: &str) -> String {
+    if needs_quotes(name) {
+        format!("'{}'!{cells}", name.replace('\'', "''"))
+    } else {
+        format!("{name}!{cells}")
+    }
 }
 
 /// The worksheets of the workbook as the batch has left it, in the order of its sheet list.

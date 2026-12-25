@@ -1,5 +1,7 @@
 //! Command handlers: one `cmd_*` function per subcommand.
 
+use core::iter;
+use core::result;
 use std::io::{self, Read, Write};
 use std::path::Path;
 
@@ -23,12 +25,13 @@ use officekit_xml::packaging::package::OpenOptions;
 use officekit_xml::packaging::package::Package;
 use officekit_xml::packaging::part_name::PartName;
 
-use officekit::docx::Docx;
 use officekit::edit::{
-    Address, CommentEntry, Editor, Form as BlockRead, Match, Operation, OutlineEntry, OutlineKind,
-    Page, Query,
+    Address, Applied, CellMatch, CellRange, CommentEntry, DrawnKind, Editor, Form as BlockRead,
+    Match, Operation, OutlineEntry, OutlineKind, Page, PresentationEditor, PresentationOperation,
+    Query, Refused, SectionEntry, SlideComment, SlideCommentKind, SlideEntry, SlideMatch, SlideRef,
+    WorkbookComment, WorkbookCommentKind, WorkbookEditor, WorkbookOperation, WorkbookOutline,
 };
-use officekit_markdown::EditorMarkdown;
+use officekit_markdown::{EditorMarkdown, PresentationText, WorkbookCells};
 
 use crate::cli::{
     BlockForm, CatArgs, DownArgs, EditArgs, EditorArgs, Form, FormatArgs, GetArgs, PartsArgs,
@@ -42,6 +45,13 @@ mod tests;
 
 /// What `edit` answers when the batch is refused.
 const EXIT_REFUSED: u8 = 1;
+
+/// The forms the second argument of `read` takes.
+const FORMS: &str = concat!(
+    "an address (`/word/document.xml /w:document[1]`), ",
+    "a cell reference of a workbook (`Data!A1:C20`, `'Q1 sales'!B2`) ",
+    "or a slide number of a presentation (`3`)",
+);
 
 /// What `get -f binary` and `save` answer in a build without the binary form.
 #[cfg(not(feature = "binary-format"))]
@@ -95,6 +105,60 @@ where
         Ok(Validator::new(target)
             .with_max_errors(max_errors)
             .validate(&package, fail_on_warnings))
+    }
+}
+
+/// The editor over a file, by the kind its main part names.
+enum Opened {
+    Document(Editor),
+    Presentation(PresentationEditor),
+    Workbook(WorkbookEditor),
+}
+
+/// What `read` is asked for.
+enum Target {
+    Address(Address),
+    Cells(CellRange),
+    Slide(SlideRef),
+}
+
+impl Opened {
+    const fn kind(&self) -> &'static str {
+        match self {
+            Self::Document(_) => "a Word document",
+            Self::Presentation(_) => "a PowerPoint presentation",
+            Self::Workbook(_) => "an Excel workbook",
+        }
+    }
+}
+
+impl Target {
+    const fn form(&self) -> &'static str {
+        match self {
+            Self::Address(_) => "an address",
+            Self::Cells(_) => "a cell reference",
+            Self::Slide(_) => "a slide number",
+        }
+    }
+
+    /// The target `written` names; every slide when there is none.
+    fn parse(written: Option<&str>) -> Result<Self> {
+        let Some(text) = written else {
+            return Ok(Self::Slide(SlideRef::All));
+        };
+        let space_outside_quotes = || text.split('\'').step_by(2).any(|piece| piece.contains(' '));
+        if text.starts_with('/') {
+            Ok(Self::Address(Address::parse(text)?))
+        } else if !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit()) {
+            let number = text
+                .parse()
+                .with_context(|| format!("`{text}` is no slide number"))?;
+            Ok(Self::Slide(SlideRef::Number(number)))
+        } else if text.contains('!') && !space_outside_quotes() {
+            Ok(Self::Cells(CellRange::parse(text)?))
+        } else {
+            bail!("`{text}` is not {FORMS}")
+        }
     }
 }
 
@@ -400,32 +464,108 @@ pub fn cmd_validate(
     Ok(u8::from(!validation.passed))
 }
 
-/// The editor over the Word document at `path`.
-fn open_editor<S>(system: &S, path: &Path, fail_on_warnings: bool) -> Result<Editor>
+/// The editor over the file at `path`, picked by its main part's content type.
+fn open_editor<S>(system: &S, path: &Path, fail_on_warnings: bool) -> Result<Opened>
 where
     S: System + ?Sized,
 {
-    let docx = ready_now(Docx::open(system, path, OpenOptions::default()))
+    let (bytes, _revision) =
+        ready_now(system.read(path)).with_context(|| format!("opening {}", path.display()))?;
+    let file = OfficeFile::from_bytes(bytes, OpenOptions::default())
         .with_context(|| format!("opening {}", path.display()))?;
-    Ok(Editor::open(
-        docx,
-        Validator::new(OfficeVersion::Microsoft365),
-        fail_on_warnings,
-    ))
+    let validator = Validator::new(OfficeVersion::Microsoft365);
+    Ok(match file {
+        OfficeFile::Excel(xlsx) => {
+            Opened::Workbook(WorkbookEditor::open(xlsx, validator, fail_on_warnings))
+        }
+        OfficeFile::PowerPoint(pptx) => {
+            Opened::Presentation(PresentationEditor::open(pptx, validator, fail_on_warnings))
+        }
+        OfficeFile::Word(docx) => Opened::Document(Editor::open(docx, validator, fail_on_warnings)),
+        other => bail!(
+            "{} is {}, which has no editor",
+            path.display(),
+            kind_of(&other)
+        ),
+    })
 }
 
-/// `officekit comments <FILE>`: each comment, its replies indented under it.
+/// Print `columns` as one line, a tab between them, with no line break or tab inside one.
+fn line(stdout: &mut dyn Write, columns: &[&str]) -> io::Result<()> {
+    let clean: Vec<String> = columns
+        .iter()
+        .map(|column| column.replace("\r\n", " ").replace(['\t', '\r', '\n'], " "))
+        .collect();
+    writeln!(stdout, "{}", clean.join("\t"))
+}
+
+fn print_json(stdout: &mut dyn Write, value: &Value) -> Result<()> {
+    writeln!(stdout, "{}", serde_json::to_string_pretty(value)?)?;
+    Ok(())
+}
+
+/// `officekit comments <FILE>`: each comment, then its replies.
 pub fn cmd_comments<S>(system: &S, args: &EditorArgs, stdout: &mut dyn Write) -> Result<()>
 where
     S: System + ?Sized,
 {
-    let comments = open_editor(system, &args.file, false)?.comments()?;
-    if args.json {
-        let records: Vec<Value> = comments.iter().map(CommentEntry::to_json).collect();
-        writeln!(stdout, "{}", serde_json::to_string_pretty(&records)?)?;
-        return Ok(());
+    match open_editor(system, &args.file, false)? {
+        Opened::Document(editor) => {
+            let comments = editor.comments()?;
+            if args.json {
+                return print_json(
+                    stdout,
+                    &comments.iter().map(CommentEntry::to_json).collect(),
+                );
+            }
+            print_document_comments(&comments, stdout)?;
+        }
+        Opened::Presentation(editor) => {
+            let comments = editor.comments()?;
+            if args.json {
+                return print_json(
+                    stdout,
+                    &comments.iter().map(SlideComment::to_json).collect(),
+                );
+            }
+            for comment in &comments {
+                let kind = match comment.kind {
+                    SlideCommentKind::Legacy => "legacy",
+                    SlideCommentKind::Modern => "modern",
+                    _ => "comment",
+                };
+                let said = iter::once(comment)
+                    .chain(&comment.replies)
+                    .map(|each| [&*each.id, &*each.author, &*each.text]);
+                let place = comment.slide.to_string();
+                print_thread(stdout, &place, kind, comment.resolved, said)?;
+            }
+        }
+        Opened::Workbook(editor) => {
+            let comments = editor.comments()?;
+            if args.json {
+                let records = comments.iter().map(WorkbookComment::to_json).collect();
+                return print_json(stdout, &records);
+            }
+            for comment in &comments {
+                let kind = match comment.kind {
+                    WorkbookCommentKind::Note => "note",
+                    WorkbookCommentKind::Threaded => "threaded",
+                    _ => "comment",
+                };
+                let said = iter::once(comment)
+                    .chain(&comment.replies)
+                    .map(|each| [&*each.id, &*each.author, &*each.text]);
+                print_thread(stdout, &comment.cell, kind, comment.resolved, said)?;
+            }
+        }
     }
-    for comment in &comments {
+    Ok(())
+}
+
+/// One line per comment of a Word document, its replies indented under it.
+fn print_document_comments(comments: &[CommentEntry], stdout: &mut dyn Write) -> io::Result<()> {
+    for comment in comments {
         let resolved = if comment.resolved { " (resolved)" } else { "" };
         writeln!(
             stdout,
@@ -439,7 +579,27 @@ where
     Ok(())
 }
 
-/// `officekit edit <FILE> <BATCH.json>`: the batch applied, the document written when it is
+/// Print one line for each of `said`, the id, author and text of a comment and then of its
+/// replies, every line with the comment's place and resolved state.
+fn print_thread<'text, I>(
+    stdout: &mut dyn Write,
+    place: &str,
+    kind: &str,
+    resolved: bool,
+    said: I,
+) -> io::Result<()>
+where
+    I: Iterator<Item = [&'text str; 3]>,
+{
+    let state = if resolved { "resolved" } else { "open" };
+    let kinds = iter::once(kind).chain(iter::repeat("reply"));
+    for ([id, author, text], each) in said.zip(kinds) {
+        line(stdout, &[place, each, id, author, state, text])?;
+    }
+    Ok(())
+}
+
+/// `officekit edit <FILE> <BATCH.json>`: the batch applied, the file written when it is
 /// committed. The status is 0 when committed, 1 when refused, 2 when the command could not run.
 pub fn cmd_edit<S>(system: &S, args: &EditArgs, stdout: &mut dyn Write) -> Result<u8>
 where
@@ -449,52 +609,102 @@ where
         .with_context(|| format!("reading {}", args.batch.display()))?;
     let value: Value = serde_json::from_str(&text)
         .with_context(|| format!("{} is not JSON", args.batch.display()))?;
-    let batch = Operation::batch_from_json(&value)?;
-    let renderer = Mermaid::new().map_err(anyhow::Error::msg)?;
     let folder = args.batch.parent().unwrap_or_else(|| Path::new(""));
-    let markdown = EditorMarkdown::new()
-        .with_renderer(renderer)
-        .with_folder(folder);
-    let mut editor =
-        open_editor(system, &args.file, args.fail_on_warnings)?.with_markdown(markdown);
-    match ready_now(editor.apply(system, &batch, args.dry_run)) {
-        Ok(applied) => {
-            writeln!(
-                stdout,
-                "{}",
-                serde_json::to_string_pretty(&applied.to_json())?
-            )?;
-            if !args.dry_run {
-                let output = args.output.as_deref().unwrap_or(&args.file);
-                let bytes = editor.into_docx().package().to_bytes()?;
-                ready_now(system.write(output, &bytes, Condition::None))
-                    .with_context(|| format!("writing {}", output.display()))?;
-            }
-            Ok(EXIT_OK)
+    match open_editor(system, &args.file, args.fail_on_warnings)? {
+        Opened::Document(editor) => {
+            let batch = Operation::batch_from_json(&value)?;
+            let markdown = EditorMarkdown::new()
+                .with_renderer(Mermaid::new().map_err(anyhow::Error::msg)?)
+                .with_folder(folder);
+            let mut open = editor.with_markdown(markdown);
+            let outcome = ready_now(open.apply(system, &batch, args.dry_run));
+            finish_edit(system, args, outcome, open.into_docx().package(), stdout)
         }
-        Err(refused) => {
-            writeln!(
-                stdout,
-                "{}",
-                serde_json::to_string_pretty(&refused.to_json())?
-            )?;
-            Ok(EXIT_REFUSED)
+        Opened::Presentation(editor) => {
+            let batch = PresentationOperation::batch_from_json(&value)?;
+            let markdown = PresentationText::new()
+                .with_renderer(Mermaid::new().map_err(anyhow::Error::msg)?)
+                .with_folder(folder);
+            let mut open = editor.with_markdown(markdown);
+            let outcome = ready_now(open.apply(system, &batch, args.dry_run));
+            finish_edit(system, args, outcome, open.into_pptx().package(), stdout)
+        }
+        Opened::Workbook(editor) => {
+            let batch = WorkbookOperation::batch_from_json(&value)?;
+            let mut open = editor.with_markdown(WorkbookCells::new());
+            let outcome = ready_now(open.apply(system, &batch, args.dry_run));
+            finish_edit(system, args, outcome, open.into_xlsx().package(), stdout)
         }
     }
 }
 
-/// `officekit outline <FILE>`: one line per heading, table, picture and section break.
+/// Print what became of a batch, and write `package` when it was committed: the status.
+fn finish_edit<S>(
+    system: &S,
+    args: &EditArgs,
+    outcome: result::Result<Applied, Box<Refused>>,
+    package: &Package,
+    stdout: &mut dyn Write,
+) -> Result<u8>
+where
+    S: System + ?Sized,
+{
+    let applied = match outcome {
+        Ok(applied) => applied,
+        Err(refused) => {
+            print_json(stdout, &refused.to_json())?;
+            return Ok(EXIT_REFUSED);
+        }
+    };
+    print_json(stdout, &applied.to_json())?;
+    if !args.dry_run {
+        let output = args.output.as_deref().unwrap_or(&args.file);
+        ready_now(system.write(output, &package.to_bytes()?, Condition::None))
+            .with_context(|| format!("writing {}", output.display()))?;
+    }
+    Ok(EXIT_OK)
+}
+
+/// `officekit outline <FILE>`: one line per heading, table, picture and section break of a Word
+/// document; per sheet, table, defined name, chart and pivot table of a workbook; per slide and
+/// section of a presentation.
 pub fn cmd_outline<S>(system: &S, args: &EditorArgs, stdout: &mut dyn Write) -> Result<()>
 where
     S: System + ?Sized,
 {
-    let outline = open_editor(system, &args.file, false)?.outline()?;
-    if args.json {
-        let records: Vec<Value> = outline.iter().map(OutlineEntry::to_json).collect();
-        writeln!(stdout, "{}", serde_json::to_string_pretty(&records)?)?;
-        return Ok(());
+    match open_editor(system, &args.file, false)? {
+        Opened::Document(editor) => {
+            let outline = editor.outline()?;
+            if args.json {
+                return print_json(stdout, &outline.iter().map(OutlineEntry::to_json).collect());
+            }
+            print_document_outline(&outline, stdout)?;
+        }
+        Opened::Presentation(editor) => {
+            let slides = editor.outline()?;
+            let sections = editor.sections()?;
+            if args.json {
+                let outline = json!({
+                    "slides": slides.iter().map(SlideEntry::to_json).collect::<Vec<_>>(),
+                    "sections": sections.iter().map(SectionEntry::to_json).collect::<Vec<_>>(),
+                });
+                return print_json(stdout, &outline);
+            }
+            print_presentation_outline(&slides, &sections, stdout)?;
+        }
+        Opened::Workbook(editor) => {
+            let outline = editor.outline()?;
+            if args.json {
+                return print_json(stdout, &outline.to_json());
+            }
+            print_workbook_outline(&outline, stdout)?;
+        }
     }
-    for entry in &outline {
+    Ok(())
+}
+
+fn print_document_outline(outline: &[OutlineEntry], stdout: &mut dyn Write) -> io::Result<()> {
+    for entry in outline {
         let kind = match entry.kind {
             OutlineKind::Heading { level } => format!("heading {level}"),
             OutlineKind::Picture => "picture".to_owned(),
@@ -507,41 +717,192 @@ where
     Ok(())
 }
 
-/// `officekit read <FILE> <ADDRESS>`: the blocks read, as one JSON object.
+fn print_presentation_outline(
+    slides: &[SlideEntry],
+    sections: &[SectionEntry],
+    stdout: &mut dyn Write,
+) -> io::Result<()> {
+    for slide in slides {
+        let number = slide.number.to_string();
+        let layout = slide.layout.as_deref().unwrap_or_default();
+        let mut columns = vec![&*number, "slide", &*slide.title, layout];
+        if slide.hidden {
+            columns.push("hidden");
+        }
+        line(stdout, &columns)?;
+    }
+    for section in sections {
+        let first = section
+            .slides
+            .first()
+            .map_or_else(|| "-".to_owned(), ToString::to_string);
+        let count = section.slides.len().to_string();
+        line(stdout, &[&first, "section", &section.name, &count])?;
+    }
+    Ok(())
+}
+
+fn print_workbook_outline(outline: &WorkbookOutline, stdout: &mut dyn Write) -> io::Result<()> {
+    for sheet in &outline.sheets {
+        let is_visible = sheet.state.as_str() == "visible";
+        let state = if is_visible { "visible" } else { "hidden" };
+        line(stdout, &[&sheet.reference(), "sheet", &sheet.name, state])?;
+    }
+    for table in &outline.tables {
+        let range = table.range.as_deref().unwrap_or("-");
+        line(
+            stdout,
+            &[range, "table", &table.name, &table.columns.join(", ")],
+        )?;
+    }
+    for name in &outline.names {
+        let sheet = name.sheet.as_deref().unwrap_or_default();
+        line(stdout, &[&name.refers_to, "name", &name.name, sheet])?;
+    }
+    for drawn in &outline.drawn {
+        let range = drawn.range.as_deref().unwrap_or("-");
+        let kind = match drawn.kind {
+            DrawnKind::Chart => "chart",
+            DrawnKind::PivotTable => "pivot table",
+            _ => "drawing",
+        };
+        line(stdout, &[range, kind, drawn.part.as_str()])?;
+    }
+    Ok(())
+}
+
+/// `officekit read <FILE> [TARGET]`: what is read, as one JSON object.
 pub fn cmd_read<S>(system: &S, args: &ReadArgs, stdout: &mut dyn Write) -> Result<()>
 where
     S: System + ?Sized,
 {
-    let address = Address::parse(&args.address)?;
-    let editor = open_editor(system, &args.file, false)?.with_markdown(EditorMarkdown::new());
+    let target = Target::parse(args.target.as_deref())?;
     let form = match args.format {
         BlockForm::Json => BlockRead::Json,
         BlockForm::Markdown => BlockRead::Markdown,
     };
-    let read = editor.read(&address, form, Page::new(args.offset, args.limit))?;
-    writeln!(stdout, "{}", serde_json::to_string_pretty(&read.to_json())?)?;
-    Ok(())
+    let page = Page::new(args.offset, args.limit);
+    let read = match (open_editor(system, &args.file, false)?, target) {
+        (Opened::Document(editor), Target::Address(address)) => editor
+            .with_markdown(EditorMarkdown::new())
+            .read(&address, form, page)?
+            .to_json(),
+        (Opened::Presentation(editor), Target::Slide(slide)) => editor
+            .with_markdown(PresentationText::new())
+            .read(slide, form, page)?
+            .to_json(),
+        (Opened::Presentation(_) | Opened::Workbook(_), Target::Address(_))
+            if args.format == BlockForm::Markdown =>
+        {
+            bail!("an address on a workbook or a presentation reads as JSON; use `-f json`")
+        }
+        (Opened::Presentation(editor), Target::Address(address)) => {
+            editor.read_element(&address, page)?.to_json()
+        }
+        (Opened::Workbook(editor), Target::Address(address)) => {
+            editor.read_element(&address, page)?.to_json()
+        }
+        (Opened::Workbook(editor), Target::Cells(range)) => editor
+            .with_markdown(WorkbookCells::new())
+            .read(&range, form, page)?
+            .to_json(),
+        (opened, Target::Slide(SlideRef::All)) => bail!(
+            "{} is {}, so `read` needs a second argument: {FORMS}",
+            args.file.display(),
+            opened.kind()
+        ),
+        (opened, other) => bail!(
+            "{} is {}, which {} does not name",
+            args.file.display(),
+            opened.kind(),
+            other.form()
+        ),
+    };
+    print_json(stdout, &read)
 }
 
-/// `officekit search <FILE> <TEXT>`: one line per match, its start, its end and its text.
+/// `officekit search <FILE> <TEXT>`: one line per match, its place, its start, its end and its
+/// text.
 pub fn cmd_search<S>(system: &S, args: &SearchArgs, stdout: &mut dyn Write) -> Result<()>
 where
     S: System + ?Sized,
 {
-    let query = Query::new(&args.text).with(args.case_sensitive, args.regex);
-    let found = open_editor(system, &args.file, false)?.search(&query)?;
-    if args.json {
-        let records: Vec<Value> = found.iter().map(Match::to_json).collect();
-        writeln!(stdout, "{}", serde_json::to_string_pretty(&records)?)?;
-        return Ok(());
+    let opened = open_editor(system, &args.file, false)?;
+    if args.formulas && !matches!(opened, Opened::Workbook(_)) {
+        bail!(
+            "{} is {}, which has no formulas to search",
+            args.file.display(),
+            opened.kind()
+        );
     }
-    for each in &found {
+    let query = Query::new(&args.text)
+        .with(args.how.case_sensitive, args.how.regex)
+        .with_formulas(args.formulas);
+    match opened {
+        Opened::Document(editor) => {
+            let found = editor.search(&query)?;
+            if args.json {
+                return print_json(stdout, &found.iter().map(Match::to_json).collect());
+            }
+            print_document_matches(&found, stdout)?;
+        }
+        Opened::Presentation(editor) => {
+            let found = editor.search(&query)?;
+            if args.json {
+                return print_json(stdout, &found.iter().map(SlideMatch::to_json).collect());
+            }
+            print_slide_matches(&found, stdout)?;
+        }
+        Opened::Workbook(editor) => {
+            let found = editor.search(&query)?;
+            if args.json {
+                return print_json(stdout, &found.iter().map(CellMatch::to_json).collect());
+            }
+            print_cell_matches(&found, stdout)?;
+        }
+    }
+    Ok(())
+}
+
+fn print_cell_matches(found: &[CellMatch], stdout: &mut dyn Write) -> io::Result<()> {
+    for each in found {
+        let start = format!("@{}", each.start);
+        let end = format!("@{}", each.end);
+        let text: String = each.text.chars().take(each.end).skip(each.start).collect();
+        let mut columns = vec![&*each.cell, &*start, &*end, &*text];
+        if each.hidden {
+            columns.push("hidden");
+        }
+        if each.formula {
+            columns.push("formula");
+        }
+        line(stdout, &columns)?;
+    }
+    Ok(())
+}
+
+fn print_document_matches(found: &[Match], stdout: &mut dyn Write) -> io::Result<()> {
+    for each in found {
         let hidden = if each.hidden { "\thidden" } else { "" };
         writeln!(
             stdout,
             "{} @{}\t{} @{}\t{}{hidden}",
             each.start.run, each.start.offset, each.end.run, each.end.offset, each.text
         )?;
+    }
+    Ok(())
+}
+
+fn print_slide_matches(found: &[SlideMatch], stdout: &mut dyn Write) -> io::Result<()> {
+    for each in found {
+        let slide = each.slide.to_string();
+        let start = format!("{} @{}", each.found.start.run, each.found.start.offset);
+        let end = format!("{} @{}", each.found.end.run, each.found.end.offset);
+        let mut columns = vec![&*slide, &*start, &*end, &*each.found.text];
+        if each.found.hidden {
+            columns.push("hidden");
+        }
+        line(stdout, &columns)?;
     }
     Ok(())
 }

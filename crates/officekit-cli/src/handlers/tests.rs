@@ -1,3 +1,5 @@
+mod editors;
+
 use std::path::{Path, PathBuf};
 
 #[cfg(feature = "binary-format")]
@@ -23,8 +25,8 @@ use super::{
     cmd_save, cmd_search, cmd_validate,
 };
 use crate::cli::{
-    BlockForm, CatArgs, EditArgs, EditorArgs, Form, GetArgs, ReadArgs, SaveArgs, SearchArgs,
-    ValidateArgs,
+    BlockForm, CatArgs, EditArgs, EditorArgs, Form, GetArgs, MatchArgs, ReadArgs, SaveArgs,
+    SearchArgs, ValidateArgs,
 };
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -592,10 +594,13 @@ fn search_prints_where_each_match_starts_and_ends() {
     let system = MemorySystem::new();
     report_file(&system);
     let args = SearchArgs {
-        case_sensitive: false,
         file: PathBuf::from("/report.docx"),
+        formulas: false,
+        how: MatchArgs {
+            case_sensitive: false,
+            regex: false,
+        },
         json: false,
-        regex: false,
         text: "TWO".to_owned(),
     };
     let mut out = Vec::new();
@@ -612,11 +617,11 @@ fn read_prints_the_blocks_as_markdown_with_their_addresses() {
     let system = MemorySystem::new();
     report_file(&system);
     let args = ReadArgs {
-        address: "/word/document.xml /w:document[1]/w:body[1]".to_owned(),
         file: PathBuf::from("/report.docx"),
         format: BlockForm::Markdown,
         limit: 1,
         offset: 0,
+        target: Some("/word/document.xml /w:document[1]/w:body[1]".to_owned()),
     };
     let mut out = Vec::new();
     cmd_read(&system, &args, &mut out).unwrap();

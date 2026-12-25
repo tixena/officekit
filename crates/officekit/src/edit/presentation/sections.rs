@@ -11,6 +11,7 @@ use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Attribute, Element, NamespaceDeclaration, Node};
 use officekit_xml::name::{Namespace, QName};
 use officekit_xml::packaging::part_name::PartName;
+use serde_json::{Value, json};
 
 use super::slides::{all, child, drop_extension, entry, slide_id, slide_ids};
 use crate::edit::EditError;
@@ -43,6 +44,14 @@ struct Section {
     element: Element,
     name: String,
     slides: Vec<u32>,
+}
+
+impl SectionEntry {
+    /// The entry as JSON.
+    #[must_use = "this only returns the value"]
+    pub fn to_json(&self) -> Value {
+        json!({ "number": self.number, "name": self.name, "slides": self.slides })
+    }
 }
 
 impl Section {

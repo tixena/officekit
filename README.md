@@ -58,7 +58,7 @@ crates/xtask                   dev tooling (`cargo xtask <subcommand>`), never i
 | `docx`, `xlsx`, `pptx` | The three file types | A package with its main part, its class, and its kind; the saves in either class; the operations over the typed tree |
 | `embedded` | A document stored in a part of another | A `.docx`, `.xlsx`, or `.pptx` inside a package |
 | `compact` | Run compaction | The merge of neighbouring runs that render the same |
-| `edit` | The editor | A Word document's outline, search, reads as JSON or markdown, comments, and batches of edits kept only when they add no finding |
+| `edit` | The editors | The outline of a Word document, a workbook or a presentation, search, reads as JSON or markdown, comments, and batches of edits kept only when they add no finding |
 | `folder` | Expanded documents | A `.docx` as a folder of its parts, and back |
 | `parts` | Part types | One generated module per part type of ECMA-376 Part 1 and of Microsoft's extensions: its content type, its relationship type in both classes' spelling, and the load and store of its root |
 | `transitional` | The Transitional class (feature `transitional`) | The generated read and write of every node as Transitional, and the conversion of date cells |
@@ -68,10 +68,11 @@ The crate `officekit-markdown` turns markdown into a Word document and back:
 `from_markdown`, `from_markdown_text` and `save_markdown`, and the traits
 `DocxMarkdown` and `OfficeFileMarkdown`, which add `from_arky`, `to_arky`,
 `save_markdown` and `from_input` to officekit's `Docx` and `OfficeFile`.
-Its `EditorMarkdown` is the editor's markdown converter: it writes markdown
+Its `EditorMarkdown` is the Word editor's markdown converter: it writes markdown
 into an existing document's own styles, lists and relationships, draws a
 `mermaid` block through a `DiagramRenderer` the caller gives, and fetches a web
-picture through a `PictureFetcher`.
+picture through a `PictureFetcher`. `WorkbookCells` and `PresentationText` are
+the workbook editor's and the presentation editor's.
 
 ### What a paragraph looks like in a Word file
 
@@ -152,9 +153,9 @@ officekit parts deck.pptx --json             # {"file": ..., "parts": [...]}
 officekit cat report.docx /word/document.xml # the bytes of one part on standard output
 officekit validate report.docx               # one line per error
 officekit validate book.xlsx --json --target 2016 --max-errors 50
-officekit down docs/                         # expand every .docx under docs/ into folders
-officekit up docs/                           # zip the folders back into .docx files
-officekit format docs/                       # re-indent the XML parts of the folders
+officekit down --src docs/ --tgt parts/      # expand every .docx under docs/ into folders
+officekit up --src parts/ --tgt out/         # zip the folders back into .docx files
+officekit format --dir parts/                # re-indent the XML parts of the folders
 officekit outline report.docx                # headings, tables, pictures, section breaks
 officekit search report.docx "net 30"        # each match with its start and end
 officekit read report.docx "/word/document.xml /w:document[1]/w:body[1]" -f markdown --limit 20
@@ -162,48 +163,150 @@ officekit comments report.docx --json        # comments with their replies
 officekit edit report.docx batch.json -o out.docx
 ```
 
-### Editing a Word document
+### Editing a document
 
 `outline`, `search`, `read`, `comments` and `edit` open any Word document,
-one that does not validate against Microsoft 365 included. Every element has
-an address, its part and its path in the form `validate` prints:
-`/word/document.xml /w:document[1]/w:body[1]/w:p[7]`. A position in text is a
-run's address and an offset in its text, counted in characters, a tab or a
-line break counting one. Search reads the text Word shows: deleted text and
-field codes are not searched, and a match in hidden text is marked.
+workbook or presentation, macro-enabled files and templates included, and one
+that does not validate against Microsoft 365. The content type of the main part
+says which of the three a file is; its name does not matter.
 
-`read <FILE> <ADDRESS>` prints the blocks (paragraphs and tables) of any
-element that holds them, the body, a cell, a header, a footnote or a comment,
-as JSON or markdown (`-f json|markdown`), paged with `--offset` and `--limit`.
-The JSON form is the element tree: each element's `name`, its `namespaces`,
-its `attributes` and its `children`, a text node a string.
+Every element has an address, its part and its path in the form `validate`
+prints: `/word/document.xml /w:document[1]/w:body[1]/w:p[7]`. A position in text
+is a run's address and an offset in its text, counted in characters, a tab or a
+line break counting one. The cells of a workbook have a cell reference too, as
+formulas write it: `Data!C5`, `'Q1 sales'!A1:D20`, or `Data!` for the whole
+sheet. A slide has its number, from 1.
+
+| Command | Word document | Workbook | Presentation |
+|---|---|---|---|
+| `outline` | Headings, tables, pictures and section breaks | Sheets, tables, defined names, charts and pivot tables | Slides, then sections |
+| `search` | The text Word shows, in every story | The text Excel shows in the cells, and with `--formulas` the text of the formulas | The text of the shapes, the tables and the speaker notes |
+| `comments` | Comments with their replies | `threaded` comments with their replies, and `note`s | `modern` comments with their replies, and `legacy` ones |
+
+Each prints one line per entry, or JSON with `--json`. A line of a workbook or a
+presentation has its columns separated by tabs, the cell reference or the slide
+number first, and a line break or a tab inside a text written as a space.
+Search does not read a Word document's deleted text and field codes, and it
+marks a match in hidden text, a hidden sheet, row or column, or a hidden slide.
+
+`read <FILE> [TARGET]` prints one JSON object with a part of the file, its
+content in the JSON form or as markdown (`-f json|markdown`), paged with
+`--offset` and `--limit`. The target has one of three forms:
+
+| Target | File | Reads | `--offset` and `--limit` count |
+|---|---|---|---|
+| An address | Word document | The blocks (paragraphs and tables) of any element that holds them: the body, a cell, a header, a footnote or a comment | Blocks |
+| An address | Workbook, presentation | The child elements of the element, as JSON only | Child elements |
+| A cell reference, `'Q1 sales'!A1:D20` | Workbook | The cells: value, shown text, formula and style as JSON, or a table of the shown text as markdown | Rows |
+| A slide number, `3` | Presentation | The shapes of the slide, and in markdown its speaker notes | |
+| None | Presentation | Every slide | Slides |
+
+The JSON form of an element is the element tree: each element's `name`, its
+`namespaces`, its `attributes` and its `children`, a text node a string.
+
+```bash
+officekit outline book.xlsx
+officekit search book.xlsx "B1*2" --formulas
+officekit read book.xlsx "Data!A1:C20" -f markdown
+officekit comments book.xlsx
+officekit edit book.xlsx batch.json -o out.xlsx
+
+officekit outline deck.pptx --json
+officekit search deck.pptx "net 30"
+officekit read deck.pptx 3 -f markdown       # one slide
+officekit read deck.pptx --limit 5           # the first five slides
+officekit comments deck.pptx
+officekit edit deck.pptx batch.json --dry-run
+```
 
 `edit <FILE> <BATCH.json>` applies a JSON array of operations to a copy of the
-document, validates the copy once, and writes it to `-o OUT` or over the file
-only when it holds no finding the document did not already have. A batch that
+file, validates the copy once, and writes it to `-o OUT` or over the file
+only when it holds no finding the file did not already have. A batch that
 changes a list of children that already has a finding, or gives one more
 element a duplicated value, is refused unless it repairs it. Each operation
-addresses the document as the ones before it left it.
+addresses the file as the ones before it left it. The file keeps its kind, and a
+macro part its bytes.
+
+```json
+[
+  {"op": "set_cells", "at": "Data!A1", "values": [["Total", 5, {"formula": "B1*2"}]]},
+  {"op": "add_comment", "cell": "Data!C1", "kind": "note", "author": "Ana", "text": "Twice B1"}
+]
+```
+
+These operations work on every kind of file. Content is `json`, an element or an
+array, or in a Word document `markdown`:
 
 | Operation | Fields |
 |---|---|
-| `insert_before`, `insert_after`, `replace` | `target`, and `json` (an element or an array) or `markdown` |
+| `insert_before`, `insert_after`, `replace` | `target`, and `json` or `markdown` |
 | `delete` | `target` |
 | `move` | `target`, `before` |
+
+A Word document also takes:
+
+| Operation | Fields |
+|---|---|
 | `replace_text` | `start`, `end` (`{"run": "<address>", "offset": n}`), `text` |
 | `add_comment` | `start`, `end`, `author`, `initials`, `text` (markdown) |
 | `reply_to_comment` | `parent` (a comment id), `author`, `initials`, `text` |
 | `resolve_comment` | `id`, `resolved` (default `true`) |
 
-A deleted paragraph that ends a section is refused; a bookmark or comment
-range with one end inside moves to the nearest kept paragraph; a footnote,
-endnote or comment it references is deleted with it. Markdown that replaces a
-paragraph refuses one that holds a note or comment reference, a field, a
-content control, a drawing other than a picture, an embedded object or a
-tracked change. A `mermaid` block becomes a picture, drawn by the crate
-`merman`; a picture with a web address is refused, since the CLI makes no
-network call. A committed batch sets `w:updateFields`, so Word offers to
-refresh the fields when it opens the document.
+A workbook also takes:
+
+| Operation | Fields |
+|---|---|
+| `set_cells` | `at` (one cell), `values` (rows of strings, numbers, booleans, `null` to clear a cell, `{"formula": "SUM(B1:B3)"}` or `{"date": "2026-12-17"}`) |
+| `set_markdown` | `at` (one cell), `markdown` |
+| `clear_cells` | `range` |
+| `insert_rows`, `insert_columns` | `sheet`, `before` (a row's number or a column's letters), `count` |
+| `delete_rows`, `delete_columns` | `sheet`, `at` (a row's number or a column's letters), `count` |
+| `add_sheet` | `name`, `after` (a sheet's name; first without it) |
+| `rename_sheet` | `sheet`, `name` |
+| `move_sheet` | `sheet`, `after` (a sheet's name; first without it) |
+| `delete_sheet` | `sheet` |
+| `add_comment` | `cell`, `kind` (`threaded` or `note`), `author`, `text` |
+| `reply_comment` | `comment` (its id), `author`, `text` |
+| `resolve_comment` | `comment`, `resolved` |
+| `delete_comment` | `comment` |
+
+A presentation also takes:
+
+| Operation | Fields |
+|---|---|
+| `replace_text` | `start`, `end` (`{"run": "<address>", "offset": n}`), `text` |
+| `set_text` | `shape` (an address), `markdown` |
+| `set_notes` | `slide`, `markdown` |
+| `add_slide` | `layout` (its name), `after` (a slide's number, 0 to be the first) |
+| `duplicate_slide` | `slide`, `after` |
+| `move_slide` | `slide`, `to` |
+| `delete_slide` | `slide` |
+| `add_picture` | `slide`, `picture` (a file, a data URI or a `mermaid` block), and optionally `at` (`[x, y]`) and `size` (`[cx, cy]`) in English Metric Units |
+| `add_section` | `name`, `before` (the slide it starts at) |
+| `rename_section` | `section` (its number), `name` |
+| `move_section` | `section`, `after` (a section's number, 0 to be the first) |
+| `delete_section` | `section` |
+| `add_comment` | `slide`, `kind` (`modern` or `legacy`), `author`, `text`, and optionally `shape` (an address) for a modern one or `at` (`[x, y]`) for a legacy one |
+| `reply_comment` | `comment` (its id), `author`, `text` |
+| `resolve_comment` | `comment`, `resolved` |
+| `delete_comment` | `comment` |
+
+In a Word document, a deleted paragraph that ends a section is refused; a
+bookmark or comment range with one end inside moves to the nearest kept
+paragraph; a footnote, endnote or comment it references is deleted with it.
+Markdown that replaces a paragraph refuses one that holds a note or comment
+reference, a field, a content control, a drawing other than a picture, an
+embedded object or a tracked change. A committed batch sets `w:updateFields`, so
+Word offers to refresh the fields when it opens the document.
+
+In a workbook, inserting or deleting rows or columns moves every reference to the
+cells that move, and renaming a sheet renames it in every reference. A committed
+batch recalculates the workbook. `NOW` and `TODAY` keep their stored values, and
+Excel calculates them when it opens the workbook.
+
+In a Word document or a presentation, a `mermaid` block becomes a picture, drawn
+by the crate `merman`; a picture with a web address is refused, since the CLI
+makes no network call. A relative picture path starts at the batch file's folder.
 
 `edit` prints the changed addresses, or the findings and the operation that
 refused the batch, as JSON. `--dry-run` writes nothing, and

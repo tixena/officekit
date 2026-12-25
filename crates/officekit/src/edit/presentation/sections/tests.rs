@@ -277,6 +277,15 @@ fn deleting_every_slide_deletes_the_section_list() {
 }
 
 #[test]
+fn a_section_as_json_has_its_number_its_name_and_its_slides() {
+    let sections = halves().sections().unwrap();
+    assert_eq!(
+        sections[1].to_json(),
+        json!({"number": 2_u32, "name": "Second", "slides": sections[1].slides})
+    );
+}
+
+#[test]
 fn a_renamed_section_keeps_its_id_and_its_slides() {
     let mut editor = halves();
     let before = presentation(&editor);

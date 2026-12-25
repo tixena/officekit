@@ -431,6 +431,52 @@ fn legacy_comments_are_numbered_by_author() {
 }
 
 #[test]
+fn a_comment_as_json_names_its_place_as_the_operation_takes_it() {
+    let mut editor = two_slides();
+    let mut pinned = comment("legacy", "Ann Bell", "Old");
+    pinned["at"] = json!([3_i64, 4_i64]);
+    commit(
+        &mut editor,
+        &json!([
+            pinned,
+            on_shape(1, "/p:sp[1]"),
+            comment("modern", "Ann Bell", "New")
+        ]),
+    );
+    let name = comments(&editor)[0].id.clone();
+    commit(
+        &mut editor,
+        &json!([{"op": "reply_comment", "comment": name, "author": "Bo", "text": "Yes"}]),
+    );
+    let records: Vec<Value> = comments(&editor)
+        .iter()
+        .map(SlideComment::to_json)
+        .collect();
+    let places: Vec<[&Value; 3]> = records
+        .iter()
+        .map(|record| [&record["kind"], &record["shape"], &record["at"]])
+        .collect();
+    let shape = on_slide(1, "/p:sp[1]").to_json();
+    assert_eq!(
+        places,
+        [
+            [&json!("modern"), &shape, &Value::Null],
+            [&json!("modern"), &Value::Null, &Value::Null],
+            [&json!("legacy"), &Value::Null, &json!([3_i64, 4_i64])],
+        ]
+    );
+    assert_eq!(records[0]["replies"][0]["text"], "Yes");
+    assert_eq!(
+        records[2],
+        json!({
+            "id": "legacy:0:1", "kind": "legacy", "slide": 1_u32, "shape": null,
+            "at": [3_i64, 4_i64], "author": "Ann Bell", "date": CREATED, "resolved": false,
+            "text": "Old", "replies": [],
+        })
+    );
+}
+
+#[test]
 fn what_a_kind_or_a_reply_has_not_is_refused() {
     let mut editor = two_slides();
     commit(

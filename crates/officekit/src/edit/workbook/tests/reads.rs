@@ -12,7 +12,7 @@ use crate::edit::json::{Scope, element_to_json};
 use crate::edit::workbook::shown::iso_date;
 use crate::edit::{
     Address, CellMatch, CellPage, CellRange, CellRead, DrawnKind, EditError, Form, Page, Query,
-    WorkbookEditor,
+    SheetOutline, WorkbookEditor,
 };
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::{chart, chartsheet, drawings, extended_chart, pivot_table, styles, worksheet};
@@ -564,6 +564,8 @@ fn the_outline_lists_what_the_workbook_holds() {
     assert_eq!(outline.sheets[1].kind, SheetKind::Chartsheet);
     assert_eq!(outline.sheets[2].state, SheetVisibilityTypesMember::Hidden);
     assert_eq!(outline.drawn[4].kind, DrawnKind::PivotTable);
+    let references: Vec<String> = outline.sheets.iter().map(SheetOutline::reference).collect();
+    assert_eq!(references, ["Data!A1:G5", "'My plot'!", "Other!"]);
     let chart = |range: Value| json!({ "kind": "chart", "part": CHART, "range": range });
     assert_eq!(
         outline.to_json(),

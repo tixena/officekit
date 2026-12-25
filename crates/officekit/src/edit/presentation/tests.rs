@@ -426,6 +426,21 @@ fn the_outline_counts_what_a_slide_holds_at_any_depth() {
             },
         ]
     );
+    assert_eq!(
+        outline[0].to_json(),
+        json!({
+            "number": 1_u32,
+            "title": "Heading",
+            "layout": "blank",
+            "hidden": false,
+            "part": FIRST,
+            "shapes": 2_u32,
+            "pictures": 1_u32,
+            "tables": 1_u32,
+            "charts": 2_u32,
+            "notes": true,
+        })
+    );
 }
 
 #[test]

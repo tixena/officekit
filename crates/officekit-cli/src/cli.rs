@@ -31,25 +31,27 @@ impl Cli {
 pub enum Commands {
     /// Write the bytes of one part to standard output.
     Cat(CatArgs),
-    /// List a Word document's comments, each with its replies.
+    /// List the comments of a Word document, a workbook or a presentation, each with its replies.
     Comments(EditorArgs),
     /// Expand every `.docx` under a folder into a folder of its parts.
     Down(DownArgs),
-    /// Apply a batch of edits to a Word document, kept only when it adds no finding.
+    /// Apply a batch of edits to a Word document, a workbook or a presentation, kept only when it
+    /// adds no finding.
     Edit(EditArgs),
     /// Re-indent every XML part under a folder, in place.
     Format(FormatArgs),
     /// Load a Word, Excel or `PowerPoint` file, or a markdown file, and write it in another form.
     Get(GetArgs),
-    /// List a Word document's headings, tables, pictures and section breaks, with their addresses.
+    /// List what a Word document, a workbook or a presentation holds, with the address or reference
+    /// of each entry.
     Outline(EditorArgs),
     /// List the parts inside a package.
     Parts(PartsArgs),
-    /// Read the blocks of an element of a Word document as JSON or markdown.
+    /// Read part of a Word document, a workbook or a presentation as JSON or markdown.
     Read(ReadArgs),
     /// Write a document from officekit's binary form, read from standard input or `-i`.
     Save(SaveArgs),
-    /// Find text in every story of a Word document, with the address of each match.
+    /// Find text in a Word document, a workbook or a presentation, with the place of each match.
     Search(SearchArgs),
     /// Zip every expanded folder under a folder back into a `.docx`.
     Up(UpArgs),
@@ -80,7 +82,7 @@ pub struct EditArgs {
     #[arg(long)]
     pub fail_on_warnings: bool,
 
-    /// The Word document.
+    /// The Word document, workbook or presentation.
     #[arg(index = 1)]
     pub file: PathBuf,
 
@@ -91,7 +93,7 @@ pub struct EditArgs {
 
 #[derive(Args)]
 pub struct EditorArgs {
-    /// The Word document.
+    /// The Word document, workbook or presentation.
     pub file: PathBuf,
 
     /// Output as JSON.
@@ -101,26 +103,29 @@ pub struct EditorArgs {
 
 #[derive(Args)]
 pub struct ReadArgs {
-    /// The address of the element whose blocks are read, as `officekit validate` prints it:
-    /// `/word/document.xml /w:document[1]/w:body[1]`.
-    #[arg(index = 2)]
-    pub address: String,
-
-    /// The Word document.
+    /// The Word document, workbook or presentation.
     #[arg(index = 1)]
     pub file: PathBuf,
 
-    /// The form of each block.
+    /// The form of what is read. An address in a workbook or a presentation reads as JSON only.
     #[arg(short, long, value_enum, default_value = "json")]
     pub format: BlockForm,
 
-    /// The most blocks to read.
+    /// The most to read: blocks of a Word document, rows of a cell reference, slides of a whole
+    /// presentation, or child elements of an address in a workbook or a presentation.
     #[arg(long, default_value_t = 50)]
     pub limit: usize,
 
-    /// How many blocks to pass over first.
+    /// How many to pass over first, counted as `--limit` counts them.
     #[arg(long, default_value_t = 0)]
     pub offset: usize,
+
+    /// What to read: an address as `officekit validate` prints it
+    /// (`/word/document.xml /w:document[1]/w:body[1]`), a cell reference of a workbook
+    /// (`Data!A1:C20`, or `Data!` for the whole sheet), or a slide's number in a presentation
+    /// (`3`). With none, every slide of a presentation.
+    #[arg(index = 2)]
+    pub target: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -132,23 +137,34 @@ pub enum BlockForm {
 
 #[derive(Args)]
 pub struct SearchArgs {
-    /// Upper and lower case differ.
-    #[arg(long)]
-    pub case_sensitive: bool,
-
-    /// The Word document.
+    /// The Word document, workbook or presentation.
     pub file: PathBuf,
+
+    /// Search the text of a workbook's formulas too.
+    #[arg(long)]
+    pub formulas: bool,
+
+    #[command(flatten)]
+    pub how: MatchArgs,
 
     /// Output as JSON.
     #[arg(long)]
     pub json: bool,
 
+    /// The text to find.
+    pub text: String,
+}
+
+/// How `search` compares its text.
+#[derive(Args)]
+pub struct MatchArgs {
+    /// Upper and lower case differ.
+    #[arg(long)]
+    pub case_sensitive: bool,
+
     /// The text is a regular expression.
     #[arg(long)]
     pub regex: bool,
-
-    /// The text to find.
-    pub text: String,
 }
 
 #[derive(Args)]

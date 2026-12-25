@@ -15,7 +15,7 @@ use officekit_xml::element::{Attribute, Element, Node};
 use officekit_xml::name::{Namespace, QName};
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::RelationshipType;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use super::slides::{all, drop_comments_extension, entry, related, remove_places};
 use super::{PresentationOperation, SlideCommentKind, missing, number_of, pair_of, text_of};
@@ -86,6 +86,35 @@ struct Found {
     part: PartName,
     /// The slide part that relates the comments part.
     slide: PartName,
+}
+
+impl SlideComment {
+    /// The comment as JSON. `shape` and `at` say what it is on, as the operation `add_comment`
+    /// takes them: the address of a shape, or the `x` and `y` of a point; both `null` for the
+    /// slide.
+    #[must_use = "this only returns the value"]
+    pub fn to_json(&self) -> Value {
+        let (shape, at) = match &self.anchor {
+            SlideAnchor::Point(x, y) => (Value::Null, json!([x, y])),
+            SlideAnchor::Shape(address) => (address.to_json(), Value::Null),
+            SlideAnchor::Slide => (Value::Null, Value::Null),
+        };
+        json!({
+            "id": self.id,
+            "kind": match self.kind {
+                SlideCommentKind::Legacy => "legacy",
+                SlideCommentKind::Modern => "modern",
+            },
+            "slide": self.slide,
+            "shape": shape,
+            "at": at,
+            "author": self.author,
+            "date": self.date,
+            "resolved": self.resolved,
+            "text": self.text,
+            "replies": self.replies.iter().map(Self::to_json).collect::<Vec<_>>(),
+        })
+    }
 }
 
 /// Add `comment`.
