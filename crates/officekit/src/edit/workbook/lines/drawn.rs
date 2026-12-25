@@ -11,14 +11,16 @@ use core::iter;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
 
+use super::boxes::Boxes;
 use super::formats::{X14, outside_cells};
 use super::{Sheets, last_line, shifted};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
-use crate::edit::tree::{Loc, R, S, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::tree::{Loc, MC, R, S, at, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::workbook::cells::{blocked, one};
 use crate::edit::workbook::reference::Sheet;
-use crate::edit::workbook::related_parts;
+use crate::edit::workbook::{number, related_parts, sheet_children};
 use crate::parts::{
     chart, chart_drawing, control_properties, drawings, extended_chart, spreadsheet_comments,
     vml_drawing,
@@ -27,7 +29,7 @@ use crate::xlsx::Xlsx;
 use crate::xlsx::formula::shift::{Axis, Change, Edit};
 
 const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
-const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+pub const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 pub const XVML: &str = "urn:schemas-microsoft-com:office:excel";
 
 /// The attributes that hold a formula, but `textlink`, which several elements have.
@@ -90,6 +92,19 @@ impl End {
     }
 }
 
+/// How the ends of an anchor move.
+#[derive(Clone, Copy)]
+pub enum Moves {
+    /// Each with its line, never past the sheet's last one.
+    Cut,
+    /// Each with its line; one pushed off the sheet refuses the change.
+    Ends,
+    /// The second by as much as the first; one pushed off the sheet refuses the change.
+    OneCell,
+    /// To these zero-based lines, with their offsets.
+    To([u32; 2]),
+}
+
 /// What an element is to hold.
 enum Write {
     /// The value of the attribute of a name.
@@ -98,22 +113,27 @@ enum Write {
 }
 
 /// Move the anchors of the changed sheet, and the formulas of the shapes and the controls of every
-/// sheet.
+/// sheet. The comments and the VML shapes of their notes have moved: the other copies of a note's
+/// box take its lines. `shape_ids` are the shape ids the changed sheet's comments had.
 ///
 /// # Errors
 ///
-/// [`EditError::Blocked`], naming the part, for a formula that cannot be moved.
+/// [`EditError::Blocked`], naming the part, for a formula that cannot be moved, and naming the cell,
+/// for an anchor that is not a comment's with an end an insert would push off the sheet.
 pub fn change(
     session: &mut Session<Xlsx>,
     book: &Sheets,
     change: &Change<'_>,
+    shape_ids: &BTreeSet<u32>,
 ) -> Result<(), EditError> {
     let legacy = legacy_drawing(session, &book.changed.part)?.map(|(_, part)| part.folded());
+    let boxes = Boxes::of(session, &book.changed.part, change.axis, shape_ids)?;
     let mut seen = BTreeSet::new();
     for sheet in iter::once(&book.changed).chain(&book.others) {
         let is_changed = sheet.part == book.changed.part;
         let elements = outside_cells(&session.read(&sheet.part)?.root);
-        let written = writes(elements, &sheet.part, sheet, is_changed, change)?;
+        let anchored = is_changed.then_some(&boxes);
+        let written = writes(elements, &sheet.part, sheet, anchored, change)?;
         apply(session, &sheet.part, written)?;
         let mut parts = drawn_parts(session, &sheet.part);
         if is_changed {
@@ -132,37 +152,55 @@ pub fn change(
                 continue;
             }
             let held = locations(&session.read(&part)?.root).into_iter();
-            let moved = writes(held, &part, sheet, is_anchored, change)?;
+            let copied = is_anchored.then_some(&boxes);
+            let moved = writes(held, &part, sheet, copied, change)?;
             apply(session, &part, moved)?;
         }
     }
     Ok(())
 }
 
-/// What moves `anchor`, which is at `loc`: each end with its line, or, for `is_one_cell`, the
-/// second by as much as the first.
+/// What moves `anchor`, which is at `loc`, as `moves` says.
 fn anchor_writes(
     anchor: &Element,
     loc: &[usize],
-    is_one_cell: bool,
+    moves: Moves,
+    sheet: &Sheet,
     change: &Change<'_>,
-) -> Vec<(Loc, Write)> {
+) -> Result<Vec<(Loc, Write)>, EditError> {
     let Some(from) = End::of(anchor, loc, "from", change.axis) else {
-        return Vec::new();
+        return Ok(Vec::new());
+    };
+    let edge = last_line(change.axis) - 1;
+    let placed = |line: u32| {
+        moved_end(line, change).or_else(|| matches!(moves, Moves::Cut).then_some((edge, true)))
+    };
+    let refusal = || {
+        let [column, row] = [Axis::Columns, Axis::Rows]
+            .map(|axis| End::of(anchor, loc, "from", axis).map_or(0, |end| end.line));
+        pushed_off(sheet, column, row)
     };
     let old = from.line;
-    let start = moved_end(old, change);
+    let start = match moves {
+        Moves::To([first, _]) => Some((first, true)),
+        Moves::Cut | Moves::Ends | Moves::OneCell => placed(old),
+    }
+    .ok_or_else(refusal)?;
     let mut found = from.writes(start);
     if let Some(to) = End::of(anchor, loc, "to", change.axis) {
-        let stop = if is_one_cell {
-            let line = to.line.saturating_add(start.0).saturating_sub(old);
-            (line.min(last_line(change.axis) - 1), true)
-        } else {
-            moved_end(to.line, change)
-        };
+        let stop = match moves {
+            Moves::To([_, last]) => Some((last, true)),
+            Moves::OneCell => {
+                let line = to.line.saturating_add(start.0).saturating_sub(old);
+                let is_pushed = line > edge && line > to.line;
+                (!is_pushed).then_some((line.min(edge), true))
+            }
+            Moves::Cut | Moves::Ends => placed(to.line),
+        }
+        .ok_or_else(refusal)?;
         found.extend(to.writes(stop));
     }
-    found
+    Ok(found)
 }
 
 /// Make `written` in `part`, which is left alone when there is nothing to write.
@@ -202,6 +240,36 @@ pub fn box_lines(text: &str, axis: Axis) -> Option<[(usize, u32); 2]> {
     ])
 }
 
+/// The ids of the shapes of the drawing's anchor `anchor`.
+fn ids_of(anchor: &Element) -> impl Iterator<Item = u32> {
+    anchor
+        .child_elements()
+        .flat_map(Element::child_elements)
+        .flat_map(Element::child_elements)
+        .filter(|held| is_named(held, XDR, "cNvPr"))
+        .filter_map(|held| number(attribute(held, "", "id")?))
+}
+
+/// Whether `node`, a child of a drawing's root, is the block of a comment's hidden copy: an
+/// `mc:AlternateContent` whose fallback anchors a shape with one of `shape_ids`.
+fn is_copy_block(node: &Node, shape_ids: &BTreeSet<u32>) -> bool {
+    let Node::Element(block) = node else {
+        return false;
+    };
+    is_named(block, MC, "AlternateContent")
+        && block
+            .child_elements()
+            .filter(|branch| is_named(branch, MC, "Fallback"))
+            .flat_map(Element::child_elements)
+            .any(|anchor| {
+                is_cell_anchor(anchor) && ids_of(anchor).any(|id| shape_ids.contains(&id))
+            })
+}
+
+fn is_cell_anchor(element: &Element) -> bool {
+    is_named(element, XDR, "twoCellAnchor") || is_named(element, XDR, "oneCellAnchor")
+}
+
 /// The parts of what is drawn over the sheet `sheet`, those of its charts' own shapes among them,
 /// each with whether it is a VML part.
 fn drawn_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<(PartName, bool)> {
@@ -226,6 +294,90 @@ fn drawn_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<(PartName, bool
         .collect()
 }
 
+/// The shape id `comment` names; `None` for 0, which names no shape.
+pub fn shape_id(comment: &Element) -> Option<u32> {
+    number(attribute(comment, "", "shapeId")?).filter(|id| *id != 0)
+}
+
+/// The shape ids the comments of the sheet `sheet` name.
+pub fn shape_ids(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+) -> Result<BTreeSet<u32>, EditError> {
+    let mut found = BTreeSet::new();
+    for part in related_parts(session, sheet, &spreadsheet_comments::RELATIONSHIP_TYPE) {
+        found
+            .extend(sheet_children(&session.read(&part)?.root, "commentList").filter_map(shape_id));
+    }
+    Ok(found)
+}
+
+/// Delete the hidden copies the drawings of the sheet `sheet` hold of the comments' boxes with
+/// `shape_ids`, and each drawing this leaves with nothing in it.
+pub fn remove_copies(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    shape_ids: &BTreeSet<u32>,
+) -> Result<(), EditError> {
+    for part in related_parts(session, sheet, &drawings::RELATIONSHIP_TYPE) {
+        let is_copy = |node: &Node| is_copy_block(node, shape_ids);
+        if !session.read(&part)?.root.children.iter().any(is_copy) {
+            continue;
+        }
+        let root = &mut session.tree(&part)?.root;
+        root.children.retain(|node| !is_copy(node));
+        if root.child_elements().next().is_some() {
+            continue;
+        }
+        if let Some((loc, named)) = named_part(session, sheet, "drawing")?
+            && named.folded() == part.folded()
+        {
+            remove_named(&mut session.tree(sheet)?.root, &loc);
+        }
+        session.remove_part(&part)?;
+    }
+    Ok(())
+}
+
+/// Remove the element at `loc` under the sheet `root`, which names a part. In a branch of an
+/// `mc:AlternateContent`, those of the other branches that name the same part go too, and the
+/// block with them when nothing is left in it.
+pub fn remove_named(root: &mut Element, loc: &[usize]) {
+    let Some(named) = at(root, loc).cloned() else {
+        return;
+    };
+    let block = loc.len().checked_sub(2).map(|depth| &loc[..depth]);
+    let place = if let Some(above) = block
+        && let Some(held) = at_mut(root, above)
+        && is_named(held, MC, "AlternateContent")
+    {
+        for branch in &mut held.children {
+            if let Node::Element(inner) = branch {
+                inner.children.retain(|node| {
+                    !matches!(node, Node::Element(other)
+                        if other.name.local == named.name.local
+                            && other.name.namespace == named.name.namespace
+                            && attribute(other, R, "id") == attribute(&named, R, "id"))
+                });
+            }
+        }
+        if held
+            .child_elements()
+            .any(|branch| branch.child_elements().next().is_some())
+        {
+            return;
+        }
+        above
+    } else {
+        loc
+    };
+    if let Some((last, above)) = place.split_last()
+        && let Some(holder) = at_mut(root, above)
+    {
+        holder.children.remove(*last);
+    }
+}
+
 /// Whether the VML part `part` holds an element that can hold a formula.
 pub fn holds_formula(session: &Session<Xlsx>, part: &PartName) -> Result<bool, EditError> {
     let bytes = session.file().package().part_bytes(part)?;
@@ -243,8 +395,18 @@ pub fn legacy_drawing(
     session: &mut Session<Xlsx>,
     sheet: &PartName,
 ) -> Result<Option<(Loc, PartName)>, EditError> {
+    named_part(session, sheet, "legacyDrawing")
+}
+
+/// The first element `local` of the sheet `sheet` with an `r:id`, a direct child or in an
+/// `mc:AlternateContent`, and the part it names; `None` when the package has no such part.
+fn named_part(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    local: &str,
+) -> Result<Option<(Loc, PartName)>, EditError> {
     let named = outside_cells(&session.read(sheet)?.root)
-        .filter(|(_, element)| is_named(element, S, "legacyDrawing"))
+        .filter(|(_, element)| is_named(element, S, local))
         .find_map(|(loc, element)| Some((loc, attribute(element, R, "id")?.to_owned())));
     let Some((loc, id)) = named else {
         return Ok(None);
@@ -257,31 +419,39 @@ pub fn legacy_drawing(
 
 /// The `x:Anchor` `text` of a shape that is no note, each end moved with its line; `None` when it
 /// stays.
-fn moved_box(text: &str, change: &Change<'_>) -> Option<String> {
+fn moved_box(text: &str, sheet: &Sheet, change: &Change<'_>) -> Result<Option<String>, EditError> {
+    let Some(ends) = box_lines(text, change.axis) else {
+        return Ok(None);
+    };
     let mut numbers = Vec::new();
-    for (place, line) in box_lines(text, change.axis)? {
-        let (moved, is_offset_kept) = moved_end(line, change);
+    for (place, line) in ends {
+        let (moved, is_offset_kept) = moved_end(line, change).ok_or_else(|| {
+            let [column, row] = [Axis::Columns, Axis::Rows]
+                .map(|axis| box_lines(text, axis).map_or(0, |[(_, first), _]| first));
+            pushed_off(sheet, column, row)
+        })?;
         numbers.push((place, moved));
         if !is_offset_kept {
             numbers.push((place + 1, 0));
         }
     }
     let moved = with_numbers(text, &numbers);
-    (moved != text).then_some(moved)
+    Ok((moved != text).then_some(moved))
 }
 
-/// Where the zero-based line `line` of an anchor's end goes, and whether its offset stays.
-fn moved_end(line: u32, change: &Change<'_>) -> (u32, bool) {
+/// Where the zero-based line `line` of an anchor's end goes, and whether its offset stays; `None`
+/// when an insert would push it past the sheet's last line.
+fn moved_end(line: u32, change: &Change<'_>) -> Option<(u32, bool)> {
     let number = line.saturating_add(1);
     if let Some((moved, _)) = change.lines(number, number) {
-        (moved - 1, true)
+        Some((moved - 1, true))
     } else if let Edit::Delete { at, count } = change.edit
         && (at..at.saturating_add(count)).contains(&number)
     {
         // The first line left after the deleted ones takes the number `at`.
-        (at - 1, false)
+        Some((at - 1, false))
     } else {
-        (last_line(change.axis) - 1, true)
+        None
     }
 }
 
@@ -303,6 +473,17 @@ fn part_of<'tree>(element: &'tree Element, local: &str) -> Option<(usize, &'tree
         })
 }
 
+/// The refusal of an insert that pushes off `sheet` an end of the drawing whose first end is in the
+/// zero-based `column` and `row`.
+fn pushed_off(sheet: &Sheet, column: u32, row: u32) -> EditError {
+    let number = |line: u32, axis| line.saturating_add(1).min(last_line(axis));
+    blocked(
+        sheet,
+        one((number(row, Axis::Rows), number(column, Axis::Columns))),
+        "holds a drawing that would be pushed past the sheet's last row or column",
+    )
+}
+
 /// `text`, numbers with commas between them, with each of `numbers` at its place.
 pub fn with_numbers(text: &str, numbers: &[(usize, u32)]) -> String {
     let written: Vec<String> = text
@@ -321,13 +502,13 @@ pub fn with_numbers(text: &str, numbers: &[(usize, u32)]) -> String {
     written.join(",")
 }
 
-/// What `change` writes into `elements` of `part`, which `sheet` holds: the formulas moved, and the
-/// anchors when `is_anchored`.
+/// What `change` writes into `elements` of `part`, which `sheet` holds: the formulas moved, and,
+/// when `boxes` is given, the anchors, an absolute one only when it is a comment's hidden copy.
 fn writes<'tree, I>(
     elements: I,
     part: &PartName,
     sheet: &Sheet,
-    is_anchored: bool,
+    boxes: Option<&Boxes>,
     change: &Change<'_>,
 ) -> Result<Vec<(Loc, Write)>, EditError>
 where
@@ -339,6 +520,7 @@ where
         })
     };
     let mut found = Vec::new();
+    let mut comment: Option<(Loc, Moves)> = None;
     for (loc, element) in elements {
         let names = ATTRIBUTES
             .iter()
@@ -357,22 +539,34 @@ where
         {
             found.push((loc.clone(), Write::Text(written)));
         }
-        if !is_anchored {
+        let Some(notes) = boxes else {
             continue;
-        }
-        if is_named(element, XDR, "twoCellAnchor") || is_named(element, XDR, "oneCellAnchor") {
-            let resizing = attribute(element, "", "editAs");
-            if resizing != Some("absolute") {
-                let is_one_cell = resizing == Some("oneCell");
-                found.extend(anchor_writes(element, &loc, is_one_cell, change));
+        };
+        if is_cell_anchor(element) {
+            let kind =
+                ids_of(element)
+                    .find_map(|id| notes.of_copy(id))
+                    .or_else(|| match attribute(element, "", "editAs") {
+                        Some("absolute") => None,
+                        Some("oneCell") => Some(Moves::OneCell),
+                        _ => Some(Moves::Ends),
+                    });
+            if let Some(held) = kind {
+                found.extend(anchor_writes(element, &loc, held, sheet, change)?);
             }
+        } else if is_named(element, S, "comment") {
+            comment = Some((loc, notes.of_comment(element)));
         } else if is_named(element, S, "anchor") {
-            found.extend(anchor_writes(element, &loc, false, change));
+            let kind = comment
+                .as_ref()
+                .filter(|(above, _)| loc.starts_with(above))
+                .map_or(Moves::Ends, |(_, held)| *held);
+            found.extend(anchor_writes(element, &loc, kind, sheet, change)?);
         } else if is_named(element, XVML, "ClientData") && !is_note(element) {
             for (index, node) in element.children.iter().enumerate() {
                 if let Node::Element(held) = node
                     && is_named(held, XVML, "Anchor")
-                    && let Some(text) = moved_box(&child_text(held), change)
+                    && let Some(text) = moved_box(&child_text(held), sheet, change)?
                 {
                     found.push(([&*loc, &[index]].concat(), Write::Text(text)));
                 }

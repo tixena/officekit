@@ -1,6 +1,7 @@
 //! Rows and columns inserted into a worksheet or deleted from it, with every reference to its cells
 //! moved. What cannot be moved refuses the operation.
 
+mod boxes;
 mod breaks;
 mod cells;
 pub mod drawn;
@@ -84,8 +85,9 @@ pub fn change_lines(
     breaks::change(session, &book, &change)?;
     tables::change(session, &book, &change)?;
     formats::change(session, &book, &change, now)?;
-    notes::change(session, &book, &change)?;
-    drawn::change(session, &book, &change)
+    let shape_ids = drawn::shape_ids(session, &book.changed.part)?;
+    notes::change(session, &book, &change, &shape_ids)?;
+    drawn::change(session, &book, &change, &shape_ids)
 }
 
 /// The last line a sheet has on `axis`.

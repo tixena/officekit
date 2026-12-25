@@ -22,12 +22,17 @@ use crate::edit::tree::{attribute, locations};
 use crate::edit::{Applied, EditError, Form, Page, Refused};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::{calculation_chain, shared_string_table, styles, table_definition, worksheet};
+#[cfg(feature = "strict")]
+use crate::parts::{drawings, spreadsheet_comments, vml_drawing};
 use crate::validation::error::ErrorCode;
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::Given;
 use crate::xlsx::reference::{Area, LAST_COLUMN, LAST_ROW};
 
+/// The anchor of a shape that is no comment's and stands on no cell.
+#[cfg(feature = "strict")]
+pub const ABSOLUTE: &str = r#"<xdr:twoCellAnchor editAs="absolute"><xdr:from><xdr:col>5</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>6</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>7</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>9</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:sp macro=""><xdr:nvSpPr><xdr:cNvPr id="2" name="Box"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"#;
 const CHAIN: &str = "/xl/calcChain.xml";
 pub const DATA: &str = "/xl/worksheets/sheet1.xml";
 pub const MAIN: &str = "/xl/workbook.xml";
@@ -92,6 +97,62 @@ pub fn workbook_of(kind: SpreadsheetKind, data: &str, other: &str, rest: &str) -
         "workbook",
         &sheets,
     );
+    xlsx
+}
+
+/// A Strict workbook whose sheet `Data` has a note on A1 in the form Excel 365 writes: the
+/// `legacyDrawing` in a block, the box again in the comment's `commentPr`, and a hidden copy of it
+/// in the sheet's drawing, which holds `drawn` after it.
+#[cfg(feature = "strict")]
+pub fn excel_strict(drawn: &str) -> Xlsx {
+    const MC: &str = r#"xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006""#;
+    const XDR: &str = r#"xmlns:xdr="http://purl.oclc.org/ooxml/drawingml/spreadsheetDrawing""#;
+    const S: &str = r#"xmlns="http://purl.oclc.org/ooxml/spreadsheetml/main""#;
+    const FROM: &str = "<xdr:col>1</xdr:col><xdr:colOff>95250</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>12700</xdr:rowOff>";
+    const TO: &str = "<xdr:col>3</xdr:col><xdr:colOff>196850</xdr:colOff><xdr:row>4</xdr:row><xdr:rowOff>57150</xdr:rowOff>";
+    let bytes = workbook("").to_bytes_strict().unwrap();
+    let mut xlsx = Xlsx::from_bytes(bytes, OpenOptions::default()).unwrap();
+    let sheet = format!(
+        r#"<worksheet {S} {XDR} xmlns:r="http://purl.oclc.org/ooxml/officeDocument/relationships" xmlns:v="urn:schemas-microsoft-com:vml"><sheetData/><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><drawing r:id="rId1"/><mc:AlternateContent {MC}><mc:Choice Requires="v"><legacyDrawing r:id="rId2"/></mc:Choice></mc:AlternateContent></worksheet>"#
+    );
+    let drawing = format!(
+        r#"<xdr:wsDr {XDR} xmlns:a="http://purl.oclc.org/ooxml/drawingml/main"><mc:AlternateContent {MC}><mc:Choice xmlns:v="urn:schemas-microsoft-com:vml" Requires="v"/><mc:Fallback><xdr:twoCellAnchor editAs="absolute"><xdr:from>{FROM}</xdr:from><xdr:to>{TO}</xdr:to><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="1025" name="Comment 1" hidden="1"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor></mc:Fallback></mc:AlternateContent>{drawn}</xdr:wsDr>"#
+    );
+    let vml = r##"<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="1"/></o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe"><v:stroke joinstyle="miter"/></v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style="position:absolute;z-index:1;visibility:hidden" o:insetmode="auto"><x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>1, 10, 0, 1, 3, 20, 4, 6</x:Anchor><x:AutoFill>False</x:AutoFill><x:Row>0</x:Row><x:Column>0</x:Column></x:ClientData></v:shape></xml>"##;
+    let comments = format!(
+        r#"<comments {S} {XDR} {MC} mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>A. Writer</author></authors><commentList><comment ref="A1" authorId="0" shapeId="1025" xr:uid="{{7EA16684-FA6C-4133-9080-F20C37D761DF}}"><text><t>Check</t></text><mc:AlternateContent><mc:Choice xmlns:v="urn:schemas-microsoft-com:vml" Requires="v"/><mc:Fallback><commentPr defaultSize="0" autoFill="0" autoLine="0"><anchor><from>{FROM}</from><to>{TO}</to></anchor></commentPr></mc:Fallback></mc:AlternateContent></comment></commentList></comments>"#
+    );
+    let package = xlsx.package_mut();
+    package
+        .set_part_bytes(&part(DATA), worksheet::CONTENT_TYPE, sheet.as_bytes())
+        .unwrap();
+    for (name, content_type, kind, content) in [
+        (
+            "/xl/drawings/drawing1.xml",
+            drawings::CONTENT_TYPE,
+            &drawings::RELATIONSHIP_TYPE,
+            &*drawing,
+        ),
+        (
+            "/xl/drawings/vmlDrawing1.vml",
+            vml_drawing::CONTENT_TYPE,
+            &vml_drawing::RELATIONSHIP_TYPE,
+            vml,
+        ),
+        (
+            "/xl/comments1.xml",
+            spreadsheet_comments::CONTENT_TYPE,
+            &spreadsheet_comments::RELATIONSHIP_TYPE,
+            &comments,
+        ),
+    ] {
+        package
+            .set_part_bytes(&part(name), content_type, content.as_bytes())
+            .unwrap();
+        package
+            .relate(Some(&part(DATA)), &part(name), kind.strict)
+            .unwrap();
+    }
     xlsx
 }
 

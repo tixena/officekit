@@ -122,8 +122,7 @@ pub struct WorkbookEditor<M = NoMarkdown> {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum WorkbookOperation {
-    /// Start a thread on a cell, or add a note to it. Both need the sheet's `legacyDrawing`, which
-    /// the Strict class has not, so the first comment of a Strict workbook's sheet is refused.
+    /// Start a thread on a cell, or add a note to it.
     AddComment {
         /// The author's name.
         author: String,
