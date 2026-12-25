@@ -43,6 +43,18 @@ macro_rules! codes {
                 }
             }
 
+            /// Whether the code's findings are on an element's list of children.
+            pub(crate) const fn is_on_children(self) -> bool {
+                matches!(
+                    self,
+                    Self::ChildOfWrongType
+                        | Self::InvalidChild
+                        | Self::MissingChild
+                        | Self::RepeatedChildInAllGroup
+                        | Self::UnexpectedChild
+                )
+            }
+
             /// The check that reports this code.
             #[must_use = "this only returns the value"]
             pub const fn kind(self) -> Finding {
@@ -75,6 +87,24 @@ macro_rules! codes {
         }
     };
 }
+
+/// The arguments the key of a code leaves out of its message: what an unrelated edit changes, such
+/// as a cell's reference when a row is inserted above it.
+const LEFT_OUT: &[(ErrorCode, &[&str])] = &[
+    (
+        ErrorCode::CalculationChainCellWithoutFormula,
+        &["cell", "sheet"],
+    ),
+    (ErrorCode::CellOutOfOrder, &["cell", "previous"]),
+    (ErrorCode::CellOutsideRow, &["cell", "row"]),
+    (ErrorCode::IndexedElementNotFound, &["part"]),
+    (ErrorCode::NumberCellNotNumber, &["cell"]),
+    (ErrorCode::OverlappingMergedRanges, &["other", "range"]),
+    (ErrorCode::RangesOverlap, &["other"]),
+    (ErrorCode::ReferencedElementNotFound, &["part"]),
+    (ErrorCode::ReferencedStyleNotFound, &["part"]),
+    (ErrorCode::RowOutOfOrder, &["previous", "row"]),
+];
 
 /// The errors a validation has found, up to a cap.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -265,6 +295,11 @@ codes! {
 pub struct ValidationError {
     /// What was found.
     pub code: ErrorCode,
+    /// How many elements share the finding: those that hold a duplicated value, and 1 for any
+    /// other finding.
+    pub holders: usize,
+    /// What two findings share when an edit that touches neither leaves both the same.
+    pub key: String,
     /// The code's message with its values filled in.
     pub message: String,
     /// The part the error is in; `None` when it is not in one part.
@@ -308,6 +343,8 @@ impl ValidationError {
     ) -> Self {
         Self {
             code,
+            holders: 1,
+            key: key(code, part.as_ref(), path.as_deref(), arguments),
             message: fill(code.template(), arguments),
             part,
             path,
@@ -384,6 +421,56 @@ fn fill(template: &str, arguments: &[(&str, &str)]) -> String {
     }
     message.push_str(rest);
     message
+}
+
+/// Whether a finding is on the `r` of a `c`, a cell's own reference.
+fn is_cell_reference(path: Option<&[Step]>, arguments: &[(&str, &str)]) -> bool {
+    arguments.contains(&("attribute", "r"))
+        && path
+            .and_then(<[Step]>::last)
+            .is_some_and(|step| step.local == "c")
+}
+
+/// The key of a finding: its code, its part, and its message without what an unrelated edit
+/// changes.
+fn key(
+    code: ErrorCode,
+    part: Option<&PartName>,
+    path: Option<&[Step]>,
+    arguments: &[(&str, &str)],
+) -> String {
+    let within = part.map_or_else(String::new, PartName::folded);
+    if code.is_on_children() {
+        let element = path
+            .and_then(<[Step]>::last)
+            .map_or_else(String::new, |step| {
+                format!("{} {}", step.namespace, step.local)
+            });
+        return format!("children {within} {element}");
+    }
+    let duplicate = code == ErrorCode::DuplicateAttributeValue;
+    let left_out = if duplicate && is_cell_reference(path, arguments) {
+        &["value"]
+    } else {
+        LEFT_OUT
+            .iter()
+            .find(|(listed, _)| *listed == code)
+            .map_or(&[][..], |(_, names)| *names)
+    };
+    let kept: Vec<(&str, &str)> = arguments
+        .iter()
+        .copied()
+        .filter(|(name, _)| !left_out.contains(name))
+        .collect();
+    let message = fill(code.template(), &kept);
+    let name = code.as_str();
+    if duplicate {
+        format!("{name} {within} {}", message.to_uppercase())
+    } else if code == ErrorCode::UnknownPartOfStandardType {
+        format!("{name} {message}")
+    } else {
+        format!("{name} {within} {message}")
+    }
 }
 
 /// The steps written as `/w:document[1]/w:body[1]`, with the file's prefixes.

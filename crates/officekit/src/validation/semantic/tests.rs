@@ -1462,3 +1462,71 @@ fn an_unlisted_slide_and_a_shape_id_two_shapes_share_have_no_finding() {
     assert_eq!(lines(&presentation(3, &[0])), [""; 0]);
     assert_eq!(lines(&presentation(2, &[0, 1])), [""; 0]);
 }
+
+/// The code and the key of the one finding of `package`.
+fn only_key(package: &Package) -> (ErrorCode, String) {
+    let errors = Validator::new(OfficeVersion::Microsoft365)
+        .validate(package, false)
+        .errors;
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    (errors[0].code, errors[0].key.clone())
+}
+
+#[test]
+fn a_row_inserted_above_a_workbooks_defect_keeps_its_key() {
+    let shifted_sheet = r#"<sheetData><row r="1"/><row r="2"><c r="A2" t="s"><v>0</v></c><c r="B2"><v>2</v></c><c r="C2"><f>B2*2</f><v>4</v></c></row><row r="3"><c r="A3" t="s"><v>1</v></c></row></sheetData>"#;
+    for (code, before, after) in [
+        (
+            ErrorCode::RowOutOfOrder,
+            rows(r#"<row r="3"/><row r="2"/>"#),
+            rows(r#"<row r="1"/><row r="4"/><row r="3"/>"#),
+        ),
+        (
+            ErrorCode::CellOutsideRow,
+            rows(r#"<row r="2"><c r="A3"/></row>"#),
+            rows(r#"<row r="1"/><row r="3"><c r="A4"/></row>"#),
+        ),
+        (
+            ErrorCode::CellOutOfOrder,
+            rows(r#"<row r="1"><c r="C1"/><c r="A1"/></row>"#),
+            rows(r#"<row r="1"/><row r="2"><c r="C2"/><c r="A2"/></row>"#),
+        ),
+        (
+            ErrorCode::DuplicateAttributeValue,
+            rows(r#"<row r="1"><c r="A1"/><c r="A1"/></row>"#),
+            rows(r#"<row r="1"/><row r="2"><c r="A2"/><c r="A2"/></row>"#),
+        ),
+        (
+            ErrorCode::OverlappingMergedRanges,
+            merges(&["A1:B2", "B2:C3"]),
+            merges(&["A2:B3", "B3:C4"]),
+        ),
+        (
+            ErrorCode::NumberCellNotNumber,
+            rows(r#"<row r="1"><c r="A1"><v>abc</v></c></row>"#),
+            rows(r#"<row r="1"/><row r="2"><c r="A2"><v>abc</v></c></row>"#),
+        ),
+        (
+            ErrorCode::CalculationChainCellWithoutFormula,
+            chained(r#"<c r="C1" i="1"/><c r="A2" i="1"/>"#),
+            workbook(
+                &[shifted_sheet],
+                "",
+                Some(VALID_STRINGS),
+                Some(r#"<c r="C2" i="1"/><c r="A3" i="1"/>"#),
+            ),
+        ),
+    ] {
+        let held = only_key(&before);
+        assert_eq!(held.0, code);
+        assert_eq!(only_key(&after), held);
+    }
+}
+
+#[test]
+fn two_values_that_are_no_number_have_two_keys() {
+    assert_ne!(
+        only_key(&rows(r#"<row r="1"><c r="A1"><v>abc</v></c></row>"#)),
+        only_key(&rows(r#"<row r="1"><c r="A1"><v>abd</v></c></row>"#))
+    );
+}

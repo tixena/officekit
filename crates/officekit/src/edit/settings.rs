@@ -37,9 +37,14 @@ const AFTER: [&str; 21] = [
 ];
 
 /// Set `<w:updateFields w:val="true"/>` in the settings part, made when the document has none.
+/// Settings whose list of children is already broken stay as they are: the insert would change it.
 pub fn refresh_fields(session: &mut Session<Docx>) -> Result<(), EditError> {
     let class = session.class();
     let part = if let Some(part) = session.related(&RelationshipType::SETTINGS)? {
+        let root = session.address(&part, &[])?;
+        if session.is_broken(&root) {
+            return Ok(());
+        }
         part
     } else {
         let mut root = new_w("w", "settings");

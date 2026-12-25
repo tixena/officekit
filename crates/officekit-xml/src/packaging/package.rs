@@ -878,11 +878,15 @@ impl Package {
     }
 
     /// Replace a part's bytes, or add the part; its content type is
-    /// registered either way, and its folders are created first.
+    /// registered either way, and its folders are created first. The bytes of
+    /// a relationship part become its source's relationships.
     ///
     /// # Errors
     ///
-    /// [`PackageError::Io`] when the memory filesystem refuses the write.
+    /// [`PackageError::Io`] when the memory filesystem refuses the write;
+    /// [`PackageError::Xml`] for a relationship part that is not well-formed,
+    /// and [`PackageError::Read`] for one whose elements are not
+    /// relationships.
     pub fn set_part_bytes(
         &mut self,
         name: &PartName,
@@ -893,6 +897,17 @@ impl Package {
             .locate(name.as_str())?
             .unwrap_or_else(|| name.path().to_path_buf());
         self.write_file(&path, bytes)?;
+        if let FileKind::Relationships(source) = file_kind(name.as_str()) {
+            let items =
+                relationship::parse(&self.tree_at(name)?).map_err(|reason| PackageError::Read {
+                    part: name.clone(),
+                    reason,
+                })?;
+            self.relationships.insert(
+                source_key(source.as_ref()),
+                RelationshipSet { items, source },
+            );
+        }
         if self.content_types.of(name) != Some(content_type) {
             self.content_types.register(name, content_type);
             self.write_content_types()?;

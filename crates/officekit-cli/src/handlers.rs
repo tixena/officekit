@@ -28,7 +28,6 @@ use officekit::edit::{
     Address, CommentEntry, Editor, Form as BlockRead, Match, Operation, OutlineEntry, OutlineKind,
     Page, Query,
 };
-use officekit::validation::error::ValidationError;
 use officekit_markdown::EditorMarkdown;
 
 use crate::cli::{
@@ -401,31 +400,18 @@ pub fn cmd_validate(
     Ok(u8::from(!validation.passed))
 }
 
-/// The editor over the Word document at `path`; a document that does not validate does not
-/// open, and the findings say why.
+/// The editor over the Word document at `path`.
 fn open_editor<S>(system: &S, path: &Path, fail_on_warnings: bool) -> Result<Editor>
 where
     S: System + ?Sized,
 {
     let docx = ready_now(Docx::open(system, path, OpenOptions::default()))
         .with_context(|| format!("opening {}", path.display()))?;
-    Editor::open(
+    Ok(Editor::open(
         docx,
         Validator::new(OfficeVersion::Microsoft365),
         fail_on_warnings,
-    )
-    .map_err(|validation| {
-        let lines: Vec<String> = validation
-            .errors
-            .iter()
-            .map(ValidationError::line)
-            .collect();
-        anyhow::anyhow!(
-            "{} does not validate, so it does not open for editing:\n{}",
-            path.display(),
-            lines.join("\n")
-        )
-    })
+    ))
 }
 
 /// `officekit comments <FILE>`: each comment, its replies indented under it.

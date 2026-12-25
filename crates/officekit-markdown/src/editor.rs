@@ -118,7 +118,6 @@ pub struct NoFetcher;
 /// # fn main() -> Result<(), Box<dyn core::error::Error>> {
 /// let docx = Docx::new(WordprocessingKind::Document)?;
 /// let mut editor = Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false)
-///     .map_err(|refused| format!("{refused:?}"))?
 ///     .with_markdown(EditorMarkdown::new());
 /// let batch = [Operation::Replace {
 ///     content: Content::Markdown("# Scope\n\nThe **first** part.".to_owned()),

@@ -242,3 +242,138 @@ fn errors_with_a_cap_of_zero_keep_every_error() {
     assert!(!errors.full());
     assert_eq!(errors.into_vec().len(), 1500);
 }
+
+/// The key of `code` on the `local` element of `/word/document.xml`.
+fn key(code: ErrorCode, local: &str, arguments: &[(&str, &str)]) -> String {
+    key_in("/word/document.xml", code, local, arguments)
+}
+
+fn key_in(name: &str, code: ErrorCode, local: &str, arguments: &[(&str, &str)]) -> String {
+    ValidationError::new(
+        code,
+        part(name),
+        Some(steps("w", &[("document", 1), (local, 4)])),
+        arguments,
+    )
+    .key
+}
+
+#[test]
+fn the_codes_on_an_elements_children_share_one_key() {
+    let codes = [
+        ErrorCode::UnexpectedChild,
+        ErrorCode::InvalidChild,
+        ErrorCode::ChildOfWrongType,
+        ErrorCode::MissingChild,
+        ErrorCode::RepeatedChildInAllGroup,
+    ];
+    let expected = key(ErrorCode::UnexpectedChild, "body", &[("child", "w:p")]);
+    for code in ErrorCode::ALL {
+        assert_eq!(code.is_on_children(), codes.contains(code));
+        assert_eq!(
+            key(*code, "body", &[("child", "w:r")]) == expected,
+            codes.contains(code)
+        );
+    }
+    assert_ne!(key(ErrorCode::UnexpectedChild, "p", &[]), expected);
+    assert_ne!(
+        key_in("/word/header1.xml", ErrorCode::UnexpectedChild, "body", &[]),
+        expected
+    );
+}
+
+#[test]
+fn the_key_of_a_reference_leaves_out_the_part_it_points_into() {
+    for (code, target) in [
+        (ErrorCode::IndexedElementNotFound, "index"),
+        (ErrorCode::ReferencedElementNotFound, "value"),
+        (ErrorCode::ReferencedStyleNotFound, "value"),
+    ] {
+        let to = |name: &str, value: &str| {
+            key(
+                code,
+                "p",
+                &[("attribute", "w:id"), ("part", name), (target, value)],
+            )
+        };
+        assert_eq!(
+            to("/word/comments.xml", "3"),
+            to("/MainDocumentPart/WordprocessingCommentsPart", "3")
+        );
+        assert_ne!(to("/word/comments.xml", "3"), to("/word/comments.xml", "4"));
+    }
+}
+
+#[test]
+fn the_key_of_an_overlap_leaves_out_the_other_ranges_id() {
+    let overlap = |id: &str, other: &str| {
+        key(
+            ErrorCode::RangesOverlap,
+            "p",
+            &[
+                ("element", "w:moveFromRangeStart"),
+                ("id", id),
+                ("other", other),
+            ],
+        )
+    };
+    assert_eq!(overlap("2", "1"), overlap("2", "5"));
+    assert_ne!(overlap("2", "1"), overlap("3", "1"));
+}
+
+#[test]
+fn the_key_of_an_unknown_part_leaves_out_the_part_that_relates_to_it() {
+    let unknown = |source: &str, target: &str| {
+        key_in(
+            source,
+            ErrorCode::UnknownPartOfStandardType,
+            "p",
+            &[("part", target)],
+        )
+    };
+    assert_eq!(unknown("/a.xml", "/x.xml"), unknown("/b.xml", "/x.xml"));
+    assert_ne!(unknown("/a.xml", "/x.xml"), unknown("/a.xml", "/y.xml"));
+}
+
+#[test]
+fn the_key_of_a_duplicate_folds_the_value_and_leaves_out_a_cells_own_reference() {
+    let duplicate = |local: &str, attribute: &str, value: &str| {
+        key(
+            ErrorCode::DuplicateAttributeValue,
+            local,
+            &[("attribute", attribute), ("value", value)],
+        )
+    };
+    assert_eq!(duplicate("rect", "id", "R"), duplicate("rect", "id", "r"));
+    assert_eq!(duplicate("c", "r", "A2"), duplicate("c", "r", "A3"));
+    assert_ne!(
+        duplicate("sldId", "id", "256"),
+        duplicate("sldId", "id", "257")
+    );
+}
+
+#[test]
+fn the_key_of_any_other_finding_holds_its_code_part_and_message_and_not_its_path() {
+    let undeclared = |local: &str, attribute: &str| {
+        key(
+            ErrorCode::UndeclaredAttribute,
+            local,
+            &[("attribute", attribute)],
+        )
+    };
+    assert_eq!(undeclared("p", "w:x"), undeclared("r", "w:x"));
+    assert_ne!(undeclared("p", "w:x"), undeclared("p", "w:y"));
+    let prefix = |value: &str| {
+        key(
+            ErrorCode::UndeclaredPrefixInIgnorable,
+            "p",
+            &[("value", value)],
+        )
+    };
+    assert_ne!(prefix("zz"), prefix("yy"));
+}
+
+#[test]
+fn a_finding_has_one_holder_until_its_check_says_more() {
+    assert_eq!(left_margin("w").holders, 1);
+}

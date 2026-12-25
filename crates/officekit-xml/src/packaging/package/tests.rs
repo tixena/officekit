@@ -22,7 +22,9 @@ use super::{OpenOptions, Package};
 use crate::packaging::error::PackageError;
 use crate::packaging::image::{Image, ImageFormat, PixelSize};
 use crate::packaging::part_name::PartName;
-use crate::packaging::relationship::{RelationshipType, Target, TargetMode};
+use crate::packaging::relationship::{
+    RELATIONSHIPS_CONTENT_TYPE, RelationshipType, Target, TargetMode,
+};
 
 const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
@@ -1338,4 +1340,43 @@ fn part_frame_of_a_missing_part_is_none() {
             .unwrap(),
         None
     );
+}
+
+#[test]
+fn the_bytes_of_a_relationship_part_become_its_sources_relationships() {
+    let mut package = document();
+    let main = name("/word/document.xml");
+    let relationships = name("/word/_rels/document.xml.rels");
+    package
+        .set_part_bytes(&relationships, RELATIONSHIPS_CONTENT_TYPE, b"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId7\" Type=\"urn:example\" Target=\"header1.xml\"/></Relationships>")
+        .unwrap();
+    let related = package.related(Some(&main)).unwrap();
+    assert_eq!(related.len(), 1);
+    assert_eq!(related[0].id, "rId7");
+    assert_eq!(related[0].target, Target::Part(name("/word/header1.xml")));
+    assert_eq!(
+        package.relate(Some(&main), &main, "urn:example").unwrap(),
+        "rId8"
+    );
+}
+
+#[test]
+fn bytes_that_are_no_relationships_leave_the_relationships_as_they_were() {
+    let mut package = document();
+    let relationships = name("/_rels/.rels");
+    let other = package
+        .set_part_bytes(&relationships, RELATIONSHIPS_CONTENT_TYPE, b"<other/>")
+        .unwrap_err();
+    assert!(
+        matches!(other, PackageError::Read { part, reason } if part == relationships && reason.contains("<other>"))
+    );
+    let broken = package
+        .set_part_bytes(
+            &relationships,
+            RELATIONSHIPS_CONTENT_TYPE,
+            b"<Relationships>",
+        )
+        .unwrap_err();
+    assert!(matches!(broken, PackageError::Xml { error: _error, part } if part == relationships));
+    assert_eq!(package.related(None).unwrap().len(), 1);
 }

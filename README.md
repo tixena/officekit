@@ -58,7 +58,7 @@ crates/xtask                   dev tooling (`cargo xtask <subcommand>`), never i
 | `docx`, `xlsx`, `pptx` | The three file types | A package with its main part, its class, and its kind; the saves in either class; the operations over the typed tree |
 | `embedded` | A document stored in a part of another | A `.docx`, `.xlsx`, or `.pptx` inside a package |
 | `compact` | Run compaction | The merge of neighbouring runs that render the same |
-| `edit` | The editor | A Word document's outline, search, reads as JSON or markdown, comments, and batches of edits kept only when the document still validates |
+| `edit` | The editor | A Word document's outline, search, reads as JSON or markdown, comments, and batches of edits kept only when they add no finding |
 | `folder` | Expanded documents | A `.docx` as a folder of its parts, and back |
 | `parts` | Part types | One generated module per part type of ECMA-376 Part 1 and of Microsoft's extensions: its content type, its relationship type in both classes' spelling, and the load and store of its root |
 | `transitional` | The Transitional class (feature `transitional`) | The generated read and write of every node as Transitional, and the conversion of date cells |
@@ -164,9 +164,9 @@ officekit edit report.docx batch.json -o out.docx
 
 ### Editing a Word document
 
-`outline`, `search`, `read`, `comments` and `edit` open a Word document only
-when it validates against Microsoft 365. Every element has an address, its
-part and its path in the form `validate` prints:
+`outline`, `search`, `read`, `comments` and `edit` open any Word document,
+one that does not validate against Microsoft 365 included. Every element has
+an address, its part and its path in the form `validate` prints:
 `/word/document.xml /w:document[1]/w:body[1]/w:p[7]`. A position in text is a
 run's address and an offset in its text, counted in characters, a tab or a
 line break counting one. Search reads the text Word shows: deleted text and
@@ -179,9 +179,11 @@ The JSON form is the element tree: each element's `name`, its `namespaces`,
 its `attributes` and its `children`, a text node a string.
 
 `edit <FILE> <BATCH.json>` applies a JSON array of operations to a copy of the
-document, validates the copy once, and writes it only when it passes, to
-`-o OUT` or over the file. Each operation addresses the document as the ones
-before it left it.
+document, validates the copy once, and writes it to `-o OUT` or over the file
+only when it holds no finding the document did not already have. A batch that
+changes a list of children that already has a finding, or gives one more
+element a duplicated value, is refused unless it repairs it. Each operation
+addresses the document as the ones before it left it.
 
 | Operation | Fields |
 |---|---|
@@ -205,8 +207,8 @@ refresh the fields when it opens the document.
 
 `edit` prints the changed addresses, or the findings and the operation that
 refused the batch, as JSON. `--dry-run` writes nothing, and
-`--fail-on-warnings` refuses a result with a warning. Exit status: `0`
-committed, `1` refused, `2` the command could not run.
+`--fail-on-warnings` refuses a batch for a warning it adds, as for an error.
+Exit status: `0` committed, `1` refused, `2` the command could not run.
 
 `get -f binary` and `save` need the CLI's `binary-format` feature, on by default.
 Built with `--no-default-features`, both exit 2 with an error that says so.

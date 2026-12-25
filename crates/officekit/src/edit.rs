@@ -1,14 +1,17 @@
 //! The editor: find, read and change one Word document, element by element, with every change
-//! accepted only when the document still validates.
+//! accepted only when it adds no finding of the validator.
 //!
-//! An [`Editor`] opens a [`Docx`] that validates and keeps it. It lists the document's
+//! An [`Editor`] opens any [`Docx`] and keeps it with the [findings](Editor::findings) the
+//! validator reports on it. It lists the document's
 //! [outline](Editor::outline), [searches](Editor::search) the text Word shows,
 //! [reads](Editor::read) any block container as JSON or markdown, and
 //! [lists the comments](Editor::comments) with their replies. Every element has an [`Address`]:
 //! its part and its path, in the form `officekit validate` prints.
 //!
 //! Changes come in batches of [`Operation`]s. [`Editor::apply`] applies a batch to a copy of the
-//! document, validates the copy once, and keeps it only when it passes. A committed batch returns
+//! document, validates the copy once, and keeps it only when it holds no finding the document did
+//! not already have. A batch that changes a list of children that already has a finding, or gives
+//! one more element a duplicated value, is refused unless it repairs it. A committed batch returns
 //! the addresses of the elements it created or changed, and sets `w:updateFields`, so Word offers
 //! to refresh the document's fields when it opens it.
 //!
@@ -27,8 +30,8 @@
 //! use os_shim::mock::MemorySystem;
 //!
 //! let docx = Docx::new(WordprocessingKind::Document)?;
-//! let mut editor = Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false)
-//!     .map_err(|refused| format!("{} findings", refused.errors.len()))?;
+//! let mut editor = Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false);
+//! assert_eq!(editor.findings(), []);
 //! let body = editor.outline()?;
 //! assert!(body.is_empty());
 //!
@@ -87,7 +90,6 @@ use serde_json::{Value, json};
 
 use crate::docx::Docx;
 use crate::validation::error::ValidationError;
-use crate::validation::fix::Validation;
 use crate::validation::validator::Validator;
 use gate::Gate;
 use session::{related_part, resolve};
@@ -242,7 +244,7 @@ pub struct Applied {
 pub struct Refused {
     /// An error that belongs to no operation, such as a part the result could not store.
     pub error: Option<EditError>,
-    /// The findings that failed the result.
+    /// The findings the batch adds, and those of a broken list or a duplicated value it changed.
     pub findings: Vec<ValidationError>,
     /// The operation that could not be applied, by its index in the batch, and why.
     pub operation: Option<(usize, EditError)>,
@@ -336,30 +338,13 @@ impl Read {
 }
 
 impl Editor<NoMarkdown> {
-    /// The editor over `docx`, or the validation that keeps it from opening: a document opens only
-    /// when `validator` passes it, with warnings failing it when `fail_on_warnings` is set.
-    ///
-    /// # Errors
-    ///
-    /// The [`Validation`] of a document that does not pass.
-    pub fn open(
-        docx: Docx,
-        validator: Validator,
-        fail_on_warnings: bool,
-    ) -> Result<Self, Validation> {
-        let validation = validator.validate(docx.package(), fail_on_warnings);
-        if !validation.passed {
-            return Err(validation);
-        }
-        Ok(Self {
-            gate: Gate {
-                fail_on_warnings,
-                file: docx,
-                given: (),
-                validator,
-            },
+    /// The editor over `docx`, holding the findings `validator` reports on it as it is.
+    #[must_use = "this only builds the value"]
+    pub fn open(docx: Docx, validator: Validator, fail_on_warnings: bool) -> Self {
+        Self {
+            gate: Gate::open(docx, validator, fail_on_warnings),
             markdown: NoMarkdown,
-        })
+        }
     }
 }
 
@@ -367,14 +352,14 @@ impl<M> Editor<M>
 where
     M: Markdown,
 {
-    /// Apply `batch` to a copy of the document, validate the copy once, and keep it when it
-    /// passes, unless `dry_run`. Operations apply in order, each addressing the document as the
+    /// Apply `batch` to a copy of the document, validate the copy once, and keep it when it adds
+    /// no finding, unless `dry_run`. Operations apply in order, each addressing the document as the
     /// ones before it left it. A committed batch sets `w:updateFields` in the settings.
     ///
     /// # Errors
     ///
-    /// The [`Refused`] batch: the operation that could not be applied, or the findings of a result
-    /// that does not pass. The document is as it was.
+    /// The [`Refused`] batch: the operation that could not be applied, or the findings the
+    /// batch adds. The document and its findings are as they were.
     pub async fn apply<S>(
         &mut self,
         system: &S,
@@ -407,6 +392,12 @@ where
     #[must_use = "this only returns the value"]
     pub const fn docx(&self) -> &Docx {
         &self.gate.file
+    }
+
+    /// The findings the file had when it was opened, or after the last committed batch.
+    #[must_use = "this only returns the value"]
+    pub fn findings(&self) -> &[ValidationError] {
+        &self.gate.findings
     }
 
     /// The document the editor holds, given back.

@@ -2,6 +2,7 @@
 
 use officekit_xml::name::OfficeVersion;
 use officekit_xml::packaging::part_name::PartName;
+use officekit_xml::packaging::relationship::RelationshipType;
 use officekit_xml::ready::ready_now;
 use os_shim::mock::MemorySystem;
 use serde_json::json;
@@ -10,11 +11,15 @@ use super::{
     Address, Content, EditError, Editor, Form, Operation, OutlineKind, Page, Position, Query,
 };
 use crate::docx::Docx;
+use crate::parts::document_settings;
 use crate::parts::kinds::WordprocessingKind;
+use crate::validation::error::{ErrorCode, ValidationError};
 use crate::validation::validator::Validator;
 
 const MAIN: &str = "/word/document.xml";
 const NAMESPACES: &str = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
+const VML: &str = "urn:schemas-microsoft-com:vml";
+const WORD: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 /// A document whose body holds `body` and a final `w:sectPr`.
 fn docx_with(body: &str) -> Docx {
@@ -36,7 +41,6 @@ fn editor(body: &str) -> Editor {
         Validator::new(OfficeVersion::Microsoft365),
         false,
     )
-    .unwrap()
 }
 
 fn address(path: &str) -> Address {
@@ -75,6 +79,10 @@ fn texts(editor: &Editor) -> Vec<String> {
         .collect()
 }
 
+fn codes(findings: &[ValidationError]) -> Vec<ErrorCode> {
+    findings.iter().map(|finding| finding.code).collect()
+}
+
 fn plain(text: &str) -> String {
     format!("<w:p><w:r><w:t>{text}</w:t></w:r></w:p>")
 }
@@ -95,12 +103,20 @@ fn an_address_reads_back_as_it_was_written() {
 }
 
 #[test]
-fn a_document_that_does_not_validate_does_not_open() {
-    let docx = docx_with("<w:p><w:bogus/></w:p>");
-    let refused =
-        Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false).unwrap_err();
-    assert!(!refused.passed);
-    assert_ne!(refused.errors.len(), 0);
+fn a_document_that_does_not_validate_opens_and_holds_its_findings() {
+    let mut editor = editor(&format!("<w:p><w:bogus/></w:p>{}", plain("Hello")));
+    assert_eq!(codes(editor.findings()), [ErrorCode::InvalidChild]);
+    let applied = apply(
+        &mut editor,
+        &[Operation::ReplaceText {
+            end: Position::new(run(2, 1), 5),
+            start: Position::new(run(2, 1), 0),
+            text: "Bye".to_owned(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(applied.changed.len(), 1);
+    assert_eq!(codes(editor.findings()), [ErrorCode::InvalidChild]);
 }
 
 #[test]
@@ -498,4 +514,238 @@ fn a_batch_reads_from_json_and_names_what_is_wrong() {
         Operation::batch_from_json(&json!({})),
         Err(EditError::Batch(_))
     ));
+}
+
+/// The operation `op` on `target` with a `w:p` that has an undeclared attribute when `undeclared`.
+fn paragraph_operation(op: &str, target: &Address, undeclared: bool) -> Operation {
+    let attributes = if undeclared {
+        json!({"w:bogus": "1"})
+    } else {
+        json!({})
+    };
+    operation(&json!({
+        "op": op,
+        "target": target.to_string(),
+        "json": {"name": "w:p", "namespaces": {"w": WORD}, "attributes": attributes},
+    }))
+}
+
+/// A paragraph for each of `ids`, holding a `v:fill` with that id, which is unique without case.
+fn fills(ids: &[&str]) -> String {
+    ids.iter()
+        .map(|id| {
+            format!(r#"<w:p><w:r><w:pict><v:rect xmlns:v="{VML}"><v:fill id="{id}"/></v:rect></w:pict></w:r></w:p>"#)
+        })
+        .collect::<Vec<_>>()
+        .concat()
+}
+
+/// The third paragraph's `v:fill` replaced by one with the id `id`.
+fn third_fill(id: &str) -> Operation {
+    operation(&json!({
+        "op": "replace",
+        "target": format!("{}/w:pict[1]/v:rect[1]/v:fill[1]", run(3, 1)),
+        "json": {"name": "v:fill", "namespaces": {"v": VML}, "attributes": {"id": id}},
+    }))
+}
+
+#[test]
+fn a_held_finding_moves_with_its_element() {
+    let mut editor = editor(&format!(r#"{}<w:p w:bogus="1"/>"#, plain("One")));
+    assert_eq!(codes(editor.findings()), [ErrorCode::UndeclaredAttribute]);
+    apply(
+        &mut editor,
+        &[paragraph_operation("insert_before", &paragraph(1), false)],
+    )
+    .unwrap();
+    assert_eq!(editor.findings().len(), 1);
+    assert_eq!(
+        editor.findings()[0].path_text(),
+        "/w:document[1]/w:body[1]/w:p[3]"
+    );
+}
+
+#[test]
+fn one_more_holder_of_a_duplicated_value_is_refused() {
+    let mut editor = editor(&fills(&["R", "R", "Z"]));
+    assert_eq!(
+        codes(editor.findings()),
+        [ErrorCode::DuplicateAttributeValue]
+    );
+    assert_eq!(editor.findings()[0].holders, 2);
+    let refused = apply(&mut editor, &[third_fill("r")]).unwrap_err();
+    assert_eq!(
+        codes(&refused.findings),
+        [ErrorCode::DuplicateAttributeValue]
+    );
+    assert_eq!(refused.findings[0].holders, 3);
+}
+
+#[test]
+fn one_holder_fewer_of_a_duplicated_value_is_kept() {
+    let mut editor = editor(&fills(&["R", "R", "R"]));
+    apply(&mut editor, &[third_fill("Z")]).unwrap();
+    assert_eq!(
+        codes(editor.findings()),
+        [ErrorCode::DuplicateAttributeValue]
+    );
+    assert_eq!(editor.findings()[0].holders, 2);
+}
+
+#[test]
+fn every_finding_is_held_whatever_the_validators_limit_and_the_new_one_is_named() {
+    let mut editor = editor(&r#"<w:p w:bogus="1"/>"#.repeat(1001));
+    assert_eq!(editor.findings().len(), 1001);
+    let refused = apply(
+        &mut editor,
+        &[paragraph_operation("insert_after", &paragraph(500), true)],
+    )
+    .unwrap_err();
+    assert_eq!(refused.findings.len(), 1);
+    assert_eq!(
+        refused.findings[0].path_text(),
+        "/w:document[1]/w:body[1]/w:p[501]"
+    );
+    assert_eq!(editor.findings().len(), 1001);
+}
+
+#[test]
+fn a_markup_compatibility_finding_counts_once_for_its_element() {
+    let compatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    let shapes = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
+    let mut editor = editor(&format!(
+        r#"<w:p><w:r><mc:AlternateContent xmlns:mc="{compatibility}" xmlns:wps="{shapes}" mc:Ignorable="zz"><mc:Choice Requires="wps"><w:t>a</w:t></mc:Choice></mc:AlternateContent></w:r></w:p>"#
+    ));
+    let repeated = ErrorCode::UndeclaredPrefixInIgnorable;
+    assert_eq!(codes(editor.findings()), [repeated; 2]);
+    apply(
+        &mut editor,
+        &[operation(&json!({
+            "op": "insert_after",
+            "target": format!("{}/mc:AlternateContent[1]/mc:Choice[1]", run(1, 1)),
+            "json": {
+                "name": "mc:Choice",
+                "namespaces": {"mc": compatibility, "w": WORD, "wps": shapes},
+                "attributes": {"Requires": "wps"},
+                "children": [{"name": "w:t", "children": ["b"]}],
+            },
+        }))],
+    )
+    .unwrap();
+    assert_eq!(codes(editor.findings()), [repeated; 3]);
+}
+
+#[test]
+fn children_of_one_name_in_a_broken_list_change_places() {
+    let mut editor = editor(&format!("{}{}<w:bogus/>", plain("One"), plain("Two")));
+    assert_eq!(codes(editor.findings()), [ErrorCode::InvalidChild]);
+    apply(
+        &mut editor,
+        &[Operation::Move {
+            before: paragraph(1),
+            target: paragraph(2),
+        }],
+    )
+    .unwrap();
+    assert_eq!(texts(&editor), ["Two", "One"]);
+    assert_eq!(codes(editor.findings()), [ErrorCode::InvalidChild]);
+}
+
+#[test]
+fn a_warning_the_batch_adds_refuses_it_only_when_warnings_fail() {
+    let batch = [operation(&json!({
+        "op": "replace",
+        "target": paragraph(1).to_string(),
+        "json": {
+            "name": "w:p",
+            "namespaces": {"w": WORD},
+            "children": [{
+                "name": "w:pPr",
+                "children": [{"name": "w:pStyle", "attributes": {"w:val": "Missing"}}],
+            }],
+        },
+    }))];
+    let body = plain("One");
+    let mut lenient = editor(&body);
+    let applied = apply(&mut lenient, &batch).unwrap();
+    assert_eq!(
+        codes(&applied.warnings),
+        [ErrorCode::ReferencedStyleNotFound]
+    );
+    let mut strict = Editor::open(
+        docx_with(&body),
+        Validator::new(OfficeVersion::Microsoft365),
+        true,
+    );
+    let refused = apply(&mut strict, &batch).unwrap_err();
+    assert_eq!(
+        codes(&refused.findings),
+        [ErrorCode::ReferencedStyleNotFound]
+    );
+}
+
+#[test]
+fn settings_whose_list_of_children_is_broken_stay_as_they_are() {
+    let mut docx = docx_with(&plain("Hello"));
+    let settings = PartName::new("/word/settings.xml").unwrap();
+    let written = format!(
+        r#"<w:settings xmlns:w="{WORD}"><w:compat/><w:zoom w:percent="100"/></w:settings>"#
+    );
+    let main = docx.main_document_part().clone();
+    let package = docx.package_mut();
+    package
+        .set_part_bytes(
+            &settings,
+            document_settings::CONTENT_TYPE,
+            written.as_bytes(),
+        )
+        .unwrap();
+    package
+        .relate(
+            Some(&main),
+            &settings,
+            RelationshipType::SETTINGS.transitional,
+        )
+        .unwrap();
+    let mut editor = Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false);
+    assert_eq!(codes(editor.findings()), [ErrorCode::UnexpectedChild]);
+    apply(
+        &mut editor,
+        &[Operation::ReplaceText {
+            end: Position::new(run(1, 1), 5),
+            start: Position::new(run(1, 1), 0),
+            text: "Bye".to_owned(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(codes(editor.findings()), [ErrorCode::UnexpectedChild]);
+    let kept = editor.docx().package().part_bytes(&settings).unwrap();
+    assert!(!String::from_utf8(kept).unwrap().contains("updateFields"));
+}
+
+#[test]
+fn a_deleted_relationship_goes_and_the_one_the_refresh_adds_stays() {
+    let mut docx = docx_with(&plain("Hello"));
+    let main = docx.main_document_part().clone();
+    docx.package_mut()
+        .relate_external(Some(&main), "https://example.com/", "urn:example")
+        .unwrap();
+    let index = docx.package().related(Some(&main)).unwrap().len();
+    let mut editor = Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false);
+    apply(
+        &mut editor,
+        &[operation(&json!({
+            "op": "delete",
+            "target": format!("/word/_rels/document.xml.rels /Relationships[1]/Relationship[{index}]"),
+        }))],
+    )
+    .unwrap();
+    let related = editor.docx().package().related(Some(&main)).unwrap();
+    assert!(related.iter().all(|found| found.type_uri != "urn:example"));
+    assert!(
+        related
+            .iter()
+            .any(|found| RelationshipType::SETTINGS.matches(&found.type_uri)),
+        "{related:?}"
+    );
 }

@@ -338,7 +338,7 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
             }
             for (count, occurrence) in by_value.values() {
                 if *count > 1 && !occurrence.value.is_empty() {
-                    errors.push(ValidationError::new(
+                    let mut error = ValidationError::new(
                         ErrorCode::DuplicateAttributeValue,
                         Some(self.part.clone()),
                         Some(occurrence.path.clone()),
@@ -346,7 +346,9 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                             ("attribute", occurrence.attribute.as_str()),
                             ("value", occurrence.value.as_str()),
                         ],
-                    ));
+                    );
+                    error.holders = *count;
+                    errors.push(error);
                 }
             }
         }

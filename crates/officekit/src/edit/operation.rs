@@ -489,7 +489,7 @@ where
         holder.children.insert(position, Node::Element(element));
         position += 1;
     }
-    Ok(())
+    session.settle(&target.part)
 }
 
 /// The elements `value` gives in the JSON form: one element, or an array of them.
@@ -546,7 +546,8 @@ where
     let holder = at_mut(&mut destination.root, before_parent)
         .ok_or_else(|| EditError::NotFound(before.clone()))?;
     holder.children.insert(*before_index, Node::Element(moved));
-    Ok(())
+    session.settle(&target.part)?;
+    session.settle(&before.part)
 }
 
 /// Remove the element `target` names, with everything under it and nothing else.
@@ -563,7 +564,7 @@ where
         .ok_or_else(|| EditError::NotFound(target.clone()))?
         .children
         .remove(*index);
-    Ok(())
+    session.settle(&target.part)
 }
 
 /// Relate from `part` what each relationship attribute of `blocks` names from the main part, when

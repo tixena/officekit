@@ -20,14 +20,18 @@ use crate::edit::{Address, EditError, scope_at};
 use crate::parts::kinds::{PresentationKind, SpreadsheetKind};
 use crate::parts::slide_layout;
 use crate::pptx::Pptx;
-use crate::validation::error::ErrorCode;
+use crate::validation::error::{ErrorCode, ValidationError};
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 
+const BROKEN_LIST: &str = "/ppt/presentation.xml /p:presentation[1]: schema UnexpectedChild: the element holds p:photoAlbum where it does not expect it";
+const KINSOKU: &str = "/ppt/presentation.xml /p:presentation[1]/p:kinsoku[1]";
 const LAYOUT: &str = "/ppt/slideLayouts/slideLayout1.xml";
 const LAYOUTS: &str = "/ppt/slideLayouts/slideLayout{}.xml";
 const MASTER: &str = "/ppt/slideMasters/slideMaster1.xml";
+const PHOTO_ALBUM: &str = "/ppt/presentation.xml /p:presentation[1]/p:photoAlbum[1]";
 const PRESENTATION: &str = "/ppt/presentation.xml";
+const RELATIONSHIPS: &str = "/ppt/_rels/presentation.xml.rels";
 const SIZE: &str = "/ppt/presentation.xml /p:presentation[1]/p:sldSz[1]";
 const THEME: &str = "/ppt/theme/theme1.xml";
 
@@ -35,12 +39,7 @@ fn gate<F>(file: F) -> Gate<F>
 where
     F: EditedFile,
 {
-    Gate {
-        fail_on_warnings: false,
-        file,
-        given: F::Given::default(),
-        validator: Validator::new(OfficeVersion::Microsoft365),
-    }
+    Gate::open(file, Validator::new(OfficeVersion::Microsoft365), false)
 }
 
 fn presentation() -> Gate<Pptx> {
@@ -331,4 +330,209 @@ fn a_guid_is_new_to_the_batch_and_to_the_file() {
         .unwrap();
     let mut later = Session::new(holder.into_file().unwrap());
     assert_eq!(later.new_guid(now, purpose).unwrap(), second);
+}
+
+/// A presentation with `p:photoAlbum` after `p:kinsoku`, which comes later in the schema, and
+/// `last` at the end.
+fn broken_presentation(last: &str) -> Gate<Pptx> {
+    let mut file = Pptx::new(PresentationKind::Presentation).unwrap();
+    let main = part(PRESENTATION);
+    let written = xml(&file, PRESENTATION);
+    let notes = written.find("<p:notesSz").unwrap();
+    let place = notes + written[notes..].find("/>").unwrap() + 2;
+    let edited = format!(
+        r#"{}<p:kinsoku invalStChars="a" invalEndChars="b"/><p:photoAlbum/>{}"#,
+        &written[..place],
+        &written[place..]
+    )
+    .replace("</p:presentation>", &format!("{last}</p:presentation>"));
+    let content_type = file.package().content_type(&main).unwrap().to_owned();
+    file.package_mut()
+        .set_part_bytes(&main, &content_type, edited.as_bytes())
+        .unwrap();
+    gate(file)
+}
+
+fn lines(findings: &[ValidationError]) -> Vec<String> {
+    findings.iter().map(ValidationError::line).collect()
+}
+
+fn is_broken_list(findings: &[ValidationError]) -> bool {
+    matches!(lines(findings).as_slice(), [line] if line.starts_with(BROKEN_LIST))
+}
+
+/// The address of the relationship `id` in the relationship part `name` of `source`.
+fn relationship(gate: &Gate<Pptx>, name: &str, source: Option<&PartName>, id: &str) -> Address {
+    let related = gate.file.package().related(source).unwrap();
+    let index = related.iter().position(|found| found.id == id).unwrap() + 1;
+    address(&format!("{name} /Relationships[1]/Relationship[{index}]"))
+}
+
+#[test]
+fn a_file_that_does_not_validate_opens_and_keeps_its_finding_through_an_unrelated_edit() {
+    let mut gate = broken_presentation("");
+    assert!(is_broken_list(&gate.findings));
+    let mut session = gate.begin().unwrap();
+    smaller_size().apply(&mut session).unwrap();
+    let applied = gate.finish(session, false).unwrap();
+    assert_eq!(applied.changed, [address(SIZE)]);
+    assert!(is_broken_list(&gate.findings));
+}
+
+#[test]
+fn only_the_added_findings_refuse_a_batch_and_the_file_stays_as_it_was() {
+    let mut gate = broken_presentation("");
+    let held = gate.findings.clone();
+    let before = xml(&gate.file, PRESENTATION);
+    let master = relationship(&gate, RELATIONSHIPS, Some(&part(PRESENTATION)), "rId1");
+    for dry_run in [true, false] {
+        let mut session = gate.begin().unwrap();
+        smaller_size().apply(&mut session).unwrap();
+        remove(&mut session, &master).unwrap();
+        let refused = gate.finish(session, dry_run).unwrap_err();
+        let codes: Vec<ErrorCode> = refused.findings.iter().map(|found| found.code).collect();
+        assert_eq!(
+            codes,
+            [
+                ErrorCode::MissingRequiredPart,
+                ErrorCode::RelationshipNotFound
+            ]
+        );
+        assert!(refused.findings[0].message.contains("SlideMasterPart"));
+        assert!(refused.findings[1].message.contains("rId1"));
+        assert_eq!(gate.findings, held);
+        assert_eq!(xml(&gate.file, PRESENTATION), before);
+    }
+}
+
+#[test]
+fn a_second_defect_in_a_broken_list_is_refused() {
+    let mut gate = broken_presentation("");
+    let mut session = gate.begin().unwrap();
+    let notes = address("/ppt/presentation.xml /p:presentation[1]/p:notesSz[1]");
+    remove(&mut session, &notes).unwrap();
+    let refused = gate.finish(session, false).unwrap_err();
+    assert_eq!(refused.findings.len(), 1);
+    assert_eq!(refused.findings[0].code, ErrorCode::UnexpectedChild);
+}
+
+#[test]
+fn a_repaired_list_is_kept_and_breaking_it_again_is_refused() {
+    let mut gate = broken_presentation("");
+    let mut repair = gate.begin().unwrap();
+    operation(&json!({"op": "move", "target": PHOTO_ALBUM, "before": KINSOKU}))
+        .apply(&mut repair)
+        .unwrap();
+    gate.finish(repair, false).unwrap();
+    assert_eq!(gate.findings, []);
+    let mut again = gate.begin().unwrap();
+    operation(&json!({"op": "move", "target": KINSOKU, "before": PHOTO_ALBUM}))
+        .apply(&mut again)
+        .unwrap();
+    let refused = gate.finish(again, false).unwrap_err();
+    assert!(is_broken_list(&refused.findings));
+    assert_eq!(gate.findings, []);
+}
+
+#[test]
+fn repairing_one_of_two_problems_of_a_list_is_refused() {
+    let mut gate = broken_presentation("<p:bogus/>");
+    assert_eq!(gate.findings.len(), 1);
+    let mut session = gate.begin().unwrap();
+    operation(&json!({"op": "move", "target": PHOTO_ALBUM, "before": KINSOKU}))
+        .apply(&mut session)
+        .unwrap();
+    let refused = gate.finish(session, false).unwrap_err();
+    assert_eq!(refused.findings.len(), 1);
+    assert!(refused.findings[0].code.is_on_children());
+    assert!(refused.findings[0].message.contains("p:bogus"));
+}
+
+#[test]
+fn a_batch_that_leaves_no_main_part_is_refused_with_the_error() {
+    let mut gate = presentation();
+    let before = xml(&gate.file, "/_rels/.rels");
+    let main = gate
+        .file
+        .package()
+        .related(None)
+        .unwrap()
+        .into_iter()
+        .find(|found| RelationshipType::OFFICE_DOCUMENT.matches(&found.type_uri))
+        .unwrap();
+    let target = relationship(&gate, "/_rels/.rels", None, &main.id);
+    let mut session = gate.begin().unwrap();
+    remove(&mut session, &target).unwrap();
+    let refused = gate.finish(session, false).unwrap_err();
+    assert!(matches!(refused.error, Some(EditError::Package(_))));
+    assert_eq!(refused.findings, []);
+    assert_eq!(xml(&gate.file, "/_rels/.rels"), before);
+}
+
+#[test]
+fn an_operation_on_a_relationship_part_changes_what_the_package_relates() {
+    let gate = presentation();
+    let main = part(PRESENTATION);
+    let master = relationship(&gate, RELATIONSHIPS, Some(&main), "rId1");
+    let mut session = gate.begin().unwrap();
+    operation(&json!({
+        "op": "insert_after",
+        "target": master.to_string(),
+        "json": {
+            "name": "Relationship",
+            "namespaces": {"": "http://schemas.openxmlformats.org/package/2006/relationships"},
+            "attributes": {"Id": "rId70", "Type": RelationshipType::THEME.transitional, "Target": "theme/theme1.xml"},
+        },
+    }))
+    .apply(&mut session)
+    .unwrap();
+    assert_eq!(
+        session.target_of(&main, "rId70").unwrap(),
+        Some(part(THEME))
+    );
+    let next = session
+        .file_mut()
+        .package_mut()
+        .relate(Some(&main), &part(LAYOUT), "urn:example")
+        .unwrap();
+    assert_eq!(next, "rId71");
+    let file = session.into_file().unwrap();
+    let ids: Vec<String> = file
+        .package()
+        .related(Some(&main))
+        .unwrap()
+        .into_iter()
+        .map(|found| found.id)
+        .collect();
+    assert!(ids.contains(&"rId70".to_owned()));
+    assert!(ids.contains(&next));
+}
+
+#[test]
+fn a_relationship_part_the_package_deleted_is_not_among_the_changed() {
+    let mut session = presentation().begin().unwrap();
+    let layout = part(LAYOUT);
+    let target =
+        address("/ppt/slideLayouts/_rels/slideLayout1.xml.rels /Relationships[1]/Relationship[1]");
+    let json = json_at(&mut session, &target);
+    operation(&json!({"op": "replace", "target": target.to_string(), "json": json}))
+        .apply(&mut session)
+        .unwrap();
+    let ids: Vec<String> = session
+        .file()
+        .package()
+        .related(Some(&layout))
+        .unwrap()
+        .into_iter()
+        .map(|found| found.id)
+        .collect();
+    for id in ids {
+        session
+            .file_mut()
+            .package_mut()
+            .remove_relationship(Some(&layout), &id)
+            .unwrap();
+    }
+    assert!(!session.file().package().contains(&target.part));
+    assert_eq!(session.changed_addresses().unwrap(), []);
 }

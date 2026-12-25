@@ -90,7 +90,6 @@ where
     F: PictureFetcher,
 {
     Editor::open(target(), Validator::new(OfficeVersion::Microsoft365), true)
-        .unwrap()
         .with_markdown(markdown)
 }
 

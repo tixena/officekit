@@ -30,6 +30,8 @@ const STORIES: [RelationshipType; 5] = [
 /// A copy of the file with the element trees of the parts read so far.
 #[derive(Debug)]
 pub struct Session<F> {
+    /// The elements whose list of children had a finding before the batch.
+    broken: Vec<Address>,
     changed: BTreeSet<String>,
     file: F,
     /// The GUIDs given out in this batch.
@@ -107,13 +109,20 @@ where
         ))
     }
 
-    /// The addresses of every element the batch marked, its marks removed.
+    /// The addresses of every element the batch marked, its marks removed. A touched part the
+    /// copy no longer holds has none: the package deletes a relationship part it empties.
     ///
     /// # Errors
     ///
     /// [`EditError::Package`] when a part stored mid-batch cannot be read again.
     pub fn changed_addresses(&mut self) -> Result<Vec<Address>, EditError> {
-        let parts: Vec<PartName> = self.touched.values().cloned().collect();
+        let package = self.file.file_package();
+        let parts: Vec<PartName> = self
+            .touched
+            .values()
+            .filter(|part| package.contains(part))
+            .cloned()
+            .collect();
         for part in &parts {
             self.tree(part)?;
         }
@@ -201,6 +210,11 @@ where
         Ok(self.file)
     }
 
+    /// Whether the list of children of the element at `address` had a finding before the batch.
+    pub fn is_broken(&self, address: &Address) -> bool {
+        self.broken.contains(address)
+    }
+
     fn load(&mut self, part: &PartName) -> Result<(), EditError> {
         let key = part.folded();
         if !self.trees.contains_key(&key) {
@@ -213,6 +227,7 @@ where
     /// A session over `file`.
     pub const fn new(file: F) -> Self {
         Self {
+            broken: Vec::new(),
             changed: BTreeSet::new(),
             file,
             issued: BTreeSet::new(),
@@ -312,6 +327,19 @@ where
         Ok(())
     }
 
+    /// Store `part` now when it is a relationship part, so that what follows in the batch reads
+    /// and adds to the relationships this operation left.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`flush`](Self::flush).
+    pub fn settle(&mut self, part: &PartName) -> Result<(), EditError> {
+        if part.extension() == "rels" {
+            self.flush()?;
+        }
+        Ok(())
+    }
+
     /// The part the relationship `id` of `source` names; `None` for an id it has not, or one that
     /// names something outside the package.
     ///
@@ -340,6 +368,12 @@ where
             .get_mut(&key)
             .map(|(_, document)| document)
             .ok_or_else(|| EditError::Part(part.clone()))
+    }
+
+    /// The session, knowing the elements whose list of children is `broken`.
+    pub fn with_broken(mut self, broken: Vec<Address>) -> Self {
+        self.broken = broken;
+        self
     }
 }
 

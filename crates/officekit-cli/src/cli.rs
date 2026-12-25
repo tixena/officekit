@@ -35,7 +35,7 @@ pub enum Commands {
     Comments(EditorArgs),
     /// Expand every `.docx` under a folder into a folder of its parts.
     Down(DownArgs),
-    /// Apply a batch of edits to a Word document, kept only when the result validates.
+    /// Apply a batch of edits to a Word document, kept only when it adds no finding.
     Edit(EditArgs),
     /// Re-indent every XML part under a folder, in place.
     Format(FormatArgs),
@@ -76,7 +76,7 @@ pub struct EditArgs {
     #[arg(long)]
     pub dry_run: bool,
 
-    /// Refuse the batch, and the document, on a warning as on an error.
+    /// Refuse the batch for a warning it adds, as for an error.
     #[arg(long)]
     pub fail_on_warnings: bool,
 

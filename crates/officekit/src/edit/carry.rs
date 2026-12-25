@@ -158,6 +158,7 @@ pub fn delete(session: &mut Session<Docx>, target: &Address) -> Result<(), EditE
         .map(|marker| marker.element.clone())
         .collect();
     place_kept(holder, *index, starts, ends);
+    session.settle(&target.part)?;
     for (local, id, _) in &found.references {
         match local.as_str() {
             "footnoteReference" => {
