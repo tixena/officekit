@@ -14,7 +14,7 @@ use super::EditError;
 use super::address::{Address, Position};
 use super::operation::splice;
 use super::session::{Session, related_part, resolve as locate, stories};
-use super::text::{paragraph_text, paragraphs, run_text};
+use super::text::{TextMarkup, paragraph_text, paragraphs, run_text};
 use super::tree::{
     Loc, MC, W, W14, W15, at, at_mut, attribute, declare, is_named, is_w, locations, mark, new_w,
     path_of, qname, set_attribute, w_prefix,
@@ -117,9 +117,9 @@ pub fn list(docx: &Docx) -> Result<Vec<CommentEntry>, EditError> {
         let Some(id) = comment_id(comment) else {
             continue;
         };
-        let text: Vec<String> = paragraphs(comment)
+        let text: Vec<String> = paragraphs(TextMarkup::Word, comment)
             .iter()
-            .map(|loc| paragraph_text(comment, loc).text)
+            .map(|loc| paragraph_text(TextMarkup::Word, comment, loc).text)
             .collect();
         let paragraph = last_paragraph_id(comment);
         let (parent, resolved) = paragraph
@@ -185,8 +185,8 @@ fn anchors(docx: &Docx) -> Result<BTreeMap<u32, (Position, Position)>, EditError
     for part in stories(docx)? {
         let document = docx.package().tree_at(&part)?;
         let root = &document.root;
-        for paragraph in paragraphs(root) {
-            let shown = paragraph_text(root, &paragraph);
+        for paragraph in paragraphs(TextMarkup::Word, root) {
+            let shown = paragraph_text(TextMarkup::Word, root, &paragraph);
             for (loc, index) in &shown.markers {
                 let Some(marker) = at(root, loc) else {
                     continue;

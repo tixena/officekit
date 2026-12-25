@@ -447,7 +447,7 @@ pub fn cell(properties: &drawing::TableCellProperties) -> Option<Cell> {
 }
 
 /// An `ST_Coordinate` in English Metric Units; `None` when it is absent or no value.
-fn coordinate(value: Option<&drawing::Coordinate>) -> Option<i64> {
+pub(crate) fn coordinate(value: Option<&drawing::Coordinate>) -> Option<i64> {
     let stated = value?;
     match stated.value().ok()? {
         CoordinateMember::StCoordinateUnqualified(units) => Some(units),
