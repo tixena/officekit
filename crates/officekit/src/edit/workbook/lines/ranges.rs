@@ -69,7 +69,7 @@ pub fn left_cell(from: CellReference, change: &Change<'_>) -> CellReference {
 
 /// Move the attribute `ref` of `element`; whether a cell of it is left. A `ref` that names no cells
 /// stays.
-fn keep_range(element: &mut Element, change: &Change<'_>) -> bool {
+pub fn keep_range(element: &mut Element, change: &Change<'_>) -> bool {
     let Some((text, stated)) =
         attribute(element, "", "ref").and_then(|text| Some((text, area(text)?)))
     else {

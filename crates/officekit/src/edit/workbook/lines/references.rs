@@ -359,7 +359,7 @@ fn moved_ranges(text: &str, change: &Change<'_>) -> Option<String> {
 
 /// Keep each child element of `list` that `keep` says, with the `count` it states; the places among
 /// its child elements of those removed.
-fn retain<K>(list: &mut Element, mut keep: K) -> Vec<usize>
+pub fn retain<K>(list: &mut Element, mut keep: K) -> Vec<usize>
 where
     K: FnMut(&mut Element) -> bool,
 {

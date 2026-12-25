@@ -3,15 +3,16 @@
 
 mod breaks;
 mod cells;
+mod drawn;
 mod formats;
 mod formulas;
+mod notes;
 mod ranges;
 mod references;
 mod refusals;
 mod tables;
 #[cfg(test)]
 mod tests;
-mod unmoved;
 
 use std::time::SystemTime;
 
@@ -80,7 +81,9 @@ pub fn change_lines(
     references::change(session, &book, &change)?;
     breaks::change(session, &book, &change)?;
     tables::change(session, &book, &change)?;
-    formats::change(session, &book, &change, now)
+    formats::change(session, &book, &change, now)?;
+    notes::change(session, &book, &change)?;
+    drawn::change(session, &book, &change)
 }
 
 /// The last line a sheet has on `axis`.

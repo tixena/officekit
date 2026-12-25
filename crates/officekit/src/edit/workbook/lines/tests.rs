@@ -18,8 +18,8 @@ use crate::edit::workbook::{WorkbookEditor, WorkbookOperation};
 use crate::edit::{Applied, EditError};
 use crate::parts::kinds::SpreadsheetKind;
 use crate::parts::{
-    chart, chartsheet, control_properties, drawings, extended_chart, pivot_table,
-    pivot_table_cache_definition, spreadsheet_comments, vml_drawing, worksheet, worksheet_sort_map,
+    chart, chartsheet, drawings, extended_chart, pivot_table, pivot_table_cache_definition,
+    worksheet, worksheet_sort_map,
 };
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
@@ -749,71 +749,6 @@ fn a_sheet_with_a_sort_map_is_refused() {
         refused_as_it_is(xlsx),
         format!("{map} is the sort map of `Data`, which officekit does not move")
     );
-}
-
-#[test]
-fn what_the_changed_sheet_holds_and_is_not_moved_is_refused() {
-    for (content, named) in [
-        (
-            r#"<sheetData/><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Fallback><controls/></mc:Fallback></mc:AlternateContent>"#.to_owned(),
-            "controls",
-        ),
-        (r#"<sheetData/><drawing r:id="rId9"/>"#.to_owned(), "drawing"),
-    ] {
-        assert_eq!(
-            refused_as_it_is(data_of(&content)),
-            format!("Data holds `{named}`, which officekit does not move yet")
-        );
-    }
-    let comments = with_part(
-        workbook(""),
-        (DATA, "/xl/comments1.xml"),
-        (
-            spreadsheet_comments::CONTENT_TYPE,
-            &spreadsheet_comments::RELATIONSHIP_TYPE,
-        ),
-        &format!("<comments {NAMESPACES}><authors/><commentList/></comments>"),
-    );
-    assert!(refused_as_it_is(comments).contains("the part /xl/comments1.xml"));
-}
-
-#[test]
-fn a_formula_elsewhere_that_is_not_moved_is_refused() {
-    let end = "which officekit does not move yet";
-    let drawing = r#"<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"><xdr:absoluteAnchor><xdr:sp macro="" textlink="Data!$C$9"/></xdr:absoluteAnchor></xdr:wsDr>"#;
-    let control = r#"<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Drop" fmlaLink="$C$9" fmlaRange="Data!$C$9"/>"#;
-    let shape = r#"<xml xmlns:x="urn:schemas-microsoft-com:office:excel"><x:ClientData ObjectType="Drop"><x:FmlaRange>Data!$C$9</x:FmlaRange></x:ClientData></xml>"#;
-    for (name, content_type, relationship, held) in [
-        (
-            DRAWING,
-            drawings::CONTENT_TYPE,
-            &drawings::RELATIONSHIP_TYPE,
-            drawing,
-        ),
-        (
-            "/xl/ctrlProps/ctrlProp1.xml",
-            control_properties::CONTENT_TYPE,
-            &control_properties::RELATIONSHIP_TYPE,
-            control,
-        ),
-        (
-            "/xl/drawings/vmlDrawing1.vml",
-            vml_drawing::CONTENT_TYPE,
-            &vml_drawing::RELATIONSHIP_TYPE,
-            shape,
-        ),
-    ] {
-        let xlsx = with_part(
-            workbook(""),
-            (OTHER, name),
-            (content_type, relationship),
-            held,
-        );
-        assert_eq!(
-            refused_as_it_is(xlsx),
-            format!("{name} holds the formula `Data!$C$9`, {end}")
-        );
-    }
 }
 
 #[test]
