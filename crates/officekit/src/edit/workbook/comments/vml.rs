@@ -1,6 +1,7 @@
 //! The boxes of a sheet's notes: shapes in the VML drawing the sheet's `legacyDrawing` names, which
 //! can hold other shapes too, such as those of form controls.
 
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
 
@@ -8,10 +9,14 @@ use super::parsed;
 use crate::edit::EditError;
 use crate::edit::session::{Session, drop_bound_declarations};
 use crate::edit::text::child_text;
-use crate::edit::tree::{MC, R, S, attribute, declare, is_named, locations, mark, set_attribute};
+use crate::edit::tree::{
+    MC, R, S, at_mut, attribute, declare, is_named, locations, mark, qname, set_attribute,
+};
 use crate::edit::workbook::cells::{Place, blocked, one};
+use crate::edit::workbook::lines::drawn::{legacy_drawing, remove_named};
+use crate::edit::workbook::lines::formats::outside_cells;
+use crate::edit::workbook::new_element;
 use crate::edit::workbook::reference::Sheet;
-use crate::edit::workbook::{child, child_place, new_element};
 use crate::parts::vml_drawing;
 use crate::xlsx::Xlsx;
 use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW};
@@ -29,7 +34,7 @@ const AFTER: [&str; 8] = [
 ];
 
 const O: &str = "urn:schemas-microsoft-com:office:office";
-const V: &str = "urn:schemas-microsoft-com:vml";
+pub const V: &str = "urn:schemas-microsoft-com:vml";
 const X: &str = "urn:schemas-microsoft-com:office:excel";
 
 /// The `v:shapetype` of a note's box, inside a root that declares its namespaces.
@@ -51,13 +56,23 @@ const BLOCK: u32 = 1024;
 /// What a shape's id starts with, before its number.
 const SHAPE: &str = "_x0000_s";
 
+/// The box of a note.
+#[derive(Clone, Copy)]
+pub struct Placed {
+    /// The first and last column and row of its anchor, zero-based, each with its offset in pixels:
+    /// the order of an `x:Anchor`.
+    pub anchor: [u32; 8],
+    /// The number of its shape's id; 0 for a shape whose id has none.
+    pub number: u32,
+}
+
 /// Add the box of the note on the cell at `place` of `sheet`, in a drawing made when the sheet has
-/// none. A box the cell already has is kept.
+/// none. A box the cell already has is kept, and given back.
 ///
 /// # Errors
 ///
 /// [`EditError::Blocked`] when the drawing's block of shape ids has none left after its highest.
-pub fn add(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Result<(), EditError> {
+pub fn add(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Result<Placed, EditError> {
     let part = match drawing(session, sheet)? {
         Some(part) => part,
         None => new_drawing(session, sheet)?,
@@ -68,8 +83,11 @@ pub fn add(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Result<(
     };
     let class = session.class();
     let root = &mut session.tree(&part)?.root;
-    if root.child_elements().any(|shape| is_box_of(shape, place)) {
-        return Ok(());
+    if let Some(shape) = root.child_elements().find(|shape| is_box_of(shape, place)) {
+        return Ok(Placed {
+            anchor: anchor_of(shape).unwrap_or_else(|| place_of(place).0),
+            number: numbers(shape).next().unwrap_or(0),
+        });
     }
     let mut added = Vec::new();
     if !root.child_elements().any(|held| {
@@ -88,13 +106,16 @@ pub fn add(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Result<(
         drop_bound_declarations(root, &[], &mut element);
         root.children.push(Node::Element(element));
     }
-    Ok(())
+    Ok(Placed {
+        anchor: place_of(place).0,
+        number,
+    })
 }
 
 /// Delete the box of the note on the cell at `place` of `sheet`, and the drawing when it has no
 /// shape left.
 pub fn remove(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Result<(), EditError> {
-    let Some(part) = drawing(session, sheet)? else {
+    let Some((loc, part)) = legacy_drawing(session, &sheet.part)? else {
         return Ok(());
     };
     let root = &mut session.tree(&part)?.root;
@@ -104,12 +125,22 @@ pub fn remove(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Resul
         .child_elements()
         .all(|held| is_named(held, V, "shapetype") || is_named(held, O, "shapelayout"));
     if is_empty {
-        session.tree(&sheet.part)?.root.children.retain(
-            |node| !matches!(node, Node::Element(held) if is_named(held, S, "legacyDrawing")),
-        );
+        remove_named(&mut session.tree(&sheet.part)?.root, &loc);
         session.remove_part(&part)?;
     }
     Ok(())
+}
+
+/// The eight numbers of the `x:Anchor` of `shape`; `None` when it has no such text.
+fn anchor_of(shape: &Element) -> Option<[u32; 8]> {
+    let (_, anchor) = locations(shape)
+        .into_iter()
+        .find(|(_, held)| is_named(held, X, "Anchor"))?;
+    let numbers: Option<Vec<u32>> = child_text(anchor)
+        .split(',')
+        .map(|number| number.trim().parse().ok())
+        .collect();
+    numbers?.try_into().ok()
 }
 
 /// The block the next shape id of the drawing `root` is from: the highest an `o:idmap` names, or
@@ -126,17 +157,10 @@ fn block_of(root: &Element) -> Option<u32> {
         .filter(|block| *block > 0)
 }
 
-/// The VML drawing the `legacyDrawing` of `sheet` names.
+/// The VML drawing the `legacyDrawing` of `sheet` names, a direct child or what an
+/// `mc:AlternateContent` holds.
 fn drawing(session: &mut Session<Xlsx>, sheet: &Sheet) -> Result<Option<PartName>, EditError> {
-    let id = child(&session.read(&sheet.part)?.root, "legacyDrawing")
-        .and_then(|held| attribute(held, R, "id"))
-        .map(str::to_owned);
-    let Some(relationship) = id else {
-        return Ok(None);
-    };
-    Ok(session
-        .target_of(&sheet.part, &relationship)?
-        .filter(|part| session.file().package().contains(part)))
+    Ok(legacy_drawing(session, &sheet.part)?.map(|(_, part)| part))
 }
 
 /// Whether `shape` is the box of a note on the cell at `place`.
@@ -167,8 +191,9 @@ fn is_after(element: &Element) -> bool {
     AFTER.iter().any(|local| is_named(element, S, local))
 }
 
-/// A VML drawing with no shape, which the `legacyDrawing` of `sheet` names. Its block of shape ids
-/// is the one after the last any drawing of the workbook has.
+/// A VML drawing with no shape, which the `legacyDrawing` of `sheet` names: a direct child of the
+/// sheet, or in Strict, whose schema has no such child, inside an `mc:AlternateContent`. Its block
+/// of shape ids is the one after the last any drawing of the workbook has.
 fn new_drawing(session: &mut Session<Xlsx>, sheet: &Sheet) -> Result<PartName, EditError> {
     let block = next_block(session)?;
     let class = session.class();
@@ -188,17 +213,25 @@ fn new_drawing(session: &mut Session<Xlsx>, sheet: &Sheet) -> Result<PartName, E
     )?;
     let root = &mut session.tree(&sheet.part)?.root;
     let relationships = declare(root, "r", R, class);
-    let place = child_place(root, "legacyDrawing").unwrap_or_else(|| {
+    let named_at = outside_cells(root)
+        .find(|(_, element)| is_named(element, S, "legacyDrawing"))
+        .map(|(loc, _)| loc);
+    let loc = named_at.unwrap_or_else(|| {
         let before = root
             .children
             .iter()
             .position(|node| matches!(node, Node::Element(held) if is_after(held)))
             .unwrap_or(root.children.len());
         let named = new_element(&root.name.prefix, "legacyDrawing");
-        root.children.insert(before, Node::Element(named));
-        before
+        let (holder, loc) = if class == ConformanceClass::Strict {
+            (wrapped(root, named, class), vec![before, 0, 0])
+        } else {
+            (named, vec![before])
+        };
+        root.children.insert(before, Node::Element(holder));
+        loc
     });
-    if let Some(Node::Element(named)) = root.children.get_mut(place) {
+    if let Some(named) = at_mut(root, &loc) {
         set_attribute(named, &relationships, R, "id", &id);
         mark(named);
     }
@@ -250,23 +283,24 @@ fn numbers(root: &Element) -> impl Iterator<Item = u32> {
         .filter_map(|id| id?.strip_prefix(SHAPE)?.parse().ok())
 }
 
-/// The anchor and the margins, in points, of the box of a note on the zero-based cell. A box that
-/// would pass the last row or column ends there.
-fn place_of(column: u32, row: u32) -> (String, f64, f64) {
-    let top = row.saturating_sub(1).min(LAST_ROW - 5);
-    let left = (column + 1).min(LAST_COLUMN - 3);
-    let anchor = format!("{left}, 10, {top}, 1, {}, 20, {}, 6", left + 2, top + 4);
+/// The anchor and the margins, in points, of the box of a note on the cell. A box that would pass
+/// the last row or column ends there.
+fn place_of((row, column): Place) -> ([u32; 8], f64, f64) {
+    let top = row.saturating_sub(2).min(LAST_ROW - 5);
+    let left = column.min(LAST_COLUMN - 3);
     (
-        anchor,
-        48.0_f64.mul_add(f64::from(column), 55.5),
+        [left, 10, top, 1, left + 2, 20, top + 4, 6],
+        48.0_f64.mul_add(f64::from(column - 1), 55.5),
         15.0_f64.mul_add(f64::from(top), 1.0),
     )
 }
 
 /// The `v:shape` of the box of the note on the cell at `place`, with the numbers of its id and its
 /// `z-index`.
-fn shape_of((row, column): Place, (number, index): (u32, u32)) -> String {
-    let (anchor, left, top) = place_of(column - 1, row - 1);
+fn shape_of(place: Place, (number, index): (u32, u32)) -> String {
+    let (row, column) = place;
+    let (numbers, left, top) = place_of(place);
+    let anchor = numbers.map(|held| held.to_string()).join(", ");
     [
         &format!(r#"<v:shape xmlns:v="{V}" xmlns:o="{O}" xmlns:x="{X}" "#),
         &format!(r##"id="{SHAPE}{number}" type="#{BOX_TYPE_ID}" style="position:absolute;"##),
@@ -283,4 +317,17 @@ fn shape_of((row, column): Place, (number, index): (u32, u32)) -> String {
         "</x:ClientData></v:shape>",
     ]
     .concat()
+}
+
+/// An `mc:AlternateContent` whose one choice, for a reader that knows VML, is `named`. `root`, which
+/// is to hold it, is given the declarations.
+fn wrapped(root: &mut Element, named: Element, class: ConformanceClass) -> Element {
+    let compatibility = declare(root, "mc", MC, class);
+    let vml = declare(root, "v", V, class);
+    let mut choice = Element::new(qname(&compatibility, "Choice", MC));
+    set_attribute(&mut choice, "", "", "Requires", &vml);
+    choice.children.push(Node::Element(named));
+    let mut block = Element::new(qname(&compatibility, "AlternateContent", MC));
+    block.children.push(Node::Element(choice));
+    block
 }

@@ -4,19 +4,21 @@
 #[cfg(test)]
 mod tests;
 
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::part_name::PartName;
 
-use super::drawn::{XVML, box_lines, is_note, legacy_drawing, with_numbers};
+use super::drawn::{
+    XVML, box_lines, is_note, legacy_drawing, remove_copies, remove_named, shape_ids, with_numbers,
+};
 use super::ranges::keep_range;
 use super::references::retain;
 use super::{Sheets, last_line, span};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
-use crate::edit::tree::{S, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::tree::{S, attribute, is_named, locations, set_attribute};
 use crate::edit::workbook::cells::{blocked, one};
 use crate::edit::workbook::{children_mut, related_parts, sheet_children};
 use crate::parts::{spreadsheet_comments, worksheet_threaded_comments};
@@ -102,7 +104,8 @@ pub fn check(
 }
 
 /// Move the comments of the changed sheet and the shapes of its notes. A part left with none by the
-/// change goes, and the sheet's `legacyDrawing` with its VML part.
+/// change goes, and the sheet's `legacyDrawing` with its VML part. Of the shape ids `before`, which
+/// the comments had, the hidden copy of each one no comment has any more goes.
 ///
 /// # Errors
 ///
@@ -111,6 +114,7 @@ pub fn change(
     session: &mut Session<Xlsx>,
     book: &Sheets,
     change: &Change<'_>,
+    before: &BTreeSet<u32>,
 ) -> Result<(), EditError> {
     let sheet = &book.changed.part;
     for part in related_parts(session, sheet, &spreadsheet_comments::RELATIONSHIP_TYPE) {
@@ -129,14 +133,11 @@ pub fn change(
             !move_shapes(root, change) || holds_shape(root)
         })?
     {
-        if let Some((place, above)) = loc.split_last()
-            && let Some(holder) = at_mut(&mut session.tree(sheet)?.root, above)
-        {
-            holder.children.remove(*place);
-        }
+        remove_named(&mut session.tree(sheet)?.root, &loc);
         session.remove_part(&part)?;
     }
-    Ok(())
+    let left = shape_ids(session, sheet)?;
+    remove_copies(session, sheet, &(before - &left))
 }
 
 /// The cell the threaded comment `comment` stands on: that of the comment it answers, whose cells

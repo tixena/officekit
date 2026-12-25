@@ -4,6 +4,8 @@ use core::time::Duration;
 use std::time::SystemTime;
 
 #[cfg(feature = "strict")]
+use officekit_xml::name::OfficeVersion;
+#[cfg(feature = "strict")]
 use officekit_xml::packaging::package::OpenOptions;
 use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use officekit_xml::ready::ready_now;
@@ -11,16 +13,25 @@ use os_shim::mock::MemorySystem;
 use serde_json::{Value, json};
 
 use super::thread_note;
+#[cfg(feature = "strict")]
+use crate::edit::workbook::tests::{ABSOLUTE, excel_strict};
 use crate::edit::workbook::tests::{
     DATA, MAIN, OTHER, editor, part, refusal, relate, run, workbook, workbook_of, xml,
 };
 use crate::edit::{EditError, WorkbookComment, WorkbookEditor, WorkbookOperation};
+#[cfg(feature = "strict")]
+use crate::parts::drawings;
 use crate::parts::kinds::SpreadsheetKind;
-use crate::parts::{spreadsheet_comments, vml_drawing};
+use crate::parts::{spreadsheet_comments, vml_drawing, worksheet};
 #[cfg(feature = "strict")]
 use crate::validation::error::ErrorCode;
+#[cfg(feature = "strict")]
+use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 
+/// The drawing that holds the hidden copies of the boxes.
+#[cfg(feature = "strict")]
+const COPIES: &str = "/xl/drawings/drawing1.xml";
 const DRAWING: &str = "/xl/drawings/vmlDrawing1.vml";
 const NOTES: &str = "/xl/comments1.xml";
 const PERSONS: &str = "/xl/persons/person.xml";
@@ -34,6 +45,17 @@ const BUTTON: &str = concat!(
     r##"<v:shape id="_x0000_s1025" type="#_x0000_t201" style="position:absolute;z-index:1">"##,
     r#"<x:ClientData ObjectType="Button"><x:Anchor>1, 0, 1, 0, 2, 0, 2, 0</x:Anchor>"#,
     "</x:ClientData></v:shape>",
+);
+
+/// The block that gives a reader with no VML the box of a note on A1.
+#[cfg(feature = "strict")]
+const FALLBACK: &str = concat!(
+    r#"<mc:Choice xmlns:v="urn:schemas-microsoft-com:vml" Requires="v"/><mc:Fallback>"#,
+    r#"<commentPr defaultSize="0" autoFill="0" autoLine="0"><anchor><from><xdr:col>1</xdr:col>"#,
+    "<xdr:colOff>95250</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>9525</xdr:rowOff></from>",
+    "<to><xdr:col>3</xdr:col><xdr:colOff>190500</xdr:colOff><xdr:row>4</xdr:row>",
+    "<xdr:rowOff>57150</xdr:rowOff></to></anchor></commentPr></mc:Fallback></mc:AlternateContent>",
+    "</comment>",
 );
 
 fn add(cell: &str, kind: &str, text: &str) -> Value {
@@ -659,14 +681,254 @@ fn a_comment_operation_of_another_shape_is_refused() {
     }
 }
 
+#[test]
+fn a_drawing_named_inside_a_block_takes_the_new_shape_and_goes_with_its_block() {
+    let mut xlsx = with_drawing(r#"<o:idmap v:ext="edit" data="1"/>"#, "");
+    let sheet = String::from_utf8(xlsx.package().part_bytes(&part(DATA)).unwrap()).unwrap();
+    let named = r#"<legacyDrawing r:id="rId1"/>"#;
+    let block = [
+        r#"<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" "#,
+        r#"xmlns:v="urn:schemas-microsoft-com:vml"><mc:Choice Requires="v">"#,
+        named,
+        "</mc:Choice></mc:AlternateContent>",
+    ]
+    .concat();
+    xlsx.package_mut()
+        .set_part_bytes(
+            &part(DATA),
+            worksheet::CONTENT_TYPE,
+            sheet.replace(named, &block).as_bytes(),
+        )
+        .unwrap();
+    let mut editor = editor(xlsx);
+    commit(&mut editor, &json!([add("Data!A1", "note", "a")]));
+    assert_eq!(
+        related(&editor, DATA, &RelationshipType::VML_DRAWING),
+        [DRAWING]
+    );
+    assert!(xml(&editor, DRAWING).contains(r#"<v:shape id="_x0000_s1025""#));
+    assert!(xml(&editor, DATA).contains(&block));
+    let notes = xml(&editor, NOTES);
+    assert!(notes.contains(r#"shapeId="0""#) && !notes.contains("commentPr"));
+
+    commit(
+        &mut editor,
+        &json!([{"op": "delete_comment", "comment": "note:Data!A1"}]),
+    );
+    assert!(!holds(&editor, DRAWING));
+    let left = xml(&editor, DATA);
+    assert!(!left.contains("AlternateContent"), "{left}");
+    assert!(left.contains(r#"<sheetData/><tableParts count="0"/>"#));
+}
+
+/// The editor over an empty Strict workbook, once `operations` have run.
+#[cfg(feature = "strict")]
+fn after_in_strict(operations: &Value) -> WorkbookEditor {
+    let mut opened = editor(reopened(&editor(workbook(""))));
+    commit(&mut opened, operations);
+    opened
+}
+
+/// The workbook of `editor` saved in the Strict class and opened again.
+#[cfg(feature = "strict")]
+fn reopened(editor: &WorkbookEditor) -> Xlsx {
+    let bytes = editor.xlsx().to_bytes_strict().unwrap();
+    Xlsx::from_bytes(bytes, OpenOptions::default()).unwrap()
+}
+
 #[cfg(feature = "strict")]
 #[test]
-fn a_strict_workbook_has_no_place_for_a_box() {
-    let bytes = workbook("").to_bytes_strict().unwrap();
-    let mut editor = editor(Xlsx::from_bytes(bytes, OpenOptions::default()).unwrap());
+fn a_comment_of_a_strict_workbook_is_written_as_excel_writes_it() {
     for kind in ["threaded", "note"] {
-        let refused = run(&mut editor, &json!([add("Data!A1", kind, "a")]), false).unwrap_err();
-        let codes: Vec<ErrorCode> = refused.findings.iter().map(|found| found.code).collect();
-        assert_eq!(codes, [ErrorCode::TransitionalOnlyElement]);
+        let editor = after_in_strict(&json!([add("Data!A1", kind, "a")]));
+        let sheet = xml(&editor, DATA);
+        let (_, block) = sheet.split_once("<sheetData/>").unwrap();
+        assert!(
+            block.starts_with(
+                r#"<mc:AlternateContent><mc:Choice Requires="v"><legacyDrawing r:id="rId"#
+            ),
+            "{sheet}"
+        );
+        assert!(block.ends_with(r#""/></mc:Choice></mc:AlternateContent></worksheet>"#));
+        assert_eq!(sheet.matches("legacyDrawing").count(), 1);
+
+        let notes = xml(&editor, NOTES);
+        assert!(notes.contains(r#"<comment ref="A1" authorId="0" shapeId="1025" "#));
+        let (_, after_text) = notes.split_once("</text>").unwrap();
+        assert!(
+            after_text.starts_with("<mc:AlternateContent") && after_text.contains(FALLBACK),
+            "{notes}"
+        );
+        assert!(notes.contains("http://purl.oclc.org/ooxml/drawingml/spreadsheetDrawing"));
+        let drawing = xml(&editor, DRAWING);
+        assert!(drawing.contains(r#"<v:shape id="_x0000_s1025""#));
+        assert!(drawing.contains("<x:Anchor>1, 10, 0, 1, 3, 20, 4, 6</x:Anchor>"));
+        assert_eq!(
+            related(&editor, DATA, &RelationshipType::DRAWING),
+            Vec::<String>::new()
+        );
     }
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_thread_of_a_strict_workbook_is_answered_resolved_saved_and_deleted() {
+    let mut editor = after_in_strict(&json!([
+        add("Data!A1", "threaded", FIRST),
+        add("Data!B1", "note", "A note")
+    ]));
+    let id = first_id(&editor);
+    for operation in [
+        json!({"op": "reply_comment", "comment": id, "text": "A reply", "author": "Second"}),
+        json!({"op": "resolve_comment", "comment": id, "resolved": true}),
+    ] {
+        commit(&mut editor, &json!([operation]));
+        let notes = xml(&editor, NOTES);
+        assert_eq!(notes.matches("<commentPr ").count(), 2);
+        assert!(notes.contains(FALLBACK), "{notes}");
+        assert!(notes.contains(&note(FIRST, &["A reply"])));
+    }
+    let listed = editor.comments().unwrap();
+    assert_eq!(listed.len(), 2);
+    assert!(listed[0].resolved);
+    assert_eq!(listed[0].replies[0].text, "A reply");
+
+    let mut saved = self::editor(reopened(&editor));
+    assert_eq!(saved.comments().unwrap(), listed);
+    for name in [&*id, "note:Data!B1"] {
+        commit(
+            &mut saved,
+            &json!([{"op": "delete_comment", "comment": name}]),
+        );
+    }
+    for name in [THREADS, NOTES, DRAWING] {
+        assert!(!holds(&saved, name), "{name}");
+    }
+    assert!(!xml(&saved, DATA).contains("<mc:AlternateContent"));
+    assert_eq!(saved.comments().unwrap(), []);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_thread_of_a_strict_workbook_with_no_note_is_given_one_in_the_parts_own_prefix() {
+    let mut xlsx = after_in_strict(&json!([add("Data!A1", "threaded", FIRST)])).into_xlsx();
+    let notes = concat!(
+        r#"<x:comments xmlns:x="http://purl.oclc.org/ooxml/spreadsheetml/main">"#,
+        "<x:authors><x:author>Reviewer</x:author></x:authors><x:commentList/></x:comments>",
+    );
+    xlsx.package_mut()
+        .set_part_bytes(
+            &part(NOTES),
+            spreadsheet_comments::CONTENT_TYPE,
+            notes.as_bytes(),
+        )
+        .unwrap();
+    let mut editor = editor(xlsx);
+    let id = first_id(&editor);
+    commit(
+        &mut editor,
+        &json!([{"op": "reply_comment", "comment": id, "text": "A reply", "author": "Reviewer"}]),
+    );
+    let written = xml(&editor, NOTES);
+    assert!(
+        written.contains(r#"<x:comment ref="A1" authorId="1" shapeId="1025" "#),
+        "{written}"
+    );
+    assert!(written.contains(
+        r#"<x:commentPr defaultSize="0" autoFill="0" autoLine="0"><x:anchor><x:from><xdr:col>1<"#
+    ));
+    assert_eq!(xml(&editor, DRAWING).matches("<v:shape ").count(), 1);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_comment_joins_the_drawing_excel_wrote_in_a_strict_workbook() {
+    let mut editor = editor(excel_strict(""));
+    let before = xml(&editor, COPIES);
+    commit(&mut editor, &json!([add("Data!C5", "note", "a")]));
+    assert_eq!(
+        related(&editor, DATA, &RelationshipType::VML_DRAWING),
+        [DRAWING]
+    );
+    assert!(xml(&editor, DRAWING).contains(r#"<v:shape id="_x0000_s1026""#));
+    assert!(xml(&editor, NOTES).contains(r#"<comment ref="C5" authorId="1" shapeId="1026" "#));
+    assert_eq!(xml(&editor, DATA).matches("legacyDrawing").count(), 1);
+    assert_eq!(xml(&editor, COPIES), before);
+
+    commit(
+        &mut editor,
+        &json!([{"op": "delete_comment", "comment": "note:Data!C5"}]),
+    );
+    assert_eq!(xml(&editor, COPIES), before);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_deleted_comment_takes_every_copy_excel_wrote_of_its_box() {
+    let delete = json!([{"op": "delete_comment", "comment": "note:Data!A1"}]);
+    let mut alone = editor(excel_strict(""));
+    commit(&mut alone, &delete);
+    for name in [NOTES, DRAWING, COPIES] {
+        assert!(!holds(&alone, name), "{name}");
+    }
+    let sheet = xml(&alone, DATA);
+    for left in ["AlternateContent", "legacyDrawing", "<drawing"] {
+        assert!(!sheet.contains(left), "{left} in {sheet}");
+    }
+    let package = alone.xlsx().package();
+    assert!(package.relationships_of(Some(&part(DATA))).is_empty());
+
+    let mut beside = editor(excel_strict(ABSOLUTE));
+    commit(&mut beside, &delete);
+    let copies = xml(&beside, COPIES);
+    assert!(copies.contains(ABSOLUTE) && !copies.contains("AlternateContent"));
+    assert!(xml(&beside, DATA).contains(r#"<drawing r:id="rId1"/>"#));
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_comment_that_names_no_shape_deletes_no_drawn_one() {
+    let mut xlsx = excel_strict("");
+    let notes = String::from_utf8(xlsx.package().part_bytes(&part(NOTES)).unwrap()).unwrap();
+    let copies = String::from_utf8(xlsx.package().part_bytes(&part(COPIES)).unwrap()).unwrap();
+    let package = xlsx.package_mut();
+    package
+        .set_part_bytes(
+            &part(NOTES),
+            spreadsheet_comments::CONTENT_TYPE,
+            notes
+                .replace(r#"shapeId="1025""#, r#"shapeId="0""#)
+                .as_bytes(),
+        )
+        .unwrap();
+    package
+        .set_part_bytes(
+            &part(COPIES),
+            drawings::CONTENT_TYPE,
+            copies.replace(r#"id="1025""#, r#"id="0""#).as_bytes(),
+        )
+        .unwrap();
+    let mut editor = editor(xlsx);
+    commit(
+        &mut editor,
+        &json!([{"op": "delete_comment", "comment": "note:Data!A1"}]),
+    );
+    assert!(!holds(&editor, DRAWING));
+    assert!(xml(&editor, COPIES).contains(r#"<xdr:cNvPr id="0""#));
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_bare_legacy_drawing_is_reported_in_a_strict_workbook() {
+    let mut xlsx = excel_strict("");
+    let sheet = String::from_utf8(xlsx.package().part_bytes(&part(DATA)).unwrap()).unwrap();
+    let (before, block) = sheet.split_once("<mc:AlternateContent").unwrap();
+    assert!(block.contains("legacyDrawing"));
+    let bare = format!(r#"{before}<legacyDrawing r:id="rId2"/></worksheet>"#);
+    xlsx.package_mut()
+        .set_part_bytes(&part(DATA), worksheet::CONTENT_TYPE, bare.as_bytes())
+        .unwrap();
+    let opened = WorkbookEditor::open(xlsx, Validator::new(OfficeVersion::Microsoft365), false);
+    let codes: Vec<ErrorCode> = opened.findings().iter().map(|found| found.code).collect();
+    assert_eq!(codes, [ErrorCode::TransitionalOnlyElement]);
 }

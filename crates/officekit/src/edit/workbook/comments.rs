@@ -7,7 +7,7 @@ mod vml;
 #[cfg(test)]
 mod tests;
 
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 use core::iter;
 use std::time::SystemTime;
 
@@ -23,9 +23,10 @@ use officekit_xml::values::parse::boolean;
 use serde_json::{Value, json};
 
 use super::cells::{Place, blocked, one};
+use super::lines::drawn::{XDR, remove_copies, shape_id};
 use super::reference::{CellRange, Sheet, area_text, called, find_sheet, worksheets};
 use super::{child, child_place, children_mut, new_element, related_or_added, sheet_children};
-use crate::edit::session::Session;
+use crate::edit::session::{Session, drop_bound_declarations};
 use crate::edit::text::child_text;
 use crate::edit::tree::{MC, S, XML, attribute, declare, is_named, mark, qname, set_attribute};
 use crate::edit::{EditError, stamp};
@@ -49,6 +50,9 @@ const NO_THREADS: &str = concat!(
     r#"<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/"#,
     r#"threadedcomments"/>"#,
 );
+
+/// The English Metric Units of a pixel.
+const PIXEL: u32 = 9525;
 
 /// What the name of a note starts with, before its cell.
 const NOTE: &str = "note:";
@@ -362,7 +366,8 @@ fn list_threads(
 }
 
 /// Add the note `id` by `author` to the cell at `place`, with the text `content` gives for the
-/// part's prefix, and its box.
+/// part's prefix, and its box. In Strict the note names its box's shape, and holds the box again for
+/// a reader with no VML.
 fn add_note<C>(
     session: &mut Session<Xlsx>,
     sheet: &Sheet,
@@ -380,20 +385,28 @@ where
         (spreadsheet_comments::CONTENT_TYPE, "/xl/comments{}.xml"),
         NO_NOTES,
     )?;
+    let placed = vml::add(session, sheet, place)?;
     let class = session.class();
     let root = &mut session.tree(&part)?.root;
     let revision = revision_prefix(root, class);
     let prefix = root.name.prefix.to_string();
     let author_id = author_index(root, author);
+    let is_strict = class == ConformanceClass::Strict;
+    let shape = if is_strict { placed.number } else { 0 };
     let mut note = new_element(&prefix, "comment");
     set_attribute(&mut note, "", "", "ref", &area_text(one(place)));
     set_attribute(&mut note, "", "", "authorId", &author_id.to_string());
-    set_attribute(&mut note, "", "", "shapeId", "0");
+    set_attribute(&mut note, "", "", "shapeId", &shape.to_string());
     set_attribute(&mut note, &revision, XR, "uid", id);
     note.children.push(Node::Element(content(&prefix)));
+    if is_strict {
+        let mut fallback = parsed(&fallback_of(&prefix, placed.anchor), &part, class)?;
+        drop_bound_declarations(root, &[], &mut fallback);
+        note.children.push(Node::Element(fallback));
+    }
     mark(&mut note);
     list_in(root, "commentList", note);
-    vml::add(session, sheet, place)
+    Ok(())
 }
 
 /// Put `added` into `parent`, before its extension list when it has one.
@@ -451,6 +464,50 @@ fn check_free(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Resul
         return Err(blocked(sheet, one(place), reason));
     }
     Ok(())
+}
+
+/// The `mc:AlternateContent` that gives a reader with no VML the box of a note: its `commentPr`,
+/// prefixed as `prefix` says, with the numbers of the box's `x:Anchor` and each offset in English
+/// Metric Units.
+fn fallback_of(prefix: &str, anchor: [u32; 8]) -> String {
+    let (bound, own) = if prefix.is_empty() {
+        ("xmlns".to_owned(), String::new())
+    } else {
+        (format!("xmlns:{prefix}"), format!("{prefix}:"))
+    };
+    let end = |column: u32, left: u32, row: u32, top: u32| {
+        let (right, down) = (left.saturating_mul(PIXEL), top.saturating_mul(PIXEL));
+        [
+            &format!("<xdr:col>{column}</xdr:col><xdr:colOff>{right}</xdr:colOff>"),
+            &format!("<xdr:row>{row}</xdr:row><xdr:rowOff>{down}</xdr:rowOff>"),
+        ]
+        .map(String::as_str)
+        .concat()
+    };
+    let [
+        left,
+        left_offset,
+        top,
+        top_offset,
+        right,
+        right_offset,
+        bottom,
+        bottom_offset,
+    ] = anchor;
+    let from = end(left, left_offset, top, top_offset);
+    let to = end(right, right_offset, bottom, bottom_offset);
+    [
+        &format!(r#"<mc:AlternateContent xmlns:mc="{MC}" xmlns:xdr="{XDR}" {bound}="{S}">"#),
+        &format!(
+            r#"<mc:Choice xmlns:v="{}" Requires="v"/><mc:Fallback>"#,
+            vml::V
+        ),
+        &format!(r#"<{own}commentPr defaultSize="0" autoFill="0" autoLine="0"><{own}anchor>"#),
+        &format!("<{own}from>{from}</{own}from><{own}to>{to}</{own}to>"),
+        &format!("</{own}anchor></{own}commentPr></mc:Fallback></mc:AlternateContent>"),
+    ]
+    .map(String::as_str)
+    .concat()
 }
 
 /// The comment `name` names: a thread by the id of its first comment, a note by `note:` and its
@@ -774,23 +831,27 @@ fn purpose(sheet: &Sheet, place: Place, author: &str, text: &str) -> String {
 }
 
 /// Delete the note at `index` among the children of `commentList`, on the cell at `place`, with
-/// its box, and the comments part when it was the last.
+/// every copy of its box, and the comments part when it was the last.
 fn remove_note(
     session: &mut Session<Xlsx>,
     sheet: &Sheet,
     place: Place,
     index: usize,
 ) -> Result<(), EditError> {
+    let mut shape = None;
     if let Some(part) = notes_part(session, sheet) {
         let root = &mut session.tree(&part)?.root;
-        if let Some(list) = children_mut(root, "commentList").next() {
-            list.children.remove(index);
+        if let Some(list) = children_mut(root, "commentList").next()
+            && let Node::Element(note) = list.children.remove(index)
+        {
+            shape = shape_id(&note);
         }
         if notes(root).next().is_none() {
             session.remove_part(&part)?;
         }
     }
-    vml::remove(session, sheet, place)
+    vml::remove(session, sheet, place)?;
+    remove_copies(session, &sheet.part, &BTreeSet::from_iter(shape))
 }
 
 /// The replies of the thread whose first comment is at `first` among `comments`.

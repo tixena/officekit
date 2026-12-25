@@ -16,9 +16,9 @@ use super::{Sheets, last_line, shifted};
 use crate::edit::EditError;
 use crate::edit::session::Session;
 use crate::edit::text::child_text;
-use crate::edit::tree::{Loc, R, S, at_mut, attribute, is_named, locations, set_attribute};
+use crate::edit::tree::{Loc, MC, R, S, at, at_mut, attribute, is_named, locations, set_attribute};
 use crate::edit::workbook::reference::Sheet;
-use crate::edit::workbook::related_parts;
+use crate::edit::workbook::{number, related_parts, sheet_children};
 use crate::parts::{
     chart, chart_drawing, control_properties, drawings, extended_chart, spreadsheet_comments,
     vml_drawing,
@@ -27,7 +27,7 @@ use crate::xlsx::Xlsx;
 use crate::xlsx::formula::shift::{Axis, Change, Edit};
 
 const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
-const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+pub const XDR: &str = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 pub const XVML: &str = "urn:schemas-microsoft-com:office:excel";
 
 /// The attributes that hold a formula, but `textlink`, which several elements have.
@@ -98,7 +98,8 @@ enum Write {
 }
 
 /// Move the anchors of the changed sheet, and the formulas of the shapes and the controls of every
-/// sheet.
+/// sheet. `shape_ids` are the shape ids of the changed sheet's comments, whose hidden copies move
+/// though their anchors are absolute.
 ///
 /// # Errors
 ///
@@ -107,13 +108,15 @@ pub fn change(
     session: &mut Session<Xlsx>,
     book: &Sheets,
     change: &Change<'_>,
+    shape_ids: &BTreeSet<u32>,
 ) -> Result<(), EditError> {
     let legacy = legacy_drawing(session, &book.changed.part)?.map(|(_, part)| part.folded());
     let mut seen = BTreeSet::new();
     for sheet in iter::once(&book.changed).chain(&book.others) {
         let is_changed = sheet.part == book.changed.part;
         let elements = outside_cells(&session.read(&sheet.part)?.root);
-        let written = writes(elements, &sheet.part, sheet, is_changed, change)?;
+        let anchored = is_changed.then_some(shape_ids);
+        let written = writes(elements, &sheet.part, sheet, anchored, change)?;
         apply(session, &sheet.part, written)?;
         let mut parts = drawn_parts(session, &sheet.part);
         if is_changed {
@@ -132,7 +135,8 @@ pub fn change(
                 continue;
             }
             let held = locations(&session.read(&part)?.root).into_iter();
-            let moved = writes(held, &part, sheet, is_anchored, change)?;
+            let copied = is_anchored.then_some(shape_ids);
+            let moved = writes(held, &part, sheet, copied, change)?;
             apply(session, &part, moved)?;
         }
     }
@@ -202,6 +206,35 @@ pub fn box_lines(text: &str, axis: Axis) -> Option<[(usize, u32); 2]> {
     ])
 }
 
+/// Whether a shape of the drawing's anchor `anchor` has one of `shape_ids`.
+fn is_comment_copy(anchor: &Element, shape_ids: &BTreeSet<u32>) -> bool {
+    anchor
+        .child_elements()
+        .flat_map(Element::child_elements)
+        .flat_map(Element::child_elements)
+        .filter(|held| is_named(held, XDR, "cNvPr"))
+        .filter_map(|held| number(attribute(held, "", "id")?))
+        .any(|id| shape_ids.contains(&id))
+}
+
+/// Whether `node`, a child of a drawing's root, is the block of a comment's hidden copy: an
+/// `mc:AlternateContent` whose fallback anchors a shape with one of `shape_ids`.
+fn is_copy_block(node: &Node, shape_ids: &BTreeSet<u32>) -> bool {
+    let Node::Element(block) = node else {
+        return false;
+    };
+    is_named(block, MC, "AlternateContent")
+        && block
+            .child_elements()
+            .filter(|branch| is_named(branch, MC, "Fallback"))
+            .flat_map(Element::child_elements)
+            .any(|anchor| is_cell_anchor(anchor) && is_comment_copy(anchor, shape_ids))
+}
+
+fn is_cell_anchor(element: &Element) -> bool {
+    is_named(element, XDR, "twoCellAnchor") || is_named(element, XDR, "oneCellAnchor")
+}
+
 /// The parts of what is drawn over the sheet `sheet`, those of its charts' own shapes among them,
 /// each with whether it is a VML part.
 fn drawn_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<(PartName, bool)> {
@@ -226,6 +259,90 @@ fn drawn_parts(session: &Session<Xlsx>, sheet: &PartName) -> Vec<(PartName, bool
         .collect()
 }
 
+/// The shape id `comment` names; `None` for 0, which names no shape.
+pub fn shape_id(comment: &Element) -> Option<u32> {
+    number(attribute(comment, "", "shapeId")?).filter(|id| *id != 0)
+}
+
+/// The shape ids the comments of the sheet `sheet` name.
+pub fn shape_ids(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+) -> Result<BTreeSet<u32>, EditError> {
+    let mut found = BTreeSet::new();
+    for part in related_parts(session, sheet, &spreadsheet_comments::RELATIONSHIP_TYPE) {
+        found
+            .extend(sheet_children(&session.read(&part)?.root, "commentList").filter_map(shape_id));
+    }
+    Ok(found)
+}
+
+/// Delete the hidden copies the drawings of the sheet `sheet` hold of the comments' boxes with
+/// `shape_ids`, and each drawing this leaves with nothing in it.
+pub fn remove_copies(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    shape_ids: &BTreeSet<u32>,
+) -> Result<(), EditError> {
+    for part in related_parts(session, sheet, &drawings::RELATIONSHIP_TYPE) {
+        let is_copy = |node: &Node| is_copy_block(node, shape_ids);
+        if !session.read(&part)?.root.children.iter().any(is_copy) {
+            continue;
+        }
+        let root = &mut session.tree(&part)?.root;
+        root.children.retain(|node| !is_copy(node));
+        if root.child_elements().next().is_some() {
+            continue;
+        }
+        if let Some((loc, named)) = named_part(session, sheet, "drawing")?
+            && named.folded() == part.folded()
+        {
+            remove_named(&mut session.tree(sheet)?.root, &loc);
+        }
+        session.remove_part(&part)?;
+    }
+    Ok(())
+}
+
+/// Remove the element at `loc` under the sheet `root`, which names a part. In a branch of an
+/// `mc:AlternateContent`, those of the other branches that name the same part go too, and the
+/// block with them when nothing is left in it.
+pub fn remove_named(root: &mut Element, loc: &[usize]) {
+    let Some(named) = at(root, loc).cloned() else {
+        return;
+    };
+    let block = loc.len().checked_sub(2).map(|depth| &loc[..depth]);
+    let place = if let Some(above) = block
+        && let Some(held) = at_mut(root, above)
+        && is_named(held, MC, "AlternateContent")
+    {
+        for branch in &mut held.children {
+            if let Node::Element(inner) = branch {
+                inner.children.retain(|node| {
+                    !matches!(node, Node::Element(other)
+                        if other.name.local == named.name.local
+                            && other.name.namespace == named.name.namespace
+                            && attribute(other, R, "id") == attribute(&named, R, "id"))
+                });
+            }
+        }
+        if held
+            .child_elements()
+            .any(|branch| branch.child_elements().next().is_some())
+        {
+            return;
+        }
+        above
+    } else {
+        loc
+    };
+    if let Some((last, above)) = place.split_last()
+        && let Some(holder) = at_mut(root, above)
+    {
+        holder.children.remove(*last);
+    }
+}
+
 /// Whether the VML part `part` holds an element that can hold a formula.
 pub fn holds_formula(session: &Session<Xlsx>, part: &PartName) -> Result<bool, EditError> {
     let bytes = session.file().package().part_bytes(part)?;
@@ -243,8 +360,18 @@ pub fn legacy_drawing(
     session: &mut Session<Xlsx>,
     sheet: &PartName,
 ) -> Result<Option<(Loc, PartName)>, EditError> {
+    named_part(session, sheet, "legacyDrawing")
+}
+
+/// The first element `local` of the sheet `sheet` with an `r:id`, a direct child or in an
+/// `mc:AlternateContent`, and the part it names; `None` when the package has no such part.
+fn named_part(
+    session: &mut Session<Xlsx>,
+    sheet: &PartName,
+    local: &str,
+) -> Result<Option<(Loc, PartName)>, EditError> {
     let named = outside_cells(&session.read(sheet)?.root)
-        .filter(|(_, element)| is_named(element, S, "legacyDrawing"))
+        .filter(|(_, element)| is_named(element, S, local))
         .find_map(|(loc, element)| Some((loc, attribute(element, R, "id")?.to_owned())));
     let Some((loc, id)) = named else {
         return Ok(None);
@@ -321,13 +448,14 @@ pub fn with_numbers(text: &str, numbers: &[(usize, u32)]) -> String {
     written.join(",")
 }
 
-/// What `change` writes into `elements` of `part`, which `sheet` holds: the formulas moved, and the
-/// anchors when `is_anchored`.
+/// What `change` writes into `elements` of `part`, which `sheet` holds: the formulas moved, and,
+/// when `copied` is given, the anchors, an absolute one only when it is a comment's hidden copy,
+/// whose shape id `copied` has.
 fn writes<'tree, I>(
     elements: I,
     part: &PartName,
     sheet: &Sheet,
-    is_anchored: bool,
+    copied: Option<&BTreeSet<u32>>,
     change: &Change<'_>,
 ) -> Result<Vec<(Loc, Write)>, EditError>
 where
@@ -357,14 +485,18 @@ where
         {
             found.push((loc.clone(), Write::Text(written)));
         }
-        if !is_anchored {
+        let Some(shape_ids) = copied else {
             continue;
-        }
-        if is_named(element, XDR, "twoCellAnchor") || is_named(element, XDR, "oneCellAnchor") {
+        };
+        if is_cell_anchor(element) {
             let resizing = attribute(element, "", "editAs");
             if resizing != Some("absolute") {
                 let is_one_cell = resizing == Some("oneCell");
                 found.extend(anchor_writes(element, &loc, is_one_cell, change));
+            } else if is_comment_copy(element, shape_ids) {
+                found.extend(anchor_writes(element, &loc, false, change));
+            } else {
+                // An absolute anchor stays where it is.
             }
         } else if is_named(element, S, "anchor") {
             found.extend(anchor_writes(element, &loc, false, change));

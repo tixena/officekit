@@ -6,12 +6,17 @@ use crate::edit::text::child_text;
 use crate::edit::tree::locations;
 use crate::edit::workbook::WorkbookEditor;
 use crate::edit::workbook::lines::tests::{change, changed, data_of, refused, values, with_part};
+#[cfg(feature = "strict")]
+use crate::edit::workbook::tests::{ABSOLUTE, excel_strict};
 use crate::edit::workbook::tests::{DATA, NAMESPACES, editor, part, root, xml};
 use crate::parts::{spreadsheet_comments, vml_drawing, worksheet_threaded_comments};
 use crate::xlsx::Xlsx;
 use crate::xlsx::reference::{LAST_COLUMN, LAST_ROW};
 
 const COMMENTS: &str = "/xl/comments1.xml";
+/// The drawing that holds the hidden copies of the boxes.
+#[cfg(feature = "strict")]
+const COPIES: &str = "/xl/drawings/drawing1.xml";
 const THREADS: &str = "/xl/threadedComments/threadedComment1.xml";
 const VML: &str = "/xl/drawings/vmlDrawing1.vml";
 
@@ -271,4 +276,64 @@ fn the_anchor_of_a_comment_moves_with_both_its_ends() {
     assert_eq!(ends(&inserted), ["1 6", "4 6", "2 4", "3 5"]);
     let deleted = changed(of(), "delete_columns", &json!("E"), 1);
     assert_eq!(ends(&deleted), ["1 5", "4 6", "2 4", "3 0"]);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn every_copy_excel_wrote_of_a_box_moves_with_its_note() {
+    let of = |op: &str, line, count| changed(excel_strict(ABSOLUTE), op, &line, count);
+    let ends = |editor: &WorkbookEditor, name: &str| {
+        ["row", "rowOff", "col", "colOff"].map(|local| texts_of(editor, name, local).join(" "))
+    };
+    let below = of("insert_rows", json!(1_i32), 2);
+    assert_note(&below, "A3", ["2", "0"], "1, 10, 2, 1, 3, 20, 6, 6");
+    assert_eq!(
+        ends(&below, COMMENTS),
+        ["2 6", "12700 57150", "1 3", "95250 196850"]
+    );
+    assert_eq!(
+        ends(&below, COPIES),
+        ["2 6 6 9", "12700 57150 0 0", "1 3 5 7", "95250 196850 0 0"]
+    );
+    let right = of("insert_columns", json!("A"), 1);
+    assert_note(&right, "B1", ["0", "1"], "2, 10, 0, 1, 4, 20, 4, 6");
+    assert_eq!(ends(&right, COMMENTS)[2], "2 4");
+    assert_eq!(ends(&right, COPIES)[2], "2 4 5 7");
+
+    for (op, line) in [
+        ("delete_rows", json!(3_i32)),
+        ("delete_columns", json!("C")),
+    ] {
+        let shrunk = of(op, line, 1);
+        let [comment, copy] = [COMMENTS, COPIES].map(|name| ends(&shrunk, name));
+        for (held, copied) in comment.iter().zip(&copy) {
+            assert!(
+                copied.starts_with(&format!("{held} ")),
+                "{held} in {copied}"
+            );
+        }
+        assert_ne!(copy, ends(&editor(excel_strict(ABSOLUTE)), COPIES));
+    }
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn every_copy_excel_wrote_of_a_box_goes_with_its_deleted_note() {
+    for (op, line) in [
+        ("delete_rows", json!(1_i32)),
+        ("delete_columns", json!("A")),
+    ] {
+        let alone = changed(excel_strict(""), op, &line, 1);
+        for name in [COMMENTS, VML, COPIES] {
+            assert!(!holds(&alone, name), "{name}");
+        }
+        let sheet = xml(&alone, DATA);
+        for left in ["AlternateContent", "Choice", "legacyDrawing", "<drawing"] {
+            assert!(!sheet.contains(left), "{left} in {sheet}");
+        }
+        let beside = changed(excel_strict(ABSOLUTE), op, &line, 1);
+        assert!(!holds(&beside, VML));
+        let copies = xml(&beside, COPIES);
+        assert!(copies.contains(ABSOLUTE) && !copies.contains("AlternateContent"));
+    }
 }
