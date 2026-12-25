@@ -1,5 +1,6 @@
-//! The workbook editor: write the cells of a workbook by their references, and change any of its
-//! elements, with every change accepted only when it adds no finding of the validator.
+//! The workbook editor: write the cells of a workbook by their references, insert and delete its rows
+//! and columns, and change any of its elements, with every change accepted only when it adds no
+//! finding of the validator.
 //!
 //! A [`WorkbookEditor`] opens any [`Xlsx`] and applies batches of [`WorkbookOperation`]s as the
 //! Word [`Editor`](super::Editor) does. A cell is named by its sheet and its A1 reference, a
@@ -43,6 +44,7 @@
 //! ```
 
 mod cells;
+mod lines;
 mod reference;
 mod strings;
 mod tables;
@@ -56,11 +58,12 @@ pub use value::CellInput;
 use alloc::collections::BTreeSet;
 use core::future;
 use core::task::Poll;
+use std::time::SystemTime;
 
 use officekit_xml::element::{Element, Node};
 use officekit_xml::packaging::error::PackageError;
 use officekit_xml::packaging::part_name::PartName;
-use officekit_xml::packaging::relationship::RelationshipType;
+use officekit_xml::packaging::relationship::{RelationshipType, Target};
 use officekit_xml::parse::parse;
 use os_shim::System;
 use serde_json::Value;
@@ -74,6 +77,8 @@ use crate::validation::error::ValidationError;
 use crate::validation::validator::Validator;
 use crate::xlsx::Xlsx;
 use crate::xlsx::formula::Given;
+use crate::xlsx::formula::shift::{Axis, Edit};
+use crate::xlsx::reference::{Area, area};
 use crate::xlsx::sheets::SheetKind;
 
 /// A workbook open for editing.
@@ -87,6 +92,15 @@ pub struct WorkbookEditor<M = NoMarkdown> {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum WorkbookOperation {
+    /// Insert or delete rows or columns, moving every reference to the cells that move.
+    ChangeLines {
+        /// Whether rows or columns are inserted or deleted.
+        axis: Axis,
+        /// The lines inserted or deleted.
+        edit: Edit,
+        /// The worksheet's name.
+        sheet: String,
+    },
     /// Remove the values and the formulas of a range, keeping its cells' formats.
     ClearCells {
         /// The cells.
@@ -126,14 +140,15 @@ impl<M> WorkbookEditor<M> {
     /// batch adds. The workbook and its findings are as they were.
     pub fn apply<S>(
         &mut self,
-        _system: &S,
+        system: &S,
         batch: &[WorkbookOperation],
         dry_run: bool,
     ) -> impl Future<Output = Result<Applied, Box<Refused>>>
     where
         S: System + ?Sized,
     {
-        future::poll_fn(move |_context| Poll::Ready(self.run(batch, dry_run)))
+        let now = system.now();
+        future::poll_fn(move |_context| Poll::Ready(self.run(batch, now, dry_run)))
     }
 
     /// The findings the file had when it was opened, or after the last committed batch.
@@ -149,11 +164,16 @@ impl<M> WorkbookEditor<M> {
     }
 
     /// The work of [`apply`](Self::apply).
-    fn run(&mut self, batch: &[WorkbookOperation], dry_run: bool) -> Result<Applied, Box<Refused>> {
+    fn run(
+        &mut self,
+        batch: &[WorkbookOperation],
+        now: SystemTime,
+        dry_run: bool,
+    ) -> Result<Applied, Box<Refused>> {
         let mut session = self.gate.begin()?;
         for (index, operation) in batch.iter().enumerate() {
             operation
-                .apply(&mut session)
+                .apply(&mut session, now)
                 .map_err(|error| Refused::at(index, error))?;
         }
         self.gate.finish(session, dry_run)
@@ -175,8 +195,11 @@ impl<M> WorkbookEditor<M> {
 }
 
 impl WorkbookOperation {
-    fn apply(&self, session: &mut Session<Xlsx>) -> Result<(), EditError> {
+    fn apply(&self, session: &mut Session<Xlsx>, now: SystemTime) -> Result<(), EditError> {
         match self {
+            Self::ChangeLines { axis, edit, sheet } => {
+                lines::change_lines(session, sheet, *axis, *edit, now)
+            }
             Self::ClearCells { range } => cells::clear(session, range),
             Self::Element(operation) => operation.apply(session),
             Self::SetCells { at, values } => cells::set(session, at, values),
@@ -199,11 +222,14 @@ impl WorkbookOperation {
     }
 
     /// The operation an object gives: `op` names it, one of the five of
-    /// [`ElementOperation::from_json`], `set_cells` or `clear_cells`.
+    /// [`ElementOperation::from_json`], `set_cells`, `clear_cells`, `insert_rows`, `delete_rows`,
+    /// `insert_columns` or `delete_columns`.
     ///
     /// `set_cells` has `at`, one cell, and `values`, an array of rows; each value is a string, a
     /// number, a boolean, `null` to clear the cell, `{"formula": "SUM(B1:B3)"}`, or
     /// `{"date": "2026-12-17"}`, with a time after a `T`. `clear_cells` has `range`.
+    /// The last four have `sheet`, a worksheet's name, `count`, and the line the change starts at:
+    /// `before` for an insert, `at` for a delete, a row's number or a column's letters.
     ///
     /// # Errors
     ///
@@ -221,6 +247,10 @@ impl WorkbookOperation {
                 .ok_or_else(|| missing(key))
         };
         match text("op")? {
+            "delete_columns" => Self::lines_from_json(value, Axis::Columns, false),
+            "delete_rows" => Self::lines_from_json(value, Axis::Rows, false),
+            "insert_columns" => Self::lines_from_json(value, Axis::Columns, true),
+            "insert_rows" => Self::lines_from_json(value, Axis::Rows, true),
             "clear_cells" => Ok(Self::ClearCells {
                 range: CellRange::parse(text("range")?)?,
             }),
@@ -244,6 +274,41 @@ impl WorkbookOperation {
                 "no operation is called `{other}`"
             ))),
         }
+    }
+
+    /// The insert or the delete of lines of `axis` that `value` gives.
+    fn lines_from_json(value: &Value, axis: Axis, inserts: bool) -> Result<Self, EditError> {
+        let key = if inserts { "before" } else { "at" };
+        let wrong =
+            |name: &str, what: &str| EditError::Batch(format!("`{name}` is no {what} in {value}"));
+        let number = |name: &str| {
+            let given = value.get(name).and_then(Value::as_u64)?;
+            u32::try_from(given).ok()
+        };
+        let at = match axis {
+            Axis::Columns => value
+                .get(key)
+                .and_then(Value::as_str)
+                .and_then(|letters| area(&format!("{letters}:{letters}")))
+                .filter(Area::whole_columns)
+                .map(|column| column.first_column)
+                .ok_or_else(|| wrong(key, "column's letters"))?,
+            Axis::Rows => number(key).ok_or_else(|| wrong(key, "row number"))?,
+        };
+        let count = number("count").ok_or_else(|| wrong("count", "number of lines"))?;
+        Ok(Self::ChangeLines {
+            axis,
+            edit: if inserts {
+                Edit::Insert { at, count }
+            } else {
+                Edit::Delete { at, count }
+            },
+            sheet: value
+                .get("sheet")
+                .and_then(Value::as_str)
+                .ok_or_else(|| wrong("sheet", "sheet's name"))?
+                .to_owned(),
+        })
     }
 }
 
@@ -339,6 +404,25 @@ fn related_or_added(
         .root;
     root.set_class(session.class());
     session.add_part(kind, content_type, template, root)
+}
+
+/// The parts the sheet `sheet` relates with `kind` that the package holds.
+fn related_parts(
+    session: &Session<Xlsx>,
+    sheet: &PartName,
+    kind: &RelationshipType,
+) -> Vec<PartName> {
+    let package = session.file().package();
+    package
+        .relationships_of(Some(sheet))
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|related| kind.matches(&related.type_uri))
+        .filter_map(|related| match related.target {
+            Target::Part(part) if package.contains(&part) => Some(part),
+            Target::Part(_) | Target::External(_) | _ => None,
+        })
+        .collect()
 }
 
 /// The child elements of the child `local` of `root`.
