@@ -1222,7 +1222,7 @@ fn row_index(text: &str) -> Option<u32> {
 }
 
 /// Whether `one` and `other` are the same name without regard to case.
-pub(super) fn same_name(one: &str, other: &str) -> bool {
+pub fn same_name(one: &str, other: &str) -> bool {
     one.chars()
         .flat_map(char::to_lowercase)
         .eq(other.chars().flat_map(char::to_lowercase))
@@ -1232,7 +1232,7 @@ pub(super) fn same_name(one: &str, other: &str) -> bool {
 /// once the spaces at the ends of both are removed. Section 18.17.3 is silent on a column's name
 /// with spaces at its ends, so this is the value Excel stores; the names of sheets, tables and
 /// defined names are compared by [`same_name`] alone.
-pub(super) fn same_column(one: &str, other: &str) -> bool {
+pub fn same_column(one: &str, other: &str) -> bool {
     same_name(one.trim_matches(' '), other.trim_matches(' '))
 }
 

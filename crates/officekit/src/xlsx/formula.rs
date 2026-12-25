@@ -52,6 +52,7 @@ pub use book::{
     Book, Code, Defined, Definition, Reference, References, Sheets, intersection, range,
     references, references_at, resolve, resolve_r1c1, structured, union,
 };
+pub(crate) use book::{same_column, same_name};
 pub use evaluate::{Calculation, Given, Left, Why, evaluate, holds};
 pub use functions::{Argument, Context, FUNCTIONS, Function, Ranges, Source, function};
 pub use parse::{
@@ -61,4 +62,5 @@ pub use parse::{
 pub use shared::{Array, Held, Reason, Record, moved, wrapped};
 pub use value::{DateOrder, ErrorValue, Locale, Operand, Value};
 pub use write::Recalculated;
+pub(crate) use write::written as number_text;
 pub(in crate::xlsx) use write::{apply, work};

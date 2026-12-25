@@ -361,13 +361,7 @@ impl CellFormats {
                 })
             })
             .and_then(|format| format.format_code.as_deref());
-        own.or_else(|| {
-            let wanted = u32::try_from(id).ok()?;
-            let found = BUILTIN_FORMATS
-                .binary_search_by_key(&wanted, |&(builtin, _)| builtin)
-                .ok()?;
-            BUILTIN_FORMATS.get(found).map(|&(_, code)| code)
-        })
+        own.or_else(|| builtin_code(u32::try_from(id).ok()?))
     }
 
     /// The styles part's root these formats answer from; `None` for a workbook with none.
@@ -758,6 +752,15 @@ pub struct PatternProperties<'styles> {
     pub foreground: Option<SheetColor<'styles>>,
     /// `patternType`.
     pub pattern_type: Option<PatternTypeMember>,
+}
+
+/// The code section 18.8.30 gives the built-in number format `id`; `None` for an id it does not
+/// list for all languages.
+pub(crate) fn builtin_code<'code>(id: u32) -> Option<&'code str> {
+    let found = BUILTIN_FORMATS
+        .binary_search_by_key(&id, |&(builtin, _)| builtin)
+        .ok()?;
+    BUILTIN_FORMATS.get(found).map(|&(_, code)| code)
 }
 
 /// The 8 rows of 8 cells of the cell fill pattern `pattern`, from the top (ECMA-376 Part 1, section

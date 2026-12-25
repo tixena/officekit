@@ -8,7 +8,7 @@ use officekit_xml::packaging::package::{OpenOptions, Package};
 use officekit_xml::packaging::part_name::PartName;
 
 use super::session::Session;
-use super::{EditError, settings};
+use super::{EditError, settings, workbook};
 use crate::docx::Docx;
 use crate::pptx::Pptx;
 use crate::xlsx::Xlsx;
@@ -41,8 +41,8 @@ pub trait EditedFile: Debug + Sized {
     /// The part the `officeDocument` relationship names.
     fn main_part(&self) -> &PartName;
 
-    /// The change a committed batch makes last: Word sets `w:updateFields`; a workbook and a
-    /// presentation make none. `before` is the file as it was before the batch.
+    /// The change a committed batch makes last: Word sets `w:updateFields`; a workbook is
+    /// recalculated; a presentation has none. `before` is the file as it was before the batch.
     ///
     /// # Errors
     ///
@@ -154,10 +154,23 @@ impl EditedFile for Xlsx {
     }
 
     fn refresh(
-        _session: &mut Session<Self>,
-        _before: &Self,
-        _given: &Self::Given,
+        session: &mut Session<Self>,
+        before: &Self,
+        given: &Self::Given,
     ) -> Result<(), EditError> {
+        let main = session.file().workbook_part().clone();
+        // Adding `calcPr` to a broken list of children would change it.
+        let root = session.address(&main, &[])?;
+        let is_broken = session.is_broken(&root);
+        session.flush()?;
+        let formulas_changed = workbook::formulas_changed(before, session.file())?;
+        let xlsx = session.file_mut();
+        if formulas_changed {
+            xlsx.remove_calculation_chain()?;
+        }
+        if !xlsx.recalculate(given)?.left.is_empty() && !is_broken {
+            xlsx.calculate_on_load()?;
+        }
         Ok(())
     }
 }

@@ -3,7 +3,8 @@ use officekit_markup::spreadsheet::{
 };
 
 use super::{
-    DateSystem, FormatColor, FormatError, FormatKind, NumberFormat, Piece, Shown, general,
+    DateShown, DateSystem, FormatColor, FormatError, FormatKind, NumberFormat, Piece, Shown,
+    general,
 };
 use crate::drawing::color::Rgba;
 use crate::xlsx::color::Palette;
@@ -469,4 +470,33 @@ fn the_sample() {
     assert_eq!(general("3.14159", 11).as_deref(), Some("3.14159"));
     assert_eq!(general("123456789012", 11).as_deref(), Some("1.23457E+11"));
     assert_eq!(general("123456", 4), None);
+}
+
+#[test]
+fn what_of_a_date_a_code_shows() {
+    let shown = |code: &str| format(code).date_shown();
+    for code in [
+        "mm-dd-yy",
+        "mmm",
+        "0.00;yyyy",
+        "[$-F800]dddd, mmmm dd, yyyy h:mm",
+        "[$-411]ge.m.d",
+    ] {
+        assert_eq!(shown(code), Some(DateShown::Date), "{code}");
+    }
+    for code in ["m/d/yy h:mm", "yyyy-mm-dd [h]", "d mm:ss", "d AM/PM"] {
+        assert_eq!(shown(code), Some(DateShown::DateTime), "{code}");
+    }
+    for code in [
+        "h:mm",
+        "[h]:mm",
+        "mm:ss",
+        "0.00",
+        "General",
+        "@",
+        "[$-F400]h:mm:ss d",
+        "\"day\" 0",
+    ] {
+        assert_eq!(shown(code), None, "{code}");
+    }
 }
