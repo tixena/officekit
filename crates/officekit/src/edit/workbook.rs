@@ -397,7 +397,7 @@ impl WorkbookOperation {
                 text,
             } => comments::reply(session, now, comment, (author, text)),
             Self::ResolveComment { comment, resolved } => {
-                comments::resolve(session, comment, *resolved)
+                comments::resolve(session, now, comment, *resolved)
             }
             Self::SetCells { at, values } => cells::set(session, at, values),
             Self::SetMarkdown { at, markdown } => markdown::set(session, converter, at, markdown),

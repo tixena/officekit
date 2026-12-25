@@ -156,6 +156,45 @@ pub fn excel_strict(drawn: &str) -> Xlsx {
     xlsx
 }
 
+/// The id, the name and the paragraphs of each hidden copy of a box the drawing of a sheet holds,
+/// `None` for one with no text body. The copies are those of the comments, in order, each with the
+/// ends of its comment's anchor.
+#[cfg(feature = "strict")]
+pub fn copies(editor: &WorkbookEditor) -> Vec<(String, String, Option<Vec<String>>)> {
+    fn under<'tree>(held: &'tree Element, local: &str) -> Vec<&'tree Element> {
+        locations(held)
+            .into_iter()
+            .map(|(_, element)| element)
+            .filter(|element| &*element.name.local == local)
+            .collect()
+    }
+    let texts = |held: &Element, local: &str| -> Vec<String> {
+        under(held, local).into_iter().map(child_text).collect()
+    };
+    let ends = |held: &Element| ["col", "colOff", "row", "rowOff"].map(|local| texts(held, local));
+    let drawing = root(editor, "/xl/drawings/drawing1.xml");
+    let comments = root(editor, "/xl/comments1.xml");
+    let mut found = Vec::new();
+    let mut held = Vec::new();
+    for block in under(&drawing, "Fallback") {
+        let named = under(block, "cNvPr")[0];
+        let [id, name] =
+            ["id", "name"].map(|local| attribute(named, "", local).unwrap().to_owned());
+        held.push((id.clone(), ends(block)));
+        let lines = (!under(block, "txBody").is_empty()).then(|| texts(block, "t"));
+        found.push((id, name, lines));
+    }
+    let boxes: Vec<_> = under(&comments, "comment")
+        .into_iter()
+        .map(|comment| {
+            let shape = attribute(comment, "", "shapeId").unwrap().to_owned();
+            (shape, ends(comment))
+        })
+        .collect();
+    assert_eq!(held, boxes);
+    found
+}
+
 /// A workbook whose sheet `Data` has the rows `rows`.
 pub fn workbook(rows: &str) -> Xlsx {
     let data = format!("<sheetData>{rows}</sheetData>");

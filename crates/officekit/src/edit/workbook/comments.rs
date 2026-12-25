@@ -2,6 +2,7 @@
 //! versions that show no threads, and notes. A sheet relates its threads, its notes and the drawing
 //! of its notes' boxes; the workbook relates the persons who wrote the threads.
 
+mod copy;
 pub mod vml;
 
 #[cfg(test)]
@@ -180,13 +181,13 @@ pub fn add(
     match kind {
         WorkbookCommentKind::Note => {
             let id = session.new_guid(now, &purpose(&sheet, place, author, text))?;
-            add_note(session, &sheet, place, (author, &id), |prefix| {
-                note_text(prefix, author, text)
-            })
+            let content = |prefix: &str| note_text(prefix, author, text);
+            let written = (author, &*id, Some(text));
+            add_note(session, now, (&sheet, place), written, content)
         }
         WorkbookCommentKind::Threaded => {
             let id = post(session, now, (&sheet, place), None, (author, text))?;
-            keep_note(session, &sheet, place, &id)
+            keep_note(session, now, (&sheet, place), &id)
         }
     }
 }
@@ -206,7 +207,7 @@ pub fn reply(
     let thread = thread_called(session, name)?;
     let (sheet, place) = (&thread.sheet, thread.place);
     post(session, now, (sheet, place), Some(&thread.id), written)?;
-    keep_note(session, sheet, place, &thread.id)
+    keep_note(session, now, (sheet, place), &thread.id)
 }
 
 /// Mark the thread `name` resolved, or open it again.
@@ -214,7 +215,12 @@ pub fn reply(
 /// # Errors
 ///
 /// The errors of [`reply`].
-pub fn resolve(session: &mut Session<Xlsx>, name: &str, resolved: bool) -> Result<(), EditError> {
+pub fn resolve(
+    session: &mut Session<Xlsx>,
+    now: SystemTime,
+    name: &str,
+    resolved: bool,
+) -> Result<(), EditError> {
     let thread = thread_called(session, name)?;
     let root = &mut session.tree(&thread.part)?.root;
     if let Some(Node::Element(first)) = thread
@@ -231,7 +237,7 @@ pub fn resolve(session: &mut Session<Xlsx>, name: &str, resolved: bool) -> Resul
         }
         mark(first);
     }
-    keep_note(session, &thread.sheet, thread.place, &thread.id)
+    keep_note(session, now, (&thread.sheet, thread.place), &thread.id)
 }
 
 /// Delete the note `name`, or the thread `name` with its replies and its note, and each part this
@@ -366,13 +372,14 @@ fn list_threads(
 }
 
 /// Add the note `id` by `author` to the cell at `place`, with the text `content` gives for the
-/// part's prefix, and its box. In Strict the note names its box's shape, and holds the box again for
-/// a reader with no VML.
+/// part's prefix, and its box. In Strict the note names its box's shape and holds the box again for
+/// a reader with no VML, and the sheet's drawing gets a hidden copy of the box, which shows `text`,
+/// `None` for a thread's note.
 fn add_note<C>(
     session: &mut Session<Xlsx>,
-    sheet: &Sheet,
-    place: Place,
-    (author, id): (&str, &str),
+    now: SystemTime,
+    (sheet, place): (&Sheet, Place),
+    (author, id, text): (&str, &str, Option<&str>),
     content: C,
 ) -> Result<(), EditError>
 where
@@ -406,6 +413,10 @@ where
     }
     mark(&mut note);
     list_in(root, "commentList", note);
+    if is_strict {
+        let shown = text.map(|written| (author, written));
+        copy::add(session, now, sheet, placed, shown)?;
+    }
     Ok(())
 }
 
@@ -466,15 +477,9 @@ fn check_free(session: &mut Session<Xlsx>, sheet: &Sheet, place: Place) -> Resul
     Ok(())
 }
 
-/// The `mc:AlternateContent` that gives a reader with no VML the box of a note: its `commentPr`,
-/// prefixed as `prefix` says, with the numbers of the box's `x:Anchor` and each offset in English
-/// Metric Units.
-fn fallback_of(prefix: &str, anchor: [u32; 8]) -> String {
-    let (bound, own) = if prefix.is_empty() {
-        ("xmlns".to_owned(), String::new())
-    } else {
-        (format!("xmlns:{prefix}"), format!("{prefix}:"))
-    };
+/// The content of the `from` and the `to` of the anchor of a box, given the numbers of its
+/// `x:Anchor`: each offset is in English Metric Units.
+fn ends_of(anchor: [u32; 8]) -> [String; 2] {
     let end = |column: u32, left: u32, row: u32, top: u32| {
         let (right, down) = (left.saturating_mul(PIXEL), top.saturating_mul(PIXEL));
         [
@@ -494,8 +499,22 @@ fn fallback_of(prefix: &str, anchor: [u32; 8]) -> String {
         bottom,
         bottom_offset,
     ] = anchor;
-    let from = end(left, left_offset, top, top_offset);
-    let to = end(right, right_offset, bottom, bottom_offset);
+    [
+        end(left, left_offset, top, top_offset),
+        end(right, right_offset, bottom, bottom_offset),
+    ]
+}
+
+/// The `mc:AlternateContent` that gives a reader with no VML the box of a note: its `commentPr`,
+/// prefixed as `prefix` says, with the numbers of the box's `x:Anchor` and each offset in English
+/// Metric Units.
+fn fallback_of(prefix: &str, anchor: [u32; 8]) -> String {
+    let (bound, own) = if prefix.is_empty() {
+        ("xmlns".to_owned(), String::new())
+    } else {
+        (format!("xmlns:{prefix}"), format!("{prefix}:"))
+    };
+    let [from, to] = ends_of(anchor);
     [
         &format!(r#"<mc:AlternateContent xmlns:mc="{MC}" xmlns:xdr="{XDR}" {bound}="{S}">"#),
         &format!(
@@ -606,8 +625,8 @@ fn is_note_of(author: &str, id: &str) -> bool {
 /// the note is added when the cell has none.
 fn keep_note(
     session: &mut Session<Xlsx>,
-    sheet: &Sheet,
-    place: Place,
+    now: SystemTime,
+    (sheet, place): (&Sheet, Place),
     id: &str,
 ) -> Result<(), EditError> {
     let Some(threads) = threads_part(session, sheet) else {
@@ -653,7 +672,7 @@ fn keep_note(
         }
     }
     let author = format!("{THREAD_AUTHOR}{id}");
-    add_note(session, sheet, place, (&author, id), content)
+    add_note(session, now, (sheet, place), (&author, id, None), content)
 }
 
 /// Put `added` last in the child `local` of the comments part's `root`, `authors` or
