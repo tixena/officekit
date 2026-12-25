@@ -1,16 +1,18 @@
-//! The text Word shows: a paragraph's text joined from its runs, search over it, and the outline
-//! of the main document.
+//! The text a reader sees: a paragraph's text joined from its runs, search over it, and the outline
+//! of a Word document.
 
 use alloc::collections::BTreeMap;
 
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::element::{Element, Node};
 use officekit_xml::name::Namespace;
+use officekit_xml::packaging::part_name::PartName;
 use regex::RegexBuilder;
 use serde_json::{Value, json};
 
 use super::EditError;
 use super::address::{Address, Position};
-use super::tree::{Loc, MC, W, at, attribute, is_named, is_on, is_w, locations};
+use super::tree::{A, Loc, MC, W, at, attribute, is_named, is_on, is_w, locations, path_of};
 
 const WORDPROCESSING_DRAWING: &str =
     "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
@@ -77,6 +79,15 @@ pub enum OutlineKind {
     Table,
 }
 
+/// Whose runs a paragraph holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextMarkup {
+    /// `a:p` of `a:r`, `a:br` and `a:fld`.
+    Drawing,
+    /// `w:p` of `w:r`.
+    Word,
+}
+
 /// One run's share of a paragraph's text.
 #[derive(Clone, Debug)]
 pub struct RunText {
@@ -87,7 +98,7 @@ pub struct RunText {
     pub start: usize,
 }
 
-/// A paragraph's text as Word shows it, the runs it comes from, and where each range marker sits.
+/// A paragraph's text as the reader sees it, the runs it comes from, and where each range marker sits.
 #[derive(Clone, Debug, Default)]
 pub struct ParagraphText {
     /// Each range start or end met, its place and the `char` index it sits before.
@@ -150,6 +161,13 @@ impl OutlineEntry {
     }
 }
 
+impl RunText {
+    /// Whether any of the run's text is in the characters `from..to` of the paragraph's.
+    pub const fn overlaps(&self, from: usize, to: usize) -> bool {
+        self.start < to && from < self.start + self.len
+    }
+}
+
 impl ParagraphText {
     /// The `char` index in the paragraph's text of `offset` in the run at `run`.
     pub fn index_of(&self, run: &[usize], offset: usize) -> Option<usize> {
@@ -175,11 +193,25 @@ impl ParagraphText {
     }
 }
 
+impl TextMarkup {
+    /// Whether `element` is a paragraph of this markup.
+    pub fn is_paragraph(self, element: &Element) -> bool {
+        match self {
+            Self::Drawing => is_named(element, A, "p"),
+            Self::Word => is_w(element, "p"),
+        }
+    }
+}
+
 /// The text of the paragraph at `paragraph` under `root`.
-pub fn paragraph_text(root: &Element, paragraph: &[usize]) -> ParagraphText {
+pub fn paragraph_text(markup: TextMarkup, root: &Element, paragraph: &[usize]) -> ParagraphText {
     let mut text = ParagraphText::default();
     if let Some(element) = at(root, paragraph) {
-        collect(element, &paragraph.to_vec(), &mut text);
+        let loc = paragraph.to_vec();
+        match markup {
+            TextMarkup::Drawing => collect_drawing(element, &loc, &mut text),
+            TextMarkup::Word => collect(element, &loc, &mut text),
+        }
     }
     text
 }
@@ -208,6 +240,35 @@ fn collect(element: &Element, loc: &Loc, text: &mut ParagraphText) {
         } else {
             collect(child, &inner, text);
         }
+    }
+}
+
+/// The text of the `a:p` at `loc`: `a:r` and `a:fld` give their `a:t`, `a:br` a line break.
+fn collect_drawing(paragraph: &Element, loc: &Loc, text: &mut ParagraphText) {
+    for (index, node) in paragraph.children.iter().enumerate() {
+        let Node::Element(child) = node else {
+            continue;
+        };
+        let shown: String = if is_named(child, A, "br") {
+            "\n".to_owned()
+        } else if is_named(child, A, "r") || is_named(child, A, "fld") {
+            child
+                .child_elements()
+                .filter(|inner| is_named(inner, A, "t"))
+                .map(child_text)
+                .collect()
+        } else {
+            continue;
+        };
+        let mut inner = loc.clone();
+        inner.push(index);
+        text.runs.push(RunText {
+            hidden: false,
+            len: shown.chars().count(),
+            loc: inner,
+            start: text.text.chars().count(),
+        });
+        text.text.push_str(&shown);
     }
 }
 
@@ -271,13 +332,13 @@ pub fn child_text(element: &Element) -> String {
 
 /// The places of the paragraphs under `root` whose text search reads, in document order; the
 /// fallback copies of alternate content are left out.
-pub fn paragraphs(root: &Element) -> Vec<Loc> {
+pub fn paragraphs(markup: TextMarkup, root: &Element) -> Vec<Loc> {
     let mut found = Vec::new();
-    walk_paragraphs(root, &mut Vec::new(), &mut found);
+    walk_paragraphs(markup, root, &mut Vec::new(), &mut found);
     found
 }
 
-fn walk_paragraphs(element: &Element, loc: &mut Loc, found: &mut Vec<Loc>) {
+fn walk_paragraphs(markup: TextMarkup, element: &Element, loc: &mut Loc, found: &mut Vec<Loc>) {
     for (index, node) in element.children.iter().enumerate() {
         let Node::Element(child) = node else {
             continue;
@@ -286,10 +347,10 @@ fn walk_paragraphs(element: &Element, loc: &mut Loc, found: &mut Vec<Loc>) {
             continue;
         }
         loc.push(index);
-        if is_w(child, "p") {
+        if markup.is_paragraph(child) {
             found.push(loc.clone());
         }
-        walk_paragraphs(child, loc, found);
+        walk_paragraphs(markup, child, loc, found);
         loc.pop();
     }
 }
@@ -315,6 +376,39 @@ pub fn find_all(query: &Query, text: &str) -> Result<Vec<(usize, usize)>, EditEr
         .find_iter(text)
         .filter(|found| !found.is_empty())
         .map(|found| (char_at(found.start()), char_at(found.end())))
+        .collect())
+}
+
+/// Every match of `query` in the paragraph at `paragraph` under `root`, the root of `part`.
+///
+/// # Errors
+///
+/// [`EditError::Query`] for a regular expression that does not compile.
+pub fn matches(
+    query: &Query,
+    markup: TextMarkup,
+    (part, root, class): (&PartName, &Element, ConformanceClass),
+    paragraph: &[usize],
+) -> Result<Vec<Match>, EditError> {
+    let shown = paragraph_text(markup, root, paragraph);
+    let address = |loc: &[usize]| Address::new(part.clone(), path_of(root, loc, class));
+    Ok(find_all(query, &shown.text)?
+        .into_iter()
+        .filter_map(|(start, end)| {
+            let (start_run, start_offset) = shown.position_at(start, false)?;
+            let (end_run, end_offset) = shown.position_at(end, true)?;
+            Some(Match {
+                end: Position::new(address(&end_run), end_offset),
+                hidden: shown
+                    .runs
+                    .iter()
+                    .any(|run| run.hidden && run.overlaps(start, end)),
+                paragraph: address(paragraph),
+                paragraph_text: shown.text.clone(),
+                start: Position::new(address(&start_run), start_offset),
+                text: shown.text.chars().skip(start).take(end - start).collect(),
+            })
+        })
         .collect())
 }
 
@@ -439,7 +533,7 @@ fn paragraph_entries(
         entries.push((
             loc.clone(),
             OutlineKind::Heading { level: level + 1 },
-            paragraph_text(root, loc).text,
+            paragraph_text(TextMarkup::Word, root, loc).text,
         ));
     }
     for (inner, element) in locations(paragraph) {
@@ -491,12 +585,12 @@ fn first_row_text(root: &Element, table: &Element, loc: &Loc) -> String {
         }
         let mut cell_loc = loc.clone();
         cell_loc.extend([row_index, cell_index]);
-        let texts: Vec<String> = paragraphs(cell)
+        let texts: Vec<String> = paragraphs(TextMarkup::Word, cell)
             .into_iter()
             .map(|inner| {
                 let mut whole = cell_loc.clone();
                 whole.extend(inner);
-                paragraph_text(root, &whole).text
+                paragraph_text(TextMarkup::Word, root, &whole).text
             })
             .collect();
         cells.push(texts.join(" "));

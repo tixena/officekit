@@ -13,7 +13,7 @@ use serde_json::Value;
 use super::address::{Address, Position};
 use super::file::EditedFile;
 use super::session::{Session, drop_bound_declarations, resolve};
-use super::text::paragraph_text;
+use super::text::{ParagraphText, TextMarkup, paragraph_text};
 use super::tree::{Loc, R, W, XML, at, at_mut, is_w, mark, new_w, set_attribute};
 use super::{EditError, Markdown, carry, comments, json};
 use crate::docx::Docx;
@@ -147,6 +147,19 @@ pub enum ElementOperation {
         /// The element.
         target: Address,
     },
+}
+
+/// A stretch of one paragraph's text, resolved from two positions.
+#[derive(Debug)]
+pub struct TextRange {
+    /// The place of the run the stretch starts in.
+    pub first: Loc,
+    /// Where the stretch starts in the paragraph's text, in `char`s.
+    pub from: usize,
+    pub paragraph: Loc,
+    pub shown: ParagraphText,
+    /// Where the stretch ends in the paragraph's text, in `char`s.
+    pub to: usize,
 }
 
 /// Where inserted elements go, against the target.
@@ -627,38 +640,46 @@ fn holds_content(run: &Element) -> bool {
 }
 
 /// The nearest paragraph that holds the element at `loc`.
-fn paragraph_of(root: &Element, loc: &[usize]) -> Option<Loc> {
+fn paragraph_of(markup: TextMarkup, root: &Element, loc: &[usize]) -> Option<Loc> {
     (0..loc.len())
         .rev()
         .map(|length| &loc[..length])
-        .find(|prefix| at(root, prefix).is_some_and(|element| is_w(element, "p")))
+        .find(|prefix| at(root, prefix).is_some_and(|element| markup.is_paragraph(element)))
         .map(<[usize]>::to_vec)
 }
 
-/// Replace the text from `start` to `end` with `text`.
-fn replace_text(
-    session: &mut Session<Docx>,
+/// The stretch of one paragraph's text from `start` to `end`.
+///
+/// # Errors
+///
+/// [`EditError::NotFound`] for a run nothing has, and [`EditError::Position`] for positions that
+/// name no stretch of one paragraph.
+pub fn text_range<F>(
+    session: &mut Session<F>,
+    markup: TextMarkup,
     start: &Position,
     end: &Position,
-    text: &str,
-) -> Result<(), EditError> {
+) -> Result<TextRange, EditError>
+where
+    F: EditedFile,
+{
     if start.run.part.folded() != end.run.part.folded() {
         return Err(EditError::Position(
             "the start and the end are in different parts".to_owned(),
         ));
     }
-    let document = session.tree(&start.run.part)?;
+    let document = session.read(&start.run.part)?;
     let start_run = resolve(document, &start.run)?;
     let end_run = resolve(document, &end.run)?;
-    let root = &mut document.root;
-    let paragraph = paragraph_of(root, &start_run)
+    let root = &document.root;
+    let paragraph = paragraph_of(markup, root, &start_run)
         .ok_or_else(|| EditError::Position(format!("{} is in no paragraph", start.run)))?;
-    if paragraph_of(root, &end_run).as_ref() != Some(&paragraph) {
+    if paragraph_of(markup, root, &end_run).as_ref() != Some(&paragraph) {
         return Err(EditError::Position(
             "the start and the end are in different paragraphs".to_owned(),
         ));
     }
-    let shown = paragraph_text(root, &paragraph);
+    let shown = paragraph_text(markup, root, &paragraph);
     let outside = |position: &Position| {
         EditError::Position(format!("{} is outside its run's text", position.run))
     };
@@ -673,11 +694,29 @@ fn replace_text(
             "the end comes before the start".to_owned(),
         ));
     }
+    Ok(TextRange {
+        first: start_run,
+        from,
+        paragraph,
+        shown,
+        to,
+    })
+}
+
+/// Replace the text from `start` to `end` with `text`.
+fn replace_text(
+    session: &mut Session<Docx>,
+    start: &Position,
+    end: &Position,
+    text: &str,
+) -> Result<(), EditError> {
+    let range = text_range(session, TextMarkup::Word, start, end)?;
+    let (from, to) = (range.from, range.to);
+    let root = &mut session.tree(&start.run.part)?.root;
     let mut emptied = Vec::new();
-    for run in &shown.runs {
-        let first = run.loc == start_run;
-        let overlaps = run.start < to && from < run.start + run.len;
-        if !first && !overlaps {
+    for run in &range.shown.runs {
+        let first = run.loc == range.first;
+        if !first && !run.overlaps(from, to) {
             continue;
         }
         let element =
