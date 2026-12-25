@@ -52,6 +52,7 @@ const WORD: &str = r#"{
     {"Name": "w:CT_OnOffOnly/", "IsAbstract": true, "Attributes": [{"QName": "w:val", "Type": "EnumValue<Office.Word.OnOffOnlyValues>"}]},
     {"Name": "w:CT_OnOffOnly/w:bidi", "IsDerived": true},
     {"Name": "w:CT_Setting/w:setting", "Attributes": [{"QName": "w:name", "Type": "EnumValue<Office.Word.NameValues>", "Validators": [{"Name": "RequiredValidator"}]}]},
+    {"Name": "w:CT_Size/w:size", "Attributes": [{"QName": "w:val", "Type": "Int32Value", "Validators": [{"Name": "RequiredValidator"}, {"Name": "NumberValidator", "Arguments": [{"Type": "Long", "Name": "MinInclusive", "Value": "25000"}], "IsInitialVersion": true}]}]},
     {"Name": "w:CT_Sdt/w:sdt"},
     {"Name": "w:CT_XmlAttr/w:attr"},
     {"Name": "w:CT_Custom/w:custom", "Particle": {"Kind": "Sequence", "Items": [
@@ -117,6 +118,7 @@ const SLIDE_PART: &str = r#"{
 
 const STANDARD: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:w" targetNamespace="urn:w" elementFormDefault="qualified" attributeFormDefault="qualified">
   <xsd:simpleType name="ST_String"><xsd:restriction base="xsd:string"/></xsd:simpleType>
+  <xsd:simpleType name="ST_Percent"><xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]+%"/></xsd:restriction></xsd:simpleType>
   <xsd:group name="EG_Content"><xsd:choice><xsd:element name="para" type="CT_Para"/></xsd:choice></xsd:group>
   <xsd:complexType name="CT_Para"/>
   <xsd:complexType name="CT_Tag">
@@ -174,6 +176,13 @@ const ATTRIBUTE_TYPE_ROW: &str = r#"
 type = "w:CT_Level/w:level"
 attribute = "w:val"
 enumeration = "w:ST_Jc"
+"#;
+
+const ATTRIBUTE_UNION_ROW: &str = r#"
+[[attribute_union]]
+type = "w:CT_Size/w:size"
+attribute = "w:val"
+pattern_of = "w:ST_Percent"
 "#;
 
 const STRING_ROW: &str = r#"
@@ -464,6 +473,67 @@ fn a_row_gives_an_attribute_the_string_class() {
     let attribute = &data.types["w:CT_Setting/w:setting"].attributes[0];
     assert_eq!(attribute.type_name, "StringValue");
     assert_eq!(attribute.validators.len(), 1);
+}
+
+#[test]
+fn an_attribute_union_row_takes_the_number_or_a_text_of_the_standard_s_pattern() {
+    let mut data = read_word();
+    data.correct(ATTRIBUTE_UNION_ROW, &standard()).unwrap();
+    let attribute = &data.types["w:CT_Size/w:size"].attributes[0];
+    assert_eq!(attribute.type_name, "StringValue");
+    assert_eq!(attribute.validators.len(), 3);
+    let required = &attribute.validators[0];
+    let number = &attribute.validators[1];
+    let text = &attribute.validators[2];
+    assert_eq!(
+        (required.name.as_str(), required.union_id),
+        ("RequiredValidator", None)
+    );
+    assert_eq!(
+        (number.name.as_str(), number.type_name.as_deref()),
+        ("NumberValidator", Some("xsd:int"))
+    );
+    assert_eq!(number.arguments[0].2, "25000");
+    assert_eq!(text.name, "StringValidator");
+    assert_eq!(
+        text.arguments,
+        [(
+            "String".to_owned(),
+            Some("Pattern".to_owned()),
+            "[0-9]+%".to_owned()
+        )]
+    );
+    assert!(number.union_id.is_some());
+    assert_eq!(number.union_id, text.union_id);
+}
+
+#[test]
+fn an_attribute_union_row_that_names_what_the_data_or_the_standard_lacks_stops_the_generator() {
+    for (from, to) in [
+        ("w:CT_Size/w:size", "w:CT_Missing/w:size"),
+        ("w:val", "w:missing"),
+        ("w:ST_Percent", "w:ST_Missing"),
+    ] {
+        let mut data = read_word();
+        let error = data
+            .correct(&ATTRIBUTE_UNION_ROW.replace(from, to), &standard())
+            .unwrap_err();
+        assert!(format!("{error:#}").contains(to), "{error:#}");
+    }
+}
+
+#[test]
+fn an_attribute_union_row_with_no_number_or_no_pattern_stops_the_generator() {
+    for (from, to, message) in [
+        ("w:CT_Size/w:size", "w:CT_Level/w:level", "Int32Value"),
+        ("w:ST_Percent", "w:ST_String", "one pattern"),
+    ] {
+        let mut data = read_word();
+        let error = data
+            .correct(&ATTRIBUTE_UNION_ROW.replace(from, to), &standard())
+            .unwrap_err();
+        assert!(format!("{error:#}").contains(message), "{error:#}");
+    }
 }
 
 #[test]

@@ -10,8 +10,8 @@ use core::slice;
 use anyhow::{Context as _, Result, bail};
 
 use self::requirements::{Kept, require};
-use self::standard::{FromStandard, declares, element_of, holds, insert_before, place};
-use super::{DataParticle, DataType, DataVersion, Facet, Occurs, SdkData};
+use self::standard::{FromStandard, declares, element_of, holds, insert_before, pattern, place};
+use super::{DataParticle, DataType, DataVersion, Facet, Occurs, SdkData, Validator};
 use crate::generate_schema::model::SchemaSet;
 
 #[cfg(test)]
@@ -21,6 +21,14 @@ mod tests;
 struct AttributeType {
     attribute: String,
     class: Class,
+    type_name: String,
+}
+
+/// One attribute the data checks as a whole number and Office also writes as a text: its value
+/// is either the number or a text of the pattern of `pattern_of`, a simple type of the standard.
+struct AttributeUnion {
+    attribute: String,
+    pattern_of: String,
     type_name: String,
 }
 
@@ -157,6 +165,14 @@ pub(super) fn apply(data: &mut SdkData, text: &str, standard: &SchemaSet) -> Res
             )
         })?;
     }
+    for row in attribute_unions(&table)? {
+        unite_attribute(data, standard, &row).with_context(|| {
+            format!(
+                "in the correction of `{}` of `{}`",
+                row.attribute, row.type_name
+            )
+        })?;
+    }
     for row in enumeration_values(&table)? {
         add_values(data, &row)
             .with_context(|| format!("in the correction of `{}`", row.enumeration))?;
@@ -266,6 +282,53 @@ fn retype_attribute(data: &mut SdkData, row: &AttributeType) -> Result<()> {
         .find(|attribute| attribute.qname == row.attribute)
         .with_context(|| format!("the type has no attribute `{}`", row.attribute))?;
     attribute.type_name = type_name;
+    Ok(())
+}
+
+/// Make the attribute a string whose one number check, which keeps reading a whole number, and a
+/// check of the standard's pattern are the two members of a union.
+fn unite_attribute(data: &mut SdkData, standard: &SchemaSet, row: &AttributeUnion) -> Result<()> {
+    const UNION: Option<u8> = Some(0);
+    let text = pattern(data, standard, &row.pattern_of)?;
+    let attribute = data
+        .types
+        .get_mut(&row.type_name)
+        .with_context(|| format!("the data has no `{}`", row.type_name))?
+        .attributes
+        .iter_mut()
+        .find(|attribute| attribute.qname == row.attribute)
+        .with_context(|| format!("the type has no attribute `{}`", row.attribute))?;
+    if attribute.type_name != "Int32Value" {
+        bail!(
+            "the attribute is a `{}`, not an `Int32Value`",
+            attribute.type_name
+        );
+    }
+    let mut checks = attribute
+        .validators
+        .iter_mut()
+        .filter(|validator| validator.name != "RequiredValidator");
+    let (Some(number), None) = (checks.next(), checks.next()) else {
+        bail!("the attribute has not exactly one check of its value");
+    };
+    if number.name != "NumberValidator" {
+        bail!(
+            "the attribute's check is a `{}`, not a `NumberValidator`",
+            number.name
+        );
+    }
+    number.type_name = Some("xsd:int".to_owned());
+    number.union_id = UNION;
+    attribute.validators.push(Validator {
+        arguments: vec![("String".to_owned(), Some("Pattern".to_owned()), text)],
+        is_initial_version: true,
+        is_list: false,
+        name: "StringValidator".to_owned(),
+        type_name: None,
+        union_id: UNION,
+        version: None,
+    });
+    "StringValue".clone_into(&mut attribute.type_name);
     Ok(())
 }
 
@@ -905,6 +968,19 @@ fn attribute_types(table: &toml::Table) -> Result<Vec<AttributeType>> {
             Ok(AttributeType {
                 attribute: text_field(row, "attribute")?,
                 class,
+                type_name: text_field(row, "type")?,
+            })
+        })
+        .collect()
+}
+
+fn attribute_unions(table: &toml::Table) -> Result<Vec<AttributeUnion>> {
+    rows(table, "attribute_union")?
+        .into_iter()
+        .map(|row| {
+            Ok(AttributeUnion {
+                attribute: text_field(row, "attribute")?,
+                pattern_of: text_field(row, "pattern_of")?,
                 type_name: text_field(row, "type")?,
             })
         })

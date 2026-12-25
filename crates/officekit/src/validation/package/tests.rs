@@ -17,6 +17,8 @@ use crate::validation::error::{ErrorCode, Errors, Finding, ValidationError};
 use crate::validation::validator::Validator;
 
 const DOCUMENT: &str = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body/></w:document>"#;
+const IMAGE_TYPE: &str =
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
 const LAYOUT: &str = "application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml";
 const LAYOUT_TYPE: &str =
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout";
@@ -219,6 +221,77 @@ fn the_main_document_cannot_relate_to_a_slide() {
             .errors,
         errors
     );
+}
+
+/// A new presentation whose part `source` relates to an image, and the relationship's id.
+fn presentation_with_image(source: &PartName) -> (Package, String) {
+    let pptx = Pptx::new(PresentationKind::Presentation).unwrap();
+    let mut package = pptx.package().duplicate().unwrap();
+    let image = PartName::new("/ppt/media/bullet.png").unwrap();
+    package
+        .set_part_bytes(&image, "image/png", b"\x89PNG\r\n\x1a\n")
+        .unwrap();
+    let id = package.relate(Some(source), &image, IMAGE_TYPE).unwrap();
+    (package, id)
+}
+
+// PowerPoint 365 does not open such a file as it is: it asks to repair it, and the repaired
+// presentation shows the mark of a missing picture for each bullet (checked 25 December 2026).
+#[test]
+fn the_presentation_part_cannot_relate_to_the_image_of_a_picture_bullet() {
+    let main = PartName::new("/ppt/presentation.xml").unwrap();
+    let (mut package, id) = presentation_with_image(&main);
+    let xml = format!(
+        r#"<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:lvl1pPr><a:buBlip><a:blip r:embed="{id}"/></a:buBlip></a:lvl1pPr></p:defaultTextStyle></p:presentation>"#
+    );
+    package
+        .set_part_bytes(
+            &main,
+            PresentationKind::Presentation.main_content_type(),
+            xml.as_bytes(),
+        )
+        .unwrap();
+    let errors = package_errors(&package);
+    assert_eq!(codes(&errors), [ErrorCode::PartNotAllowed]);
+    assert_eq!(
+        names(&errors[0]),
+        (Some("/ppt/presentation.xml"), Some("/ppt/media/bullet.png"))
+    );
+    assert_eq!(
+        Validator::new(OfficeVersion::Microsoft365)
+            .validate(&reopened(&package), false)
+            .errors,
+        errors
+    );
+}
+
+#[test]
+fn the_presentation_part_cannot_relate_to_a_slide_layout() {
+    let pptx = Pptx::new(PresentationKind::Presentation).unwrap();
+    let mut package = pptx.package().duplicate().unwrap();
+    let layout = PartName::new("/ppt/slideLayouts/added.xml").unwrap();
+    package
+        .set_part_bytes(&layout, LAYOUT, LAYOUT_XML.as_bytes())
+        .unwrap();
+    package
+        .relate(Some(pptx.presentation_part()), &layout, LAYOUT_TYPE)
+        .unwrap();
+    let errors = package_errors(&package);
+    assert_eq!(codes(&errors), [ErrorCode::PartNotAllowed]);
+    assert_eq!(
+        names(&errors[0]),
+        (
+            Some("/ppt/presentation.xml"),
+            Some("/ppt/slideLayouts/added.xml")
+        )
+    );
+}
+
+#[test]
+fn a_slide_master_can_relate_to_an_image() {
+    let master = PartName::new("/ppt/slideMasters/slideMaster1.xml").unwrap();
+    let (package, _id) = presentation_with_image(&master);
+    assert_eq!(package_errors(&package), []);
 }
 
 #[test]

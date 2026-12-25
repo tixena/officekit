@@ -1,7 +1,7 @@
 # Types, attributes and parts of SDK 3.5.1's data that contradict ECMA-376 and
 # the files Office writes, each replaced by what ECMA-376 and Office give. The
 # generator stops when a row names a type, a part, a child or an attribute the
-# data does not have.
+# data does not have, or a type the standard does not have.
 
 # The data types the `c:ext` of a chart's extension list as the content of the
 # one extension it knows, c16r3:dataDisplayOptions16, with no `uri` and only
@@ -348,6 +348,15 @@ parents = [
   "w:CT_SdtContentCell/w:sdtContent",
   "w:CT_CustomXmlCell/w:customXml",
 ]
+
+# 18. ECMA-376 types the val of buSzPct as ST_TextBulletSizePercent, a text
+# ending in `%` (dml-main.xsd, CT_TextBulletSizePercent), in both classes. The
+# data types it as a whole number of thousandths. PowerPoint 365 reads both in a
+# Transitional file and writes the text in a Strict one (checked 2026-12-25).
+[[attribute_union]]
+type = "a:CT_TextBulletSizePercent/a:buSzPct"
+attribute = ":val"
+pattern_of = "a:ST_TextBulletSizePercent"
 
 # ECMA-376 types defaultTabStop CT_TwipsMeasure (CT_Settings). The data's type
 # for it, CT_NonNegativeShort, also types bookFoldPrintingSheets, which ECMA-376

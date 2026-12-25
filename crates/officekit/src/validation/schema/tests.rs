@@ -245,7 +245,7 @@ fn every_pattern_of_the_tables_compiles_and_matches_whole() {
             }
         }
     }
-    assert_eq!(patterns.len(), 14);
+    assert_eq!(patterns.len(), 15);
     for pattern in patterns {
         assert!(matches_pattern(pattern, "").is_ok(), "{pattern}");
     }
