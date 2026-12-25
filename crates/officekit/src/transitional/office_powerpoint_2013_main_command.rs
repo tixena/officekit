@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_PC: Option<NamespaceId> = Some(81);
+const NS_PC: Option<NamespaceId> = Some(82);
 
 impl Transitional for office_powerpoint_2013_main_command::AnimEffectMkLst {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_PIC14: Option<NamespaceId> = Some(85);
+const NS_PIC14: Option<NamespaceId> = Some(86);
 
 impl Transitional for office_drawing_2010_picture::ExtLst {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

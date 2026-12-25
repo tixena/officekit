@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XLPAR: Option<NamespaceId> = Some(136);
+const NS_XLPAR: Option<NamespaceId> = Some(137);
 
 pub static AUTO_REFRESH_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

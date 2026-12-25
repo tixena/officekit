@@ -387,12 +387,12 @@ impl PartRoot for presentation::Presentation {
     const LOCAL_NAME: &'static str = "presentation";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 64, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 65, Self::LOCAL_NAME)?;
         Ok(presentation::read::presentation_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 64, Self::LOCAL_NAME)?;
+        super::check_root(root, 65, Self::LOCAL_NAME)?;
         Ok(presentation::read::presentation(root))
     }
 

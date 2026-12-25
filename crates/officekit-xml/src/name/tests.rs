@@ -64,6 +64,17 @@ fn the_table_dates_the_word_2010_extensions() {
 }
 
 #[test]
+fn the_table_dates_the_2015_chartex_namespace_as_the_2014_one() {
+    for uri in [
+        "http://schemas.microsoft.com/office/drawing/2014/chartex",
+        "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex",
+    ] {
+        let row = NAMESPACES.iter().find(|row| row.uri == uri).unwrap();
+        assert_eq!(row.introduced, Some(OfficeVersion::Office2016), "{uri}");
+    }
+}
+
+#[test]
 fn versions_are_ordered_by_rank() {
     let by_release = [
         OfficeVersion::Office2010,

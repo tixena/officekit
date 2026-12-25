@@ -224,7 +224,7 @@ pub mod write;
 use crate::UserData;
 use officekit_xml::name::NamespaceId;
 
-const NS_X15AC: Option<NamespaceId> = Some(123);
+const NS_X15AC: Option<NamespaceId> = Some(124);
 
 pub static ABS_PATH_SHAPE: crate::Shape = crate::Shape {
     attributes: &[(None, "url")],

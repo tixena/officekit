@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_WETP: Option<NamespaceId> = Some(109);
+const NS_WETP: Option<NamespaceId> = Some(110);
 
 impl Strict for office_webextensions_taskpanes_2010_11::ExtLst {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

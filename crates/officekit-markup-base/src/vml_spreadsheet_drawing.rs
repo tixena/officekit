@@ -230,7 +230,7 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_XVML: Option<NamespaceId> = Some(162);
+const NS_XVML: Option<NamespaceId> = Some(163);
 
 pub static PRIMARY_KEYBOARD_ACCELERATOR_SHAPE: crate::Shape = crate::Shape {
     attributes: &[],

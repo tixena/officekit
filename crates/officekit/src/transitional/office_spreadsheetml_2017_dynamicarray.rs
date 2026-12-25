@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XDA: Option<NamespaceId> = Some(128);
+const NS_XDA: Option<NamespaceId> = Some(129);
 
 impl Transitional for office_spreadsheetml_2017_dynamicarray::DynamicArrayProperties {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

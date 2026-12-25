@@ -237,7 +237,7 @@ use officekit_xml::values::ValueError;
 use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_OAC: Option<NamespaceId> = Some(61);
+const NS_OAC: Option<NamespaceId> = Some(62);
 
 pub static BLIP_FILL_BLIP_FILL_PROPERTIES_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

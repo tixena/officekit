@@ -377,12 +377,12 @@ impl PartRoot for office_spreadsheetml_2017_richdata2::RichStyleSheet {
     const LOCAL_NAME: &'static str = "richStyleSheet";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 141, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 142, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2017_richdata2::read::rich_style_sheet_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 141, Self::LOCAL_NAME)?;
+        super::check_root(root, 142, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2017_richdata2::read::rich_style_sheet(
             root,
         ))

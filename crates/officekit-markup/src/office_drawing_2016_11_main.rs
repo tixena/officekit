@@ -230,7 +230,7 @@ use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
 const NS_A1611: Option<NamespaceId> = Some(4);
-const NS_R: Option<NamespaceId> = Some(88);
+const NS_R: Option<NamespaceId> = Some(89);
 
 pub static PIC_ATTR_SRC_URL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(NS_R, "id")],

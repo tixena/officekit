@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XCALCF: Option<NamespaceId> = Some(127);
+const NS_XCALCF: Option<NamespaceId> = Some(128);
 
 pub static FEATURE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "name")],

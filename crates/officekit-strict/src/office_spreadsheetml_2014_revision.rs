@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XR: Option<NamespaceId> = Some(153);
+const NS_XR: Option<NamespaceId> = Some(154);
 
 impl Strict for office_spreadsheetml_2014_revision::AutoFilter {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

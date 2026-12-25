@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_M: Option<NamespaceId> = Some(52);
+const NS_M: Option<NamespaceId> = Some(53);
 
 impl Strict for math::Accent {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

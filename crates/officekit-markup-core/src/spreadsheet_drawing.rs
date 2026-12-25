@@ -231,9 +231,9 @@ use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_R: Option<NamespaceId> = Some(88);
-const NS_XDR: Option<NamespaceId> = Some(129);
-const NS_XDR14: Option<NamespaceId> = Some(130);
+const NS_R: Option<NamespaceId> = Some(89);
+const NS_XDR: Option<NamespaceId> = Some(130);
+const NS_XDR14: Option<NamespaceId> = Some(131);
 
 pub static ABSOLUTE_ANCHOR_SHAPE_SIZE_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

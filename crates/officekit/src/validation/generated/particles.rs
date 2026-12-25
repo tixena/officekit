@@ -345,6 +345,7 @@
 //   fc130cae03a716f052d7735618aabcec87902ef154d1baadaef3fbbfd3e4a7a9  inputs/open-xml-sdk/data/parts/WorksheetSortMapPart.json
 //   bf519385b6d23eb8b28cd78f23c63a7fa7d6dd7f48bb7de09b8e36ad6e22588e  inputs/open-xml-sdk/data/parts/WorksheetThreadedCommentsPart.json
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
+//   d4dbc2d7472e7a9de99908cdad18cd87e21151713053217465f792b17f2e33f5  crates/xtask/data/extra_namespaces.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
 //   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml

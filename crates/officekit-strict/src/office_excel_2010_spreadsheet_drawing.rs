@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XDR14: Option<NamespaceId> = Some(130);
+const NS_XDR14: Option<NamespaceId> = Some(131);
 
 impl Strict for office_excel_2010_spreadsheet_drawing::CNvContentPartPr {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

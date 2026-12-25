@@ -234,10 +234,10 @@ use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_PIC: Option<NamespaceId> = Some(84);
-const NS_W14: Option<NamespaceId> = Some(99);
-const NS_WPG: Option<NamespaceId> = Some(116);
-const NS_WPS: Option<NamespaceId> = Some(117);
+const NS_PIC: Option<NamespaceId> = Some(85);
+const NS_W14: Option<NamespaceId> = Some(100);
+const NS_WPG: Option<NamespaceId> = Some(117);
+const NS_WPS: Option<NamespaceId> = Some(118);
 
 pub static GRP_SP_PR_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "bwMode")],

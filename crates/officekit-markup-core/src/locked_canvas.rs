@@ -225,7 +225,7 @@ use officekit_markup_base::UserData;
 use officekit_xml::name::NamespaceId;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_LC: Option<NamespaceId> = Some(50);
+const NS_LC: Option<NamespaceId> = Some(51);
 
 pub static LOCKED_CANVAS_CONTAINER_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

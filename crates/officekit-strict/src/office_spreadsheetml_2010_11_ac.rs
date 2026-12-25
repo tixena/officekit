@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_X15AC: Option<NamespaceId> = Some(123);
+const NS_X15AC: Option<NamespaceId> = Some(124);
 
 impl Strict for office_spreadsheetml_2010_11_ac::AbsPath {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

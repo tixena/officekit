@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLPAR: Option<NamespaceId> = Some(136);
+const NS_XLPAR: Option<NamespaceId> = Some(137);
 
 impl Strict for office_spreadsheetml_2024_pivot_auto_refresh::AutoRefresh {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

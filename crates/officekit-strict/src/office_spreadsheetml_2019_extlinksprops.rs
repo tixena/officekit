@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XXLNP: Option<NamespaceId> = Some(165);
+const NS_XXLNP: Option<NamespaceId> = Some(166);
 
 impl Strict for office_spreadsheetml_2019_extlinksprops::ExternalLinksPr {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

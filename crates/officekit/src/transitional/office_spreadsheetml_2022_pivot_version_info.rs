@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XXPVI: Option<NamespaceId> = Some(167);
+const NS_XXPVI: Option<NamespaceId> = Some(168);
 
 impl Transitional for office_spreadsheetml_2022_pivot_version_info::CacheVersionInfo {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

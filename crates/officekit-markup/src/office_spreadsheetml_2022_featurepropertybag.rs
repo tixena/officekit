@@ -231,8 +231,8 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_X: Option<NamespaceId> = Some(118);
-const NS_XFPB: Option<NamespaceId> = Some(131);
+const NS_X: Option<NamespaceId> = Some(119);
+const NS_XFPB: Option<NamespaceId> = Some(132);
 
 pub static DXF_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

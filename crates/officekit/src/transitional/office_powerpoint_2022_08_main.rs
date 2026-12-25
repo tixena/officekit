@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_P228: Option<NamespaceId> = Some(76);
+const NS_P228: Option<NamespaceId> = Some(77);
 
 impl Transitional for office_powerpoint_2022_08_main::Add {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

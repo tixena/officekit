@@ -231,9 +231,9 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::ValueError;
 
-const NS_O: Option<NamespaceId> = Some(60);
-const NS_R: Option<NamespaceId> = Some(88);
-const NS_V: Option<NamespaceId> = Some(95);
+const NS_O: Option<NamespaceId> = Some(61);
+const NS_R: Option<NamespaceId> = Some(89);
+const NS_V: Option<NamespaceId> = Some(96);
 
 pub static WORDPROCESSING_ML_FIELD_SWITCHES_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

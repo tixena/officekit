@@ -544,6 +544,46 @@ fn conflicting_duplicate_types_fail() {
     );
 }
 
+/// A table of extra namespaces with one row of `uri` and `version`.
+fn extra_row(uri: &str, version: &str) -> String {
+    format!(
+        "[[namespace]]\nprefix = \"cx1\"\nuri = \"{uri}\"\nversion = \"{version}\"\nreason = \"r\"\n"
+    )
+}
+
+#[test]
+fn an_extra_namespace_joins_the_datas() {
+    let mut data = read();
+    let before = data.namespaces.len();
+    data.add_namespaces(&extra_row("urn:extra", "Office2016"))
+        .unwrap();
+    assert_eq!(data.namespaces.len(), before + 1);
+    let added = data.namespaces.last().unwrap();
+    assert_eq!(added.prefix, "cx1");
+    assert_eq!(added.uri, "urn:extra");
+    assert_eq!(added.version, Some(DataVersion::Office2016));
+}
+
+#[test]
+fn an_extra_namespace_that_is_known_undated_or_incomplete_fails() {
+    let word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    let cases = [
+        (extra_row(word, "Office2016"), "already in namespaces.json"),
+        (extra_row("urn:extra", "Office2030"), "`Office2030`"),
+        (extra_row("", "Office2016"), "without `uri`"),
+        (
+            extra_row("urn:extra", "Office2016").replace("reason", "why"),
+            "without `reason`",
+        ),
+        (String::new(), "no `[[namespace]]` rows"),
+        ("[[".to_owned(), "not TOML"),
+    ];
+    for (text, expected) in cases {
+        let error = format!("{:#}", read().add_namespaces(&text).unwrap_err());
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
 #[test]
 fn unknown_versions_fail() {
     let unknown = (

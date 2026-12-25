@@ -1670,6 +1670,10 @@ where
     S: System + ?Sized,
 {
     let mut data = SdkData::read(system, &inputs.sdk_data)?;
+    let extra_namespaces_path = Path::new(namespaces::EXTRA_NAMESPACES_PATH);
+    let extra_namespaces_text = ready_now(system.read_to_string(extra_namespaces_path))
+        .with_context(|| format!("cannot read {}", extra_namespaces_path.display()))?;
+    data.add_namespaces(&extra_namespaces_text)?;
     let sdk_corrections_text = ready_now(system.read_to_string(sdk_corrections_path))
         .with_context(|| format!("cannot read {}", sdk_corrections_path.display()))?;
     data.correct_attributes(&sdk_corrections_text)?;
@@ -1719,6 +1723,7 @@ where
         &read,
         &[
             (Path::new(CORRESPONDENCES_PATH), correspondences.as_bytes()),
+            (extra_namespaces_path, extra_namespaces_text.as_bytes()),
             (part_roots_path, part_roots_text.as_bytes()),
             (sdk_corrections_path, sdk_corrections_text.as_bytes()),
             (simple_types_path, simple_types_text.as_bytes()),

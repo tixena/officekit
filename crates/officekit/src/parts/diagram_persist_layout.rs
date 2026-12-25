@@ -377,12 +377,12 @@ impl PartRoot for office_drawing_2008_diagram::Drawing {
     const LOCAL_NAME: &'static str = "drawing";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 47, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 48, Self::LOCAL_NAME)?;
         Ok(office_drawing_2008_diagram::read::drawing_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 47, Self::LOCAL_NAME)?;
+        super::check_root(root, 48, Self::LOCAL_NAME)?;
         Ok(office_drawing_2008_diagram::read::drawing(root))
     }
 

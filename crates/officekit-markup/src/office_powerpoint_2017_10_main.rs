@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_P1710: Option<NamespaceId> = Some(68);
+const NS_P1710: Option<NamespaceId> = Some(69);
 
 pub static READONLY_RECOMMENDED_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {

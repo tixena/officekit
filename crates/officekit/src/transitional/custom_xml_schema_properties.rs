@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_SL: Option<NamespaceId> = Some(90);
+const NS_SL: Option<NamespaceId> = Some(91);
 
 impl Transitional for custom_xml_schema_properties::CustomXMLSchemaReference {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

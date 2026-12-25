@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_WP14: Option<NamespaceId> = Some(113);
+const NS_WP14: Option<NamespaceId> = Some(114);
 
 impl Strict for office_word_2010_wordprocessing_drawing::PctHeight {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

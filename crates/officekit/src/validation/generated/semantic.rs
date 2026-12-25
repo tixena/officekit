@@ -774,7 +774,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "cxnLst",
-                namespace: 42,
+                namespace: 43,
             }),
         },
         type_id: 1409,
@@ -1153,7 +1153,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "shape",
-                namespace: 95,
+                namespace: 96,
             },
             element_attribute: AttributeName {
                 local: "id",
@@ -1262,7 +1262,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "bmkLst",
-                namespace: 65,
+                namespace: 66,
             }),
         },
         type_id: 1925,
@@ -1275,7 +1275,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "bmkLst",
-                namespace: 65,
+                namespace: 66,
             }),
         },
         type_id: 1925,
@@ -1330,7 +1330,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "cmAuthorLst",
-                namespace: 64,
+                namespace: 65,
             }),
         },
         type_id: 2037,
@@ -1539,7 +1539,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: false,
             parent: Some(ElementName {
                 local: "tagLst",
-                namespace: 64,
+                namespace: 65,
             }),
         },
         type_id: 2207,
@@ -1600,11 +1600,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cTn",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "grpId",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1620,11 +1620,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1640,11 +1640,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1670,11 +1670,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1690,11 +1690,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cTn",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "grpId",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1722,11 +1722,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cNvPr",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1742,11 +1742,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cTn",
-                namespace: 64,
+                namespace: 65,
             },
             element_attribute: AttributeName {
                 local: "grpId",
-                namespace: Some(64),
+                namespace: Some(65),
             },
             ignored: &[],
             part: ".",
@@ -1774,7 +1774,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "tmplLst",
-                namespace: 64,
+                namespace: 65,
             }),
         },
         type_id: 2250,
@@ -2604,7 +2604,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             encloses: None,
             end: ElementName {
                 local: "bookmarkEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: false,
             within: None,
@@ -2801,11 +2801,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "endnote",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "/MainDocumentPart/EndnotesPart",
@@ -2831,11 +2831,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "footnote",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "/MainDocumentPart/FootnotesPart",
@@ -2851,11 +2851,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "footnote",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "FootnotesPart",
@@ -2881,11 +2881,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "endnote",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "/MainDocumentPart/EndnotesPart",
@@ -2911,11 +2911,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "footnote",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "/MainDocumentPart/FootnotesPart",
@@ -2993,11 +2993,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "comment",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "WordprocessingCommentsPart",
@@ -3022,7 +3022,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             start: ElementName {
                 local: "customXmlDelRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2679,
@@ -3044,7 +3044,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             start: ElementName {
                 local: "customXmlInsRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2680,
@@ -3066,7 +3066,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             start: ElementName {
                 local: "customXmlMoveFromRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2681,
@@ -3078,7 +3078,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             start: ElementName {
                 local: "customXmlMoveToRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2682,
@@ -3110,7 +3110,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             start: ElementName {
                 local: "bookmarkStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2684,
@@ -3133,11 +3133,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "comment",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "WordprocessingCommentsPart",
@@ -3163,11 +3163,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "comment",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "WordprocessingCommentsPart",
@@ -3192,7 +3192,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             start: ElementName {
                 local: "moveFromRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2687,
@@ -3214,7 +3214,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             start: ElementName {
                 local: "moveToRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2688,
@@ -3277,7 +3277,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             encloses: None,
             end: ElementName {
                 local: "moveFromRangeEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: true,
             within: None,
@@ -3291,11 +3291,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             counterpart: ElementName {
                 local: "moveToRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
             counterpart_attribute: AttributeName {
                 local: "name",
-                namespace: Some(97),
+                namespace: Some(98),
             },
         },
         type_id: 2695,
@@ -3318,7 +3318,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             encloses: None,
             end: ElementName {
                 local: "moveToRangeEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: true,
             within: None,
@@ -3332,11 +3332,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             counterpart: ElementName {
                 local: "moveFromRangeStart",
-                namespace: 97,
+                namespace: 98,
             },
             counterpart_attribute: AttributeName {
                 local: "name",
-                namespace: Some(97),
+                namespace: Some(98),
             },
         },
         type_id: 2696,
@@ -3349,11 +3349,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "abstractNum",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "abstractNumId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: ".",
@@ -3369,11 +3369,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "num",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "numId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &["0"],
             part: "~/NumberingDefinitionsPart",
@@ -3472,7 +3472,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             start: ElementName {
                 local: "permStart",
-                namespace: 97,
+                namespace: 98,
             },
         },
         type_id: 2951,
@@ -3495,7 +3495,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             encloses: None,
             end: ElementName {
                 local: "permEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: false,
             within: None,
@@ -3718,11 +3718,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3730,7 +3730,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 absent: "paragraph",
                 attribute: AttributeName {
                     local: "type",
-                    namespace: Some(97),
+                    namespace: Some(98),
                 },
                 code: ErrorCode::ReferencedStyleWrongType,
                 parent: false,
@@ -3757,11 +3757,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3777,11 +3777,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3806,11 +3806,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3818,7 +3818,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 absent: "paragraph",
                 attribute: AttributeName {
                     local: "type",
-                    namespace: Some(97),
+                    namespace: Some(98),
                 },
                 code: ErrorCode::ReferencedStyleWrongType,
                 parent: true,
@@ -3835,11 +3835,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3865,11 +3865,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3877,7 +3877,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 absent: "paragraph",
                 attribute: AttributeName {
                     local: "type",
-                    namespace: Some(97),
+                    namespace: Some(98),
                 },
                 code: ErrorCode::ReferencedStyleWrongType,
                 parent: false,
@@ -3894,11 +3894,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3906,7 +3906,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 absent: "paragraph",
                 attribute: AttributeName {
                     local: "type",
-                    namespace: Some(97),
+                    namespace: Some(98),
                 },
                 code: ErrorCode::ReferencedStyleWrongType,
                 parent: false,
@@ -3923,11 +3923,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3943,11 +3943,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedStyleNotFound,
             element: ElementName {
                 local: "style",
-                namespace: 97,
+                namespace: 98,
             },
             element_attribute: AttributeName {
                 local: "styleId",
-                namespace: Some(97),
+                namespace: Some(98),
             },
             ignored: &[],
             part: "~/StyleDefinitionsPart",
@@ -3955,7 +3955,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                 absent: "paragraph",
                 attribute: AttributeName {
                     local: "type",
-                    namespace: Some(97),
+                    namespace: Some(98),
                 },
                 code: ErrorCode::ReferencedStyleWrongType,
                 parent: false,
@@ -4101,11 +4101,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             encloses: Some(ElementName {
                 local: "customXml",
-                namespace: 97,
+                namespace: 98,
             }),
             end: ElementName {
                 local: "customXmlDelRangeEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: false,
             within: None,
@@ -4129,11 +4129,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             encloses: Some(ElementName {
                 local: "customXml",
-                namespace: 97,
+                namespace: 98,
             }),
             end: ElementName {
                 local: "customXmlInsRangeEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: false,
             within: None,
@@ -4157,16 +4157,16 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             encloses: Some(ElementName {
                 local: "customXml",
-                namespace: 97,
+                namespace: 98,
             }),
             end: ElementName {
                 local: "customXmlMoveFromRangeEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: false,
             within: Some(ElementName {
                 local: "moveFromRangeStart",
-                namespace: 97,
+                namespace: 98,
             }),
         },
         type_id: 3167,
@@ -4188,16 +4188,16 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             encloses: Some(ElementName {
                 local: "customXml",
-                namespace: 97,
+                namespace: 98,
             }),
             end: ElementName {
                 local: "customXmlMoveToRangeEnd",
-                namespace: 97,
+                namespace: 98,
             },
             exclusive: false,
             within: Some(ElementName {
                 local: "moveToRangeStart",
-                namespace: 97,
+                namespace: 98,
             }),
         },
         type_id: 3168,
@@ -4493,11 +4493,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "cfRule",
-                namespace: 120,
+                namespace: 121,
             },
             element_attribute: AttributeName {
                 local: "priority",
-                namespace: Some(120),
+                namespace: Some(121),
             },
             ignored: &[],
             part: "..",
@@ -4639,7 +4639,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "definedNames",
-                namespace: 120,
+                namespace: 121,
             }),
         },
         type_id: 3303,
@@ -4652,7 +4652,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "argumentDescriptions",
-                namespace: 120,
+                namespace: 121,
             }),
         },
         type_id: 3304,
@@ -4725,7 +4725,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "items",
-                namespace: 120,
+                namespace: 121,
             }),
         },
         type_id: 3316,
@@ -4903,11 +4903,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "sheet",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "sheetId",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart",
@@ -4981,11 +4981,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "tableStyle",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "name",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: ".",
@@ -5001,7 +5001,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "slicerStyles",
-                namespace: 120,
+                namespace: 121,
             }),
         },
         type_id: 3350,
@@ -5014,7 +5014,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "slicerStyleElements",
-                namespace: 120,
+                namespace: 121,
             }),
         },
         type_id: 3351,
@@ -5026,7 +5026,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -5125,7 +5125,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "items",
-                namespace: 120,
+                namespace: 121,
             }),
         },
         type_id: 3365,
@@ -5275,7 +5275,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "dataField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -5411,11 +5411,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "connection",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart/ConnectionsPart",
@@ -5452,12 +5452,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "bk",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 1,
             parent: Some(ElementName {
                 local: "cellMetadata",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -5482,12 +5482,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "bk",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 1,
             parent: Some(ElementName {
                 local: "valueMetadata",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -5512,12 +5512,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "xf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "cellXfs",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/WorkbookStylesPart",
         },
@@ -5539,11 +5539,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "sheet",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "sheetId",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart",
@@ -5672,12 +5672,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             element: ElementName {
                 local: "bk",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 1,
             parent: Some(ElementName {
                 local: "cellMetadata",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -5702,12 +5702,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(4),
             element: ElementName {
                 local: "bk",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 1,
             parent: Some(ElementName {
                 local: "valueMetadata",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -5732,12 +5732,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "xf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "cellXfs",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/WorkbookStylesPart",
         },
@@ -5757,11 +5757,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "sheet",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "sheetId",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart",
@@ -5788,7 +5788,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             element: ElementName {
                 local: "cellMetadata",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -5803,7 +5803,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "cellStyle",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -5818,7 +5818,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(4),
             element: ElementName {
                 local: "valueMetadata",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -5922,7 +5922,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "cellStyles",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3501,
@@ -5934,7 +5934,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "xf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -5950,7 +5950,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "cellWatches",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3504,
@@ -5982,7 +5982,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -6076,7 +6076,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "workbookView",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -6151,7 +6151,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             element: ElementName {
                 local: "xf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -6326,7 +6326,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -6341,7 +6341,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "author",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -6827,7 +6827,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "pivotField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7139,7 +7139,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(5),
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7174,7 +7174,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "valueMetadata",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7304,7 +7304,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "colFields",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3641,
@@ -7316,7 +7316,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "cacheField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7393,7 +7393,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "pivotField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7418,7 +7418,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "pivotField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7433,7 +7433,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "pivotHierarchy",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7492,7 +7492,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7542,7 +7542,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "metadata",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3665,
@@ -7712,7 +7712,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "dataField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -7774,7 +7774,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "pivotField",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3693,
@@ -7813,7 +7813,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "groups",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3698,
@@ -7899,12 +7899,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -7929,12 +7929,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: ".",
         },
@@ -7959,12 +7959,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -7989,12 +7989,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -8019,12 +8019,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -8061,12 +8061,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -8115,12 +8115,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -8177,7 +8177,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(8),
             element: ElementName {
                 local: "cacheField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -8216,7 +8216,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "metadataType",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 1,
             parent: None,
@@ -8267,7 +8267,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -8315,7 +8315,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "metadataTypes",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3728,
@@ -8349,7 +8349,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(4),
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -8438,7 +8438,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(5),
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -8694,7 +8694,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "cacheField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -8905,7 +8905,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "font",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -8943,7 +8943,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "pivotCaches",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3771,
@@ -9021,7 +9021,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "pivotField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -9046,7 +9046,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(6),
             element: ElementName {
                 local: "pivotField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -9061,7 +9061,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(5),
             element: ElementName {
                 local: "pivotHierarchy",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -9131,7 +9131,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "protectedRanges",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3797,
@@ -9199,11 +9199,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "connection",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart/ConnectionsPart",
@@ -9542,7 +9542,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "revisions",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3821,
@@ -9804,7 +9804,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "worksheet",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3840,
@@ -10248,7 +10248,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(18),
             element: ElementName {
                 local: "workbookView",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10321,7 +10321,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(5),
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10346,7 +10346,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(13),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10361,7 +10361,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(15),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10376,7 +10376,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(12),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10391,7 +10391,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(16),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10406,7 +10406,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(17),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10421,7 +10421,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(14),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10437,11 +10437,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "connection",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "id",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart/ConnectionsPart",
@@ -10624,12 +10624,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(7),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "dxfs",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/WorkbookStylesPart",
         },
@@ -10642,7 +10642,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(6),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10658,7 +10658,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "table",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3876,
@@ -10671,7 +10671,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             case_sensitive: true,
             parent: Some(ElementName {
                 local: "table",
-                namespace: 118,
+                namespace: 119,
             }),
         },
         type_id: 3876,
@@ -10683,7 +10683,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(8),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10708,7 +10708,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10755,7 +10755,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "dxf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10854,7 +10854,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "cacheField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -10869,7 +10869,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "cacheHierarchy",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -11125,7 +11125,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(0),
             element: ElementName {
                 local: "cacheField",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -11140,7 +11140,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "serverFormat",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -11165,7 +11165,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(3),
             element: ElementName {
                 local: "border",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -11192,7 +11192,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(2),
             element: ElementName {
                 local: "fill",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -11207,7 +11207,7 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(1),
             element: ElementName {
                 local: "font",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: None,
@@ -11222,12 +11222,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: Some(4),
             element: ElementName {
                 local: "xf",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "cellStyleXfs",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/WorkbookStylesPart",
         },
@@ -11281,11 +11281,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "Map",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "ID",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "CustomXmlMappingsPart",
@@ -11346,12 +11346,12 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             attribute: None,
             element: ElementName {
                 local: "s",
-                namespace: 118,
+                namespace: 119,
             },
             index_base: 0,
             parent: Some(ElementName {
                 local: "metadataStrings",
-                namespace: 118,
+                namespace: 119,
             }),
             part: "/WorkbookPart/CellMetadataPart",
         },
@@ -11401,11 +11401,11 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             code: ErrorCode::ReferencedElementNotFound,
             element: ElementName {
                 local: "pivotCache",
-                namespace: 118,
+                namespace: 119,
             },
             element_attribute: AttributeName {
                 local: "cacheId",
-                namespace: Some(118),
+                namespace: Some(119),
             },
             ignored: &[],
             part: "/WorkbookPart",

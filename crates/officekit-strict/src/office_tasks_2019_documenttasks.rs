@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_T: Option<NamespaceId> = Some(92);
+const NS_T: Option<NamespaceId> = Some(93);
 
 impl Strict for office_tasks_2019_documenttasks::Anchor {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XXDSV: Option<NamespaceId> = Some(163);
+const NS_XXDSV: Option<NamespaceId> = Some(164);
 
 impl Transitional for office_spreadsheetml_2023_data_source_versioning::LastEditFeature {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

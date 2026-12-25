@@ -225,8 +225,8 @@ use officekit_markup_base::UserData;
 use officekit_xml::name::NamespaceId;
 
 const NS_A: Option<NamespaceId> = Some(0);
-const NS_PIC: Option<NamespaceId> = Some(84);
-const NS_PIC14: Option<NamespaceId> = Some(85);
+const NS_PIC: Option<NamespaceId> = Some(85);
+const NS_PIC14: Option<NamespaceId> = Some(86);
 
 pub static PICTURE_FILL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(None, "dpi"), (None, "rotWithShape")],

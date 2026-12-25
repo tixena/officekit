@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_W15: Option<NamespaceId> = Some(100);
+const NS_W15: Option<NamespaceId> = Some(101);
 
 impl Strict for office_word_2012_wordml::Appearance {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

@@ -225,7 +225,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLWCV: Option<NamespaceId> = Some(147);
+const NS_XLWCV: Option<NamespaceId> = Some(148);
 
 impl Transitional for office_spreadsheetml_2024_workbook_compatibility_version::Version {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

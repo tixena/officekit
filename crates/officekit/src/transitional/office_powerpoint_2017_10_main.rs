@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_P1710: Option<NamespaceId> = Some(68);
+const NS_P1710: Option<NamespaceId> = Some(69);
 
 impl Transitional for office_powerpoint_2017_10_main::ReadonlyRecommended {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_PVML: Option<NamespaceId> = Some(87);
+const NS_PVML: Option<NamespaceId> = Some(88);
 
 impl Strict for vml_presentation_drawing::InkAnnotationFlag {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

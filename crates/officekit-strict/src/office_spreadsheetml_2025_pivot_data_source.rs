@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLPDS: Option<NamespaceId> = Some(139);
+const NS_XLPDS: Option<NamespaceId> = Some(140);
 
 impl Strict for office_spreadsheetml_2025_pivot_data_source::PivotCacheDataSource {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

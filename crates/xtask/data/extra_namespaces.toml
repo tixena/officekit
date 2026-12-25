@@ -1,0 +1,16 @@
+# Namespaces Office's files declare that SDK 3.5.1's `namespaces.json` lacks. The
+# generator adds each row to the data's namespaces, and stops when the data
+# already has its URI.
+#
+# Each `[[namespace]]` row is a prefix, a URI, the Office version that brought
+# the namespace, spelled as the data spells it, and the reason for the row.
+
+[[namespace]]
+prefix = "cx1"
+uri = "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex"
+version = "Office2016"
+reason = """
+Excel puts a newer chart's graphic frame in an `mc:Choice` that requires this \
+namespace. The frame holds a `cx:chart` of the 2014 chartex namespace, which \
+the data dates Office 2016, so the versions that read the one take the other.\
+"""

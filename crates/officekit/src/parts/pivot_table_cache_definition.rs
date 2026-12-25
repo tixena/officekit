@@ -379,12 +379,12 @@ impl PartRoot for spreadsheet::PivotCacheDefinition {
     const LOCAL_NAME: &'static str = "pivotCacheDefinition";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 118, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 119, Self::LOCAL_NAME)?;
         Ok(spreadsheet::read::pivot_cache_definition_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 118, Self::LOCAL_NAME)?;
+        super::check_root(root, 119, Self::LOCAL_NAME)?;
         Ok(spreadsheet::read::pivot_cache_definition(root))
     }
 

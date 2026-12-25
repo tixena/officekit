@@ -229,7 +229,7 @@ use officekit_xml::name::NamespaceId;
 use officekit_xml::stream::writer::PartWriter;
 use std::io;
 
-const NS_XXDSV: Option<NamespaceId> = Some(163);
+const NS_XXDSV: Option<NamespaceId> = Some(164);
 
 pub static LAST_EDIT_FEATURE_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[],

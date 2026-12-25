@@ -377,12 +377,12 @@ impl PartRoot for office_spreadsheetml_2018_threadedcomments::ThreadedComments {
     const LOCAL_NAME: &'static str = "ThreadedComments";
 
     fn from_part(root: Item<'_>) -> Result<Self, String> {
-        super::check_root(root.element(), 145, Self::LOCAL_NAME)?;
+        super::check_root(root.element(), 146, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2018_threadedcomments::read::threaded_comments_from_item(root))
     }
 
     fn from_tree(root: &Element) -> Result<Self, String> {
-        super::check_root(root, 145, Self::LOCAL_NAME)?;
+        super::check_root(root, 146, Self::LOCAL_NAME)?;
         Ok(office_spreadsheetml_2018_threadedcomments::read::threaded_comments(root))
     }
 
