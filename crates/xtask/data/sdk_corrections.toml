@@ -1,7 +1,7 @@
-# Types and attributes of SDK 3.5.1's data that contradict ECMA-376 and the
-# files Office writes, each replaced by what ECMA-376 and Office give. The
-# generator stops when a row names a type, a child or an attribute the data
-# does not have.
+# Types, attributes and parts of SDK 3.5.1's data that contradict ECMA-376 and
+# the files Office writes, each replaced by what ECMA-376 and Office give. The
+# generator stops when a row names a type, a part, a child or an attribute the
+# data does not have.
 
 # The data types the `c:ext` of a chart's extension list as the content of the
 # one extension it knows, c16r3:dataDisplayOptions16, with no `uri` and only
@@ -426,3 +426,10 @@ element = "wp:txbxContent"
 [[undeclared_child]]
 type = "x:CT_ObjectAnchor/x:anchor"
 element = "xdr:from"
+
+# A slide relates to exactly one slide layout: PowerPoint 365 repairs a
+# presentation that holds a slide with none (checked 2026-12-22). The data
+# allows one and does not require it.
+[[required_part]]
+part = "SlidePart"
+child = "SlideLayoutPart"

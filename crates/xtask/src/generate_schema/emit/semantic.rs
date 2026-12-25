@@ -11,7 +11,8 @@
 //! applications.
 //!
 //! officekit's own rows follow SDK 3.5.1's on each type: the Word references
-//! SDK 3.5.1 registers no constraint for, read from `RULES_PATH`.
+//! SDK 3.5.1 registers no constraint for, and what `PowerPoint` repairs, read
+//! from `RULES_PATH`.
 
 mod schematron;
 
@@ -695,6 +696,7 @@ impl RulesReader<'_> {
         let start = self.name(row, "start")?;
         let end = self.name(row, "end")?;
         let attribute = self.name(row, "attribute")?;
+        let applies = row_applications(row)?;
         let opening = Own::RangeStart {
             attribute: attribute.clone(),
             encloses: self.optional(row, "encloses")?,
@@ -709,6 +711,7 @@ impl RulesReader<'_> {
             found,
             start.clone(),
             &attribute,
+            applies,
             Constraint::Officekit(opening),
         )?;
         if let Some(counterpart) = row.get("counterpart").and_then(toml::Value::as_table) {
@@ -718,13 +721,25 @@ impl RulesReader<'_> {
                 counterpart: self.name(counterpart, "start")?,
                 counterpart_attribute: read.clone(),
             };
-            add_row(found, start.clone(), &read, Constraint::Officekit(own))?;
+            add_row(
+                found,
+                start.clone(),
+                &read,
+                applies,
+                Constraint::Officekit(own),
+            )?;
         }
         let closing = Own::RangeEnd {
             attribute: attribute.clone(),
             start,
         };
-        add_row(found, end, &attribute, Constraint::Officekit(closing))
+        add_row(
+            found,
+            end,
+            &attribute,
+            applies,
+            Constraint::Officekit(closing),
+        )
     }
 
     /// A `[[reference]]`: one reference row on each of its elements.
@@ -759,6 +774,7 @@ impl RulesReader<'_> {
                     .collect()
             });
         let attribute = self.name(row, "attribute")?;
+        let applies = row_applications(row)?;
         let elements = row
             .get("elements")
             .and_then(toml::Value::as_array)
@@ -782,6 +798,7 @@ impl RulesReader<'_> {
                 found,
                 name,
                 &attribute,
+                applies,
                 Constraint::ReferenceExists(reference),
             )?;
         }
@@ -804,22 +821,35 @@ impl RulesReader<'_> {
     }
 }
 
-/// Keep `constraint`, which reads `attribute` on `element`, as a Word row at every target.
+/// Keep `constraint`, which reads `attribute` on `element`, as a row of `applications` at every
+/// target.
 fn add_row(
     found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
     element: Name,
     attribute: &Name,
+    applications: u8,
     constraint: Constraint,
 ) -> Result<()> {
     found.entry(element).or_default().push((
         Registration {
-            applications: WORD,
+            applications,
             constraint,
             versions: versions(None)?,
         },
         attribute.clone(),
     ));
     Ok(())
+}
+
+/// The applications a row's `application` names; Word when it has none.
+fn row_applications(row: &toml::Table) -> Result<u8> {
+    row.get("application").map_or(Ok(WORD), |value| {
+        applications(
+            value
+                .as_str()
+                .with_context(|| format!("an `application` of {RULES_PATH} is not text"))?,
+        )
+    })
 }
 
 /// The applications an `App` or `application` names: `All`, or a list such
@@ -1109,12 +1139,14 @@ fn field_texts(fields: &Value, name: &str) -> Result<Vec<String>> {
 ///
 /// Each `[[reference]]` gives a reference row on each of its elements, each `[[range]]` a start
 /// row and an end row, with a counterpart row on the start when it names one, and each
-/// `[[unique]]` a unique-value row. Every row applies to Word, at every target, and comes with
-/// the attribute it reads on its own element.
+/// `[[unique]]` a unique-value row. Every row applies at every target, to the applications its
+/// `application` names or to Word when it has none, and comes with the attribute it reads on its
+/// own element.
 ///
 /// # Errors
 ///
-/// Text that is not TOML, a row without a field it needs, or a prefix no namespace has.
+/// Text that is not TOML, a row without a field it needs, a prefix no namespace has, or an
+/// `application` that names none.
 pub fn officekit_rules(
     text: &str,
     uris: &BTreeMap<&str, &str>,
@@ -1141,6 +1173,7 @@ pub fn officekit_rules(
             &mut found,
             reader.name(&row, "element")?,
             &attribute,
+            row_applications(&row)?,
             constraint,
         )?;
     }
@@ -1383,7 +1416,7 @@ fn render_table(
          ///\n\
          /// Sorted by type id: the rows of the Open XML SDK, version 3.5.1, in the SDK's order within a\n\
          /// type, then officekit's own rows from `{RULES_PATH}`, the Word references\n\
-         /// SDK 3.5.1 checks none of.\n"
+         /// SDK 3.5.1 checks none of and what `PowerPoint` repairs.\n"
     );
     render::statement(
         "pub static SEMANTIC_CONSTRAINTS: &[Registration] = ",

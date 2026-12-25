@@ -20,7 +20,8 @@ macro_rules! codes {
         ///
         /// One code per error the Open XML SDK 3.5.1 can report, three for a file that declares
         /// Strict and holds content only Transitional allows, and officekit's own for Word's list,
-        /// style and range references.
+        /// style and range references and for a workbook's cells, rows, merged ranges and
+        /// calculation chain.
         ///
         /// Each code has a message template, a name, and the [`Finding`] that reports it. Match on it
         /// with a wildcard arm; more codes may come.
@@ -250,6 +251,12 @@ codes! {
     RangesOverlap, Semantic, Error, "the {element} with the id {id} starts inside the {element} with the id {other}, so both surround the same content";
     RangeOutsideMove, Semantic, Error, "the {element} with the id {id} is not inside a {within} range";
     CounterpartNotFound, Semantic, Error, "the {element} named \"{value}\" has no {counterpart} with that name in the document";
+    RowOutOfOrder, Semantic, Error, "the row {row} follows the row {previous}";
+    CellOutsideRow, Semantic, Error, "the cell {cell} is in the row {row}";
+    CellOutOfOrder, Semantic, Error, "the cell {cell} follows a cell of the column {previous}";
+    OverlappingMergedRanges, Semantic, Error, "the merged range {range} overlaps the merged range {other}";
+    NumberCellNotNumber, Semantic, Error, "the cell {cell} holds \"{value}\", which is no number";
+    CalculationChainCellWithoutFormula, Semantic, Error, "the calculation chain names the cell {cell} of the sheet {sheet}, which holds no formula";
 }
 
 /// One validation error.

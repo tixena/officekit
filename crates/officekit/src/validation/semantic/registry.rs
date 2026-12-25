@@ -11,7 +11,10 @@
 //! through siblings last to first, so it meets first the element the walk
 //! shows last. The starts and ends of ranges a part holds are paired when its
 //! walk ends, and the counterparts officekit's move rows name are matched when
-//! the run's last part is walked.
+//! the run's last part is walked. A workbook's own checks (`workbook`) run on the
+//! same elements after the rows.
+
+mod workbook;
 
 use alloc::collections::{BTreeMap, VecDeque};
 use alloc::string::{String, ToString as _};
@@ -110,6 +113,8 @@ pub struct PartChecks<'checks, 'package> {
     run: &'checks mut Run<'package>,
     /// How many elements the walk has shown.
     seen: usize,
+    /// What the workbook checks keep of this part.
+    sheet: workbook::SheetChecks,
     /// What each unique-value constraint met, by type and the registration's
     /// index among the type's.
     unique: BTreeMap<(TypeId, usize), Vec<Occurrence>>,
@@ -158,6 +163,8 @@ pub struct Run<'package> {
     trees: BTreeMap<String, Option<Document>>,
     values: BTreeMap<ValueKey, BTreeMap<String, String>>,
     version: OfficeVersion,
+    /// What the workbook checks keep across the parts.
+    workbook: workbook::BookChecks,
 }
 
 /// An element's attributes as its schema type declares them.
@@ -275,6 +282,9 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 self.errors.push(problem.into_error(self.part, path));
             }
         }
+        if self.run.application == Some(Application::Excel) {
+            self.workbook_element(schema_type.name, (element, parent), path);
+        }
     }
 
     /// Keep the element's value for the counterpart match at the end of the run; it finds no
@@ -305,10 +315,13 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
         None
     }
 
-    /// Keep what the walk found in `errors`: each check's errors, then one
-    /// `DuplicateAttributeValue` per value two elements of a type hold, then
-    /// the errors of the part's ranges.
-    pub fn finish(self, errors: &mut Errors) {
+    /// Keep what the walk found in `errors`: a workbook's overlapping merged
+    /// ranges, each check's errors, then one `DuplicateAttributeValue` per
+    /// value two elements of a type hold, then the errors of the part's ranges.
+    pub fn finish(mut self, errors: &mut Errors) {
+        if self.run.application == Some(Application::Excel) {
+            self.finish_sheet(errors);
+        }
         for error in self.errors {
             errors.push(error);
         }
@@ -415,6 +428,7 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
             rule,
             run,
             seen: 0,
+            sheet: workbook::SheetChecks::default(),
             unique: BTreeMap::new(),
         }
     }
@@ -781,7 +795,7 @@ impl<'package> Run<'package> {
     }
 
     /// Keep, in `errors`, one `CounterpartNotFound` per element whose counterpart no part of its
-    /// Word document holds with the same value.
+    /// Word document holds with the same value, then the calculation chain's errors.
     pub fn finish(&self, errors: &mut Errors) {
         for event in &self.counterparts {
             let matched = self.counterparts.iter().any(|other| {
@@ -801,6 +815,7 @@ impl<'package> Run<'package> {
                 ));
             }
         }
+        self.finish_chain(errors);
     }
 
     /// The value of `typed` on the element named `element` in `part` whose `attribute` holds
@@ -857,6 +872,7 @@ impl<'package> Run<'package> {
             trees: BTreeMap::new(),
             values: BTreeMap::new(),
             version,
+            workbook: workbook::BookChecks::default(),
         }
     }
 

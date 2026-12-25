@@ -103,6 +103,18 @@ const WORD: &str = r#"{
   ]
 }"#;
 
+const REQUIRED_PART_ROW: &str = r#"
+[[required_part]]
+part = "SlidePart"
+child = "SlideLayoutPart"
+"#;
+
+const SLIDE_PART: &str = r#"{
+  "Base": "OpenXmlPart",
+  "Name": "SlidePart",
+  "Children": [{"Name": "SlideLayoutPart", "HasFixedContent": true}, {"Name": "NotesSlidePart"}, {"Name": "ThemePart", "MinOccursIsNonZero": true}]
+}"#;
+
 const STANDARD: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:w" targetNamespace="urn:w" elementFormDefault="qualified" attributeFormDefault="qualified">
   <xsd:simpleType name="ST_String"><xsd:restriction base="xsd:string"/></xsd:simpleType>
   <xsd:group name="EG_Content"><xsd:choice><xsd:element name="para" type="CT_Para"/></xsd:choice></xsd:group>
@@ -264,7 +276,7 @@ fn read() -> SdkData {
         .unwrap()
         .with_file("/data/schemas/chart.json", CHART.as_bytes())
         .unwrap()
-        .with_file("/data/parts/README.md", b"no parts")
+        .with_file("/data/parts/SlidePart.json", SLIDE_PART.as_bytes())
         .unwrap()
         .with_file("/data/schematrons.json", b"[]")
         .unwrap();
@@ -1010,5 +1022,45 @@ fn a_twin_row_that_names_what_the_data_lacks_stops_the_generator() {
             .correct(&TWIN_ROW.replace(from, to), &standard())
             .unwrap_err();
         assert!(format!("{error:#}").contains(to), "{error:#}");
+    }
+}
+
+#[test]
+fn a_required_part_row_makes_the_child_required() {
+    let mut data = read();
+    data.correct(REQUIRED_PART_ROW, &SchemaSet::default())
+        .unwrap();
+    let required: Vec<bool> = data.parts[0]
+        .children
+        .iter()
+        .map(|child| child.required)
+        .collect();
+    assert_eq!(required, [true, false, true]);
+}
+
+#[test]
+fn a_required_part_row_that_names_nothing_to_change_stops_the_generator() {
+    for (from, to, said) in [
+        (
+            "\"SlidePart\"",
+            "\"NoSuchPart\"",
+            "the data has no part `NoSuchPart`",
+        ),
+        (
+            "\"SlideLayoutPart\"",
+            "\"NoSuchPart\"",
+            "the part has no child `NoSuchPart`",
+        ),
+        (
+            "\"SlideLayoutPart\"",
+            "\"ThemePart\"",
+            "`ThemePart` is already required",
+        ),
+    ] {
+        let mut data = read();
+        let error = data
+            .correct(&REQUIRED_PART_ROW.replace(from, to), &SchemaSet::default())
+            .unwrap_err();
+        assert!(format!("{error:#}").contains(said), "{error:#}");
     }
 }

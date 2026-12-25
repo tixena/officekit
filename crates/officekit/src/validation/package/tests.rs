@@ -11,11 +11,17 @@ use os_shim::mock::MemorySystem;
 
 use super::check;
 use crate::docx::Docx;
-use crate::parts::kinds::WordprocessingKind;
+use crate::parts::kinds::{PresentationKind, WordprocessingKind};
+use crate::pptx::Pptx;
 use crate::validation::error::{ErrorCode, Errors, Finding, ValidationError};
 use crate::validation::validator::Validator;
 
 const DOCUMENT: &str = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body/></w:document>"#;
+const LAYOUT: &str = "application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml";
+const LAYOUT_TYPE: &str =
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout";
+const LAYOUT_XML: &str =
+    r#"<p:sldLayout xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>"#;
 const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
 const OFFICE_DOCUMENT: &str =
@@ -132,9 +138,59 @@ fn a_second_styles_relationship_is_a_duplicate() {
     }
 }
 
+/// The package pass's errors on a new presentation of one slide related to `layouts` layouts.
+fn slide_errors(layouts: usize) -> Vec<ValidationError> {
+    let pptx = Pptx::new(PresentationKind::Presentation).unwrap();
+    let mut package = pptx.package().duplicate().unwrap();
+    let slide = PartName::new("/ppt/slides/slide1.xml").unwrap();
+    package
+        .set_part_bytes(&slide, SLIDE, SLIDE_XML.as_bytes())
+        .unwrap();
+    package
+        .relate(Some(pptx.presentation_part()), &slide, SLIDE_TYPE)
+        .unwrap();
+    for number in 0..layouts {
+        let layout = PartName::new(&format!("/ppt/slideLayouts/added{number}.xml")).unwrap();
+        package
+            .set_part_bytes(&layout, LAYOUT, LAYOUT_XML.as_bytes())
+            .unwrap();
+        package.relate(Some(&slide), &layout, LAYOUT_TYPE).unwrap();
+    }
+    package_errors(&package)
+}
+
+#[test]
+fn a_slide_relates_to_exactly_one_layout() {
+    let lines = |layouts| {
+        slide_errors(layouts)
+            .iter()
+            .map(ValidationError::line)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        lines(0),
+        [
+            "/ppt/slides/slide1.xml: package MissingRequiredPart: the required part SlideLayoutPart is missing"
+        ]
+    );
+    assert_eq!(lines(1), [""; 0]);
+    assert_eq!(
+        lines(2),
+        [
+            "/ppt/slides/slide1.xml: package DuplicatePart: the part /ppt/slides/slide1.xml can relate to only one SlideLayoutPart"
+        ]
+    );
+}
+
 #[test]
 fn the_main_document_cannot_relate_to_a_slide() {
-    let package = word(&[("/ppt/slides/slide1.xml", SLIDE, SLIDE_TYPE, SLIDE_XML)]);
+    let mut package = word(&[("/ppt/slides/slide1.xml", SLIDE, SLIDE_TYPE, SLIDE_XML)]);
+    let layout = PartName::new("/ppt/slideLayouts/slideLayout1.xml").unwrap();
+    package
+        .set_part_bytes(&layout, LAYOUT, LAYOUT_XML.as_bytes())
+        .unwrap();
+    let slide = PartName::new("/ppt/slides/slide1.xml").unwrap();
+    package.relate(Some(&slide), &layout, LAYOUT_TYPE).unwrap();
     let errors = package_errors(&package);
     assert_eq!(codes(&errors), [ErrorCode::PartNotAllowed]);
     assert_eq!(

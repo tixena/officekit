@@ -287,3 +287,50 @@ fn a_rules_row_with_an_unknown_prefix_stops_the_generator() {
         "no namespace has the prefix of `x:thing`"
     );
 }
+
+#[test]
+fn a_rules_row_applies_to_what_its_application_names_or_to_word() {
+    let applied = |more: &str| {
+        let text = format!("[[unique]]\nelement = \"w:thing\"\nattribute = \"w:id\"\n{more}");
+        officekit_rules(&text, &uris()).map(|found| found[&Name::new(W, "thing")][0].0.applications)
+    };
+    assert_eq!(applied("").unwrap(), 0b001);
+    assert_eq!(applied("application = \"PowerPoint\"").unwrap(), 0b100);
+    assert_eq!(applied("application = \"Word, Excel\"").unwrap(), 0b011);
+    assert_eq!(applied("application = \"All\"").unwrap(), 0b111);
+    assert_eq!(
+        applied("application = \"Visio\"").unwrap_err().to_string(),
+        "unknown application Visio"
+    );
+    assert_eq!(
+        applied("application = 1").unwrap_err().to_string(),
+        "an `application` of crates/xtask/data/semantic_rules.toml is not text"
+    );
+}
+
+#[test]
+fn a_reference_and_every_row_of_a_range_apply_to_their_application() {
+    let text = r#"
+[[reference]]
+elements = ["w:next"]
+attribute = "w:val"
+target = "w:style"
+target_attribute = "w:styleId"
+part = "."
+application = "Excel"
+
+[[range]]
+start = "w:from"
+end = "w:to"
+attribute = "w:id"
+counterpart = { start = "w:other", attribute = "w:name" }
+application = "Excel"
+"#;
+    let found = officekit_rules(text, &uris()).unwrap();
+    let applied: Vec<u8> = found
+        .values()
+        .flatten()
+        .map(|(registration, _)| registration.applications)
+        .collect();
+    assert_eq!(applied, [0b010; 4]);
+}

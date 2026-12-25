@@ -233,7 +233,7 @@ impl SdkData {
     /// # Errors
     ///
     /// Text that is not TOML, a row missing a field, or a row naming a type,
-    /// a child or an attribute the data does not have.
+    /// a part, a child or an attribute the data does not have.
     pub fn correct(&mut self, text: &str, standard: &SchemaSet) -> Result<()> {
         corrections::apply(self, text, standard)
     }

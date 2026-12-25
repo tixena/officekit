@@ -1,5 +1,5 @@
 //! The hand-maintained table of corrections to SDK 3.5.1's data, applied to
-//! the types read before anything is emitted.
+//! the types and parts read before anything is emitted.
 
 mod requirements;
 mod standard;
@@ -105,6 +105,12 @@ struct Optional {
     type_name: String,
 }
 
+/// One child part a part type must relate to and the data leaves optional.
+struct RequiredPart {
+    child: String,
+    part: String,
+}
+
 /// One type whose schema type names another element's in the data, renamed to
 /// the schema type the standard gives its element, with its attributes.
 struct StandardName {
@@ -174,6 +180,10 @@ pub(super) fn apply(data: &mut SdkData, text: &str, standard: &SchemaSet) -> Res
     for row in optionals(&table)? {
         make_optional(data, &row)
             .with_context(|| format!("in the correction of `{}`", row.type_name))?;
+    }
+    for row in required_parts(&table)? {
+        require_part(data, &row)
+            .with_context(|| format!("in the correction of `{}` of `{}`", row.child, row.part))?;
     }
     for row in any_orders(&table)? {
         free_order(data, &row)
@@ -613,6 +623,23 @@ fn make_optional(data: &mut SdkData, row: &Optional) -> Result<()> {
     Ok(())
 }
 
+fn require_part(data: &mut SdkData, row: &RequiredPart) -> Result<()> {
+    let child = data
+        .parts
+        .iter_mut()
+        .find(|part| part.name == row.part)
+        .with_context(|| format!("the data has no part `{}`", row.part))?
+        .children
+        .iter_mut()
+        .find(|child| child.name == row.child)
+        .with_context(|| format!("the part has no child `{}`", row.child))?;
+    if child.required {
+        bail!("`{}` is already required", row.child);
+    }
+    child.required = true;
+    Ok(())
+}
+
 fn rename_type(data: &mut SdkData, row: &StandardName) -> Result<()> {
     if data.types.contains_key(&row.name) {
         bail!("the data already has `{}`", row.name);
@@ -760,6 +787,19 @@ fn optionals(table: &toml::Table) -> Result<Vec<Optional>> {
             Ok(Optional {
                 attribute: text_field(row, "attribute")?,
                 type_name: text_field(row, "type")?,
+            })
+        })
+        .collect()
+}
+
+/// The part and the child of each `[[required_part]]` row.
+fn required_parts(table: &toml::Table) -> Result<Vec<RequiredPart>> {
+    rows(table, "required_part")?
+        .into_iter()
+        .map(|row| {
+            Ok(RequiredPart {
+                child: text_field(row, "child")?,
+                part: text_field(row, "part")?,
             })
         })
         .collect()

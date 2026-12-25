@@ -1,6 +1,8 @@
 # officekit's own semantic rules: the references of a Word document that ECMA-376 Part 1 makes
-# and SDK 3.5.1 registers no constraint for. The generator stops when a row names an element or
-# an attribute the data does not have. Every row applies to Word at every target.
+# and SDK 3.5.1 registers no constraint for, and what PowerPoint repairs. The generator stops when
+# a row names an element or an attribute the data does not have. Every row applies at every target,
+# to Word, or to what its `application` names: `Word`, `Excel`, `PowerPoint`, a list such as
+# `Word, Excel`, or `All`.
 #
 # `[[reference]]`: each of `elements` names, in its `attribute`, the `target_attribute` of some
 # `target` in `part`. `part` is a path of part types: `.` the current part, `~/A` from the Word
@@ -141,3 +143,9 @@ within = "w:moveToRangeStart"
 [[unique]]
 element = "w:customXmlMoveToRangeEnd"
 attribute = "w:id"
+
+# PowerPoint 365 repairs a presentation that lists one slide twice (checked 2026-12-22).
+[[unique]]
+element = "p:sldId"
+attribute = "r:id"
+application = "PowerPoint"

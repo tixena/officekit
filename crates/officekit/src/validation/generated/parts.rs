@@ -346,7 +346,7 @@
 //   bf519385b6d23eb8b28cd78f23c63a7fa7d6dd7f48bb7de09b8e36ad6e22588e  inputs/open-xml-sdk/data/parts/WorksheetThreadedCommentsPart.json
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   d44e2b7e8f03819508c725f1571b84ffa77a1b78d018ec8717906eba3fdaaac3  crates/xtask/data/sdk_corrections.toml
+//   8dabd551d4454c615745c65104d040485b419cc56d84e1f285c3d6b2a7be0e85  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0
@@ -4030,7 +4030,7 @@ pub static PART_RULES: &[PartRule] = &[
                 many: false,
                 name: "SlideLayoutPart",
                 part: Some(85),
-                required: false,
+                required: true,
             },
             ChildPart {
                 fixed_content: true,

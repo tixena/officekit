@@ -28,10 +28,14 @@ use regex::Regex;
 
 use super::constraint::Constraint;
 use super::registry::registrations;
-use crate::validation::error::{ErrorCode, Finding, Severity};
+use crate::parts::kinds::PresentationKind;
+use crate::pptx::Pptx;
+use crate::validation::error::{ErrorCode, Finding, Severity, ValidationError};
 use crate::validation::generated::{SCHEMA_TYPES, SEMANTIC_CONSTRAINTS, type_id};
 use crate::validation::validator::Validator;
 
+const CALCULATION_CHAIN: &str =
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.calcChain+xml";
 const FOOTER: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml";
 const GLOSSARY: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.glossary+xml";
@@ -50,10 +54,18 @@ const RELATIONSHIPS: &str = "http://schemas.openxmlformats.org/officeDocument/20
 const SETTINGS: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml";
 const STYLES: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml";
+const SHARED_STRINGS: &str =
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml";
 const SHEET: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml";
+const SLIDE: &str = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
+const SPREADSHEET: &str = "xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" \
+     xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
 const SPREADSHEET_STYLES: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml";
 const TABLE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml";
+const VALID_CHAIN: &str = r#"<c r="C1" i="1"/>"#;
+const VALID_SHEET: &str = r#"<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>2</v></c><c r="C1"><f>B1*2</f><v>4</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c></row></sheetData>"#;
+const VALID_STRINGS: &str = "<si><t>Hello</t></si><si><t>World</t></si>";
 const WORKBOOK: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
 
 /// One part of a package: its name, content type, the part it is related
@@ -710,7 +722,7 @@ fn a_style_index_past_the_cell_formats_is_reported() {
 
 #[test]
 fn the_table_holds_every_registration_sorted_by_type() {
-    assert_eq!(SEMANTIC_CONSTRAINTS.len(), 1018);
+    assert_eq!(SEMANTIC_CONSTRAINTS.len(), 1019);
     let types: BTreeSet<u16> = SEMANTIC_CONSTRAINTS.iter().map(|row| row.type_id).collect();
     assert_eq!(types.len(), 476);
     assert!(
@@ -1013,4 +1025,440 @@ fn a_custom_xml_range_encloses_custom_xml_and_a_moved_one_lies_in_a_move() {
             ),
         ]
     );
+}
+
+/// A workbook of `sheets`, each the content of its worksheet, named `Sheet1`, `Sheet2` and so on
+/// with the `sheetId` of its place, then `names` after the sheet list, with a shared string table
+/// of `strings` and a calculation chain of `chain` when given.
+fn workbook(sheets: &[&str], names: &str, strings: Option<&str>, chain: Option<&str>) -> Package {
+    let main = "/xl/workbook.xml";
+    let paths: Vec<String> = (1..=sheets.len())
+        .map(|place| format!("/xl/worksheets/sheet{place}.xml"))
+        .collect();
+    let list = (1..=sheets.len())
+        .map(|place| {
+            format!("<sheet name=\"Sheet{place}\" sheetId=\"{place}\" r:id=\"rId{place}\"/>")
+        })
+        .collect::<Vec<_>>()
+        .concat();
+    let mut parts: Vec<Part<'_>> = vec![(
+        main,
+        WORKBOOK,
+        None,
+        "officeDocument",
+        format!("<workbook {SPREADSHEET}><sheets>{list}</sheets>{names}</workbook>"),
+    )];
+    for (path, content) in paths.iter().zip(sheets) {
+        parts.push((
+            path,
+            SHEET,
+            Some(main),
+            "worksheet",
+            format!("<worksheet {SPREADSHEET}>{content}</worksheet>"),
+        ));
+    }
+    if let Some(items) = strings {
+        parts.push((
+            "/xl/sharedStrings.xml",
+            SHARED_STRINGS,
+            Some(main),
+            "sharedStrings",
+            format!("<sst {SPREADSHEET}>{items}</sst>"),
+        ));
+    }
+    if let Some(entries) = chain {
+        parts.push((
+            "/xl/calcChain.xml",
+            CALCULATION_CHAIN,
+            Some(main),
+            "calcChain",
+            format!("<calcChain {SPREADSHEET}>{entries}</calcChain>"),
+        ));
+    }
+    package(&parts)
+}
+
+/// A workbook of the one sheet `content`, with no shared string table and no calculation chain.
+fn one_sheet(content: &str) -> Package {
+    workbook(&[content], "", None, None)
+}
+
+/// A workbook of one sheet whose rows are `rows`.
+fn rows(rows: &str) -> Package {
+    one_sheet(&format!("<sheetData>{rows}</sheetData>"))
+}
+
+/// Every finding of every pass at `target`, as `officekit validate` prints it.
+fn lines_at(package: &Package, target: OfficeVersion) -> Vec<String> {
+    Validator::new(target)
+        .with_max_errors(0)
+        .validate(package, false)
+        .errors
+        .iter()
+        .map(ValidationError::line)
+        .collect()
+}
+
+fn lines(package: &Package) -> Vec<String> {
+    lines_at(package, OfficeVersion::Microsoft365)
+}
+
+#[test]
+fn a_valid_workbook_has_no_finding() {
+    let valid = workbook(&[VALID_SHEET], "", Some(VALID_STRINGS), Some(VALID_CHAIN));
+    assert_eq!(lines(&valid), [""; 0]);
+}
+
+#[test]
+fn a_shared_string_index_past_the_table_is_reported() {
+    let sheet = VALID_SHEET.replace(
+        r#"<c r="A1" t="s"><v>0</v></c>"#,
+        r#"<c r="A1" t="s"><v>99</v></c>"#,
+    );
+    assert_eq!(
+        lines(&workbook(
+            &[&sheet],
+            "",
+            Some(VALID_STRINGS),
+            Some(VALID_CHAIN)
+        )),
+        [
+            "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[1]: semantic IndexedElementNotFound: v refers to x:si number 99 of the part /xl/sharedStrings.xml, which does not exist"
+        ]
+    );
+}
+
+#[test]
+fn a_shared_string_cell_of_a_workbook_with_no_table_is_reported() {
+    assert_eq!(
+        lines(&rows(r#"<row r="1"><c r="A1" t="s"><v>0</v></c></row>"#)),
+        [
+            "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[1]: semantic IndexedElementNotFound: v refers to x:si number 0 of the part /WorkbookPart/SharedStringTablePart, which does not exist"
+        ]
+    );
+}
+
+#[test]
+fn a_row_not_above_the_one_before_it_is_reported() {
+    for (first, second) in [(3_u32, 2_u32), (2, 2)] {
+        assert_eq!(
+            lines(&rows(&format!(
+                r#"<row r="{first}"><c r="A{first}"><v>1</v></c></row><row r="{second}"><c r="A{second}"><v>1</v></c></row>"#
+            ))),
+            [format!(
+                "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[2]: semantic RowOutOfOrder: the row {second} follows the row {first}"
+            )]
+        );
+    }
+}
+
+#[test]
+fn a_cell_outside_its_row_is_reported_by_that_rule_alone() {
+    assert_eq!(
+        lines(&rows(r#"<row r="2"><c r="A3"><v>1</v></c></row>"#)),
+        [
+            "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[1]: semantic CellOutsideRow: the cell A3 is in the row 2"
+        ]
+    );
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="2"><c r="C2"><v>1</v></c><c r="C3"><v>1</v></c><c r="D2"><v>1</v></c></row>"#
+        )),
+        [
+            "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[2]: semantic CellOutsideRow: the cell C3 is in the row 2"
+        ]
+    );
+}
+
+#[test]
+fn a_reference_two_cells_of_a_row_share_is_reported_on_the_later_cell_once() {
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="1"><c r="A1"><v>1</v></c><c r="A1"><v>2</v></c></row>"#
+        )),
+        [
+            "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[2]: semantic DuplicateAttributeValue: the attribute r has the value \"A1\", which another element already has"
+        ]
+    );
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>2</v></c><c r="A1"><v>3</v></c></row>"#
+        )),
+        [
+            "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[3]: semantic DuplicateAttributeValue: the attribute r has the value \"A1\", which another element already has"
+        ]
+    );
+}
+
+#[test]
+fn a_cell_left_of_the_one_before_it_is_reported_at_every_target() {
+    let package = rows(r#"<row r="1"><c r="C1"><v>1</v></c><c r="A1"><v>2</v></c></row>"#);
+    for target in [
+        OfficeVersion::Office2010,
+        OfficeVersion::Office2013,
+        OfficeVersion::Office2016,
+        OfficeVersion::Office2019,
+        OfficeVersion::Office2021,
+        OfficeVersion::Microsoft365,
+    ] {
+        assert_eq!(
+            lines_at(&package, target),
+            [
+                "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[2]: semantic CellOutOfOrder: the cell A1 follows a cell of the column C"
+            ]
+        );
+    }
+}
+
+#[test]
+fn a_sparse_sheet_and_rows_and_cells_with_no_reference_are_in_order() {
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="1"><c r="A1"/><c r="C1"/><c r="XFD1"/></row><row r="5"><c r="A5"/><c r="C5"/><c r="XFD5"/></row><row r="9"><c r="A9"/><c r="C9"/><c r="XFD9"/></row>"#
+        )),
+        [""; 0]
+    );
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="1"><c r="A1"><v>1</v></c></row><row><c><v>1</v></c><c><v>2</v></c></row><row r="2"><c r="A2"><v>1</v></c></row>"#
+        )),
+        [""; 0]
+    );
+}
+
+/// A sheet with no cell and the merged ranges `ranges`.
+fn merges(ranges: &[&str]) -> Package {
+    let cells = ranges
+        .iter()
+        .map(|range| format!("<mergeCell ref=\"{range}\"/>"))
+        .collect::<Vec<_>>()
+        .concat();
+    one_sheet(&format!(
+        "<sheetData/><mergeCells count=\"{}\">{cells}</mergeCells>",
+        ranges.len()
+    ))
+}
+
+#[test]
+fn a_merged_range_over_an_earlier_one_is_reported_once_on_the_later() {
+    for (ranges, place, message) in [
+        (
+            ["A1:B2", "B2:C3"].as_slice(),
+            2_u32,
+            "the merged range B2:C3 overlaps the merged range A1:B2",
+        ),
+        (
+            ["B2:C3", "A1:B2"].as_slice(),
+            2,
+            "the merged range A1:B2 overlaps the merged range B2:C3",
+        ),
+        (
+            ["A1:B2", "D1:E2", "B2:D2"].as_slice(),
+            3,
+            "the merged range B2:D2 overlaps the merged range A1:B2",
+        ),
+    ] {
+        assert_eq!(
+            lines(&merges(ranges)),
+            [format!(
+                "/xl/worksheets/sheet1.xml /worksheet[1]/mergeCells[1]/mergeCell[{place}]: semantic OverlappingMergedRanges: {message}"
+            )]
+        );
+    }
+}
+
+#[test]
+fn merged_ranges_that_touch_do_not_overlap() {
+    assert_eq!(lines(&merges(&["A1:B2", "C1:D2", "A3:D3"])), [""; 0]);
+}
+
+#[test]
+fn a_number_cell_that_holds_no_number_is_reported() {
+    for cell_type in ["", " t=\"n\""] {
+        assert_eq!(
+            lines(&rows(&format!(
+                r#"<row r="1"><c r="A1"{cell_type}><v>abc</v></c></row>"#
+            ))),
+            [
+                "/xl/worksheets/sheet1.xml /worksheet[1]/sheetData[1]/row[1]/c[1]: semantic NumberCellNotNumber: the cell A1 holds \"abc\", which is no number"
+            ]
+        );
+    }
+}
+
+#[test]
+fn a_number_in_every_form_is_a_number() {
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>-3.5</v></c><c r="C1"><v>1E3</v></c><c r="D1"><v>1.0E-7</v></c></row>"#
+        )),
+        [""; 0]
+    );
+}
+
+#[test]
+fn a_missing_an_empty_and_an_unread_value_have_no_finding() {
+    assert_eq!(
+        lines(&rows(
+            r#"<row r="1"><c r="A1" t="s"/><c r="B1" t="s"><v>x</v></c><c r="C1"><v></v></c></row>"#
+        )),
+        [""; 0]
+    );
+}
+
+/// `VALID_SHEET`'s workbook with the calculation chain `chain`.
+fn chained(chain: &str) -> Package {
+    workbook(&[VALID_SHEET], "", Some(VALID_STRINGS), Some(chain))
+}
+
+#[test]
+fn a_calculation_chain_entry_on_a_cell_with_no_formula_is_reported() {
+    assert_eq!(
+        lines(&chained(r#"<c r="C1" i="1"/><c r="A2" i="1"/>"#)),
+        [
+            "/xl/calcChain.xml /calcChain[1]/c[2]: semantic CalculationChainCellWithoutFormula: the calculation chain names the cell A2 of the sheet Sheet1, which holds no formula"
+        ]
+    );
+}
+
+#[test]
+fn a_calculation_chain_entry_on_no_sheet_is_reported_once_as_a_missing_sheet() {
+    assert_eq!(
+        lines(&chained(r#"<c r="C1" i="7"/>"#)),
+        [
+            "/xl/calcChain.xml /calcChain[1]/c[1]: semantic ReferencedElementNotFound: i refers to the x:sheet \"7\" in the part /xl/workbook.xml, which does not exist"
+        ]
+    );
+}
+
+#[test]
+fn a_calculation_chain_entry_with_no_sheet_id_has_the_one_before_it() {
+    let two = r#"<sheetData><row r="1"><c r="C1"><f>1+1</f><v>2</v></c></row><row r="2"><c r="C2"><f>1+2</f><v>3</v></c></row></sheetData>"#;
+    let chain = r#"<c r="C1" i="1"/><c r="C2"/>"#;
+    assert_eq!(lines(&workbook(&[two], "", None, Some(chain))), [""; 0]);
+    assert_eq!(
+        lines(&chained(r#"<c r="C1" i="1"/><c r="A2"/>"#)),
+        [
+            "/xl/calcChain.xml /calcChain[1]/c[2]: semantic CalculationChainCellWithoutFormula: the calculation chain names the cell A2 of the sheet Sheet1, which holds no formula"
+        ]
+    );
+    assert_eq!(lines(&chained(r#"<c r="A2"/>"#)), [""; 0]);
+}
+
+#[test]
+fn one_cell_of_two_sheets_may_be_in_the_calculation_chain() {
+    let sheet = r#"<sheetData><row r="1"><c r="C1"><f>1+1</f><v>2</v></c></row></sheetData>"#;
+    let chain = r#"<c r="C1" i="1"/><c r="C1" i="2"/>"#;
+    assert_eq!(
+        lines(&workbook(&[sheet, sheet], "", None, Some(chain))),
+        [""; 0]
+    );
+}
+
+#[test]
+fn a_shared_an_array_and_a_data_table_formula_reach_their_other_cells() {
+    let sheet = r#"<sheetData><row r="1"><c r="C1"><f t="shared" ref="C1:C2" si="0">B1*2</f><v>0</v></c><c r="E1"><f t="array" ref="E1:E3">B1:B3*2</f><v>0</v></c><c r="G1"><f t="dataTable" ref="G1:G3" r1="A1"/><v>0</v></c></row><row r="2"><c r="C2"><f t="shared" si="0"/><v>0</v></c><c r="E2"><v>0</v></c></row><row r="3"><c r="G3"><v>0</v></c></row></sheetData>"#;
+    let chain = r#"<c r="C2" i="1"/><c r="E2"/><c r="G3"/>"#;
+    assert_eq!(lines(&workbook(&[sheet], "", None, Some(chain))), [""; 0]);
+}
+
+#[test]
+fn a_formula_and_a_defined_name_on_a_missing_sheet_have_no_finding() {
+    let formula = VALID_SHEET.replace("B1*2", "Nope!A1");
+    assert_eq!(
+        lines(&workbook(
+            &[&formula],
+            "",
+            Some(VALID_STRINGS),
+            Some(VALID_CHAIN)
+        )),
+        [""; 0]
+    );
+    let names = r#"<definedNames><definedName name="Total">Nope!$A$1</definedName></definedNames>"#;
+    assert_eq!(
+        lines(&workbook(
+            &[VALID_SHEET],
+            names,
+            Some(VALID_STRINGS),
+            Some(VALID_CHAIN)
+        )),
+        [""; 0]
+    );
+}
+
+/// A new presentation with two slides, each with the shapes `Title`, whose id is 2, and `Body`,
+/// whose id is `body`, and each related to the blank layout; its slide list has an entry for each
+/// of `listed`, the place of a slide.
+fn presentation(body: u32, listed: &[usize]) -> Package {
+    let shape = |id: u32, name: &str| {
+        format!(
+            "<p:sp><p:nvSpPr><p:cNvPr id=\"{id}\" name=\"{name}\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>{name}</a:t></a:r></a:p></p:txBody></p:sp>"
+        )
+    };
+    let slide = format!(
+        "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>{}{}</p:spTree></p:cSld></p:sld>",
+        shape(2, "Title"),
+        shape(body, "Body"),
+    );
+    let pptx = Pptx::new(PresentationKind::Presentation).unwrap();
+    let mut package = pptx.package().duplicate().unwrap();
+    let main = pptx.presentation_part();
+    let layout = PartName::new("/ppt/slideLayouts/slideLayout1.xml").unwrap();
+    let ids: Vec<String> = (1_u32..=2)
+        .map(|place| {
+            let part = PartName::new(&format!("/ppt/slides/slide{place}.xml")).unwrap();
+            package
+                .set_part_bytes(&part, SLIDE, slide.as_bytes())
+                .unwrap();
+            package
+                .relate(Some(&part), &layout, &format!("{RELATIONSHIPS}slideLayout"))
+                .unwrap();
+            package
+                .relate(Some(main), &part, &format!("{RELATIONSHIPS}slide"))
+                .unwrap()
+        })
+        .collect();
+    let entries = listed
+        .iter()
+        .zip(256_u32..)
+        .map(|(place, id)| format!("<p:sldId id=\"{id}\" r:id=\"{}\"/>", ids[*place]))
+        .collect::<Vec<_>>()
+        .concat();
+    let xml = String::from_utf8(package.part_bytes(main).unwrap()).unwrap();
+    let with_list = xml.replacen(
+        "<p:sldSz",
+        &format!("<p:sldIdLst>{entries}</p:sldIdLst><p:sldSz"),
+        1,
+    );
+    package
+        .set_part_bytes(
+            main,
+            PresentationKind::Presentation.main_content_type(),
+            with_list.as_bytes(),
+        )
+        .unwrap();
+    package
+}
+
+#[test]
+fn a_slide_listed_twice_is_reported_on_the_second_entry() {
+    let found = lines(&presentation(3, &[0, 0]));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].starts_with(
+            "/ppt/presentation.xml /p:presentation[1]/p:sldIdLst[1]/p:sldId[2]: semantic DuplicateAttributeValue: the attribute r:id has the value "
+        ),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn a_presentation_that_lists_each_slide_once_has_no_finding() {
+    assert_eq!(lines(&presentation(3, &[0, 1])), [""; 0]);
+}
+
+#[test]
+fn an_unlisted_slide_and_a_shape_id_two_shapes_share_have_no_finding() {
+    assert_eq!(lines(&presentation(3, &[0])), [""; 0]);
+    assert_eq!(lines(&presentation(2, &[0, 1])), [""; 0]);
 }
