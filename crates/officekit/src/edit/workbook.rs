@@ -154,7 +154,7 @@ pub enum WorkbookOperation {
         /// The cells.
         range: CellRange,
     },
-    /// Delete a note, or a thread with its replies and its note.
+    /// Delete a note, a thread with its replies and its note, or one reply of a thread.
     DeleteComment {
         /// The comment, by the id [`WorkbookEditor::comments`] gives it.
         comment: String,
