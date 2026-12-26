@@ -62,6 +62,24 @@ fn add(cell: &str, kind: &str, text: &str) -> Value {
     json!({"op": "add_comment", "cell": cell, "kind": kind, "text": text, "author": "Reviewer"})
 }
 
+fn answer(thread: &str, text: &str) -> Value {
+    json!({"op": "reply_comment", "comment": thread, "text": text, "author": "Reviewer"})
+}
+
+/// The editor over a workbook with a thread on `Data!A1` that starts with `first` and has the
+/// replies `answers`.
+fn answered(first: &str, answers: &[&str]) -> WorkbookEditor {
+    let mut opened = after(&json!([add("Data!A1", "threaded", first)]));
+    let id = first_id(&opened);
+    let batch: Vec<Value> = answers.iter().map(|text| answer(&id, text)).collect();
+    commit(&mut opened, &Value::from(batch));
+    opened
+}
+
+fn delete(name: &str) -> Value {
+    json!({"op": "delete_comment", "comment": name})
+}
+
 /// The editor over an empty workbook, once `operations` have run.
 fn after(operations: &Value) -> WorkbookEditor {
     let mut opened = editor(workbook(""));
@@ -168,7 +186,7 @@ fn a_thread_is_written_with_its_person_its_note_and_its_box() {
     let beside = [
         &format!("<authors><author>tc={id}</author></authors><commentList>"),
         &format!(r#"<comment ref="A1" authorId="0" shapeId="0" xr:uid="{id}"><text>"#),
-        &format!(r#"<t xml:space="preserve">{text}</t></text></comment></commentList>"#),
+        &format!("<t>{text}</t></text></comment></commentList>"),
     ]
     .map(String::as_str)
     .concat();
@@ -204,7 +222,7 @@ fn a_reply_follows_its_thread_and_joins_its_note() {
     assert!(threads.contains(&format!(r#"parentId="{id}"><text>A reply</text>"#)));
     let notes = xml(&editor, NOTES);
     assert!(notes.contains(&note(FIRST, &["A reply"])), "{notes}");
-    assert!(notes.contains("Reply:\n    A reply\n</t>"));
+    assert!(notes.contains("Reply:\n    A reply</t>"));
     assert_eq!(notes.matches("<comment ").count(), 1);
     assert_eq!(xml(&editor, DRAWING).matches("<v:shape ").count(), 1);
 }
@@ -486,9 +504,9 @@ fn a_name_that_cannot_take_the_operation_is_refused() {
             "note:Data!B1 is a note, and only a thread is answered or resolved"
         );
     }
-    for operation in on(&answer) {
+    for operation in on(&answer).iter().take(2) {
         assert_eq!(
-            refusal(&mut editor, &operation),
+            refusal(&mut editor, operation),
             format!("{answer} is a reply, and only its thread {id} can be named")
         );
     }
@@ -603,9 +621,107 @@ fn the_time_is_the_systems_cut_to_hundredths() {
 }
 
 #[test]
-fn each_line_of_a_thread_is_indented_in_its_note() {
-    let editor = after(&json!([add("Data!A1", "threaded", "one\ntwo")]));
-    assert!(xml(&editor, NOTES).contains("Comment:\n    one\n    two\n</t>"));
+fn only_the_first_line_of_a_text_is_indented_in_the_note_of_its_thread() {
+    let mut editor = after(&json!([add("Data!A1", "threaded", "one\ntwo")]));
+    assert!(xml(&editor, NOTES).contains("Comment:\n    one\ntwo</t>"));
+    let id = first_id(&editor);
+    commit(
+        &mut editor,
+        &json!([{"op": "resolve_comment", "comment": id, "resolved": true}]),
+    );
+    assert!(xml(&editor, NOTES).contains("Comment:\n    one\ntwo</t>"));
+    commit(&mut editor, &json!([answer(&id, "three\nfour")]));
+    assert!(xml(&editor, NOTES).contains("one\ntwo\nReply:\n    three\nfour</t>"));
+}
+
+#[test]
+fn a_deleted_reply_leaves_the_rest_of_its_thread() {
+    let mut editor = answered(
+        "First line\nSecond line",
+        &["A reply\nof two lines", "Second reply", "Third reply"],
+    );
+    let id = first_id(&editor);
+    commit(
+        &mut editor,
+        &json!([{"op": "resolve_comment", "comment": id, "resolved": true}]),
+    );
+    let before = [THREADS, PERSONS, DRAWING, DATA].map(|name| xml(&editor, name));
+    let mut listed = editor.comments().unwrap();
+    let deleted = listed[0].replies.remove(1);
+    assert_eq!(deleted.text, "Second reply");
+    commit(&mut editor, &json!([delete(&deleted.id)]));
+
+    let (head, rest) = before[0].split_at(before[0].find("<text>Second reply").unwrap());
+    let start = &head[..head.rfind("<threadedComment ").unwrap()];
+    let (_, end) = rest.split_once("</threadedComment>").unwrap();
+    assert!(start.contains(r#" done="1""#));
+    assert_eq!(xml(&editor, THREADS), format!("{start}{end}"));
+    assert_eq!(
+        [PERSONS, DRAWING, DATA].map(|name| xml(&editor, name)),
+        before[1..]
+    );
+    assert_eq!(editor.comments().unwrap(), listed);
+
+    let notes = xml(&editor, NOTES);
+    let text = concat!(
+        "<text><t>[Threaded comment]\n\n",
+        "Your version of Excel allows you to read this threaded comment; however, any edits to ",
+        "it will get removed if the file is opened in a newer version of Excel. ",
+        "Learn more: https://go.microsoft.com/fwlink/?linkid=870924\n\n",
+        "Comment:\n    First line\nSecond line\n",
+        "Reply:\n    A reply\nof two lines\n",
+        "Reply:\n    Third reply</t></text></comment>",
+    );
+    assert!(notes.contains(text), "{notes}");
+    assert_eq!(notes.matches("<comment ").count(), 1);
+}
+
+#[test]
+fn a_reply_is_deleted_by_its_id_in_any_case_and_the_last_leaves_its_thread() {
+    let mut editor = answered(FIRST, &["A reply"]);
+    let name = editor.comments().unwrap()[0].replies[0].id.to_lowercase();
+    commit(&mut editor, &json!([delete(&name)]));
+    assert_eq!(
+        xml(&editor, THREADS).matches("<threadedComment ").count(),
+        1
+    );
+    assert!(xml(&editor, NOTES).contains("Comment:\n    First thread</t></text></comment>"));
+    let left = editor.comments().unwrap();
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].replies, []);
+}
+
+#[test]
+fn the_note_of_a_thread_keeps_its_white_space_only_when_it_ends_with_some() {
+    let mut editor = answered(FIRST, &["x "]);
+    let notes = xml(&editor, NOTES);
+    assert!(notes.contains(r#"<t xml:space="preserve">[Threaded"#));
+    assert!(notes.contains("Reply:\n    x </t>"));
+    let deleted = editor.comments().unwrap()[0].replies[0].id.clone();
+    commit(&mut editor, &json!([delete(&deleted)]));
+    assert!(xml(&editor, NOTES).contains("<t>[Threaded"));
+}
+
+#[test]
+fn a_deleted_reply_adds_no_note_to_a_thread_that_has_none() {
+    let mut xlsx = answered(FIRST, &["A reply"]).into_xlsx();
+    let empty = concat!(
+        r#"<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">"#,
+        "<authors><author>Reviewer</author></authors><commentList/></comments>",
+    );
+    xlsx.package_mut()
+        .set_part_bytes(
+            &part(NOTES),
+            spreadsheet_comments::CONTENT_TYPE,
+            empty.as_bytes(),
+        )
+        .unwrap();
+    let mut editor = editor(xlsx);
+    let before = [NOTES, DRAWING].map(|name| xml(&editor, name));
+    let deleted = editor.comments().unwrap()[0].replies[0].id.clone();
+    commit(&mut editor, &json!([delete(&deleted)]));
+    assert_eq!([NOTES, DRAWING].map(|name| xml(&editor, name)), before);
+    assert_eq!(editor.comments().unwrap()[0].replies, []);
 }
 
 #[test]
@@ -885,6 +1001,28 @@ fn a_thread_of_a_strict_workbook_is_answered_resolved_saved_and_deleted() {
     }
     assert!(!xml(&saved, DATA).contains("<mc:AlternateContent"));
     assert_eq!(saved.comments().unwrap(), []);
+}
+
+#[cfg(feature = "strict")]
+#[test]
+fn a_deleted_reply_of_a_strict_workbook_leaves_the_box_and_its_copy() {
+    let mut editor = after_in_strict(&json!([add("Data!A1", "threaded", FIRST)]));
+    let id = first_id(&editor);
+    commit(
+        &mut editor,
+        &json!([answer(&id, "A reply"), answer(&id, "Another")]),
+    );
+    let before = [NOTES, COPIES, DRAWING].map(|name| xml(&editor, name));
+    let deleted = editor.comments().unwrap()[0].replies[0].id.clone();
+    commit(&mut editor, &json!([delete(&deleted)]));
+    let [notes, copies, drawing] = before;
+    assert!(notes.contains(FALLBACK), "{notes}");
+    assert_eq!(
+        xml(&editor, NOTES),
+        notes.replace("\nReply:\n    A reply", "")
+    );
+    assert_eq!(xml(&editor, COPIES), copies);
+    assert_eq!(xml(&editor, DRAWING), drawing);
 }
 
 #[cfg(feature = "strict")]

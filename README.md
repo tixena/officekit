@@ -268,7 +268,7 @@ A workbook also takes:
 | `add_comment` | `cell`, `kind` (`threaded` or `note`), `author`, `text` |
 | `reply_comment` | `comment` (its id), `author`, `text` |
 | `resolve_comment` | `comment`, `resolved` |
-| `delete_comment` | `comment` |
+| `delete_comment` | `comment` (a thread's id, a reply's id or a note's name) |
 
 A presentation also takes:
 

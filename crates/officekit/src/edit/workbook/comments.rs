@@ -103,6 +103,25 @@ pub enum WorkbookCommentKind {
     Threaded,
 }
 
+/// A note of a sheet that is no thread's.
+struct Note {
+    /// Its place among the children of `commentList`.
+    index: usize,
+    place: Place,
+    sheet: Sheet,
+}
+
+/// A reply of a thread.
+struct Reply {
+    /// The threaded comments part that holds it.
+    part: PartName,
+    /// Its place among the children of the part's root.
+    place: usize,
+    sheet: Sheet,
+    /// The id of its thread.
+    thread: String,
+}
+
 /// A thread of a sheet.
 struct Thread {
     id: String,
@@ -127,12 +146,8 @@ struct Threaded<'tree> {
 
 /// The comment a name names.
 enum Named {
-    Note {
-        /// Its place among the children of `commentList`.
-        index: usize,
-        place: Place,
-        sheet: Sheet,
-    },
+    Note(Note),
+    Reply(Reply),
     Thread(Thread),
 }
 
@@ -240,19 +255,22 @@ pub fn resolve(
     keep_note(session, now, (&thread.sheet, thread.place), &thread.id)
 }
 
-/// Delete the note `name`, or the thread `name` with its replies and its note, and each part this
-/// leaves with nothing in it.
+/// Delete the note `name`, the reply `name` alone, or the thread `name` with its replies and its
+/// note, and each part this leaves with nothing in it. The note of a reply's thread is written
+/// again without the reply.
 ///
 /// # Errors
 ///
-/// [`EditError::CommentName`] for a name no comment has, and [`EditError::Blocked`] for a reply.
+/// [`EditError::CommentName`] for a name no comment has.
 pub fn remove(session: &mut Session<Xlsx>, name: &str) -> Result<(), EditError> {
     let thread = match find(session, name)? {
-        Named::Note {
-            index,
-            place,
-            sheet,
-        } => return remove_note(session, &sheet, place, index),
+        Named::Note(note) => return remove_note(session, &note.sheet, note.place, note.index),
+        Named::Reply(reply) => {
+            let root = &mut session.tree(&reply.part)?.root;
+            root.children.remove(reply.place);
+            rewrite_note(session, &reply.sheet, &reply.thread)?;
+            return Ok(());
+        }
         Named::Thread(thread) => thread,
     };
     let root = &mut session.tree(&thread.part)?.root;
@@ -529,8 +547,8 @@ fn fallback_of(prefix: &str, anchor: [u32; 8]) -> String {
     .concat()
 }
 
-/// The comment `name` names: a thread by the id of its first comment, a note by `note:` and its
-/// cell.
+/// The comment `name` names: a thread by the id of its first comment, a reply by its own id, a note
+/// by `note:` and its cell.
 fn find(session: &mut Session<Xlsx>, name: &str) -> Result<Named, EditError> {
     let unknown = || EditError::CommentName(name.to_owned());
     if let Some(cell) = name.strip_prefix(NOTE) {
@@ -549,11 +567,11 @@ fn find(session: &mut Session<Xlsx>, name: &str) -> Result<Named, EditError> {
             place_of(note) == Some(place) && !ids.iter().any(|id| is_note_of(author, id))
         })
         .ok_or_else(unknown)?;
-        return Ok(Named::Note {
+        return Ok(Named::Note(Note {
             index,
             place,
             sheet,
-        });
+        }));
     }
     for sheet in worksheets(session)? {
         let Some(part) = threads_part(session, &sheet) else {
@@ -569,10 +587,13 @@ fn find(session: &mut Session<Xlsx>, name: &str) -> Result<Named, EditError> {
         let first = comments[comments[index].first];
         let id = id_of(first.element).to_owned();
         if first.first != index {
-            return Err(EditError::Blocked {
-                range: name.to_owned(),
-                reason: format!("is a reply, and only its thread {id} can be named"),
-            });
+            let place = comments[index].place;
+            return Ok(Named::Reply(Reply {
+                part,
+                place,
+                sheet,
+                thread: id,
+            }));
         }
         let place = place_of(first.element).ok_or_else(unknown)?;
         let places = iter::once(first.place)
@@ -607,13 +628,6 @@ fn id_of(comment: &Element) -> &str {
     attribute(comment, "", "id").unwrap_or_default()
 }
 
-/// `text` with 4 spaces before each line and a line break after it.
-fn indented(text: &str) -> String {
-    text.split('\n')
-        .flat_map(|line| ["    ", line, "\n"])
-        .collect()
-}
-
 /// Whether a note by `author` is the note of the thread `id`.
 fn is_note_of(author: &str, id: &str) -> bool {
     author
@@ -629,49 +643,19 @@ fn keep_note(
     (sheet, place): (&Sheet, Place),
     id: &str,
 ) -> Result<(), EditError> {
-    let Some(threads) = threads_part(session, sheet) else {
+    if rewrite_note(session, sheet, id)? {
+        return Ok(());
+    }
+    let Some(text) = text_of_thread(session, sheet, id)? else {
         return Ok(());
     };
-    let comments = threaded(&session.read(&threads)?.root);
-    let Some(first) = comments
-        .iter()
-        .position(|comment| id_of(comment.element) == id)
-    else {
+    if let Some(part) = notes_part(session, sheet)
+        && notes(&session.read(&part)?.root).any(|(_, note)| place_of(note) == Some(place))
+    {
         return Ok(());
-    };
-    let answers: Vec<String> = replies(&comments, first)
-        .map(|answer| text_of(answer.element))
-        .collect();
-    let text = thread_note(&text_of(comments[first].element), &answers);
-    let content = |prefix: &str| {
-        let mut element = new_element(prefix, "text");
-        element
-            .children
-            .push(Node::Element(text_element(prefix, &text, true)));
-        element
-    };
-    if let Some(part) = notes_part(session, sheet) {
-        let root = &session.read(&part)?.root;
-        if let Some(index) = note_index(root, |author, _| is_note_of(author, id)) {
-            let written = &mut session.tree(&part)?.root;
-            let prefix = written.name.prefix.to_string();
-            if let Some(Node::Element(note)) = children_mut(written, "commentList")
-                .next()
-                .and_then(|list| list.children.get_mut(index))
-            {
-                note.children.retain(
-                    |node| !matches!(node, Node::Element(held) if is_named(held, S, "text")),
-                );
-                note.children.insert(0, Node::Element(content(&prefix)));
-                mark(note);
-            }
-            return Ok(());
-        }
-        if notes(root).any(|(_, note)| place_of(note) == Some(place)) {
-            return Ok(());
-        }
     }
     let author = format!("{THREAD_AUTHOR}{id}");
+    let content = |prefix: &str| thread_text(prefix, &text);
     add_note(session, now, (sheet, place), (&author, id, None), content)
 }
 
@@ -897,6 +881,36 @@ fn revision_prefix(root: &mut Element, class: ConformanceClass) -> String {
     revision
 }
 
+/// Write the note of the thread `id` again, for the comments the thread now has. Whether the thread
+/// has a note.
+fn rewrite_note(session: &mut Session<Xlsx>, sheet: &Sheet, id: &str) -> Result<bool, EditError> {
+    let Some(text) = text_of_thread(session, sheet, id)? else {
+        return Ok(false);
+    };
+    let Some(part) = notes_part(session, sheet) else {
+        return Ok(false);
+    };
+    let found = note_index(&session.read(&part)?.root, |author, _| {
+        is_note_of(author, id)
+    });
+    let Some(index) = found else {
+        return Ok(false);
+    };
+    let root = &mut session.tree(&part)?.root;
+    let prefix = root.name.prefix.to_string();
+    if let Some(Node::Element(note)) = children_mut(root, "commentList")
+        .next()
+        .and_then(|list| list.children.get_mut(index))
+    {
+        note.children
+            .retain(|node| !matches!(node, Node::Element(held) if is_named(held, S, "text")));
+        note.children
+            .insert(0, Node::Element(thread_text(&prefix, &text)));
+        mark(note);
+    }
+    Ok(true)
+}
+
 /// The part `sheet` relates with `kind`; when it relates none, one added with the root `xml`
 /// gives.
 fn sheet_part(
@@ -957,16 +971,44 @@ fn text_of_note(note: &Element, author: &str) -> String {
     text
 }
 
+/// The text the note of the thread `id` of `sheet` has for the comments the thread now has; `None`
+/// when the sheet has no such thread.
+fn text_of_thread(
+    session: &mut Session<Xlsx>,
+    sheet: &Sheet,
+    id: &str,
+) -> Result<Option<String>, EditError> {
+    let Some(part) = threads_part(session, sheet) else {
+        return Ok(None);
+    };
+    let comments = threaded(&session.read(&part)?.root);
+    let first = comments
+        .iter()
+        .position(|comment| id_of(comment.element) == id);
+    Ok(first.map(|index| {
+        let answers: Vec<String> = replies(&comments, index)
+            .map(|answer| text_of(answer.element))
+            .collect();
+        thread_note(&text_of(comments[index].element), &answers)
+    }))
+}
+
 /// The thread `name` names, to answer or resolve.
 fn thread_called(session: &mut Session<Xlsx>, name: &str) -> Result<Thread, EditError> {
-    if let Named::Thread(thread) = find(session, name)? {
-        Ok(thread)
-    } else {
-        Err(EditError::Blocked {
-            range: name.to_owned(),
-            reason: "is a note, and only a thread is answered or resolved".to_owned(),
-        })
-    }
+    let reason = match find(session, name)? {
+        Named::Note(_) => "is a note, and only a thread is answered or resolved".to_owned(),
+        Named::Reply(answer) => {
+            format!(
+                "is a reply, and only its thread {} can be named",
+                answer.thread
+            )
+        }
+        Named::Thread(thread) => return Ok(thread),
+    };
+    Err(EditError::Blocked {
+        range: name.to_owned(),
+        reason,
+    })
 }
 
 /// The ids of the threads under the threaded comments part's `root`.
@@ -979,17 +1021,25 @@ fn thread_ids(root: &Element) -> Vec<String> {
         .collect()
 }
 
-/// The text of the note beside a thread: its first comment, then each reply.
+/// The text of the note beside a thread: its first comment, then each reply, with 4 spaces before
+/// the first line of each.
 fn thread_note(first: &str, answers: &[String]) -> String {
-    let mut text = format!(
-        "[Threaded comment]\n\n{NOTICE}\n\nComment:\n{}",
-        indented(first)
-    );
+    let mut text = format!("[Threaded comment]\n\n{NOTICE}\n\nComment:\n    {first}");
     for answer in answers {
-        text.push_str("Reply:\n");
-        text.push_str(&indented(answer));
+        text.push_str("\nReply:\n    ");
+        text.push_str(answer);
     }
     text
+}
+
+/// The `text` of a thread's note, which holds `text`.
+fn thread_text(prefix: &str, text: &str) -> Element {
+    let mut element = new_element(prefix, "text");
+    let preserve = text.ends_with(char::is_whitespace);
+    element
+        .children
+        .push(Node::Element(text_element(prefix, text, preserve)));
+    element
 }
 
 /// The comments under the threaded comments part's `root`, in order. One whose parent is not there
