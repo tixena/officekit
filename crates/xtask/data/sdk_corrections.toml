@@ -349,6 +349,54 @@ parents = [
   "w:CT_CustomXmlCell/w:customXml",
 ]
 
+# EG_RunLevelElts, math among them, also stands among blocks (wml.xsd):
+# EG_BlockLevelElts reaches it through EG_ContentBlockContent in a body, a cell,
+# a header, a footer, a footnote, an endnote, a comment and a text box, and a
+# block-level content control and a block-level custom XML element hold
+# EG_ContentBlockContent itself. The data leaves oMathPara and oMath out of
+# those ten types.
+[[choice_member]]
+types = ["m:CT_OMathPara/m:oMathPara", "m:CT_OMath/m:oMath"]
+beside = "w:CT_P/w:p"
+parents = [
+  "w:CT_Body/w:body",
+  "w:CT_Tc/w:tc",
+  "w:CT_HdrFtr/w:hdr",
+  "w:CT_HdrFtr/w:ftr",
+  "w:CT_FtnEdn/w:footnote",
+  "w:CT_FtnEdn/w:endnote",
+  "w:CT_Comment/w:comment",
+  "w:CT_TxbxContent/w:txbxContent",
+  "w:CT_SdtContentBlock/w:sdtContent",
+  "w:CT_CustomXmlBlock/w:customXml",
+]
+
+# EG_BlockLevelElts puts the rest of EG_RunLevelElts among a comment's blocks
+# too (wml.xsd, CT_Comment): the tracked changes ins, del, moveFrom and moveTo,
+# and the move and custom XML range marks of EG_RangeMarkupElements. The data
+# leaves those sixteen out of a comment and has them in the nine other types.
+[[choice_member]]
+types = [
+  "w:CT_RunTrackChange/w:ins",
+  "w:CT_RunTrackChange/w:del",
+  "w:CT_RunTrackChange/w:moveFrom",
+  "w:CT_RunTrackChange/w:moveTo",
+  "w:CT_MoveBookmark/w:moveFromRangeStart",
+  "w:CT_MarkupRange/w:moveFromRangeEnd",
+  "w:CT_MoveBookmark/w:moveToRangeStart",
+  "w:CT_MarkupRange/w:moveToRangeEnd",
+  "w:CT_TrackChange/w:customXmlInsRangeStart",
+  "w:CT_Markup/w:customXmlInsRangeEnd",
+  "w:CT_TrackChange/w:customXmlDelRangeStart",
+  "w:CT_Markup/w:customXmlDelRangeEnd",
+  "w:CT_TrackChange/w:customXmlMoveFromRangeStart",
+  "w:CT_Markup/w:customXmlMoveFromRangeEnd",
+  "w:CT_TrackChange/w:customXmlMoveToRangeStart",
+  "w:CT_Markup/w:customXmlMoveToRangeEnd",
+]
+beside = "w:CT_P/w:p"
+parents = ["w:CT_Comment/w:comment"]
+
 # 18. ECMA-376 types the val of buSzPct as ST_TextBulletSizePercent, a text
 # ending in `%` (dml-main.xsd, CT_TextBulletSizePercent), in both classes. The
 # data types it as a whole number of thousandths. PowerPoint 365 reads both in a
@@ -357,6 +405,35 @@ parents = [
 type = "a:CT_TextBulletSizePercent/a:buSzPct"
 attribute = ":val"
 pattern_of = "a:ST_TextBulletSizePercent"
+
+# 19. ECMA-376 declares uri, a string, and element, a required ST_XmlName, on
+# each customXml (wml.xsd: CT_CustomXmlBlock, CT_CustomXmlCell, CT_CustomXmlRow
+# and CT_CustomXmlRun). The data declares neither: its types' base,
+# CustomXmlElement, is a class the SDK writes by hand. CT_CustomXmlRuby is the
+# data's own, the customXml of runs inside ruby text, where ECMA-376 has none.
+# In the data, the uri of w:attr is a string, and its name is what ST_XmlName
+# is: an NCName of at most 255 characters.
+[[declared_attribute]]
+types = [
+  "w:CT_CustomXmlBlock/w:customXml",
+  "w:CT_CustomXmlCell/w:customXml",
+  "w:CT_CustomXmlRow/w:customXml",
+  "w:CT_CustomXmlRun/w:customXml",
+  "w:CT_CustomXmlRuby/w:customXml",
+]
+attribute = "w:uri"
+as = ["w:CT_XmlAttr/w:attr", "w:uri"]
+
+[[declared_attribute]]
+types = [
+  "w:CT_CustomXmlBlock/w:customXml",
+  "w:CT_CustomXmlCell/w:customXml",
+  "w:CT_CustomXmlRow/w:customXml",
+  "w:CT_CustomXmlRun/w:customXml",
+  "w:CT_CustomXmlRuby/w:customXml",
+]
+attribute = "w:element"
+as = ["w:CT_XmlAttr/w:attr", "w:name"]
 
 # ECMA-376 types defaultTabStop CT_TwipsMeasure (CT_Settings). The data's type
 # for it, CT_NonNegativeShort, also types bookFoldPrintingSheets, which ECMA-376
@@ -433,24 +510,6 @@ attribute = ":lBounds"
 [[undeclared_required]]
 type = "vt:CT_Array/vt:array"
 attribute = ":uBounds"
-
-# w:customXml: the schema declares uri and the required element
-# (wml.xsd, CT_CustomXmlElement); the data declares no attribute.
-[[undeclared_required]]
-type = "w:CT_CustomXmlBlock/w:customXml"
-attribute = "w:element"
-
-[[undeclared_required]]
-type = "w:CT_CustomXmlCell/w:customXml"
-attribute = "w:element"
-
-[[undeclared_required]]
-type = "w:CT_CustomXmlRow/w:customXml"
-attribute = "w:element"
-
-[[undeclared_required]]
-type = "w:CT_CustomXmlRun/w:customXml"
-attribute = "w:element"
 
 # Children ECMA-376 requires under a name the data does not hold. The generator
 # takes the schema's content model of a type whose data model accepts another

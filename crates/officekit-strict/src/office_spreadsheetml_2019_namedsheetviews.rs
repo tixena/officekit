@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XNSV: Option<NamespaceId> = Some(151);
+const NS_XNSV: Option<NamespaceId> = Some(152);
 
 impl Strict for office_spreadsheetml_2019_namedsheetviews::ColumnFilter {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

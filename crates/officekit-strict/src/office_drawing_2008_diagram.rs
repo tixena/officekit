@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_DSP: Option<NamespaceId> = Some(48);
+const NS_DSP: Option<NamespaceId> = Some(49);
 
 impl Strict for office_drawing_2008_diagram::CNvGrpSpPr {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

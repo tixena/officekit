@@ -18,9 +18,11 @@ use crate::validation::validator::Validator;
 const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
 const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+const MATH: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const OFFICE_DOCUMENT: &str =
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument";
+const STRICT_MATH: &str = "http://purl.oclc.org/ooxml/officeDocument/math";
 const STRICT_OFFICE_DOCUMENT: &str =
     "http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument";
 const STRICT_W: &str = "http://purl.oclc.org/ooxml/wordprocessingml/main";
@@ -37,6 +39,7 @@ const TARGETS: [OfficeVersion; 6] = [
 ];
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const W14: &str = "http://schemas.microsoft.com/office/word/2010/wordml";
+const WNE: &str = "http://schemas.microsoft.com/office/word/2006/wordml";
 const WPS: &str = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
 const WP14: &str = "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing";
 const BLOCK_PATH: &str =
@@ -676,6 +679,17 @@ fn an_equation_in_a_drawing_text_is_checked_against_the_math_schema() {
     }
 }
 
+/// The errors of a document of the class `strict` declares whose body holds `content`.
+fn body_findings(strict: bool, target: OfficeVersion, content: &str) -> Vec<(ErrorCode, String)> {
+    let (relationship, w, math) = if strict {
+        (STRICT_OFFICE_DOCUMENT, STRICT_W, STRICT_MATH)
+    } else {
+        (OFFICE_DOCUMENT, W, MATH)
+    };
+    let body = format!("<w:body xmlns:m=\"{math}\">{content}</w:body>");
+    found(&document(w, relationship, &body, None), target)
+}
+
 /// The errors of a document of the class `strict` declares whose body holds a table with
 /// `grid` in its grid and `content` after it.
 fn table_findings(
@@ -684,24 +698,8 @@ fn table_findings(
     grid: &str,
     content: &str,
 ) -> Vec<(ErrorCode, String)> {
-    let (relationship, w, math) = if strict {
-        (
-            STRICT_OFFICE_DOCUMENT,
-            STRICT_W,
-            "http://purl.oclc.org/ooxml/officeDocument/math",
-        )
-    } else {
-        (
-            OFFICE_DOCUMENT,
-            W,
-            "http://schemas.openxmlformats.org/officeDocument/2006/math",
-        )
-    };
-    let body = format!(
-        "<w:body xmlns:m=\"{math}\"><w:tbl><w:tblPr/><w:tblGrid>{grid}</w:tblGrid>{content}\
-         </w:tbl><w:p/></w:body>"
-    );
-    found(&document(w, relationship, &body, None), target)
+    let table = format!("<w:tbl><w:tblPr/><w:tblGrid>{grid}</w:tblGrid>{content}</w:tbl><w:p/>");
+    body_findings(strict, target, &table)
 }
 
 #[test]
@@ -716,10 +714,10 @@ fn math_among_a_tables_rows_and_a_rows_cells_gets_no_error_in_either_class_at_an
         for content in [
             rows.clone(),
             format!("<w:sdt><w:sdtContent>{rows}</w:sdtContent></w:sdt>"),
-            format!("<w:customXml>{rows}</w:customXml>"),
+            format!("<w:customXml w:element=\"y\">{rows}</w:customXml>"),
             format!("<w:tr>{cells}</w:tr>"),
             format!("<w:tr><w:sdt><w:sdtContent>{cells}</w:sdtContent></w:sdt></w:tr>"),
-            format!("<w:tr><w:customXml>{cells}</w:customXml></w:tr>"),
+            format!("<w:tr><w:customXml w:element=\"y\">{cells}</w:customXml></w:tr>"),
         ] {
             for strict in [false, true] {
                 for target in TARGETS {
@@ -751,6 +749,405 @@ fn math_in_a_tables_grid_or_a_rows_properties_is_reported() {
                         ),
                     ],
                     "{strict} {target:?} {math}"
+                );
+            }
+        }
+    }
+}
+
+/// The errors of a document of the class `strict` declares that holds `math` between two
+/// paragraphs in every parent of blocks: the body, a cell, a content control, a custom XML
+/// element, a text box, a header, a footer, a footnote, an endnote and a comment. A Strict
+/// file's text box holds `wne:txbxContent` in place of `w:txbxContent`.
+fn blocks_findings(strict: bool, target: OfficeVersion, math: &str) -> Vec<(ErrorCode, String)> {
+    let (w, base, year, math_namespace) = if strict {
+        (STRICT_W, "http://purl.oclc.org/ooxml", "", STRICT_MATH)
+    } else {
+        (W, "http://schemas.openxmlformats.org", "2006/", MATH)
+    };
+    let text_box = if strict { "wne" } else { "w" };
+    let relationships = format!("{base}/officeDocument/{year}relationships");
+    let blocks = format!("<w:p/>{math}<w:p/>");
+    let body = format!(
+        "<w:body xmlns:m=\"{math_namespace}\" xmlns:wne=\"{WNE}\" xmlns:a=\"{base}/drawingml/{year}main\" \
+         xmlns:wp=\"{base}/drawingml/{year}wordprocessingDrawing\">{blocks}\
+         <w:tbl><w:tblPr/><w:tblGrid/><w:tr><w:tc>{blocks}</w:tc></w:tr></w:tbl>\
+         <w:sdt><w:sdtContent>{blocks}</w:sdtContent></w:sdt>\
+         <w:customXml w:element=\"y\">{blocks}</w:customXml>\
+         <w:p><w:r><w:drawing><wp:inline><wp:extent cx=\"1\" cy=\"1\"/>\
+         <wp:docPr id=\"1\" name=\"x\"/><a:graphic><a:graphicData uri=\"{WPS}\"><wps:wsp>\
+         <wps:cNvSpPr/><wps:spPr/><wps:txbx><{text_box}:txbxContent>{blocks}\
+         </{text_box}:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>\
+         </w:body>"
+    );
+    let mut package = document(w, &format!("{relationships}/officeDocument"), &body, None);
+    let main = PartName::new("/word/document.xml").unwrap();
+    for (kind, root, content) in [
+        ("header", "hdr", blocks.clone()),
+        ("footer", "ftr", blocks.clone()),
+        (
+            "footnotes",
+            "footnotes",
+            format!("<w:footnote w:id=\"1\">{blocks}</w:footnote>"),
+        ),
+        (
+            "endnotes",
+            "endnotes",
+            format!("<w:endnote w:id=\"1\">{blocks}</w:endnote>"),
+        ),
+        (
+            "comments",
+            "comments",
+            format!("<w:comment w:id=\"1\" w:author=\"x\">{blocks}</w:comment>"),
+        ),
+    ] {
+        let part = PartName::new(&format!("/word/{kind}.xml")).unwrap();
+        let xml =
+            format!("<w:{root} xmlns:w=\"{w}\" xmlns:m=\"{math_namespace}\">{content}</w:{root}>");
+        let content_type =
+            format!("application/vnd.openxmlformats-officedocument.wordprocessingml.{kind}+xml");
+        package
+            .set_part_bytes(&part, &content_type, xml.as_bytes())
+            .unwrap();
+        package
+            .relate(Some(&main), &part, &format!("{relationships}/{kind}"))
+            .unwrap();
+    }
+    found(&package, target)
+}
+
+#[test]
+fn math_among_the_blocks_of_a_body_a_cell_and_the_other_containers_gets_no_error() {
+    let inline = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
+    let paragraph = format!("<m:oMathPara>{inline}</m:oMathPara>");
+    for math in [inline, &paragraph] {
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    blocks_findings(strict, target, math),
+                    [],
+                    "{strict} {target:?} {math}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn math_among_blocks_is_checked_against_the_math_schema_in_each_container() {
+    let body = "/word/document.xml /w:document[1]/w:body[1]";
+    for (strict, text_box) in [(false, "w"), (true, "wne")] {
+        let mut expected = [
+            body.to_owned(),
+            format!("{body}/w:tbl[1]/w:tr[1]/w:tc[1]"),
+            format!("{body}/w:sdt[1]/w:sdtContent[1]"),
+            format!("{body}/w:customXml[1]"),
+            format!(
+                "{body}/w:p[3]/w:r[1]/w:drawing[1]/wp:inline[1]/a:graphic[1]/a:graphicData[1]\
+                 /wps:wsp[1]/wps:txbx[1]/{text_box}:txbxContent[1]"
+            ),
+            "/word/header.xml /w:hdr[1]".to_owned(),
+            "/word/footer.xml /w:ftr[1]".to_owned(),
+            "/word/footnotes.xml /w:footnotes[1]/w:footnote[1]".to_owned(),
+            "/word/endnotes.xml /w:endnotes[1]/w:endnote[1]".to_owned(),
+            "/word/comments.xml /w:comments[1]/w:comment[1]".to_owned(),
+        ]
+        .map(|parent| (ErrorCode::InvalidChild, format!("{parent}/m:oMath[1]")));
+        expected.sort_by(|left, right| left.1.cmp(&right.1));
+        for target in TARGETS {
+            let mut findings = blocks_findings(strict, target, "<m:oMath><m:t>x</m:t></m:oMath>");
+            findings.sort_by(|left, right| left.1.cmp(&right.1));
+            assert_eq!(findings, expected, "{strict} {target:?}");
+        }
+    }
+}
+
+#[test]
+fn math_in_a_sections_or_a_tables_properties_is_still_reported() {
+    let body = "/word/document.xml /w:document[1]/w:body[1]";
+    for math in ["<m:oMath/>", "<m:oMathPara><m:oMath/></m:oMathPara>"] {
+        let content = format!(
+            "<w:tbl><w:tblPr>{math}</w:tblPr><w:tblGrid/></w:tbl><w:p/><w:sectPr>{math}</w:sectPr>"
+        );
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    body_findings(strict, target, &content),
+                    [
+                        (
+                            ErrorCode::InvalidChild,
+                            format!("{body}/w:tbl[1]/w:tblPr[1]")
+                        ),
+                        (ErrorCode::InvalidChild, format!("{body}/w:sectPr[1]")),
+                    ],
+                    "{strict} {target:?} {math}"
+                );
+            }
+        }
+    }
+}
+
+/// The errors of a document of the class `strict` declares with a comments part whose one
+/// comment holds `content` between two paragraphs.
+fn comment_findings(
+    strict: bool,
+    target: OfficeVersion,
+    content: &str,
+) -> Vec<(ErrorCode, String)> {
+    let (relationship, relationships, w) = if strict {
+        (
+            STRICT_OFFICE_DOCUMENT,
+            "http://purl.oclc.org/ooxml/officeDocument/relationships",
+            STRICT_W,
+        )
+    } else {
+        (
+            OFFICE_DOCUMENT,
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+            W,
+        )
+    };
+    let mut package = document(w, relationship, "<w:body><w:p/></w:body>", None);
+    let main = PartName::new("/word/document.xml").unwrap();
+    let part = PartName::new("/word/comments.xml").unwrap();
+    let xml = format!(
+        "<w:comments xmlns:w=\"{w}\"><w:comment w:id=\"1\" w:author=\"x\"><w:p/>{content}<w:p/>\
+         </w:comment></w:comments>"
+    );
+    package
+        .set_part_bytes(
+            &part,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml",
+            xml.as_bytes(),
+        )
+        .unwrap();
+    package
+        .relate(Some(&main), &part, &format!("{relationships}/comments"))
+        .unwrap();
+    found(&package, target)
+}
+
+#[test]
+fn tracked_changes_and_range_marks_among_a_comments_blocks_get_no_error() {
+    let custom = "<w:customXml w:element=\"y\"><w:p/></w:customXml>";
+    let ranged = |kind: &str, id: u8, content: &str| {
+        format!(
+            "<w:move{kind}RangeStart w:id=\"{id}\" w:author=\"x\" \
+             w:date=\"2026-01-01T00:00:00Z\" w:name=\"m\"/>{content}\
+             <w:move{kind}RangeEnd w:id=\"{id}\"/>"
+        )
+    };
+    let moved =
+        |from: &str, to: &str| format!("{}{}", ranged("From", 2, from), ranged("To", 3, to));
+    let marked = |kind: &str| {
+        format!(
+            "<w:customXml{kind}RangeStart w:id=\"4\" w:author=\"x\"/>{custom}\
+             <w:customXml{kind}RangeEnd w:id=\"4\"/>"
+        )
+    };
+    let mut contents = ["ins", "del", "moveFrom", "moveTo"]
+        .map(|kind| {
+            format!("<w:{kind} w:id=\"2\" w:author=\"x\"><w:r><w:t>x</w:t></w:r></w:{kind}>")
+        })
+        .to_vec();
+    contents.extend([
+        moved("<w:p/>", "<w:p/>"),
+        marked("Ins"),
+        marked("Del"),
+        moved(&marked("MoveFrom"), "<w:p/>"),
+        moved("<w:p/>", &marked("MoveTo")),
+    ]);
+    for content in &contents {
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    comment_findings(strict, target, content),
+                    [],
+                    "{strict} {target:?} {content}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_tracked_change_among_a_comments_blocks_is_checked_against_its_type() {
+    for kind in ["ins", "del", "moveFrom", "moveTo"] {
+        let content = format!("<w:{kind} w:id=\"2\" w:author=\"x\"><w:p/></w:{kind}>");
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    comment_findings(strict, target, &content),
+                    [(
+                        ErrorCode::InvalidChild,
+                        format!("/word/comments.xml /w:comments[1]/w:comment[1]/w:{kind}[1]")
+                    )],
+                    "{strict} {target:?} {kind}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_move_range_start_alone_in_a_comment_gets_only_the_semantic_findings() {
+    let start = "<w:moveFromRangeStart w:id=\"2\" w:author=\"x\" \
+                 w:date=\"2026-01-01T00:00:00Z\" w:name=\"m\"/>";
+    let path = "/word/comments.xml /w:comments[1]/w:comment[1]/w:moveFromRangeStart[1]";
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                comment_findings(strict, target, start),
+                [
+                    (ErrorCode::RangeStartWithoutEnd, path.to_owned()),
+                    (ErrorCode::CounterpartNotFound, path.to_owned()),
+                ],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_element_no_block_container_takes_is_still_reported_in_a_comment() {
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                comment_findings(strict, target, "<w:sectPr/>"),
+                [(
+                    ErrorCode::InvalidChild,
+                    "/word/comments.xml /w:comments[1]/w:comment[1]".to_owned()
+                )],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}
+
+/// A custom XML element with `attributes` in each place it stands, among a body's blocks, a
+/// paragraph's runs, a table's rows, a row's cells and a ruby's text: the body's content and
+/// the element's path.
+fn custom_xml_places(attributes: &str) -> [(String, String); 5] {
+    let custom = |content: &str| format!("<w:customXml{attributes}>{content}</w:customXml>");
+    let run = custom("<w:r><w:t>x</w:t></w:r>");
+    let cell = "<w:tc><w:p/></w:tc>";
+    let table = |rows: &str| format!("<w:tbl><w:tblPr/><w:tblGrid/>{rows}</w:tbl><w:p/>");
+    [
+        (custom("<w:p/>"), ""),
+        (format!("<w:p>{run}</w:p>"), "/w:p[1]"),
+        (table(&custom(&format!("<w:tr>{cell}</w:tr>"))), "/w:tbl[1]"),
+        (
+            table(&format!("<w:tr>{}</w:tr>", custom(cell))),
+            "/w:tbl[1]/w:tr[1]",
+        ),
+        (
+            format!(
+                "<w:p><w:r><w:ruby><w:rubyPr><w:rubyAlign w:val=\"center\"/><w:hps w:val=\"10\"/>\
+                 <w:hpsRaise w:val=\"10\"/><w:hpsBaseText w:val=\"10\"/><w:lid w:val=\"ja-JP\"/>\
+                 </w:rubyPr><w:rt>{run}</w:rt><w:rubyBase><w:r><w:t>x</w:t></w:r></w:rubyBase>\
+                 </w:ruby></w:r></w:p>"
+            ),
+            "/w:p[1]/w:r[1]/w:ruby[1]/w:rt[1]",
+        ),
+    ]
+    .map(|(content, parent)| {
+        (
+            content,
+            format!("/word/document.xml /w:document[1]/w:body[1]{parent}/w:customXml[1]"),
+        )
+    })
+}
+
+#[test]
+fn a_custom_xml_element_with_its_name_and_namespace_gets_no_error() {
+    for attributes in [" w:element=\"y\"", " w:uri=\"urn:x\" w:element=\"y\""] {
+        for (content, path) in custom_xml_places(attributes) {
+            for strict in [false, true] {
+                for target in TARGETS {
+                    assert_eq!(
+                        body_findings(strict, target, &content),
+                        [],
+                        "{strict} {target:?} {path} {attributes}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_custom_xml_element_with_no_name_a_wrong_one_or_another_attribute_gets_one_error() {
+    for (attributes, code) in [
+        ("", ErrorCode::MissingRequiredAttribute),
+        (" w:uri=\"urn:x\"", ErrorCode::MissingRequiredAttribute),
+        (" w:element=\"1 x\"", ErrorCode::InvalidAttributeValue),
+        (
+            " w:element=\"y\" w:bogus=\"z\"",
+            ErrorCode::UndeclaredAttribute,
+        ),
+    ] {
+        for (content, path) in custom_xml_places(attributes) {
+            for strict in [false, true] {
+                for target in TARGETS {
+                    assert_eq!(
+                        body_findings(strict, target, &content),
+                        [(code, path.clone())],
+                        "{strict} {target:?} {attributes}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_custom_xml_element_and_its_attribute_refuse_the_same_name() {
+    let properties = "<w:customXmlPr><w:attr w:name=\"1 x\" w:val=\"z\"/></w:customXmlPr>";
+    let content = format!("<w:customXml w:element=\"1 x\">{properties}<w:p/></w:customXml>");
+    let path = "/word/document.xml /w:document[1]/w:body[1]/w:customXml[1]";
+    for strict in [false, true] {
+        for target in TARGETS {
+            assert_eq!(
+                body_findings(strict, target, &content),
+                [
+                    (ErrorCode::InvalidAttributeValue, path.to_owned()),
+                    (
+                        ErrorCode::InvalidAttributeValue,
+                        format!("{path}/w:customXmlPr[1]/w:attr[1]")
+                    ),
+                ],
+                "{strict} {target:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_smart_tag_with_a_wrong_name_or_none_gets_one_error_and_with_a_right_one_none() {
+    let path = "/word/document.xml /w:document[1]/w:body[1]/w:p[1]/w:smartTag[1]";
+    for (attributes, code) in [
+        (
+            " w:uri=\"urn:x\" w:element=\"1 x\"",
+            Some(ErrorCode::InvalidAttributeValue),
+        ),
+        (" w:uri=\"urn:x\" w:element=\"y\"", None),
+        (" w:uri=\"1 x\" w:element=\"y\"", None),
+        (
+            " w:uri=\"urn:x\"",
+            Some(ErrorCode::MissingRequiredAttribute),
+        ),
+    ] {
+        let content = format!("<w:p><w:smartTag{attributes}><w:r/></w:smartTag></w:p>");
+        let expected: Vec<_> = code
+            .map(|error| (error, path.to_owned()))
+            .into_iter()
+            .collect();
+        for strict in [false, true] {
+            for target in TARGETS {
+                assert_eq!(
+                    body_findings(strict, target, &content),
+                    expected,
+                    "{strict} {target:?} {attributes}"
                 );
             }
         }

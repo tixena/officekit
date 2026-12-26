@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XDR: Option<NamespaceId> = Some(130);
+const NS_XDR: Option<NamespaceId> = Some(131);
 
 impl Strict for spreadsheet_drawing::AbsoluteAnchorShapeSize {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

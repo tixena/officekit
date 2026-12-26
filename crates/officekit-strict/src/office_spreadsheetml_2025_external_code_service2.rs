@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLECS2: Option<NamespaceId> = Some(135);
+const NS_XLECS2: Option<NamespaceId> = Some(136);
 
 impl Strict for office_spreadsheetml_2025_external_code_service2::ExternalCodeServiceImageAsInput {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

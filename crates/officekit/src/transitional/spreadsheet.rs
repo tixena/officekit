@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_X: Option<NamespaceId> = Some(119);
+const NS_X: Option<NamespaceId> = Some(120);
 
 impl Transitional for spreadsheet::Alignment {
     fn from_transitional(element: &Element) -> Result<Self, ReadError> {

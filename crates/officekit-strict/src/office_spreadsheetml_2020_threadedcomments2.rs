@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLTC2: Option<NamespaceId> = Some(147);
+const NS_XLTC2: Option<NamespaceId> = Some(148);
 
 impl Strict for office_spreadsheetml_2020_threadedcomments2::Checksum {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

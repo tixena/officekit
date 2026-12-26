@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_OEL: Option<NamespaceId> = Some(63);
+const NS_OEL: Option<NamespaceId> = Some(64);
 
 impl Strict for office_2019_extlst::Ext {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

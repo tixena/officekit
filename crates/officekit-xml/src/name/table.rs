@@ -61,7 +61,7 @@
 //   47703e4c1bd173c625ec32784a59c51bcbe01ecaa25642f9de5a44fd950b29a3  inputs/open-specifications/xr6.xsd
 //   e29c17bdf7dc8b464590e07faa6735050479a13a0603e610a7ed906594d10019  inputs/open-specifications/xr9.xsd
 //   75fa0b8096f2f7702eb7b482c0885d1ab630aaad9907a2570625503febce5377  inputs/open-xml-sdk/data/namespaces.json
-//   d4dbc2d7472e7a9de99908cdad18cd87e21151713053217465f792b17f2e33f5  crates/xtask/data/extra_namespaces.toml
+//   af295bf9fed4fc39a1e01f754cdff4ec9175efe7075528c2e41c231fd6fe5dc0  crates/xtask/data/extra_namespaces.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 
@@ -322,6 +322,12 @@ pub static NAMESPACES: &[NamespaceRow] = &[
         prefix: "cx1",
         strict_uri: None,
         uri: "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex",
+    },
+    NamespaceRow {
+        introduced: Some(OfficeVersion::Office2016),
+        prefix: "cx4",
+        strict_uri: None,
+        uri: "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex",
     },
     NamespaceRow {
         introduced: None,

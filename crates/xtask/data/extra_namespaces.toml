@@ -14,3 +14,14 @@ Excel puts a newer chart's graphic frame in an `mc:Choice` that requires this \
 namespace. The frame holds a `cx:chart` of the 2014 chartex namespace, which \
 the data dates Office 2016, so the versions that read the one take the other.\
 """
+
+[[namespace]]
+prefix = "cx4"
+uri = "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex"
+version = "Office2016"
+reason = """
+Excel puts a map chart's graphic frame in an `mc:Choice` that requires this \
+namespace (a workbook Excel 16.0300 saved). The data dates the `regionMap` \
+layout of that chart Office 2016, so the versions that read the one take the \
+other.\
+"""

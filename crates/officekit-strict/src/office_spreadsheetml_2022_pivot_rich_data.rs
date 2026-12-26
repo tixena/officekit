@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XPRD: Option<NamespaceId> = Some(153);
+const NS_XPRD: Option<NamespaceId> = Some(154);
 
 impl Strict for office_spreadsheetml_2022_pivot_rich_data::RichInfo {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

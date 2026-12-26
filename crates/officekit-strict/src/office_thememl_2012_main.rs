@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_THM15: Option<NamespaceId> = Some(94);
+const NS_THM15: Option<NamespaceId> = Some(95);
 
 impl Strict for office_thememl_2012_main::ExtLst {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

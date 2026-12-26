@@ -337,7 +337,7 @@
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! One module per part type: ECMA-376 Part 1's part definitions, then the parts Microsoft's
@@ -1630,14 +1630,14 @@ const RESTORES: &[(&str, Restorer)] = &[
 /// The root element of each module whose content type another module lists too: its namespace and
 /// local name, and the store again of a part through that module.
 const ROOTS: &[(NamespaceId, &str, Restorer)] = &[
-    (119, "MapInfo", |part| {
+    (120, "MapInfo", |part| {
         part.through(custom_xml_mappings::load)
     }),
     (7, "additionalCharacteristics", |part| {
         part.through(additional_characteristics::load)
     }),
     (21, "Sources", |part| part.through(bibliography::load)),
-    (59, "customUI", |part| {
+    (60, "customUI", |part| {
         part.through(ribbon_and_backstage_customizations::load)
     }),
 ];
@@ -2049,14 +2049,14 @@ const MODELS: &[(&str, Modeler)] = &[
 /// The root element of each module whose content type another module lists too: its namespace and
 /// local name, and the typed root of a part through that module.
 const MODEL_ROOTS: &[(NamespaceId, &str, Modeler)] = &[
-    (119, "MapInfo", |part| {
+    (120, "MapInfo", |part| {
         part.through(PartModel::CustomXmlMappings)
     }),
     (7, "additionalCharacteristics", |part| {
         part.through(PartModel::AdditionalCharacteristics)
     }),
     (21, "Sources", |part| part.through(PartModel::Bibliography)),
-    (59, "customUI", |part| {
+    (60, "customUI", |part| {
         part.through(PartModel::RibbonAndBackstageCustomizations)
     }),
 ];

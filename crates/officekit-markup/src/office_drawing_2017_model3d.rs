@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.microsoft.com/office/drawing/2017/model3d`, which files write with the prefix `am3d`.
@@ -261,28 +261,28 @@ const NS_AM3D: Option<NamespaceId> = Some(14);
 const NS_AP: Option<NamespaceId> = Some(16);
 const NS_B: Option<NamespaceId> = Some(21);
 const NS_C: Option<NamespaceId> = Some(22);
-const NS_DGM: Option<NamespaceId> = Some(43);
-const NS_DS: Option<NamespaceId> = Some(47);
-const NS_LC: Option<NamespaceId> = Some(51);
-const NS_M: Option<NamespaceId> = Some(53);
-const NS_O: Option<NamespaceId> = Some(61);
-const NS_OP: Option<NamespaceId> = Some(64);
-const NS_P: Option<NamespaceId> = Some(65);
-const NS_PIC: Option<NamespaceId> = Some(85);
-const NS_PVML: Option<NamespaceId> = Some(88);
-const NS_R: Option<NamespaceId> = Some(89);
-const NS_SL: Option<NamespaceId> = Some(91);
-const NS_V: Option<NamespaceId> = Some(96);
-const NS_VT: Option<NamespaceId> = Some(97);
-const NS_W: Option<NamespaceId> = Some(98);
-const NS_W10: Option<NamespaceId> = Some(99);
-const NS_WP: Option<NamespaceId> = Some(113);
-const NS_WPC: Option<NamespaceId> = Some(116);
-const NS_WPG: Option<NamespaceId> = Some(117);
-const NS_WPS: Option<NamespaceId> = Some(118);
-const NS_X: Option<NamespaceId> = Some(119);
-const NS_XDR: Option<NamespaceId> = Some(130);
-const NS_XVML: Option<NamespaceId> = Some(163);
+const NS_DGM: Option<NamespaceId> = Some(44);
+const NS_DS: Option<NamespaceId> = Some(48);
+const NS_LC: Option<NamespaceId> = Some(52);
+const NS_M: Option<NamespaceId> = Some(54);
+const NS_O: Option<NamespaceId> = Some(62);
+const NS_OP: Option<NamespaceId> = Some(65);
+const NS_P: Option<NamespaceId> = Some(66);
+const NS_PIC: Option<NamespaceId> = Some(86);
+const NS_PVML: Option<NamespaceId> = Some(89);
+const NS_R: Option<NamespaceId> = Some(90);
+const NS_SL: Option<NamespaceId> = Some(92);
+const NS_V: Option<NamespaceId> = Some(97);
+const NS_VT: Option<NamespaceId> = Some(98);
+const NS_W: Option<NamespaceId> = Some(99);
+const NS_W10: Option<NamespaceId> = Some(100);
+const NS_WP: Option<NamespaceId> = Some(114);
+const NS_WPC: Option<NamespaceId> = Some(117);
+const NS_WPG: Option<NamespaceId> = Some(118);
+const NS_WPS: Option<NamespaceId> = Some(119);
+const NS_X: Option<NamespaceId> = Some(120);
+const NS_XDR: Option<NamespaceId> = Some(131);
+const NS_XVML: Option<NamespaceId> = Some(164);
 
 pub static ATTR_SRC_URL_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
     attributes: &[(NS_R, "id")],

@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_PIC: Option<NamespaceId> = Some(85);
+const NS_PIC: Option<NamespaceId> = Some(86);
 
 impl Strict for picture::NonVisualDrawingProperties {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

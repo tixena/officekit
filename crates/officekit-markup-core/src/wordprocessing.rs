@@ -207,7 +207,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   92e53dc9c2ded291dfe8dceb12deea781ad4ee3975b9cbfcb9403dedf456ddf1  crates/xtask/data/enum_names.toml
 //   93359b15195272341d911db4d3805cc3291bd678a341ec44c5fb051522212890  crates/xtask/data/name_overrides.toml
-//   e4a985af460faf90f016df83b88b64ff668798d73e757f27734402ff96d8b994  crates/xtask/data/sdk_corrections.toml
+//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 //! The typed tree of the namespace `http://schemas.openxmlformats.org/wordprocessingml/2006/main`, which files write with the prefix `w`.
@@ -233,17 +233,17 @@ use officekit_xml::element::Node;
 use officekit_xml::name::{NamespaceId, OfficeVersion};
 use officekit_xml::values::{DateTime, Measure, Patterns, ValueError};
 
-const NS_M: Option<NamespaceId> = Some(53);
-const NS_O: Option<NamespaceId> = Some(61);
-const NS_R: Option<NamespaceId> = Some(89);
-const NS_SL: Option<NamespaceId> = Some(91);
-const NS_V: Option<NamespaceId> = Some(96);
-const NS_W: Option<NamespaceId> = Some(98);
-const NS_W14: Option<NamespaceId> = Some(100);
-const NS_W15: Option<NamespaceId> = Some(101);
-const NS_W16DU: Option<NamespaceId> = Some(105);
-const NS_WP: Option<NamespaceId> = Some(113);
-const NS_XML: Option<NamespaceId> = Some(149);
+const NS_M: Option<NamespaceId> = Some(54);
+const NS_O: Option<NamespaceId> = Some(62);
+const NS_R: Option<NamespaceId> = Some(90);
+const NS_SL: Option<NamespaceId> = Some(92);
+const NS_V: Option<NamespaceId> = Some(97);
+const NS_W: Option<NamespaceId> = Some(99);
+const NS_W14: Option<NamespaceId> = Some(101);
+const NS_W15: Option<NamespaceId> = Some(102);
+const NS_W16DU: Option<NamespaceId> = Some(106);
+const NS_WP: Option<NamespaceId> = Some(114);
+const NS_XML: Option<NamespaceId> = Some(150);
 
 pub static ABSTRACT_NUMBERING_DEFINITION_SHAPE: officekit_markup_base::Shape =
     officekit_markup_base::Shape {
@@ -7650,7 +7650,7 @@ pub static CONFLICT_CHANGE_CONTENT_TAGS: officekit_markup_base::Accept =
 
 pub static VML_ELEMENT_CONTENT_TAGS: officekit_markup_base::Accept =
     officekit_markup_base::Accept {
-        any: Some(officekit_markup_base::Wildcard::Only(&[61, 96])),
+        any: Some(officekit_markup_base::Wildcard::Only(&[62, 97])),
         tags: &[],
     };
 
@@ -7670,7 +7670,7 @@ pub static GLOSSARY_DOCUMENT_ENTRY_PROPERTIES_CONTENT_TAGS: officekit_markup_bas
 
 pub static VML_OFFICE_DRAWING_ELEMENT_CONTENT_TAGS: officekit_markup_base::Accept =
     officekit_markup_base::Accept {
-        any: Some(officekit_markup_base::Wildcard::Only(&[61])),
+        any: Some(officekit_markup_base::Wildcard::Only(&[62])),
         tags: &[],
     };
 

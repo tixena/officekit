@@ -223,7 +223,7 @@ use officekit_xml::error::{ReadError, WriteError};
 use officekit_xml::name::NamespaceId;
 use officekit_xml::write::Scope;
 
-const NS_XLRVR: Option<NamespaceId> = Some(144);
+const NS_XLRVR: Option<NamespaceId> = Some(145);
 
 impl Strict for office_spreadsheetml_2020_richvaluerefresh::RefreshInterval {
     fn from_strict(element: &Element) -> Result<Self, ReadError> {

@@ -217,12 +217,12 @@
 const NS_A: Option<NamespaceId> = Some(0);
 const NS_C: Option<NamespaceId> = Some(22);
 const NS_CS: Option<NamespaceId> = Some(37);
-const NS_DGM: Option<NamespaceId> = Some(43);
-const NS_M: Option<NamespaceId> = Some(53);
-const NS_P: Option<NamespaceId> = Some(65);
-const NS_W: Option<NamespaceId> = Some(98);
-const NS_WP14: Option<NamespaceId> = Some(114);
-const NS_X: Option<NamespaceId> = Some(119);
+const NS_DGM: Option<NamespaceId> = Some(44);
+const NS_M: Option<NamespaceId> = Some(54);
+const NS_P: Option<NamespaceId> = Some(66);
+const NS_W: Option<NamespaceId> = Some(99);
+const NS_WP14: Option<NamespaceId> = Some(115);
+const NS_X: Option<NamespaceId> = Some(120);
 
 /// What a Strict write does with an attribute, by element and attribute;
 /// sorted.
@@ -3666,7 +3666,7 @@ static ELEMENTS: &[Tag] = &[
 /// names; sorted.
 static REFUSED_NAMESPACES: &[(NamespaceId, &[&str])] = &[
     (
-        61,
+        62,
         &[
             "FieldCodes",
             "LinkType",
@@ -3702,9 +3702,9 @@ static REFUSED_NAMESPACES: &[(NamespaceId, &[&str])] = &[
             "top",
         ],
     ),
-    (88, &["iscomment", "textdata"]),
+    (89, &["iscomment", "textdata"]),
     (
-        96,
+        97,
         &[
             "arc",
             "background",
@@ -3732,7 +3732,7 @@ static REFUSED_NAMESPACES: &[(NamespaceId, &[&str])] = &[
         ],
     ),
     (
-        99,
+        100,
         &[
             "anchorlock",
             "borderbottom",
@@ -3743,7 +3743,7 @@ static REFUSED_NAMESPACES: &[(NamespaceId, &[&str])] = &[
         ],
     ),
     (
-        163,
+        164,
         &[
             "Accel",
             "Accel2",

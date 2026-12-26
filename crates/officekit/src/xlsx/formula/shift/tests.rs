@@ -2,7 +2,7 @@ use core::iter;
 
 use super::{
     Axis, Change, Edit, Group, Refusal, moved_text, regrouped, renamed, renamed_column, shift,
-    without_column,
+    without_column, without_table,
 };
 use crate::xlsx::formula::{
     Expression, ParseError, ParseErrorReason, StructuredItem, moved, parse, written,
@@ -258,7 +258,18 @@ fn a_chain_of_ranges_moves_as_one_area() {
         ],
     );
     let chain = "SUM(Data!A2:B3:C4)";
-    assert_shifts(on, &delete(Axis::Rows, 2, 3), &[(chain, "SUM(Data!#REF!)")]);
+    assert_shifts(
+        on,
+        &delete(Axis::Rows, 2, 3),
+        &[
+            (chain, "SUM(Data!#REF!:#REF!)"),
+            (
+                "SUM(Data!A2:B3 : C4:Data!D3)",
+                "SUM(Data!#REF! : #REF!:Data!#REF!)",
+            ),
+            ("SUM(Data!A2:B3)", "SUM(Data!#REF!)"),
+        ],
+    );
     assert_shifts(
         on,
         &delete(Axis::Rows, 4, 6),
@@ -390,6 +401,10 @@ fn a_formula_that_does_not_read_is_refused() {
     );
     assert_eq!(
         without_column(unclosed, "Sales", false, "Total").map_err(|found| found.reason),
+        Err(reason)
+    );
+    assert_eq!(
+        without_table(unclosed, "Sales", false).map_err(|found| found.reason),
         Err(reason)
     );
 }
@@ -671,6 +686,42 @@ fn a_deleted_column_makes_the_references_that_name_it_errors() {
             Ok(expected),
             "{text}"
         );
+    }
+}
+
+#[test]
+fn a_deleted_table_makes_every_reference_to_it_an_error() {
+    for (text, own, expected) in [
+        ("ROWS(Sales)", false, "ROWS(#REF!)"),
+        ("SUM(sales[Rate])+1", false, "SUM(#REF!)+1"),
+        ("ROWS( Sales[#All] )", false, "ROWS( #REF! )"),
+        ("Sales[[#Headers],[Rate]]", false, "#REF!"),
+        ("SUM(Sales[[Item]:[Total]])", false, "SUM(#REF!)"),
+        ("Sales[[#This Row],[Rate]]*2", false, "#REF!*2"),
+        ("[@Rate]*[Qty]", true, "#REF!*#REF!"),
+        ("Sales[Rate]:Sales[Total]", false, "#REF!:#REF!"),
+    ] {
+        assert_eq!(
+            without_table(text, "Sales", own).as_deref(),
+            Ok(expected),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_reference_to_another_table_is_kept() {
+    for text in [
+        "SUM(Costs[Rate])",
+        "ROWS(Sales_2)",
+        "[1]!Sales[Total]",
+        "[1]!Sales",
+        "\"Sales\"",
+        "Sales(1)",
+        "Sales!A1",
+        "[Total]",
+    ] {
+        assert_eq!(without_table(text, "Sales", false).as_deref(), Ok(text));
     }
 }
 

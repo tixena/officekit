@@ -105,6 +105,7 @@ const LEFT_OUT: &[(ErrorCode, &[&str])] = &[
     (ErrorCode::ReferencedElementNotFound, &["part"]),
     (ErrorCode::ReferencedStyleNotFound, &["part"]),
     (ErrorCode::RowOutOfOrder, &["previous", "row"]),
+    (ErrorCode::TwoCommentsOnOneCell, &["cell"]),
 ];
 
 /// The errors a validation has found, up to a cap.
@@ -289,6 +290,7 @@ codes! {
     NumberCellNotNumber, Semantic, Error, "the cell {cell} holds \"{value}\", which is no number";
     CalculationChainCellWithoutFormula, Semantic, Error, "the calculation chain names the cell {cell} of the sheet {sheet}, which holds no formula";
     CommentWithoutShape, Semantic, Error, "the comment on {cell} names {shape}";
+    TwoCommentsOnOneCell, Semantic, Error, "the cell {cell} has a comment before this one";
 }
 
 /// One validation error.
