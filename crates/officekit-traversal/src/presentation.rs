@@ -5187,8 +5187,13 @@ impl super::Transform for presentation::ContentPart {
 
     fn transform_children(&self, ctx: &mut dyn officekit_markup::Context) -> Self {
         let mut node = self.without_children();
-        node.unknown =
-            super::transform_unknown(self.unknown.as_deref(), ctx, &super::Rebase::default());
+        let mut rebase = super::Rebase::new(self.unknown.as_deref());
+        node.nv_content_part_pr =
+            super::transform_child(&self.nv_content_part_pr, ctx, &mut rebase);
+        node.xfrm = super::transform_child(&self.xfrm, ctx, &mut rebase);
+        node.ext_lst_extension_list_modify =
+            super::transform_child(&self.ext_lst_extension_list_modify, ctx, &mut rebase);
+        node.unknown = super::transform_unknown(self.unknown.as_deref(), ctx, &rebase);
         node
     }
 }
@@ -5206,7 +5211,11 @@ impl super::Visit for presentation::ContentPart {
     }
 
     fn visit_children(&self, visitor: &mut dyn officekit_markup::Visitor) {
-        super::Walk::new(self.unknown.as_deref()).finish(visitor);
+        let mut walk = super::Walk::new(self.unknown.as_deref());
+        walk.child(&self.nv_content_part_pr, visitor);
+        walk.child(&self.xfrm, visitor);
+        walk.child(&self.ext_lst_extension_list_modify, visitor);
+        walk.finish(visitor);
     }
 }
 
@@ -5232,6 +5241,9 @@ impl WriteThrough for presentation::ContentPart {
         );
         through.attribute(0, &self.id);
         through.attribute(1, &self.bw_mode);
+        through.child(&self.nv_content_part_pr, ctx)?;
+        through.child(&self.xfrm, ctx)?;
+        through.child(&self.ext_lst_extension_list_modify, ctx)?;
         through.finish(ctx)
     }
 

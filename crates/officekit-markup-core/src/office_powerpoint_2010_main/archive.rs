@@ -217,6 +217,7 @@ use officekit_xml::element::Node;
 use rkyv::de::Pooling;
 use rkyv::rancor::{Fallible, Source as ErrorSource};
 use rkyv::ser::{Allocator, Sharing, Writer as ArchiveWriter};
+use rkyv::validation::{ArchiveContext, SharedContext};
 use rkyv::with::{ArchiveWith as _, DeserializeWith as _, SerializeWith as _};
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -259,9 +260,14 @@ pub struct BrowseModeMirror {
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::CNvContentPartPr)]
+#[rkyv(serialize_bounds(__S: Allocator + Sharing + ArchiveWriter, __S::Error: ErrorSource))]
+#[rkyv(deserialize_bounds(__D: Pooling, __D::Error: ErrorSource))]
+#[rkyv(bytecheck(bounds(__C: ArchiveContext + SharedContext, __C::Error: ErrorSource)))]
 #[rkyv(attr(non_exhaustive))]
 pub struct CNvContentPartPrMirror {
+    #[rkyv(omit_bounds)]
     pub cp_locks: Option<Box<super::super::office_drawing_2010_main::CpLocks>>,
+    #[rkyv(omit_bounds)]
     pub ext_lst: Option<Box<super::super::office_drawing_2010_main::ExtLst>>,
     pub is_comment: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -270,12 +276,18 @@ pub struct CNvContentPartPrMirror {
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::CNvPr)]
+#[rkyv(serialize_bounds(__S: Allocator + Sharing + ArchiveWriter, __S::Error: ErrorSource))]
+#[rkyv(deserialize_bounds(__D: Pooling, __D::Error: ErrorSource))]
+#[rkyv(bytecheck(bounds(__C: ArchiveContext + SharedContext, __C::Error: ErrorSource)))]
 #[rkyv(attr(non_exhaustive))]
 pub struct CNvPrMirror {
+    #[rkyv(omit_bounds)]
     pub click_hyperlink: Option<Box<super::super::drawing::ClickHyperlink>>,
     pub descr: Option<Box<str>>,
+    #[rkyv(omit_bounds)]
     pub extension_list: Option<Box<super::super::drawing::ExtensionList>>,
     pub hidden: Option<Box<str>>,
+    #[rkyv(omit_bounds)]
     pub hyperlink_for_hover: Option<Box<super::super::drawing::HyperlinkForHover>>,
     pub id: Option<super::super::drawing::DrawingElementID>,
     pub name: Option<Box<str>>,
@@ -340,8 +352,12 @@ pub struct ExtLstExtensionListMirror {
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::ExtLstExtensionListModify)]
+#[rkyv(serialize_bounds(__S: Allocator + Sharing + ArchiveWriter, __S::Error: ErrorSource))]
+#[rkyv(deserialize_bounds(__D: Pooling, __D::Error: ErrorSource))]
+#[rkyv(bytecheck(bounds(__C: ArchiveContext + SharedContext, __C::Error: ErrorSource)))]
 #[rkyv(attr(non_exhaustive))]
 pub struct ExtLstExtensionListModifyMirror {
+    #[rkyv(omit_bounds)]
     pub extension: Vec<super::super::presentation::Extension>,
     pub r#mod: Option<Box<str>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
@@ -474,10 +490,16 @@ pub struct NullEvtMirror {
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::NvContentPartPr)]
+#[rkyv(serialize_bounds(__S: Allocator + Sharing + ArchiveWriter, __S::Error: ErrorSource))]
+#[rkyv(deserialize_bounds(__D: Pooling, __D::Error: ErrorSource))]
+#[rkyv(bytecheck(bounds(__C: ArchiveContext + SharedContext, __C::Error: ErrorSource)))]
 #[rkyv(attr(non_exhaustive))]
 pub struct NvContentPartPrMirror {
+    #[rkyv(omit_bounds)]
     pub c: Option<Box<super::CNvContentPartPr>>,
+    #[rkyv(omit_bounds)]
     pub c_nv_pr: Box<super::CNvPr>,
+    #[rkyv(omit_bounds)]
     pub nv_pr: Box<super::NvPr>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
@@ -485,12 +507,18 @@ pub struct NvContentPartPrMirror {
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::NvPr)]
+#[rkyv(serialize_bounds(__S: Allocator + Sharing + ArchiveWriter, __S::Error: ErrorSource))]
+#[rkyv(deserialize_bounds(__D: Pooling, __D::Error: ErrorSource))]
+#[rkyv(bytecheck(bounds(__C: ArchiveContext + SharedContext, __C::Error: ErrorSource)))]
 #[rkyv(attr(non_exhaustive))]
 pub struct NvPrMirror {
+    #[rkyv(omit_bounds)]
     pub content: Option<Box<super::super::presentation::NonVisualPropertiesContent>>,
     pub customer_data_list: Option<Box<super::super::presentation::CustomerDataList>>,
+    #[rkyv(omit_bounds)]
     pub extension_list: Option<Box<super::super::presentation::ExtensionList>>,
     pub is_photo: Option<Box<str>>,
+    #[rkyv(omit_bounds)]
     pub placeholder_shape: Option<Box<super::super::presentation::PlaceholderShape>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),

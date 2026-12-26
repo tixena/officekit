@@ -13,7 +13,7 @@ use super::render::{Names, generic_name};
 use super::structs::EnumDef;
 use super::{Data, NodeKey, Source};
 use crate::generate_schema::model::{Content, Method, Name, Particle, ParticleKind, SchemaSet};
-use crate::generate_schema::sdk_data::DataParticle;
+use crate::generate_schema::sdk_data::{DataParticle, DataType};
 
 /// The most bytes an arm holds its struct in place; a larger struct is boxed.
 pub const INLINE_BYTES: usize = 16;
@@ -74,6 +74,42 @@ pub struct Placed {
     pub key: Option<NodeKey>,
     pub many: bool,
     pub optional: bool,
+}
+
+impl Placements {
+    /// Keep the fields and new choices `other` places too, each as loose as the looser of the two.
+    pub fn keep_common(&mut self, other: &Self) {
+        for (owner, fields) in &mut self.fields {
+            let known = other.fields.get(owner).map_or(&[][..], Vec::as_slice);
+            fields.retain_mut(|field| {
+                known
+                    .iter()
+                    .find(|placed| placed.key == field.key)
+                    .is_some_and(|placed| {
+                        field.loosen(placed);
+                        true
+                    })
+            });
+        }
+        self.positions.retain_mut(|(position, field)| {
+            other
+                .positions
+                .iter()
+                .find(|(known, _)| known == position)
+                .is_some_and(|(_, placed)| {
+                    field.loosen(placed);
+                    true
+                })
+        });
+    }
+}
+
+impl Placed {
+    /// Let the item repeat or be absent where `other` lets it.
+    const fn loosen(&mut self, other: &Self) {
+        self.many |= other.many;
+        self.optional |= other.optional;
+    }
 }
 
 /// One row of `enum_names.toml`.
@@ -408,9 +444,6 @@ pub fn placements(data: &Data<'_>, positions: &[Position]) -> Placements {
         if name.ends_with('/') {
             continue;
         }
-        let Some(particle) = &data_type.particle else {
-            continue;
-        };
         let Some((type_prefix, type_local, _, _)) = split(name) else {
             continue;
         };
@@ -424,17 +457,39 @@ pub fn placements(data: &Data<'_>, positions: &[Position]) -> Placements {
             continue;
         }
         let candidates = by_owner.get(&owner).cloned().unwrap_or_default();
-        let top = (particle.kind.as_deref() == Some("Choice")).then_some(particle);
-        let mut walker = Placer {
-            after: None,
-            candidates: &candidates,
-            data,
-            owner: &owner,
-            placements: &mut placements,
-        };
-        walker.place(particle, top, top, false, false);
+        place_type(data, data_type, &owner, &candidates, &mut placements);
     }
     placements
+}
+
+/// The extension placements of one type of the data in a struct whose schema type is `owner`, a
+/// type the data names otherwise: no choice of the standard's takes a tag.
+#[must_use = "this only returns the value"]
+pub fn placements_of(data: &Data<'_>, data_type: &DataType, owner: &Name) -> Placements {
+    let mut placements = Placements::default();
+    place_type(data, data_type, owner, &[], &mut placements);
+    placements
+}
+
+fn place_type(
+    data: &Data<'_>,
+    data_type: &DataType,
+    owner: &Name,
+    candidates: &[&BTreeSet<Entry>],
+    placements: &mut Placements,
+) {
+    let Some(particle) = &data_type.particle else {
+        return;
+    };
+    let top = (particle.kind.as_deref() == Some("Choice")).then_some(particle);
+    let mut walker = Placer {
+        after: None,
+        candidates,
+        data,
+        owner,
+        placements,
+    };
+    walker.place(particle, top, top, false, false);
 }
 
 /// Every element name under a particle of the data, in order.

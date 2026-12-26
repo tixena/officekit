@@ -784,7 +784,8 @@ impl<'data> Builder<'data> {
     }
 
     /// The extension attributes the data gives an ECMA struct: its own type's,
-    /// else those every type the data gives its tag under its parents declares.
+    /// else those every type the data gives its tag under its parents declares. A data type of an
+    /// extension namespace is Microsoft's own, so its unqualified attributes are among them.
     fn extension_attributes(&self, key: &NodeKey) -> Vec<&'data DataAttribute> {
         let sdk = self.data.sdk;
         let Some(name) = self.data_name(key) else {
@@ -797,13 +798,26 @@ impl<'data> Builder<'data> {
         names
             .into_iter()
             .map(|data_type| {
-                sdk.extensions_in(data_type)
+                let mut found: Vec<&DataAttribute> = sdk
+                    .extensions_in(data_type)
                     .into_iter()
                     .filter_map(|extension| match extension.content {
-                        ExtensionContent::Attribute(found) => Some(found),
+                        ExtensionContent::Attribute(attribute) => Some(attribute),
                         ExtensionContent::Element(_) => None,
                     })
-                    .collect::<Vec<_>>()
+                    .collect();
+                if enums::split(data_type)
+                    .is_some_and(|(type_prefix, _, _, _)| self.data.is_extension(type_prefix))
+                {
+                    found.extend(
+                        sdk.base_of(data_type)
+                            .into_iter()
+                            .chain(sdk.types.get(data_type))
+                            .flat_map(|declaring| &declaring.attributes)
+                            .filter(|attribute| attribute.qname.starts_with(':')),
+                    );
+                }
+                found
             })
             .reduce(|mut common, other| {
                 common.retain(|found| other.iter().any(|known| known.qname == found.qname));
@@ -1294,31 +1308,11 @@ impl<'data> Builder<'data> {
     }
 
     /// The slots with the extension fields and new choices the data places
-    /// in the owner type, each after the ECMA tag before it.
-    fn placed_slots(&self, owner: &Name, mut slots: Vec<Slot>) -> Vec<Slot> {
-        let mut inserts: Vec<(Option<Name>, Slot)> = Vec::new();
-        if let Some(fields) = self.placements.fields.get(owner) {
-            for placed in fields {
-                if let Some(key) = &placed.key {
-                    let occurs = occurs_of(placed.many, placed.optional);
-                    inserts.push((placed.after.clone(), Slot::Element(key.clone(), occurs)));
-                }
-            }
-        }
-        for (position, placed) in &self.placements.positions {
-            if &position.owner != owner {
-                continue;
-            }
-            let occurs = occurs_of(placed.many, true);
-            let slot = if position.set.len() > 1 {
-                Slot::Choice(position.set.clone(), occurs)
-            } else if let Some(Entry::Element(key)) = position.set.iter().next() {
-                Slot::Element(key.clone(), occurs)
-            } else {
-                continue;
-            };
-            inserts.push((placed.after.clone(), slot));
-        }
+    /// in the struct's type, each after the ECMA tag before it.
+    fn placed_slots(&self, key: &NodeKey, owner: &Name, mut slots: Vec<Slot>) -> Vec<Slot> {
+        let under_parents = self.placements_under_parents(key, owner);
+        let mut inserts = placed_inserts(&self.placements, owner);
+        inserts.extend(placed_inserts(&under_parents, owner));
         let mut last_at: BTreeMap<usize, usize> = BTreeMap::new();
         for (after, slot) in inserts {
             if slots.contains(&slot) {
@@ -1333,6 +1327,27 @@ impl<'data> Builder<'data> {
             *last_at.entry(at).or_default() += 1;
         }
         slots
+    }
+
+    /// What the data places in an ECMA struct whose own name it lacks: what every type it gives
+    /// the struct's tag under the struct's parents places.
+    fn placements_under_parents(&self, key: &NodeKey, owner: &Name) -> Placements {
+        let types = &self.data.sdk.types;
+        if self
+            .data_name(key)
+            .is_none_or(|name| types.contains_key(&name))
+        {
+            return Placements::default();
+        }
+        self.data_names_under_parents(key)
+            .into_iter()
+            .filter_map(|name| types.get(name))
+            .map(|data_type| enums::placements_of(self.data, data_type, owner))
+            .reduce(|mut common, other| {
+                common.keep_common(&other);
+                common
+            })
+            .unwrap_or_default()
     }
 
     fn prefix(&self, uri: &str) -> Option<&str> {
@@ -1886,7 +1901,7 @@ impl<'data> Builder<'data> {
                 Ok((attributes, Body::Text(value), Vec::new()))
             }
             Content::Empty => {
-                let slots = self.placed_slots(type_name, Vec::new());
+                let slots = self.placed_slots(key, type_name, Vec::new());
                 Ok((attributes, Body::Children(Vec::new()), slots))
             }
             Content::Particle(particle) => {
@@ -1898,7 +1913,7 @@ impl<'data> Builder<'data> {
                     &type_name.namespace,
                     &mut slots,
                 );
-                let placed = self.placed_slots(type_name, slots);
+                let placed = self.placed_slots(key, type_name, slots);
                 Ok((attributes, Body::Children(Vec::new()), placed))
             }
         }
@@ -1916,6 +1931,35 @@ impl<'data> Builder<'data> {
         let key = simple_types::Key::Xsd(name.clone());
         self.simple(&key)
     }
+}
+
+/// The slots of the extension fields and new choices `placements` has for a type, each with the
+/// ECMA tag before it.
+fn placed_inserts(placements: &Placements, owner: &Name) -> Vec<(Option<Name>, Slot)> {
+    let mut inserts = Vec::new();
+    if let Some(fields) = placements.fields.get(owner) {
+        for placed in fields {
+            if let Some(key) = &placed.key {
+                let occurs = occurs_of(placed.many, placed.optional);
+                inserts.push((placed.after.clone(), Slot::Element(key.clone(), occurs)));
+            }
+        }
+    }
+    for (position, placed) in &placements.positions {
+        if &position.owner != owner {
+            continue;
+        }
+        let occurs = occurs_of(placed.many, true);
+        let slot = if position.set.len() > 1 {
+            Slot::Choice(position.set.clone(), occurs)
+        } else if let Some(Entry::Element(key)) = position.set.iter().next() {
+            Slot::Element(key.clone(), occurs)
+        } else {
+            continue;
+        };
+        inserts.push((placed.after.clone(), slot));
+    }
+    inserts
 }
 
 /// Whether the schema type of the data type `parent`'s struct holds the struct of `key`.

@@ -192,21 +192,30 @@ types = ["CT_Pick", "CT_TextData"]
 /// The namespaces of the renamed types: the standard's `w` and Microsoft's `w14`.
 const RENAMED_NAMESPACES: &str = r#"[
   {"Prefix": "w", "Uri": "urn:w"},
-  {"Prefix": "w14", "Uri": "urn:w14", "Version": "Office2010"}
+  {"Prefix": "w14", "Uri": "http://schemas.microsoft.com/office/word/2010/wordml",
+   "Version": "Office2010"}
 ]"#;
 
 /// `w:first` and `w:second`: each holds a `w:del` of a type of its own, and a `w:note` and a
-/// `w:mark` of one type.
+/// `w:mark` of one type. `w:first` holds a `w:part` too.
 const RENAMED: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
   xmlns="urn:w" targetNamespace="urn:w" elementFormDefault="qualified">
-  <xsd:complexType name="CT_A"/>
+  <xsd:complexType name="CT_A">
+    <xsd:sequence>
+      <xsd:element name="before" type="CT_Leaf"/>
+      <xsd:element name="after" type="CT_Leaf"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Leaf"/>
   <xsd:complexType name="CT_Other"/>
+  <xsd:complexType name="CT_Rel"/>
   <xsd:complexType name="CT_Shared"/>
   <xsd:complexType name="CT_First">
     <xsd:sequence>
       <xsd:element name="del" type="CT_A"/>
       <xsd:element name="note" type="CT_Shared"/>
       <xsd:element name="mark" type="CT_Shared"/>
+      <xsd:element name="part" type="CT_Rel"/>
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="CT_Second">
@@ -221,19 +230,34 @@ const RENAMED: &str = r#"<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema
 </xsd:schema>"#;
 
 /// The data types the `w:del` of `w:first` `CT_B`, and gives `w:note` and `w:mark` a type under
-/// each parent: only one of `w:note`'s has an attribute, and `w:mark`'s share one of two.
+/// each parent: only one of `w:note`'s has an attribute, and `w:mark`'s share one of two and one
+/// child of two. The type of `w:part` is Microsoft's own.
 const RENAMED_DATA: &str = r#"{"TargetNamespace": "urn:w", "Types": [
   {"Name": "w:CT_First/w:first",
-   "Children": [{"Name": "w:CT_B/w:del"}, {"Name": "w:CT_NoteOne/w:note"}, {"Name": "w:CT_MarkOne/w:mark"}]},
+   "Children": [{"Name": "w:CT_B/w:del"}, {"Name": "w:CT_NoteOne/w:note"}, {"Name": "w:CT_MarkOne/w:mark"},
+     {"Name": "w14:CT_Part/w:part"}]},
   {"Name": "w:CT_Second/w:second",
    "Children": [{"Name": "w:CT_Other/w:del"}, {"Name": "w:CT_NoteTwo/w:note"}, {"Name": "w:CT_MarkTwo/w:mark"}]},
-  {"Name": "w:CT_B/w:del", "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}]},
+  {"Name": "w:CT_B/w:del",
+   "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}, {"QName": ":plain", "Type": "StringValue"}],
+   "Particle": {"Kind": "Sequence", "Items": [
+     {"Name": "w:CT_Leaf/w:before"},
+     {"Name": "w14:CT_One/w14:one", "Occurs": [{"Max": 1}]},
+     {"Name": "w14:CT_Two/w14:two"},
+     {"Name": "w:CT_Leaf/w:after"}]}},
   {"Name": "w:CT_Other/w:del"},
   {"Name": "w:CT_NoteOne/w:note", "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}]},
   {"Name": "w:CT_NoteTwo/w:note"},
-  {"Name": "w:CT_MarkOne/w:mark", "Attributes": [
-    {"QName": "w14:own", "Type": "StringValue"}, {"QName": "w14:utc", "Type": "StringValue"}]},
-  {"Name": "w:CT_MarkTwo/w:mark", "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}]}
+  {"Name": "w:CT_MarkOne/w:mark",
+   "Attributes": [{"QName": "w14:own", "Type": "StringValue"}, {"QName": "w14:utc", "Type": "StringValue"}],
+   "Particle": {"Kind": "Sequence", "Items": [{"Name": "w14:CT_One/w14:one"}, {"Name": "w14:CT_Two/w14:two"}]}},
+  {"Name": "w:CT_MarkTwo/w:mark",
+   "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}],
+   "Particle": {"Kind": "Sequence", "Items": [{"Name": "w14:CT_Two/w14:two", "Occurs": [{"Max": 1}]}]}},
+  {"Name": "w14:CT_One/w14:one"},
+  {"Name": "w14:CT_Part/w:part",
+   "Attributes": [{"QName": "w14:utc", "Type": "StringValue"}, {"QName": ":mode", "Type": "StringValue"}]},
+  {"Name": "w14:CT_Two/w14:two"}
 ]}"#;
 
 /// The catalog of the three choices of `CHARTEX_DATA`, and its rendered chartex module.
@@ -432,12 +456,12 @@ fn children_of(node: &Node) -> Option<&[Child]> {
     Some(children)
 }
 
-/// The attributes of the struct of a type and a tag of the renamed types.
-fn renamed_attributes<'catalog>(
+/// The struct of a type and a tag of the renamed types.
+fn renamed_node<'catalog>(
     catalog: &'catalog Catalog,
     schema_type: &str,
     tag: &str,
-) -> Vec<&'catalog str> {
+) -> &'catalog Node {
     catalog
         .nodes
         .iter()
@@ -447,9 +471,36 @@ fn renamed_attributes<'catalog>(
                     if type_ref.name().is_some_and(|name| name.local == schema_type))
         })
         .unwrap()
+}
+
+fn renamed_attributes<'catalog>(
+    catalog: &'catalog Catalog,
+    schema_type: &str,
+    tag: &str,
+) -> Vec<&'catalog str> {
+    renamed_node(catalog, schema_type, tag)
         .attributes
         .iter()
         .map(|attribute| attribute.local.as_str())
+        .collect()
+}
+
+/// The tag of each child of the struct of a type and a tag of the renamed types, and how often
+/// it occurs.
+fn renamed_children<'catalog>(
+    catalog: &'catalog Catalog,
+    schema_type: &str,
+    tag: &str,
+) -> Vec<(&'catalog str, Occurs)> {
+    children_of(renamed_node(catalog, schema_type, tag))
+        .unwrap()
+        .iter()
+        .filter_map(|child| match child.target {
+            Target::Node(found) => {
+                Some((catalog.nodes[found].key.tag.local.as_str(), child.occurs))
+            }
+            Target::Enum(_) => None,
+        })
         .collect()
 }
 
@@ -662,6 +713,41 @@ fn a_type_whose_parents_disagree_takes_only_the_attributes_they_all_give() {
         [] as [&str; 0]
     );
     assert_eq!(renamed_attributes(&catalog, "CT_Shared", "mark"), ["utc"]);
+}
+
+#[test]
+fn a_type_the_data_names_otherwise_takes_the_children_the_datas_type_places_in_their_order() {
+    let catalog = renamed_catalog();
+    assert_eq!(
+        renamed_children(&catalog, "CT_A", "del"),
+        [
+            ("before", Occurs::Required),
+            ("one", Occurs::Optional),
+            ("two", Occurs::Required),
+            ("after", Occurs::Required),
+        ]
+    );
+    assert_eq!(renamed_children(&catalog, "CT_Other", "del"), []);
+}
+
+#[test]
+fn a_type_whose_parents_disagree_takes_only_the_children_they_all_place() {
+    let catalog = renamed_catalog();
+    assert_eq!(
+        renamed_children(&catalog, "CT_Shared", "mark"),
+        [("two", Occurs::Optional)]
+    );
+    assert_eq!(renamed_children(&catalog, "CT_Shared", "note"), []);
+}
+
+#[test]
+fn an_unqualified_attribute_comes_only_from_a_data_type_of_an_extension_namespace() {
+    let catalog = renamed_catalog();
+    assert_eq!(
+        renamed_attributes(&catalog, "CT_Rel", "part"),
+        ["utc", "mode"]
+    );
+    assert_eq!(renamed_attributes(&catalog, "CT_A", "del"), ["utc"]);
 }
 
 #[test]

@@ -356,9 +356,14 @@ pub static COLUMN_OFFSET_SHAPE: officekit_markup_base::Shape = officekit_markup_
 };
 
 pub static CONTENT_PART_SHAPE: officekit_markup_base::Shape = officekit_markup_base::Shape {
-    attributes: &[(NS_R, "id")],
+    attributes: &[(NS_R, "id"), (None, "bwMode")],
     name: (NS_XDR, "contentPart"),
-    slots: &[],
+    slots: &[
+        officekit_markup_base::Slot::single((NS_XDR14, "nvContentPartPr")),
+        officekit_markup_base::Slot::single((NS_XDR14, "nvPr")),
+        officekit_markup_base::Slot::single((NS_XDR14, "xfrm")),
+        officekit_markup_base::Slot::single((NS_XDR14, "extLst")),
+    ],
     text: false,
 };
 
@@ -834,13 +839,25 @@ officekit_markup_base::unwind_safe!(ConnectionShapeWith);
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct ContentPartWith<X: UserData> {
+    /// The attribute `bwMode`, when the element has it.
+    pub bw_mode: Option<super::drawing::BlackAndWhiteMode>,
+    /// The child that is `super::office_excel_2010_spreadsheet_drawing::ExtLst`, when there is one.
+    pub ext_lst: Option<Box<super::office_excel_2010_spreadsheet_drawing::ExtLstWith<X>>>,
     /// The attribute `r:id`, when the element has it.
     pub id: Option<Box<str>>,
+    /// The child that is `super::office_excel_2010_spreadsheet_drawing::NvContentPartPr`, when
+    /// there is one.
+    pub nv_content_part_pr:
+        Option<Box<super::office_excel_2010_spreadsheet_drawing::NvContentPartPrWith<X>>>,
+    /// The child that is `super::office_excel_2010_spreadsheet_drawing::NvPr`, when there is one.
+    pub nv_pr: Option<Box<super::office_excel_2010_spreadsheet_drawing::NvPrWith<X>>>,
     /// What a read found that the schemas do not declare, which a write gives back; `None` when it
     /// found nothing. A read never leaves an empty record here.
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     /// What `X` holds for this node. For the tree a read gives, nothing.
     pub user_data: X::SpreadsheetDrawingContentPart,
+    /// The child that is `super::office_excel_2010_spreadsheet_drawing::Xfrm`, when there is one.
+    pub xfrm: Option<Box<super::office_excel_2010_spreadsheet_drawing::XfrmWith<X>>>,
 }
 
 /// The `xdr:contentPart` element of the tree a read gives: [`ContentPartWith`] holding nothing in
@@ -2147,14 +2164,31 @@ impl<X: UserData> ContentPartWith<X> {
     /// This node and every node under it with each `user_data` at `Y`'s default; every other field
     /// moves as it is.
     #[must_use = "the tree moves into the one returned; dropping it drops the tree"]
-    pub fn into_user_data<Y>(self) -> ContentPartWith<Y>
+    pub fn into_user_data<Y>(mut self) -> ContentPartWith<Y>
     where
         Y: UserData,
     {
         ContentPartWith {
+            bw_mode: self.bw_mode,
+            ext_lst: officekit_markup_base::into_user_data_optional(
+                &mut self.ext_lst,
+                super::office_excel_2010_spreadsheet_drawing::ExtLstWith::into_user_data,
+            ),
             id: self.id,
+            nv_content_part_pr: officekit_markup_base::into_user_data_optional(
+                &mut self.nv_content_part_pr,
+                super::office_excel_2010_spreadsheet_drawing::NvContentPartPrWith::into_user_data,
+            ),
+            nv_pr: officekit_markup_base::into_user_data_optional(
+                &mut self.nv_pr,
+                super::office_excel_2010_spreadsheet_drawing::NvPrWith::into_user_data,
+            ),
             unknown: self.unknown,
             user_data: Default::default(),
+            xfrm: officekit_markup_base::into_user_data_optional(
+                &mut self.xfrm,
+                super::office_excel_2010_spreadsheet_drawing::XfrmWith::into_user_data,
+            ),
         }
     }
 
@@ -2173,6 +2207,7 @@ impl<X: UserData> ContentPartWith<X> {
     #[must_use = "this returns a copy; the node is unchanged"]
     pub fn without_children(&self) -> Self {
         Self {
+            bw_mode: self.bw_mode.clone(),
             id: self.id.clone(),
             ..Self::default()
         }

@@ -17,8 +17,12 @@ use crate::wordprocessing::{
     self, Del, Document, InsertedRunContent, Paragraph, ParagraphContent, ParagraphWith,
     TableCellInsertion, TextRun, TextWith,
 };
-use crate::{Read, Unknown, UserData, chart, drawing, presentation, spreadsheet, user_data};
+use crate::{
+    Read, Unknown, UserData, chart, drawing, presentation, spreadsheet, spreadsheet_drawing,
+    user_data,
+};
 
+const DECLARE_A: &str = "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"";
 const DECLARE_A16: &str = "xmlns:a16=\"http://schemas.microsoft.com/office/drawing/2014/main\"";
 const DECLARE_CX: &str = "xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"";
 const DECLARE_P: &str = "xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"";
@@ -27,6 +31,10 @@ const DECLARE_R: &str =
     "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
 const DECLARE_W: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"";
 const DECLARE_W14: &str = "xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\"";
+const DECLARE_XDR: &str =
+    "xmlns:xdr=\"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing\"";
+const DECLARE_XDR14: &str =
+    "xmlns:xdr14=\"http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing\"";
 const DECLARE_W16DU: &str =
     "xmlns:w16du=\"http://schemas.microsoft.com/office/word/2023/wordml/word16du\"";
 const DECLARE_X15: &str =
@@ -217,6 +225,10 @@ fn has_no_unknown_attribute(unknown: Option<&Unknown>) -> bool {
     unknown.is_none_or(|held| held.attributes.is_empty())
 }
 
+fn has_no_unknown_child(unknown: Option<&Unknown>) -> bool {
+    unknown.is_none_or(|held| held.children.is_empty())
+}
+
 /// A `cx:tx` whose `cx:txData` holds `inner`, its namespace declared on the `cx:tx`.
 fn text_xml(inner: &str) -> String {
     format!("<cx:tx {DECLARE_CX}><cx:txData>{inner}</cx:txData></cx:tx>")
@@ -400,6 +412,69 @@ fn a_slides_content_part_reads_the_extension_attribute_the_data_gives_it() {
         assert_eq!(part.bw_mode.is_some(), present, "{xml}");
         assert!(has_no_unknown_attribute(part.unknown.as_deref()), "{xml}");
     }
+}
+
+#[test]
+fn a_slides_content_part_reads_the_children_the_data_gives_it() {
+    let xml = format!(
+        "<p:contentPart {DECLARE_P} {DECLARE_A} {DECLARE_P14} {DECLARE_R} r:id=\"rId2\" \
+         p14:bwMode=\"auto\"><p14:nvContentPartPr><p14:cNvPr id=\"4\" name=\"Ink 3\"/>\
+         <p14:cNvContentPartPr/><p14:nvPr/></p14:nvContentPartPr>\
+         <p14:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/></p14:xfrm><p14:extLst/>\
+         </p:contentPart>"
+    );
+    let part: presentation::ContentPart =
+        read_and_write_back(&xml, presentation::write::content_part);
+    let names = part.nv_content_part_pr.as_deref().unwrap();
+    assert!(names.c.is_some());
+    assert!(has_no_unknown_child(names.unknown.as_deref()));
+    assert!(part.xfrm.is_some());
+    assert!(part.ext_lst_extension_list_modify.is_some());
+    assert!(has_no_unknown_child(part.unknown.as_deref()));
+}
+
+#[test]
+fn a_sheet_drawings_content_part_reads_the_children_and_the_mode_the_data_gives_it() {
+    let xml = format!(
+        "<xdr:contentPart {DECLARE_XDR} {DECLARE_A} {DECLARE_XDR14} {DECLARE_R} r:id=\"rId2\" \
+         bwMode=\"auto\"><xdr14:nvContentPartPr><xdr14:cNvPr id=\"4\" name=\"Ink 3\"/>\
+         <xdr14:cNvContentPartPr/></xdr14:nvContentPartPr><xdr14:nvPr macro=\"\"/>\
+         <xdr14:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/></xdr14:xfrm><xdr14:extLst/>\
+         </xdr:contentPart>"
+    );
+    let part: spreadsheet_drawing::ContentPart =
+        read_and_write_back(&xml, spreadsheet_drawing::write::content_part);
+    assert!(part.bw_mode.is_some());
+    assert!(part.nv_content_part_pr.is_some());
+    assert!(part.nv_pr.is_some());
+    assert!(part.xfrm.is_some());
+    assert!(part.ext_lst.is_some());
+    assert!(has_no_unknown_attribute(part.unknown.as_deref()));
+    assert!(has_no_unknown_child(part.unknown.as_deref()));
+}
+
+#[test]
+fn a_content_part_with_its_relationship_alone_has_no_other_field() {
+    let slide: presentation::ContentPart = read_and_write_back(
+        &format!("<p:contentPart {DECLARE_P} {DECLARE_R} r:id=\"rId1\"/>"),
+        presentation::write::content_part,
+    );
+    assert_eq!(slide.id.as_deref(), Some("rId1"));
+    assert!(slide.bw_mode.is_none());
+    assert!(slide.nv_content_part_pr.is_none());
+    assert!(slide.xfrm.is_none());
+    assert!(slide.ext_lst_extension_list_modify.is_none());
+
+    let sheet: spreadsheet_drawing::ContentPart = read_and_write_back(
+        &format!("<xdr:contentPart {DECLARE_XDR} {DECLARE_R} r:id=\"rId1\"/>"),
+        spreadsheet_drawing::write::content_part,
+    );
+    assert_eq!(sheet.id.as_deref(), Some("rId1"));
+    assert!(sheet.bw_mode.is_none());
+    assert!(sheet.nv_content_part_pr.is_none());
+    assert!(sheet.nv_pr.is_none());
+    assert!(sheet.xfrm.is_none());
+    assert!(sheet.ext_lst.is_none());
 }
 
 #[test]

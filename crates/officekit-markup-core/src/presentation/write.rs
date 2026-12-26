@@ -1014,6 +1014,9 @@ pub fn content_part(node: &super::ContentPart, scope: &mut Scope) -> Element {
     );
     writer.attribute(0, &node.id);
     writer.attribute(1, &node.bw_mode);
+    writer.child(&node.nv_content_part_pr);
+    writer.child(&node.xfrm);
+    writer.child(&node.ext_lst_extension_list_modify);
     writer.finish()
 }
 

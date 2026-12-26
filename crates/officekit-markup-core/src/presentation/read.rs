@@ -2007,6 +2007,9 @@ pub fn content_part_from_item(item: officekit_markup_base::Item<'_>) -> super::C
         match index {
             0 => field.attribute(&mut node.id),
             1 => field.attribute(&mut node.bw_mode),
+            2 => field.child(&mut node.nv_content_part_pr),
+            3 => field.child(&mut node.xfrm),
+            4 => field.child(&mut node.ext_lst_extension_list_modify),
             _ => {}
         }
     }

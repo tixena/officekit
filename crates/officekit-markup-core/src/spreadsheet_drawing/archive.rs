@@ -300,11 +300,22 @@ pub struct ConnectionShapeMirror {
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
 #[rkyv(remote = super::ContentPart)]
+#[rkyv(serialize_bounds(__S: Allocator + Sharing + ArchiveWriter, __S::Error: ErrorSource))]
+#[rkyv(deserialize_bounds(__D: Pooling, __D::Error: ErrorSource))]
+#[rkyv(bytecheck(bounds(__C: ArchiveContext + SharedContext, __C::Error: ErrorSource)))]
 #[rkyv(attr(non_exhaustive))]
 pub struct ContentPartMirror {
+    pub bw_mode: Option<super::super::drawing::BlackAndWhiteMode>,
+    #[rkyv(omit_bounds)]
+    pub ext_lst: Option<Box<super::super::office_excel_2010_spreadsheet_drawing::ExtLst>>,
     pub id: Option<Box<str>>,
+    #[rkyv(omit_bounds)]
+    pub nv_content_part_pr:
+        Option<Box<super::super::office_excel_2010_spreadsheet_drawing::NvContentPartPr>>,
+    pub nv_pr: Option<Box<super::super::office_excel_2010_spreadsheet_drawing::NvPr>>,
     pub unknown: Option<Box<officekit_markup_base::Unknown>>,
     pub user_data: (),
+    pub xfrm: Option<Box<super::super::office_excel_2010_spreadsheet_drawing::Xfrm>>,
 }
 
 #[derive(rkyv::Archive, rkyv::Deserialize, rkyv::Serialize)]
@@ -786,7 +797,7 @@ pub enum GroupShapeContent {
 #[rkyv(attr(non_exhaustive))]
 pub enum ObjectContent {
     ConnectionShape(#[rkyv(omit_bounds)] Box<super::ConnectionShape>),
-    ContentPart(Box<super::ContentPart>),
+    ContentPart(#[rkyv(omit_bounds)] Box<super::ContentPart>),
     GraphicFrame(#[rkyv(omit_bounds)] Box<super::GraphicFrame>),
     GroupShape(#[rkyv(omit_bounds)] Box<super::GroupShape>),
     Other(Box<Node>),
@@ -1062,9 +1073,14 @@ where
 impl From<ContentPartMirror> for super::ContentPart {
     fn from(item: ContentPartMirror) -> Self {
         Self {
+            bw_mode: item.bw_mode,
+            ext_lst: item.ext_lst,
             id: item.id,
+            nv_content_part_pr: item.nv_content_part_pr,
+            nv_pr: item.nv_pr,
             unknown: item.unknown,
             user_data: item.user_data,
+            xfrm: item.xfrm,
         }
     }
 }
