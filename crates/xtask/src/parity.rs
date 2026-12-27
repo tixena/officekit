@@ -193,6 +193,48 @@ pub const DIVERGENCES: &[Divergence] = &[
         targets: &["Office2019", "Office2021", "Microsoft365"],
     },
     Divergence {
+        id: "Sch_UndeclaredAttribute",
+        mentioning: Some("'val'"),
+        path: &[(CHARTEX, "binSize")],
+        reason: CHART_NUMBER_IN_VAL,
+        targets: CHARTEX_TARGETS,
+    },
+    Divergence {
+        id: "Sch_ElementValueDataTypeDetailed",
+        mentioning: None,
+        path: &[(CHARTEX, "binSize")],
+        reason: CHART_NUMBER_IN_VAL,
+        targets: CHARTEX_TARGETS,
+    },
+    Divergence {
+        id: "Sch_UndeclaredAttribute",
+        mentioning: Some("'val'"),
+        path: &[(CHARTEX, "binCount")],
+        reason: CHART_NUMBER_IN_VAL,
+        targets: CHARTEX_TARGETS,
+    },
+    Divergence {
+        id: "Sch_ElementValueDataTypeDetailed",
+        mentioning: None,
+        path: &[(CHARTEX, "binCount")],
+        reason: CHART_NUMBER_IN_VAL,
+        targets: CHARTEX_TARGETS,
+    },
+    Divergence {
+        id: "Sch_UndeclaredAttribute",
+        mentioning: Some("'val'"),
+        path: &[(CHARTEX, "axisId")],
+        reason: CHART_NUMBER_IN_VAL,
+        targets: CHARTEX_TARGETS,
+    },
+    Divergence {
+        id: "Sch_ElementValueDataTypeDetailed",
+        mentioning: None,
+        path: &[(CHARTEX, "axisId")],
+        reason: CHART_NUMBER_IN_VAL,
+        targets: CHARTEX_TARGETS,
+    },
+    Divergence {
         id: "Sch_AttributeValueDataTypeDetailed",
         mentioning: None,
         path: &[(WORD, "lvlJc")],
@@ -758,11 +800,18 @@ const ON_OFF_ONLY: &str = "SDK 3.5.1 types these elements as CT_OnOffOnly, which
 
 const CHART: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 
+const CHARTEX: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
+
+const CHARTEX_TARGETS: &[&str] = &["Office2016", "Office2019", "Office2021", "Microsoft365"];
+
 const CHART_STYLE: &str = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
 
 const CHART_EXTENSION_LIST: &str = "SDK 3.5.1 types the c:ext of c:chart's extension list as the \
     content of c16r3:dataDisplayOptions16, with no uri, and from Office 2019; ECMA-376 types it \
     CT_Extension, and Word writes the extension at every version";
+
+const CHART_NUMBER_IN_VAL: &str = "SDK 3.5.1 takes the number of cx:binSize, cx:binCount and \
+    cx:axisId as the element's text; Excel opens them with the number in val and refuses the text";
 
 const DRAWING: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
