@@ -319,6 +319,43 @@ fn an_axis_tick_marks_read_their_type_and_write_it_back() {
 }
 
 #[test]
+fn a_binning_reads_the_number_of_its_bins_from_val_and_writes_it_back() {
+    let size_xml = format!(
+        "<cx:binning {DECLARE_CX} intervalClosed=\"r\"><cx:binSize val=\"2\"/></cx:binning>"
+    );
+    let sized: chartex::Binning = read_and_write_back(&size_xml, chartex::write::binning);
+    let size = chartex::BinSize {
+        val: Some("2".into()),
+        ..chartex::BinSize::default()
+    };
+    assert_eq!(
+        sized.content.as_deref(),
+        Some(&chartex::BinningContent::from(size))
+    );
+
+    let count_xml = format!(
+        "<cx:binning {DECLARE_CX} intervalClosed=\"r\"><cx:binCount val=\"5\"/></cx:binning>"
+    );
+    let counted: chartex::Binning = read_and_write_back(&count_xml, chartex::write::binning);
+    let count = chartex::BinCount {
+        val: Some("5".into()),
+        ..chartex::BinCount::default()
+    };
+    assert_eq!(
+        counted.content.as_deref(),
+        Some(&chartex::BinningContent::from(count))
+    );
+}
+
+#[test]
+fn an_axis_id_of_a_series_reads_its_number_from_val_and_writes_it_back() {
+    let xml = format!("<cx:axisId {DECLARE_CX} val=\"2\"/>");
+    let axis: chartex::AxisId = read_and_write_back(&xml, chartex::write::axis_id);
+    assert_eq!(axis.val.as_deref(), Some("2"));
+    assert!(has_no_unknown_attribute(axis.unknown.as_deref()));
+}
+
+#[test]
 fn an_extension_element_reads_the_attributes_of_its_types_base() {
     for (attribute, expected) in [(" w14:val=\"1\"", Some(OnOffMember::Value1)), ("", None)] {
         let xml = format!("<w14:checked {DECLARE_W14}{attribute}/>");

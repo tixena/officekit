@@ -1677,6 +1677,10 @@ where
     let sdk_corrections_text = ready_now(system.read_to_string(sdk_corrections_path))
         .with_context(|| format!("cannot read {}", sdk_corrections_path.display()))?;
     data.correct_attributes(&sdk_corrections_text)?;
+    let simple_types_text = ready_now(system.read_to_string(simple_types_path))
+        .with_context(|| format!("cannot read {}", simple_types_path.display()))?;
+    let simple_types = simple_types(&simple_types_text)?;
+    data.correct_leaves(&sdk_corrections_text, &simple_types)?;
     let transitional = SchemaSet::read(system, &inputs.transitional_schemas)?;
     let mut corrected = data.clone();
     corrected.correct(&sdk_corrections_text, &transitional)?;
@@ -1702,11 +1706,8 @@ where
         &compare::transitional_only(&transitional, &strict),
     )
     .with_strict(&transitional, &strict, &kept)?;
-    let simple_types_text = ready_now(system.read_to_string(simple_types_path))
-        .with_context(|| format!("cannot read {}", simple_types_path.display()))?;
     let part_roots_text = ready_now(system.read_to_string(part_roots_path))
         .with_context(|| format!("cannot read {}", part_roots_path.display()))?;
-    let simple_types = simple_types(&simple_types_text)?;
     let part_roots = part_roots(&part_roots_text)?;
     let tables = convert(&corrected, &simple_types, &part_roots, &marks)?;
 

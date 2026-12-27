@@ -4,6 +4,7 @@
 mod requirements;
 mod standard;
 
+use alloc::collections::BTreeMap;
 use core::mem;
 use core::slice;
 
@@ -11,7 +12,9 @@ use anyhow::{Context as _, Result, bail};
 
 use self::requirements::{Kept, require};
 use self::standard::{FromStandard, declares, element_of, holds, insert_before, pattern, place};
-use super::{DataParticle, DataType, DataVersion, Facet, Occurs, SdkData, Validator};
+use super::{
+    DataAttribute, DataParticle, DataType, DataVersion, Facet, Occurs, SdkData, Validator,
+};
 use crate::generate_schema::model::SchemaSet;
 
 #[cfg(test)]
@@ -123,6 +126,12 @@ struct Twin {
     roots: Vec<String>,
 }
 
+/// One leaf the data gives a text of `simple_type` and Office writes with that value in `val`.
+struct LeafToVal {
+    simple_type: String,
+    type_name: String,
+}
+
 /// One attribute the data requires and the standard leaves optional.
 struct Optional {
     attribute: String,
@@ -159,9 +168,25 @@ pub(super) fn apply_attributes(data: &mut SdkData, text: &str) -> Result<()> {
     Ok(())
 }
 
-/// Apply every row of the table of corrections but the `[[attribute]]` rows to
-/// `data`; `standard` is the Transitional schemas the rows that build types
-/// read.
+/// Apply every `[[leaf_to_val]]` row of the table of corrections to `data`; `simple_types` gives
+/// each simple type's value class.
+pub(super) fn apply_leaves(
+    data: &mut SdkData,
+    text: &str,
+    simple_types: &BTreeMap<String, String>,
+) -> Result<()> {
+    let table: toml::Table = text
+        .parse()
+        .context("the table of corrections is not TOML")?;
+    for row in leaves_to_val(&table)? {
+        move_text_to_val(data, simple_types, &row)
+            .with_context(|| format!("in the correction of `{}`", row.type_name))?;
+    }
+    Ok(())
+}
+
+/// Apply every row of the table of corrections but the `[[attribute]]` and `[[leaf_to_val]]` rows
+/// to `data`; `standard` is the Transitional schemas the rows that build types read.
 pub(super) fn apply(data: &mut SdkData, text: &str, standard: &SchemaSet) -> Result<()> {
     let table: toml::Table = text
         .parse()
@@ -342,6 +367,63 @@ fn unite_attribute(data: &mut SdkData, standard: &SchemaSet, row: &AttributeUnio
         version: None,
     });
     "StringValue".clone_into(&mut attribute.type_name);
+    Ok(())
+}
+
+/// Give the leaf, in place of its text, a required `val` of the simple type's value class, whose
+/// own check is the one the text had.
+fn move_text_to_val(
+    data: &mut SdkData,
+    simple_types: &BTreeMap<String, String>,
+    row: &LeafToVal,
+) -> Result<()> {
+    const VAL: &str = ":val";
+    let class = simple_types
+        .get(&row.simple_type)
+        .with_context(|| format!("no simple type is `{}`", row.simple_type))?;
+    let data_type = data
+        .types
+        .get_mut(&row.type_name)
+        .with_context(|| format!("the data has no `{}`", row.type_name))?;
+    if !data_type.is_leaf_text {
+        bail!("the type holds no text");
+    }
+    if data_type
+        .attributes
+        .iter()
+        .any(|attribute| attribute.qname == VAL)
+    {
+        bail!("the type already declares `{VAL}`");
+    }
+    let [check] = data_type.validators.as_slice() else {
+        bail!("the type has not exactly one check of its text");
+    };
+    if check.name != "NumberValidator"
+        || !check.arguments.is_empty()
+        || check.type_name.as_ref() != Some(&row.simple_type)
+    {
+        bail!(
+            "the check of the type's text is not a plain number check of `{}`",
+            row.simple_type
+        );
+    }
+    data_type.attributes.push(DataAttribute {
+        property_name: String::new(),
+        qname: VAL.to_owned(),
+        type_name: class.clone(),
+        validators: vec![Validator {
+            arguments: Vec::new(),
+            is_initial_version: false,
+            is_list: false,
+            name: "RequiredValidator".to_owned(),
+            type_name: None,
+            union_id: None,
+            version: None,
+        }],
+        version: data_type.version,
+    });
+    data_type.is_leaf_text = false;
+    data_type.validators.clear();
     Ok(())
 }
 
@@ -931,6 +1013,18 @@ fn twins(table: &toml::Table) -> Result<Vec<Twin>> {
                 parent: text_field(row, "parent")?,
                 prefix: text_field(row, "prefix")?,
                 roots: texts(row, "roots")?,
+            })
+        })
+        .collect()
+}
+
+fn leaves_to_val(table: &toml::Table) -> Result<Vec<LeafToVal>> {
+    rows(table, "leaf_to_val")?
+        .into_iter()
+        .map(|row| {
+            Ok(LeafToVal {
+                simple_type: text_field(row, "simple_type")?,
+                type_name: text_field(row, "type")?,
             })
         })
         .collect()

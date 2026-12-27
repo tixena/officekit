@@ -347,7 +347,7 @@
 //   ee0ae0ea09db0cdfae1bc11eef04ea2ff123c8dbdd548e7feec91b14689565f5  inputs/open-xml-sdk/data/parts/XmlSignaturePart.json
 //   af295bf9fed4fc39a1e01f754cdff4ec9175efe7075528c2e41c231fd6fe5dc0  crates/xtask/data/extra_namespaces.toml
 //   e26c4528f8340924ff27391d34681ecde1f597fc5ce3dbf2d354edc9c6071a52  crates/xtask/data/part_roots.toml
-//   43390de121dc3af4f2f757cebf4317a94bcf528a88642a54a13472d0c5474b32  crates/xtask/data/sdk_corrections.toml
+//   18a11998c4180a73ea0004f2b89d162582689985702436235fe7aa11dc5afe1c  crates/xtask/data/sdk_corrections.toml
 //   dff6adee70b19bb1f9b56e50e9cc20316298c14255ec7e2d6cb0efe795318af0  crates/xtask/data/simple_types.toml
 //   d76c27da1a7d0a68f1ce73d2d40a8da0bf2cf8ec57eb87fa9ce131009fc226dd  crates/xtask/data/strict_correspondences.toml
 // pdftotext version 26.01.0
@@ -17403,12 +17403,12 @@ pub static SCHEMA_TYPES: &[SchemaType] = &[
         versions: Versions(0b11_1100),
     },
     SchemaType {
-        attributes: &[],
+        attributes: ATTRIBUTES_37,
         children: &[],
         name: "cx:ST_AxisId/cx:axisId",
         particles: PARTICLES_1,
         strict_text_checks: None,
-        text_checks: CHECKS_38,
+        text_checks: &[],
         versions: Versions(0b11_1100),
     },
     SchemaType {
@@ -49880,12 +49880,12 @@ pub static SCHEMA_TYPES: &[SchemaType] = &[
         versions: Versions(0b11_1110),
     },
     SchemaType {
-        attributes: &[],
+        attributes: ATTRIBUTES_301,
         children: &[],
         name: "xsd:double/cx:binSize",
         particles: PARTICLES_1,
         strict_text_checks: None,
-        text_checks: CHECKS_276,
+        text_checks: &[],
         versions: Versions(0b11_1100),
     },
     SchemaType {
@@ -50933,12 +50933,12 @@ pub static SCHEMA_TYPES: &[SchemaType] = &[
         versions: Versions(0b11_1100),
     },
     SchemaType {
-        attributes: &[],
+        attributes: ATTRIBUTES_37,
         children: &[],
         name: "xsd:unsignedInt/cx:binCount",
         particles: PARTICLES_1,
         strict_text_checks: None,
-        text_checks: CHECKS_38,
+        text_checks: &[],
         versions: Versions(0b11_1100),
     },
     SchemaType {

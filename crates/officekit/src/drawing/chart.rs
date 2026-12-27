@@ -1570,7 +1570,7 @@ fn extended_series<'chart>(
         axes: node
             .axis_id
             .iter()
-            .filter_map(|axis| unsigned(Some(&axis.value)))
+            .filter_map(|axis| unsigned(axis.val.as_deref()))
             .collect(),
         data,
         format_index: unsigned(node.format_idx.as_deref()),

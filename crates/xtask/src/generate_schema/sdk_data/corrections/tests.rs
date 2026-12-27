@@ -53,6 +53,8 @@ const WORD: &str = r#"{
     {"Name": "w:CT_OnOffOnly/w:bidi", "IsDerived": true},
     {"Name": "w:CT_Setting/w:setting", "Attributes": [{"QName": "w:name", "Type": "EnumValue<Office.Word.NameValues>", "Validators": [{"Name": "RequiredValidator"}]}]},
     {"Name": "w:CT_Size/w:size", "Attributes": [{"QName": "w:val", "Type": "Int32Value", "Validators": [{"Name": "RequiredValidator"}, {"Name": "NumberValidator", "Arguments": [{"Type": "Long", "Name": "MinInclusive", "Value": "25000"}], "IsInitialVersion": true}]}]},
+    {"Name": "xsd:double/w:width", "BaseClass": "OpenXmlLeafTextElement", "IsLeafText": true, "Version": "Office2016", "Validators": [{"Name": "NumberValidator", "Type": "xsd:double", "IsInitialVersion": true}]},
+    {"Name": "xsd:double/w:unchecked", "IsLeafText": true},
     {"Name": "w:CT_Sdt/w:sdt"},
     {"Name": "w:CT_XmlAttr/w:attr"},
     {"Name": "w:CT_Custom/w:custom", "Particle": {"Kind": "Sequence", "Items": [
@@ -197,6 +199,12 @@ const DECLARED_ATTRIBUTE_ROW: &str = r#"
 types = ["w:CT_Custom/w:custom", "w:CT_Sdt/w:sdt"]
 attribute = "w:element"
 as = ["w:CT_Size/w:size", "w:val"]
+"#;
+
+const LEAF_TO_VAL_ROW: &str = r#"
+[[leaf_to_val]]
+type = "xsd:double/w:width"
+simple_type = "xsd:double"
 "#;
 
 const STRING_ROW: &str = r#"
@@ -1210,6 +1218,68 @@ fn an_any_order_row_that_names_what_the_data_lacks_stops_the_generator() {
             .unwrap_err();
         assert!(format!("{error:#}").contains(to), "{error:#}");
     }
+}
+
+/// The value classes of the simple types the `[[leaf_to_val]]` tests name.
+fn value_classes() -> BTreeMap<String, String> {
+    [("xsd:double", "DoubleValue"), ("xsd:int", "Int32Value")]
+        .into_iter()
+        .map(|(simple_type, class)| (simple_type.to_owned(), class.to_owned()))
+        .collect()
+}
+
+#[test]
+fn a_leaf_to_val_row_moves_the_number_of_a_text_to_a_required_val() {
+    let mut data = read_word();
+    data.correct_leaves(LEAF_TO_VAL_ROW, &value_classes())
+        .unwrap();
+    let width = &data.types["xsd:double/w:width"];
+    assert!(!width.is_leaf_text);
+    assert_eq!(width.validators, []);
+    assert_eq!(width.attributes.len(), 1);
+    let val = &width.attributes[0];
+    assert_eq!(val.qname, ":val");
+    assert_eq!(val.type_name, "DoubleValue");
+    assert_eq!(val.version, width.version);
+    let names: Vec<&str> = val
+        .validators
+        .iter()
+        .map(|validator| validator.name.as_str())
+        .collect();
+    assert_eq!(names, ["RequiredValidator"]);
+}
+
+#[test]
+fn a_leaf_to_val_row_the_data_does_not_fit_stops_the_generator() {
+    for (from, to, reason) in [
+        ("xsd:double/w:width", "xsd:double/w:none", "the data has no"),
+        ("xsd:double/w:width", "w:CT_Level/w:level", "holds no text"),
+        (
+            "xsd:double/w:width",
+            "xsd:double/w:unchecked",
+            "exactly one check",
+        ),
+        ("\"xsd:double\"", "\"xsd:none\"", "no simple type is"),
+        ("\"xsd:double\"", "\"xsd:int\"", "not a plain number check"),
+        ("simple_type =", "other =", "has no text `simple_type`"),
+    ] {
+        let mut data = read_word();
+        let error = data
+            .correct_leaves(&LEAF_TO_VAL_ROW.replace(from, to), &value_classes())
+            .unwrap_err();
+        assert!(format!("{error:#}").contains(reason), "{error:#}");
+    }
+}
+
+#[test]
+fn a_leaf_to_val_row_applied_twice_stops_the_generator() {
+    let mut data = read_word();
+    data.correct_leaves(LEAF_TO_VAL_ROW, &value_classes())
+        .unwrap();
+    let error = data
+        .correct_leaves(LEAF_TO_VAL_ROW, &value_classes())
+        .unwrap_err();
+    assert!(format!("{error:#}").contains("holds no text"), "{error:#}");
 }
 
 #[test]

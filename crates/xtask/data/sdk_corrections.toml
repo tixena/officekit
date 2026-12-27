@@ -495,6 +495,21 @@ also = [
   ["wps:CT_TextboxInfo/wps:txbx", "wp:txbxContent", "w:txbxContent", "wne:txbxContent"],
 ]
 
+# The data gives cx:binSize, cx:binCount and cx:axisId their number as text.
+# Excel for Microsoft 365 opens a histogram whose cx:binSize, and a Pareto line
+# whose cx:axisId, carries it in val, and refuses the text (checked 2026-12-09).
+[[leaf_to_val]]
+type = "xsd:double/cx:binSize"
+simple_type = "xsd:double"
+
+[[leaf_to_val]]
+type = "xsd:unsignedInt/cx:binCount"
+simple_type = "xsd:unsignedInt"
+
+[[leaf_to_val]]
+type = "cx:ST_AxisId/cx:axisId"
+simple_type = "cx:ST_AxisId"
+
 # Attributes ECMA-376 requires that the data does not declare. The generator
 # adds the required check of every attribute the Transitional schemas require
 # and the data leaves optional; it cannot place these, so each stays as the
