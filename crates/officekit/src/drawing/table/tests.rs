@@ -1,19 +1,21 @@
 use officekit_markup::common_simple_types::{Guid, HexadecimalColorValue};
 use officekit_markup::drawing::{
-    self, Band1Horizontal, Band1Vertical, Band2Horizontal, Band2Vertical, BottomBorder,
-    BottomBorderLineProperties, ColorContent, ColorScheme, EffectContainerEffectLst,
-    EffectPropertiesContent, EndLineCap, EndLineCapMember, FillPropertiesContent, FillReference,
-    FirstColumn, FirstRow, FontCollectionIndex, FontCollectionIndexMember, FontFontCollection,
-    FontReference, FormatScheme, InsideHorizontalBorder, InsideVerticalBorder, LastColumn, LastRow,
-    LeftBorder, LineFillContent, LineReference, LineWidth, NoFill, NortheastCell, NorthwestCell,
-    OnOffStyleType, OnOffStyleTypeMember, Outline, PositiveCoordinate, RGBColorModelHexVariant,
-    RightBorder, SchemeColor, SoftEdgeEffect, SolidFill, SoutheastCell, SouthwestCell,
-    StSchemeColorVal, StSchemeColorValMember, StyleMatrixColumnIndex, TableBackground,
-    TableBackgroundEffectContent, TableCellBorders, TableCellProperties, TableCellStyle,
-    TableCellTextStyle, TableCellTextStyleFontContent, TableProperties,
-    TablePropertiesStyleContent, TableStyle, TableStyleID, TableStyleList, TableStyleTblStyle,
-    ThemeableFillStyleContent, ThemeableLineStyleContent, TopBorder, TopBorderLineProperties,
-    TopLeftToBottomRightBorder, TopRightToBottomLeftBorder, WholeTable,
+    self, Band1Horizontal, Band1Vertical, Band2Horizontal, Band2Vertical, BevelPresets,
+    BevelPresetsMember, BottomBorder, BottomBorderLineProperties, Cell3D, ColorContent,
+    ColorScheme, EffectContainerEffectLst, EffectPropertiesContent, EndLineCap, EndLineCapMember,
+    FillPropertiesContent, FillReference, FirstColumn, FirstRow, FontCollectionIndex,
+    FontCollectionIndexMember, FontFontCollection, FontReference, FormatScheme,
+    InsideHorizontalBorder, InsideVerticalBorder, LastColumn, LastRow, LeftBorder, LightRig,
+    LightRigDirection, LightRigDirectionMember, LightRigType, LightRigTypeMember, LineFillContent,
+    LineReference, LineWidth, NoFill, NortheastCell, NorthwestCell, OnOffStyleType,
+    OnOffStyleTypeMember, Outline, PositiveCoordinate, PresetMaterialType,
+    PresetMaterialTypeMember, RGBColorModelHexVariant, RightBorder, SchemeColor, SoftEdgeEffect,
+    SolidFill, SoutheastCell, SouthwestCell, StSchemeColorVal, StSchemeColorValMember,
+    StyleMatrixColumnIndex, TableBackground, TableBackgroundEffectContent, TableCellBorders,
+    TableCellProperties, TableCellStyle, TableCellTextStyle, TableCellTextStyleFontContent,
+    TableProperties, TablePropertiesStyleContent, TableStyle, TableStyleID, TableStyleList,
+    TableStyleTblStyle, ThemeableFillStyleContent, ThemeableLineStyleContent, TopBorder,
+    TopBorderLineProperties, TopLeftToBottomRightBorder, TopRightToBottomLeftBorder, WholeTable,
 };
 
 use super::{
@@ -22,6 +24,7 @@ use super::{
 use crate::drawing::color::Rgba;
 use crate::drawing::scheme::{SchemeMap, ThemeColors};
 use crate::drawing::shape::{CellEdge, Effect, Fill, Formats, Line};
+use crate::drawing::solid::{Bevel, Cell, PresetBevel, PresetMaterial, Rig};
 
 /// A boxed border of type `$border` whose content is `$content`.
 macro_rules! border {
@@ -310,6 +313,172 @@ fn a_table_that_names_no_style_keeps_its_cells_own_format() {
         assert_eq!(bare.fill(), Fill::None);
         assert!(EDGES.into_iter().all(|edge| bare.line(edge).is_none()));
     }
+}
+
+/// An `a:cell3D` whose `a:bevel` states `size` as its `w` and `h`, and `preset`.
+fn cell_3d(size: &str, preset: BevelPresetsMember) -> Cell3D {
+    let mut stated = Cell3D::default();
+    stated.bevel.w = Some(PositiveCoordinate::from(size.to_owned()));
+    stated.bevel.h = Some(PositiveCoordinate::from(size.to_owned()));
+    stated.bevel.prst = Some(BevelPresets::from(preset));
+    stated
+}
+
+/// [`cell_3d`] of `size` and `preset`, in `metal` and lit by `threePt` from the top.
+fn lit_cell_3d(size: &str, preset: BevelPresetsMember) -> Cell3D {
+    let mut rig = LightRig::default();
+    rig.dir = Some(LightRigDirection::from(LightRigDirectionMember::T));
+    rig.rig = Some(LightRigType::from(LightRigTypeMember::ThreePt));
+    let mut stated = cell_3d(size, preset);
+    stated.prst_material = Some(PresetMaterialType::from(PresetMaterialTypeMember::Metal));
+    stated.light_rig = Some(Box::new(rig));
+    stated
+}
+
+/// An `a:tcStyle` holding `stated` and nothing more.
+fn bevelled(stated: Cell3D) -> TableCellStyle {
+    let mut style = cell_style(None, None);
+    style.cell_3_d = Some(Box::new(stated));
+    style
+}
+
+/// The form of a bevel of `size` and `preset` in `plastic`, with no rig.
+const fn plastic(size: i64, preset: PresetBevel) -> Cell {
+    Cell {
+        bevel: Bevel {
+            height: size,
+            preset,
+            width: size,
+        },
+        material: PresetMaterial::Plastic,
+        rig: None,
+    }
+}
+
+/// The form [`lit_cell_3d`] of `size` and `preset` gives.
+const fn lit(size: i64, preset: PresetBevel) -> Cell {
+    let mut form = plastic(size, preset);
+    form.material = PresetMaterial::Metal;
+    form.rig = Some(Rig {
+        direction: LightRigDirectionMember::T,
+        preset: LightRigTypeMember::ThreePt,
+        turn: None,
+    });
+    form
+}
+
+/// A cell stating `stated` and nothing more.
+fn own_3d(stated: Cell3D) -> TableCellProperties {
+    let mut cell = TableCellProperties::default();
+    cell.cell_3_d = Some(Box::new(stated));
+    cell
+}
+
+#[test]
+fn the_whole_tables_bevel_reaches_every_cell_that_states_none() {
+    let mut style = filling(&[]);
+    put(
+        &mut style,
+        Part::WholeTable,
+        Some(bevelled(cell_3d("76200", BevelPresetsMember::Circle))),
+        None,
+    );
+    let styles = list(style);
+    let named = properties(Some(STYLE_ID), &[]);
+    let format = TableFormat::new(Some(&named), Some(&styles), (2, 2));
+    let forms: Vec<Option<Cell>> = grid(&format, 2, 2).iter().map(CellFormat::solid).collect();
+    assert_eq!(forms, vec![Some(plastic(76_200, PresetBevel::Circle)); 4]);
+    let own = own_cell();
+    assert_eq!(
+        cell_at(&format, Position::new(0, 0), Some(&own)).solid(),
+        Some(plastic(76_200, PresetBevel::Circle))
+    );
+}
+
+#[test]
+fn a_later_parts_bevel_wins_only_when_its_switch_is_on() {
+    let mut style = filling(&[]);
+    put(
+        &mut style,
+        Part::WholeTable,
+        Some(bevelled(cell_3d("76200", BevelPresetsMember::Circle))),
+        None,
+    );
+    put(
+        &mut style,
+        Part::FirstRow,
+        Some(bevelled(lit_cell_3d("12700", BevelPresetsMember::Cross))),
+        None,
+    );
+    let styles = list(style);
+    let whole = Some(plastic(76_200, PresetBevel::Circle));
+    let first = Some(lit(12_700, PresetBevel::Cross));
+    let on = properties(Some(STYLE_ID), &["firstRow"]);
+    let headed = TableFormat::new(Some(&on), Some(&styles), (2, 2));
+    let forms: Vec<Option<Cell>> = grid(&headed, 2, 2).iter().map(CellFormat::solid).collect();
+    assert_eq!(forms, [first.clone(), first, whole.clone(), whole.clone()]);
+    let off = properties(Some(STYLE_ID), &[]);
+    let unheaded = TableFormat::new(Some(&off), Some(&styles), (2, 2));
+    let plain: Vec<Option<Cell>> = grid(&unheaded, 2, 2)
+        .iter()
+        .map(CellFormat::solid)
+        .collect();
+    assert_eq!(plain, vec![whole; 4]);
+}
+
+#[test]
+fn a_cells_own_bevel_wins_whole_over_the_styles() {
+    let mut style = filling(&[]);
+    put(
+        &mut style,
+        Part::WholeTable,
+        Some(bevelled(lit_cell_3d("50800", BevelPresetsMember::Cross))),
+        None,
+    );
+    let styles = list(style);
+    let named = properties(Some(STYLE_ID), &[]);
+    let format = TableFormat::new(Some(&named), Some(&styles), (2, 2));
+    let mut stated = Cell3D::default();
+    stated.bevel.w = Some(PositiveCoordinate::from("12700".to_owned()));
+    let own = own_3d(stated);
+    let mut expected = plastic(76_200, PresetBevel::Circle);
+    expected.bevel.width = 12_700;
+    assert_eq!(
+        cell_at(&format, Position::new(0, 0), Some(&own)).solid(),
+        Some(expected)
+    );
+}
+
+#[test]
+fn a_part_that_states_no_bevel_hides_no_earlier_parts() {
+    let mut style = filling(&[(Part::FirstRow, "4472C4")]);
+    put(
+        &mut style,
+        Part::WholeTable,
+        Some(bevelled(lit_cell_3d("12700", BevelPresetsMember::Cross))),
+        None,
+    );
+    let styles = list(style);
+    let named = properties(Some(STYLE_ID), &["firstRow"]);
+    let format = TableFormat::new(Some(&named), Some(&styles), (2, 2));
+    let header = cell_at(&format, Position::new(0, 0), None);
+    assert_eq!(header.fill(), solid_rgb(0x44, 0x72, 0xC4));
+    assert_eq!(header.solid(), Some(lit(12_700, PresetBevel::Cross)));
+}
+
+#[test]
+fn a_table_with_no_style_gives_the_cells_own_bevel_or_none() {
+    let format = TableFormat::new(None, None, (2, 2));
+    let own = own_3d(lit_cell_3d("12700", BevelPresetsMember::Cross));
+    assert_eq!(
+        cell_at(&format, Position::new(0, 0), Some(&own)).solid(),
+        Some(lit(12_700, PresetBevel::Cross))
+    );
+    assert_eq!(cell_at(&format, Position::new(0, 1), None).solid(), None);
+    assert_eq!(
+        cell_at(&format, Position::new(1, 0), Some(&own_cell())).solid(),
+        None
+    );
 }
 
 #[test]

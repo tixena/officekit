@@ -29,6 +29,7 @@ use super::shape::{
     CellEdge, Effect, Fill, Formats, Line, cell_line, read_effects, read_fill, referenced_effects,
     referenced_fill, referenced_line, stated_line,
 };
+use super::solid::{self, Cell};
 
 /// Implements `From<&part>` for [`PartStyle`] for each `CT_TablePartStyle` node given but
 /// `a:wholeTbl`, whose fields are named otherwise.
@@ -154,6 +155,7 @@ pub struct CellFormat {
     fill: Fill,
     left: Option<Line>,
     right: Option<Line>,
+    solid: Option<Cell>,
     text: CellText,
     top: Option<Line>,
     top_left_to_bottom_right: Option<Line>,
@@ -188,6 +190,14 @@ impl CellFormat {
             CellEdge::Top => self.top.clone(),
             CellEdge::TopLeftToBottomRight => self.top_left_to_bottom_right.clone(),
         }
+    }
+
+    /// The cell's 3-D form: its own `a:cell3D` from its `a:tcPr` when it states one, else that of
+    /// the last part in [`ORDER`] whose `a:tcStyle` states one (sections 21.1.3.1 and
+    /// 20.1.4.2.29); `None` when none does.
+    #[must_use = "this only returns the value"]
+    pub fn solid(&self) -> Option<Cell> {
+        self.solid.clone()
     }
 
     /// The text properties the style gives the cell.
@@ -453,12 +463,20 @@ impl<'table> TableFormat<'table> {
                 || style_fill(&layers, formats),
                 |content| read_fill(content, formats.colors, None),
             );
+        let solid = own.and_then(solid::cell).or_else(|| {
+            layers
+                .iter()
+                .rev()
+                .find_map(|(_part, held)| held.cell?.cell_3_d.as_deref())
+                .map(solid::cell_form)
+        });
         CellFormat {
             bottom: line(CellEdge::Bottom),
             bottom_left_to_top_right: line(CellEdge::BottomLeftToTopRight),
             fill,
             left: line(CellEdge::Left),
             right: line(CellEdge::Right),
+            solid,
             text: style_text(&layers, formats),
             top: line(CellEdge::Top),
             top_left_to_bottom_right: line(CellEdge::TopLeftToBottomRight),

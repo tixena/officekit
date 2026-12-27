@@ -434,8 +434,12 @@ fn camera(source: &drawing::Camera) -> Option<Camera> {
 /// `a:cell3D`.
 #[must_use = "this only returns the value"]
 pub fn cell(properties: &drawing::TableCellProperties) -> Option<Cell> {
-    let stated = properties.cell_3_d.as_deref()?;
-    Some(Cell {
+    properties.cell_3_d.as_deref().map(cell_form)
+}
+
+/// The 3-D form `stated` gives a table cell.
+pub(crate) fn cell_form(stated: &drawing::Cell3D) -> Cell {
+    Cell {
         bevel: bevel(
             stated.bevel.h.as_ref(),
             stated.bevel.prst.as_ref(),
@@ -443,7 +447,7 @@ pub fn cell(properties: &drawing::TableCellProperties) -> Option<Cell> {
         ),
         material: preset_material(stated.prst_material.as_ref(), PresetMaterial::Plastic),
         rig: stated.light_rig.as_deref().and_then(rig),
-    })
+    }
 }
 
 /// An `ST_Coordinate` in English Metric Units; `None` when it is absent or no value.
