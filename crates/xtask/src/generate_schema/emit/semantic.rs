@@ -11,12 +11,12 @@
 //! applications.
 //!
 //! officekit's own rows follow SDK 3.5.1's on each type: the Word references
-//! SDK 3.5.1 registers no constraint for, and what `PowerPoint` repairs, read
-//! from `RULES_PATH`.
+//! SDK 3.5.1 registers no constraint for, and what Word and `PowerPoint` do
+//! not take, read from `RULES_PATH`.
 
 mod schematron;
 
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
 use alloc::vec::Vec;
 use std::path::{Path, PathBuf};
@@ -54,7 +54,7 @@ const ALL_APPLICATIONS: u8 = 0b111;
 const WORD: u8 = 0b001;
 
 /// Each kind's variant of the table's `Constraint`, and the summary's name for it.
-const KINDS: [(&str, &str); 19] = [
+const KINDS: [(&str, &str); 20] = [
     (
         "Constraint::AbsentUnlessValue",
         "absent when another lacks a value",
@@ -68,6 +68,7 @@ const KINDS: [(&str, &str); 19] = [
     ("Constraint::IndexReference", "index reference"),
     ("Constraint::LessOrEqual", "less than or equal to another"),
     ("Constraint::MutuallyExclusive", "mutually exclusive"),
+    ("Constraint::NotWithin", "not within"),
     ("Constraint::RangeEnd", "range end"),
     ("Constraint::RangeStart", "range start"),
     ("Constraint::ReferenceExists", "reference exists"),
@@ -87,6 +88,10 @@ const KINDS: [(&str, &str); 19] = [
     ("Constraint::ValueRange", "value range"),
     ("Constraint::ValueSet", "value set"),
 ];
+
+/// officekit's own registrations by element, each with the attribute it reads on that element, when
+/// it reads one.
+pub type OfficekitRows = BTreeMap<Name, Vec<(Registration, Option<Name>)>>;
 
 /// One constraint, its names by namespace URI (empty for none) and local name.
 #[derive(Clone, Debug, PartialEq)]
@@ -169,7 +174,8 @@ pub enum Constraint {
     },
 }
 
-/// The kinds of constraint only officekit's rows have: the ends of a range and a counterpart.
+/// The kinds of constraint only officekit's rows have: the ends of a range, a counterpart, and the
+/// ancestors an element may not have.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum Own {
@@ -177,6 +183,9 @@ pub enum Own {
         attribute: Name,
         counterpart: Name,
         counterpart_attribute: Name,
+    },
+    NotWithin {
+        ancestors: Vec<Name>,
     },
     RangeEnd {
         attribute: Name,
@@ -487,6 +496,18 @@ impl Resolver<'_> {
                     ),
                 ],
             ),
+            Own::NotWithin { ancestors } => Expr::Struct(
+                "Constraint::NotWithin",
+                vec![(
+                    "ancestors",
+                    Expr::Slice(
+                        ancestors
+                            .iter()
+                            .map(|ancestor| self.element(ancestor))
+                            .collect::<Result<Vec<Expr>>>()?,
+                    ),
+                )],
+            ),
             Own::RangeEnd { attribute, start } => Expr::Struct(
                 "Constraint::RangeEnd",
                 vec![
@@ -679,6 +700,24 @@ impl RulesReader<'_> {
         self.written(row.get(field), field)
     }
 
+    /// A `[[not_within]]`: a row on its element, which reads no attribute.
+    fn not_within(&self, row: &toml::Table, found: &mut OfficekitRows) -> Result<()> {
+        let ancestors = row
+            .get("ancestors")
+            .and_then(toml::Value::as_array)
+            .with_context(|| format!("a `[[not_within]]` of {RULES_PATH} without `ancestors`"))?
+            .iter()
+            .map(|ancestor| self.written(Some(ancestor), "ancestors"))
+            .collect::<Result<Vec<Name>>>()?;
+        add_row(
+            found,
+            self.name(row, "element")?,
+            None,
+            row_applications(row)?,
+            Constraint::Officekit(Own::NotWithin { ancestors }),
+        )
+    }
+
     /// The name a field writes, when the row has the field.
     fn optional(&self, row: &toml::Table, field: &str) -> Result<Option<Name>> {
         row.get(field)
@@ -688,11 +727,7 @@ impl RulesReader<'_> {
 
     /// A `[[range]]`: a start row, an end row, and a counterpart row on the start when it
     /// names one.
-    fn range(
-        &self,
-        row: &toml::Table,
-        found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
-    ) -> Result<()> {
+    fn range(&self, row: &toml::Table, found: &mut OfficekitRows) -> Result<()> {
         let start = self.name(row, "start")?;
         let end = self.name(row, "end")?;
         let attribute = self.name(row, "attribute")?;
@@ -710,7 +745,7 @@ impl RulesReader<'_> {
         add_row(
             found,
             start.clone(),
-            &attribute,
+            Some(&attribute),
             applies,
             Constraint::Officekit(opening),
         )?;
@@ -724,7 +759,7 @@ impl RulesReader<'_> {
             add_row(
                 found,
                 start.clone(),
-                &read,
+                Some(&read),
                 applies,
                 Constraint::Officekit(own),
             )?;
@@ -736,18 +771,14 @@ impl RulesReader<'_> {
         add_row(
             found,
             end,
-            &attribute,
+            Some(&attribute),
             applies,
             Constraint::Officekit(closing),
         )
     }
 
     /// A `[[reference]]`: one reference row on each of its elements.
-    fn reference(
-        &self,
-        row: &toml::Table,
-        found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
-    ) -> Result<()> {
+    fn reference(&self, row: &toml::Table, found: &mut OfficekitRows) -> Result<()> {
         let target_type = row
             .get("target_type")
             .and_then(toml::Value::as_table)
@@ -797,7 +828,7 @@ impl RulesReader<'_> {
             add_row(
                 found,
                 name,
-                &attribute,
+                Some(&attribute),
                 applies,
                 Constraint::ReferenceExists(reference),
             )?;
@@ -821,12 +852,12 @@ impl RulesReader<'_> {
     }
 }
 
-/// Keep `constraint`, which reads `attribute` on `element`, as a row of `applications` at every
-/// target.
+/// Keep `constraint`, which reads `attribute`, when it reads one, on `element`, as a row of
+/// `applications` at every target.
 fn add_row(
-    found: &mut BTreeMap<Name, Vec<(Registration, Name)>>,
+    found: &mut OfficekitRows,
     element: Name,
-    attribute: &Name,
+    attribute: Option<&Name>,
     applications: u8,
     constraint: Constraint,
 ) -> Result<()> {
@@ -836,7 +867,7 @@ fn add_row(
             constraint,
             versions: versions(None)?,
         },
-        attribute.clone(),
+        attribute.cloned(),
     ));
     Ok(())
 }
@@ -1061,6 +1092,13 @@ where
         .map(|namespace| (namespace.prefix.as_str(), namespace.uri.as_str()))
         .collect();
     let officekit = officekit_rules(&rules_text, &uris)?;
+    let elements = emitted
+        .corrected
+        .types
+        .keys()
+        .filter_map(|name| element_of(name, &uris))
+        .collect();
+    check_ancestors(&officekit, &elements)?;
     let header = namespaces::header(
         inputs.checksums(),
         inputs.tools(),
@@ -1138,19 +1176,16 @@ fn field_texts(fields: &Value, name: &str) -> Result<Vec<String>> {
 /// officekit's own registrations by element, read from the text of `RULES_PATH`.
 ///
 /// Each `[[reference]]` gives a reference row on each of its elements, each `[[range]]` a start
-/// row and an end row, with a counterpart row on the start when it names one, and each
-/// `[[unique]]` a unique-value row. Every row applies at every target, to the applications its
-/// `application` names or to Word when it has none, and comes with the attribute it reads on its
-/// own element.
+/// row and an end row, with a counterpart row on the start when it names one, each `[[unique]]` a
+/// unique-value row, and each `[[not_within]]` a row of the ancestors its element may not have.
+/// Every row applies at every target, to the applications its `application` names or to Word when
+/// it has none, and comes with the attribute it reads on its own element, when it reads one.
 ///
 /// # Errors
 ///
 /// Text that is not TOML, a row without a field it needs, a prefix no namespace has, or an
 /// `application` that names none.
-pub fn officekit_rules(
-    text: &str,
-    uris: &BTreeMap<&str, &str>,
-) -> Result<BTreeMap<Name, Vec<(Registration, Name)>>> {
+pub fn officekit_rules(text: &str, uris: &BTreeMap<&str, &str>) -> Result<OfficekitRows> {
     let table: toml::Table = text
         .parse()
         .with_context(|| format!("{RULES_PATH} is not TOML"))?;
@@ -1172,10 +1207,13 @@ pub fn officekit_rules(
         add_row(
             &mut found,
             reader.name(&row, "element")?,
-            &attribute,
+            Some(&attribute),
             row_applications(&row)?,
             constraint,
         )?;
+    }
+    for row in rows_of(&table, "not_within") {
+        reader.not_within(&row, &mut found)?;
     }
     Ok(found)
 }
@@ -1291,12 +1329,28 @@ fn row_expr(
     ))
 }
 
+/// That every ancestor a `[[not_within]]` of `RULES_PATH` names is an element of `elements`.
+fn check_ancestors(officekit: &OfficekitRows, elements: &BTreeSet<Name>) -> Result<()> {
+    for (registration, _) in officekit.values().flatten() {
+        if let Constraint::Officekit(Own::NotWithin { ancestors }) = &registration.constraint {
+            for ancestor in ancestors {
+                if !elements.contains(ancestor) {
+                    bail!(
+                        "{RULES_PATH} names the element {ancestor}, which no type of the data has"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// That every element of the dump has as many classes as the data has element types, and that
 /// every element of `RULES_PATH` has at least one type.
 fn check_counts(
     by_element: &BTreeMap<Name, Registered>,
     classes: &BTreeMap<&Name, usize>,
-    officekit: &BTreeMap<Name, Vec<(Registration, Name)>>,
+    officekit: &OfficekitRows,
     placed: &BTreeMap<&Name, usize>,
 ) -> Result<()> {
     for element in officekit.keys() {
@@ -1321,7 +1375,7 @@ fn render_table(
     header: &str,
     emitted: &Emitted,
     by_element: &BTreeMap<Name, Registered>,
-    officekit: &BTreeMap<Name, Vec<(Registration, Name)>>,
+    officekit: &OfficekitRows,
 ) -> Result<(String, Summary)> {
     let uris: BTreeMap<&str, &str> = emitted
         .corrected
@@ -1386,7 +1440,7 @@ fn render_table(
             .map(|(registration, source)| (registration, *source, None))
             .chain(
                 ours.iter()
-                    .map(|(registration, read)| (registration, Source::Officekit, Some(read))),
+                    .map(|(registration, read)| (registration, Source::Officekit, read.as_ref())),
             );
         for (registration, source, read) in sourced {
             if let Some(attribute) = read
@@ -1416,7 +1470,7 @@ fn render_table(
          ///\n\
          /// Sorted by type id: the rows of the Open XML SDK, version 3.5.1, in the SDK's order within a\n\
          /// type, then officekit's own rows from `{RULES_PATH}`, the Word references\n\
-         /// SDK 3.5.1 checks none of and what `PowerPoint` repairs.\n"
+         /// SDK 3.5.1 checks none of and what Word and `PowerPoint` do not take.\n"
     );
     render::statement(
         "pub static SEMANTIC_CONSTRAINTS: &[Registration] = ",

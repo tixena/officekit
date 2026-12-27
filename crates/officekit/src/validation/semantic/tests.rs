@@ -76,6 +76,25 @@ const VALID_CHAIN: &str = r#"<c r="C1" i="1"/>"#;
 const VALID_SHEET: &str = r#"<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>2</v></c><c r="C1"><f>B1*2</f><v>4</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c></row></sheetData>"#;
 const VALID_STRINGS: &str = "<si><t>Hello</t></si><si><t>World</t></si>";
 const VML_DRAWING: &str = "application/vnd.openxmlformats-officedocument.vmlDrawing";
+/// The namespaces a shape and a picture in a Word document use.
+const SHAPES: &str = "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" \
+     xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" \
+     xmlns:v=\"urn:schemas-microsoft-com:vml\" \
+     xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" \
+     xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"";
+const TARGETS: [OfficeVersion; 6] = [
+    OfficeVersion::Office2010,
+    OfficeVersion::Office2013,
+    OfficeVersion::Office2016,
+    OfficeVersion::Office2019,
+    OfficeVersion::Office2021,
+    OfficeVersion::Microsoft365,
+];
+/// The path from a paragraph's container to the content of the text box `boxed` writes.
+const TO_BOX: &str = "/w:p[1]/w:r[1]/w:drawing[1]/wp:inline[1]/a:graphic[1]/a:graphicData[1]/\
+     wps:wsp[1]/wps:txbx[1]/w:txbxContent[1]";
+/// The path from a paragraph's container to the content of the text box `vml_box` writes.
+const TO_VML_BOX: &str = "/w:p[1]/w:r[1]/w:pict[1]/v:rect[1]/v:textbox[1]/w:txbxContent[1]";
 const WORKBOOK: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
 
 /// One part of a package: its name, content type, the part it is related
@@ -732,9 +751,9 @@ fn a_style_index_past_the_cell_formats_is_reported() {
 
 #[test]
 fn the_table_holds_every_registration_sorted_by_type() {
-    assert_eq!(SEMANTIC_CONSTRAINTS.len(), 1019);
+    assert_eq!(SEMANTIC_CONSTRAINTS.len(), 1021);
     let types: BTreeSet<u16> = SEMANTIC_CONSTRAINTS.iter().map(|row| row.type_id).collect();
-    assert_eq!(types.len(), 476);
+    assert_eq!(types.len(), 478);
     assert!(
         SEMANTIC_CONSTRAINTS
             .windows(2)
@@ -1899,4 +1918,263 @@ fn two_values_that_are_no_number_have_two_keys() {
         only_key(&rows(r#"<row r="1"><c r="A1"><v>abc</v></c></row>"#)),
         only_key(&rows(r#"<row r="1"><c r="A1"><v>abd</v></c></row>"#))
     );
+}
+
+/// A `w:p` whose one run holds `content`, with the namespaces of `SHAPES`.
+fn paragraph_xml(content: &str) -> String {
+    format!("<w:p {SHAPES}><w:r>{content}</w:r></w:p>")
+}
+
+/// A `w:drawing` with the id `id` of the graphic data `data`, of the namespace `uri`.
+fn drawing(id: u32, uri: &str, data: &str) -> String {
+    format!(
+        "<w:drawing><wp:inline><wp:extent cx=\"914400\" cy=\"914400\"/><wp:docPr id=\"{id}\" name=\"Shape\"/>\
+         <a:graphic><a:graphicData uri=\"{uri}\">{data}</a:graphicData></a:graphic></wp:inline></w:drawing>"
+    )
+}
+
+/// A `w:drawing` with the id `id` of a shape that holds `text`, its `wps:txbx` or nothing.
+fn shape(id: u32, text: &str) -> String {
+    drawing(
+        id,
+        "http://schemas.microsoft.com/office/word/2010/wordprocessingShape",
+        &format!(
+            "<wps:wsp><wps:cNvSpPr/><wps:spPr><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></wps:spPr>{text}<wps:bodyPr/></wps:wsp>"
+        ),
+    )
+}
+
+/// A `w:drawing` with the id `id` of a text box that holds `blocks`.
+fn boxed(id: u32, blocks: &str) -> String {
+    shape(
+        id,
+        &format!("<wps:txbx><w:txbxContent>{blocks}</w:txbxContent></wps:txbx>"),
+    )
+}
+
+/// A `w:pict` of a text box that holds `blocks`.
+fn vml_box(blocks: &str) -> String {
+    format!(
+        "<w:pict><v:rect><v:textbox><w:txbxContent>{blocks}</w:txbxContent></v:textbox></v:rect></w:pict>"
+    )
+}
+
+/// A Word document whose `kind` part, `footnotes`, `endnotes` or `comments`, has the root
+/// `w:{kind}` with one child that holds `blocks`.
+fn noted(kind: &str, blocks: &str) -> Package {
+    let element = kind.trim_end_matches('s');
+    word_xml(
+        "<w:p/>",
+        &[(
+            &format!("/word/{kind}.xml"),
+            &format!("application/vnd.openxmlformats-officedocument.wordprocessingml.{kind}+xml"),
+            kind,
+            format!(
+                "<w:{kind} {NAMESPACES}><w:{element} w:id=\"2\">{blocks}</w:{element}></w:{kind}>"
+            ),
+        )],
+    )
+}
+
+/// The finding of a text box where Word allows none, at `path`.
+fn refused_box(path: String) -> (ErrorCode, String) {
+    (ErrorCode::ElementNotAllowedWithin, path)
+}
+
+/// That the text box `content` writes in a run, at `to_box` in its container, is the one finding
+/// in a footnote, an endnote, a comment and a text box, at every target.
+fn refused_in_each_place(content: &str, to_box: &str) {
+    let inside = paragraph_xml(content);
+    for target in TARGETS {
+        for kind in ["footnotes", "endnotes", "comments"] {
+            let element = kind.trim_end_matches('s');
+            assert_eq!(
+                semantic(&noted(kind, &inside), target),
+                [refused_box(format!(
+                    "/word/{kind}.xml /w:{kind}[1]/w:{element}[1]{to_box}"
+                ))],
+                "{target:?}"
+            );
+        }
+        assert_eq!(
+            semantic(&word_xml(&paragraph_xml(&boxed(2, &inside)), &[]), target),
+            [refused_box(in_body(&format!("{TO_BOX}{to_box}")))],
+            "{target:?}"
+        );
+    }
+}
+
+#[test]
+fn a_text_box_in_a_note_a_comment_or_a_text_box_is_reported() {
+    refused_in_each_place(&boxed(1, "<w:p/>"), TO_BOX);
+}
+
+#[test]
+fn a_vml_text_box_in_a_note_a_comment_or_a_text_box_is_reported() {
+    refused_in_each_place(&vml_box("<w:p/>"), TO_VML_BOX);
+}
+
+#[test]
+fn the_message_of_a_text_box_in_a_footnote_names_both_elements() {
+    let package = noted("footnotes", &paragraph_xml(&boxed(1, "<w:p/>")));
+    let messages: Vec<String> = Validator::new(OfficeVersion::Microsoft365)
+        .validate(&package, false)
+        .errors
+        .into_iter()
+        .map(|error| error.message)
+        .collect();
+    assert_eq!(messages, ["Word allows no w:txbxContent inside w:footnote"]);
+}
+
+#[test]
+fn a_text_box_in_the_body_a_cell_a_header_and_a_footer_has_no_finding() {
+    let boxes = |id: u32| {
+        format!(
+            "{}{}",
+            paragraph_xml(&boxed(id, "<w:p/>")),
+            paragraph_xml(&vml_box("<w:p/>"))
+        )
+    };
+    let (blocks, in_cell) = (boxes(1), boxes(2));
+    let package = word_xml(
+        &format!(
+            "{blocks}<w:tbl><w:tblPr/><w:tblGrid/><w:tr><w:tc>{in_cell}</w:tc></w:tr></w:tbl>"
+        ),
+        &[
+            (
+                "/word/header1.xml",
+                HEADER,
+                "header",
+                format!("<w:hdr {NAMESPACES}>{blocks}</w:hdr>"),
+            ),
+            (
+                "/word/footer1.xml",
+                FOOTER,
+                "footer",
+                format!("<w:ftr {NAMESPACES}>{blocks}</w:ftr>"),
+            ),
+        ],
+    );
+    for target in TARGETS {
+        assert_eq!(semantic(&package, target), [], "{target:?}");
+    }
+}
+
+#[test]
+fn a_picture_and_a_shape_with_no_text_in_a_footnote_have_no_finding() {
+    let picture = drawing(
+        1,
+        "http://schemas.openxmlformats.org/drawingml/2006/picture",
+        "<pic:pic><pic:nvPicPr><pic:cNvPr id=\"1\" name=\"Picture\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill/><pic:spPr/></pic:pic>",
+    );
+    for content in [picture, shape(1, "")] {
+        let package = noted("footnotes", &paragraph_xml(&content));
+        for target in TARGETS {
+            assert_eq!(semantic(&package, target), [], "{target:?} {content}");
+        }
+    }
+}
+
+#[test]
+fn a_text_box_in_a_text_box_in_a_footnote_gives_a_finding_for_each() {
+    let inner = paragraph_xml(&boxed(1, "<w:p/>"));
+    let package = noted("footnotes", &paragraph_xml(&boxed(2, &inner)));
+    let mut found: Vec<(String, String)> = Validator::new(OfficeVersion::Microsoft365)
+        .validate(&package, false)
+        .errors
+        .into_iter()
+        .map(|error| (error.path_text(), error.message))
+        .collect();
+    found.sort();
+    let outer = format!("/w:footnotes[1]/w:footnote[1]{TO_BOX}");
+    assert_eq!(
+        found,
+        [
+            (
+                outer.clone(),
+                "Word allows no w:txbxContent inside w:footnote".to_owned()
+            ),
+            (
+                format!("{outer}{TO_BOX}"),
+                "Word allows no w:txbxContent inside w:txbxContent".to_owned()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_text_box_written_in_both_branches_of_an_alternate_content_is_reported_once() {
+    let package = noted(
+        "footnotes",
+        &paragraph_xml(&format!(
+            "<mc:AlternateContent><mc:Choice Requires=\"wps\">{}</mc:Choice><mc:Fallback>{}</mc:Fallback></mc:AlternateContent>",
+            boxed(1, "<w:p/>"),
+            vml_box("<w:p/>")
+        )),
+    );
+    for target in TARGETS {
+        let found = semantic(&package, target);
+        assert_eq!(found.len(), 1, "{target:?} {found:?}");
+        assert_eq!(found[0].0, ErrorCode::ElementNotAllowedWithin);
+    }
+}
+
+/// A Strict document with a footnote that holds a paragraph whose one run holds `content`.
+fn strict_footnote(content: &str) -> Package {
+    let names = "xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\" \
+         xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\" \
+         xmlns:v=\"urn:schemas-microsoft-com:vml\" \
+         xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" \
+         xmlns:wp=\"http://purl.oclc.org/ooxml/drawingml/wordprocessingDrawing\" \
+         xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"";
+    let main = PartName::new("/word/document.xml").unwrap();
+    let notes = PartName::new("/word/footnotes.xml").unwrap();
+    let mut package = Package::new();
+    for (source, part, content_type, kind, xml) in [
+        (
+            None,
+            &main,
+            MAIN,
+            RelationshipType::OFFICE_DOCUMENT,
+            format!(
+                "<w:document {names} w:conformance=\"strict\"><w:body><w:p/></w:body></w:document>"
+            ),
+        ),
+        (
+            Some(&main),
+            &notes,
+            FOOTNOTES,
+            RelationshipType::FOOTNOTES,
+            format!(
+                "<w:footnotes {names}><w:footnote w:id=\"2\"><w:p><w:r>{content}</w:r></w:p></w:footnote></w:footnotes>"
+            ),
+        ),
+    ] {
+        package
+            .set_part_bytes(part, content_type, xml.as_bytes())
+            .unwrap();
+        package.relate(source, part, kind.in_class(STRICT)).unwrap();
+    }
+    package
+}
+
+#[test]
+fn a_text_box_in_a_strict_documents_footnote_is_reported_in_each_form() {
+    let note = "/word/footnotes.xml /w:footnotes[1]/w:footnote[1]";
+    let strict_box = boxed(1, "<w:p/>").replace("w:txbxContent", "wne:txbxContent");
+    let strict_path = TO_BOX.replace("w:txbxContent", "wne:txbxContent");
+    for (content, path) in [
+        (strict_box, strict_path.as_str()),
+        (boxed(1, "<w:p/>"), TO_BOX),
+        (vml_box("<w:p/>"), TO_VML_BOX),
+    ] {
+        let package = strict_footnote(&content);
+        for target in TARGETS {
+            assert_eq!(
+                semantic(&package, target),
+                [refused_box(format!("{note}{path}"))],
+                "{target:?}"
+            );
+        }
+    }
 }

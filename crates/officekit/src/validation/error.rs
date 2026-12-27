@@ -291,6 +291,7 @@ codes! {
     CalculationChainCellWithoutFormula, Semantic, Error, "the calculation chain names the cell {cell} of the sheet {sheet}, which holds no formula";
     CommentWithoutShape, Semantic, Error, "the comment on {cell} names {shape}";
     TwoCommentsOnOneCell, Semantic, Error, "the cell {cell} has a comment before this one";
+    ElementNotAllowedWithin, Semantic, Error, "Word allows no {element} inside {ancestor}";
 }
 
 /// One validation error.

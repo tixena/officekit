@@ -1,8 +1,8 @@
 //! The types of the semantic constraint table.
 //!
-//! The 16 kinds of constraint SDK 3.5.1 registers on element types, the three officekit adds for
-//! the start and end of a range, and the row that keys one to its element type, the Office
-//! versions, and the applications it applies to.
+//! The 16 kinds of constraint SDK 3.5.1 registers on element types, the four officekit adds for
+//! the start and end of a range, a counterpart, and the ancestors an element may not have, and the
+//! row that keys one to its element type, the Office versions, and the applications it applies to.
 
 use officekit_xml::name::NamespaceId;
 
@@ -86,6 +86,8 @@ pub enum Constraint {
     },
     /// At most one of the attributes is present.
     MutuallyExclusive { attributes: &'static [Slot] },
+    /// The element is inside none of `ancestors`, at any depth in its part.
+    NotWithin { ancestors: &'static [ElementName] },
     /// The end of a range: an earlier `start` in the part holds the same `attribute`.
     RangeEnd {
         attribute: Option<Slot>,

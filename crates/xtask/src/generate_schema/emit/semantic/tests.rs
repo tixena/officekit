@@ -1,10 +1,10 @@
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
 
 use super::{
     Constraint, Own, Reference, Registration, Source, TargetType, applications, attribute_slot,
-    officekit_rules, registrations, rust_pattern,
+    check_ancestors, officekit_rules, registrations, rust_pattern,
 };
 use crate::generate_schema::emit::validation::Versions;
 use crate::generate_schema::emit::validation::render::{self, Expr};
@@ -240,7 +240,7 @@ counterpart = { start = "w:moveToRangeStart", attribute = "w:name" }
     let style = &found[&w("next")];
     assert_eq!(style.len(), 1);
     assert_eq!(style[0].0.applications, 0b001);
-    assert_eq!(style[0].1, w("val"));
+    assert_eq!(style[0].1, Some(w("val")));
     assert_eq!(
         style[0].0.constraint,
         Constraint::ReferenceExists(Reference {
@@ -333,4 +333,51 @@ application = "Excel"
         .map(|(registration, _)| registration.applications)
         .collect();
     assert_eq!(applied, [0b010; 4]);
+}
+
+#[test]
+fn a_not_within_row_reads_into_one_row_that_names_its_ancestors() {
+    let text = r#"
+[[not_within]]
+element = "w:txbxContent"
+ancestors = ["w:footnote", "w:txbxContent"]
+"#;
+    let found = officekit_rules(text, &uris()).unwrap();
+    let w = |local: &str| Name::new(W, local);
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[&w("txbxContent")],
+        [(
+            Registration {
+                applications: 0b001,
+                constraint: Constraint::Officekit(Own::NotWithin {
+                    ancestors: vec![w("footnote"), w("txbxContent")],
+                }),
+                versions: Versions::ALL,
+            },
+            None
+        )]
+    );
+    assert_eq!(
+        officekit_rules("[[not_within]]\nelement = \"w:thing\"\n", &uris())
+            .unwrap_err()
+            .to_string(),
+        "a `[[not_within]]` of crates/xtask/data/semantic_rules.toml without `ancestors`"
+    );
+}
+
+#[test]
+fn a_not_within_row_with_an_ancestor_the_data_lacks_stops_the_generator() {
+    let text = "[[not_within]]\nelement = \"w:thing\"\nancestors = [\"w:footnote\", \"w:gone\"]\n";
+    let found = officekit_rules(text, &uris()).unwrap();
+    let mut elements = BTreeSet::from([Name::new(W, "footnote")]);
+    assert_eq!(
+        check_ancestors(&found, &elements).unwrap_err().to_string(),
+        format!(
+            "crates/xtask/data/semantic_rules.toml names the element {{{W}}}gone, which no type of \
+             the data has"
+        )
+    );
+    elements.insert(Name::new(W, "gone"));
+    check_ancestors(&found, &elements).unwrap();
 }

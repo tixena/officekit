@@ -1,5 +1,6 @@
 #![cfg(feature = "transitional")]
 
+use officekit_xml::conformance::ConformanceClass;
 use officekit_xml::name::OfficeVersion;
 use officekit_xml::packaging::part_name::PartName;
 use officekit_xml::packaging::relationship::RelationshipType;
@@ -878,4 +879,55 @@ fn a_relationship_inserted_and_then_deleted_is_not_among_the_changed() {
         let applied = apply(&mut editor, &batch).unwrap();
         assert_eq!(applied.changed, []);
     }
+}
+
+#[test]
+fn a_batch_that_puts_a_text_box_into_a_footnote_is_refused() {
+    let mut docx = docx_with(&plain("one"));
+    let main = docx.main_document_part().clone();
+    let notes = PartName::new("/word/footnotes.xml").unwrap();
+    let xml = format!(
+        r#"<w:footnotes {NAMESPACES}><w:footnote w:id="2">{}</w:footnote></w:footnotes>"#,
+        plain("note")
+    );
+    docx.package_mut()
+        .set_part_bytes(
+            &notes,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml",
+            xml.as_bytes(),
+        )
+        .unwrap();
+    docx.package_mut()
+        .relate(
+            Some(&main),
+            &notes,
+            RelationshipType::FOOTNOTES.in_class(ConformanceClass::Transitional),
+        )
+        .unwrap();
+    let mut editor = Editor::open(docx, Validator::new(OfficeVersion::Microsoft365), false);
+    assert_eq!(codes(editor.findings()), []);
+    let insert = |target: &str| {
+        operation(&json!({
+            "op": "insert_after",
+            "target": target,
+            "json": {
+                "name": "w:p",
+                "namespaces": {"w": WORD, "v": VML},
+                "children": [{"name": "w:r", "children": [{"name": "w:pict", "children": [
+                    {"name": "v:rect", "children": [{"name": "v:textbox", "children": [
+                        {"name": "w:txbxContent", "children": [{"name": "w:p"}]},
+                    ]}]},
+                ]}]}],
+            },
+        }))
+    };
+    let footnote = "/word/footnotes.xml /w:footnotes[1]/w:footnote[1]/w:p[1]";
+    let before = editor.docx().package().part_bytes(&notes).unwrap();
+    let refused = apply(&mut editor, &[insert(footnote)]).unwrap_err();
+    assert_eq!(
+        codes(&refused.findings),
+        [ErrorCode::ElementNotAllowedWithin]
+    );
+    assert_eq!(editor.docx().package().part_bytes(&notes).unwrap(), before);
+    apply(&mut editor, &[insert(&paragraph(1).to_string())]).unwrap();
 }

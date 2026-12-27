@@ -158,7 +158,7 @@
 //   1ccb90bdf037137918dfb7ed2e243c2377dec75cfcc65808a1b8904f084302e2  inputs/open-xml-sdk/data/schemas/www_w3_org_XML_1998_namespace.json
 //   d7b108ff95fad2b73e9d637aa359be039897d84aaa6a3760b84b95ad5c6be22e  inputs/open-xml-sdk/data/schematrons.json
 //   6ff5e0ca75bd4c45eb8a601255aa72dd70a91d65f333d8918796c0d927c10b27  inputs/sdk-3.5.1-semantic.json
-//   ba147ec89f7d54225e70bc687dbff1665b4f4f8cf8a8dfa007b0346143b481aa  crates/xtask/data/semantic_rules.toml
+//   c1d2570a57ed61f76397e5345ad2537e75504c0664a8a37398fedc8d3d9887a1  crates/xtask/data/semantic_rules.toml
 // pdftotext version 26.01.0
 // open-xml-sdk 3139fdfd27414548a41555f7848d5728f6e71a42 (v3.5.1)
 
@@ -166,7 +166,7 @@
 ///
 /// Sorted by type id: the rows of the Open XML SDK, version 3.5.1, in the SDK's order within a
 /// type, then officekit's own rows from `crates/xtask/data/semantic_rules.toml`, the Word references
-/// SDK 3.5.1 checks none of and what `PowerPoint` repairs.
+/// SDK 3.5.1 checks none of and what Word and `PowerPoint` do not take.
 pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
     Registration {
         applications: Applications(0b111),
@@ -4264,6 +4264,35 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
         versions: Versions(0b11_1111),
     },
     Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::NotWithin {
+            ancestors: &[
+                ElementName {
+                    local: "footnote",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "endnote",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "comment",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "txbxContent",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "txbxContent",
+                    namespace: 112,
+                },
+            ],
+        },
+        type_id: 3183,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
         applications: Applications(0b011),
         constraint: Constraint::ValueLength {
             attribute: Some(0),
@@ -4317,6 +4346,35 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
             values: &["56"],
         },
         type_id: 3239,
+        versions: Versions(0b11_1111),
+    },
+    Registration {
+        applications: Applications(0b001),
+        constraint: Constraint::NotWithin {
+            ancestors: &[
+                ElementName {
+                    local: "footnote",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "endnote",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "comment",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "txbxContent",
+                    namespace: 99,
+                },
+                ElementName {
+                    local: "txbxContent",
+                    namespace: 112,
+                },
+            ],
+        },
+        type_id: 3245,
         versions: Versions(0b11_1111),
     },
     Registration {

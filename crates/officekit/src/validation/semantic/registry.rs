@@ -474,6 +474,7 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 other,
             } => less_or_equal(slots, attribute, other, can_equal),
             Constraint::MutuallyExclusive { attributes } => mutually_exclusive(slots, attributes),
+            Constraint::NotWithin { ancestors } => not_within(slots.element, ancestors, path),
             Constraint::RangeEnd { attribute, start } => {
                 self.range_end(slots, attribute, start, path)
             }
@@ -1266,6 +1267,25 @@ fn name_key(element: &Element) -> Option<NameKey> {
     } else {
         None
     }
+}
+
+/// `ElementNotAllowedWithin` when a step of `path` before the element's own is one of `ancestors`,
+/// naming the nearest.
+fn not_within(element: &Element, ancestors: &[ElementName], path: &[Step]) -> Option<Problem> {
+    let (_, above) = path.split_last()?;
+    let ancestor = above.iter().rev().find_map(|step| {
+        let namespace = Namespace::from_uri(&step.namespace);
+        ancestors
+            .iter()
+            .find(|name| step.local == name.local && namespace == Namespace::Known(name.namespace))
+    })?;
+    Some(Problem {
+        arguments: vec![
+            ("ancestor", element_name(*ancestor)),
+            ("element", shown(element)),
+        ],
+        code: ErrorCode::ElementNotAllowedWithin,
+    })
 }
 
 /// An attribute's value as a number, as SDK 3.5.1 reads one for a range: a

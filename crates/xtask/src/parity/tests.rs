@@ -86,7 +86,8 @@ fn every_code_has_one_sdk_id_but_the_strict_and_officekit_codes() {
             ErrorCode::NumberCellNotNumber,
             ErrorCode::CalculationChainCellWithoutFormula,
             ErrorCode::CommentWithoutShape,
-            ErrorCode::TwoCommentsOnOneCell
+            ErrorCode::TwoCommentsOnOneCell,
+            ErrorCode::ElementNotAllowedWithin
         ]
     );
 }

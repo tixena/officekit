@@ -1,6 +1,6 @@
 # officekit's own semantic rules: the references of a Word document that ECMA-376 Part 1 makes
-# and SDK 3.5.1 registers no constraint for, and what PowerPoint repairs. The generator stops when
-# a row names an element or an attribute the data does not have. Every row applies at every target,
+# and SDK 3.5.1 registers no constraint for, and what Word and PowerPoint do not take. The generator
+# stops when a row names an element or an attribute the data does not have. Every row applies at every target,
 # to Word, or to what its `application` names: `Word`, `Excel`, `PowerPoint`, a list such as
 # `Word, Excel`, or `All`.
 #
@@ -20,6 +20,8 @@
 # the named attribute, in the same Word document.
 #
 # `[[unique]]`: no two elements of the name in a part hold the same value of the attribute.
+#
+# `[[not_within]]`: no `element` is inside one of `ancestors`, at any depth in the same part.
 
 # §17.9.18: the value 0 removes the numbering and names no instance.
 [[reference]]
@@ -149,3 +151,14 @@ attribute = "w:id"
 element = "p:sldId"
 attribute = "r:id"
 application = "PowerPoint"
+
+# Word allows no text box in a note, a comment or another text box, where the standard allows it
+# ([MS-OI29500] 2.1.1779). Word for Microsoft 365 closed on a footnote that held one (2026-12-27).
+[[not_within]]
+element = "w:txbxContent"
+ancestors = ["w:footnote", "w:endnote", "w:comment", "w:txbxContent", "wne:txbxContent"]
+
+# The element a Strict file's text box holds in place of w:txbxContent ([MS-ODRAWXML] 2.13.3.2).
+[[not_within]]
+element = "wne:txbxContent"
+ancestors = ["w:footnote", "w:endnote", "w:comment", "w:txbxContent", "wne:txbxContent"]
