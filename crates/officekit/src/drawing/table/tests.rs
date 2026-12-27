@@ -1245,3 +1245,162 @@ fn a_cells_format_is_the_style_lines_whatever_shared_reads() {
     assert_stated(body.line(CellEdge::Top), 1_000, (0x11, 0x11, 0x11));
     assert_stated(body.line(CellEdge::Bottom), 1_000, (0x11, 0x11, 0x11));
 }
+
+/// Whether anything states the line between the cells at `first` and `second`, in the theme of
+/// [`theme_colors`].
+fn stated_at(
+    format: &TableFormat<'_>,
+    (first, first_own): (Position, Option<&TableCellProperties>),
+    (second, second_own): (Position, Option<&TableCellProperties>),
+    between: Between,
+) -> bool {
+    let colors = theme_colors();
+    let matrix = scheme();
+    format.shared_is_stated(
+        (first, first_own),
+        (second, second_own),
+        between,
+        Formats::new(&colors, Some(&matrix)),
+    )
+}
+
+/// A table with `lastCol` on whose last column states `border` alone.
+fn last_column_table(border: TableCellBorders) -> (TableProperties, TableStyleList) {
+    let styles = bordered(&[(Part::LastColumn, border)]);
+    (properties(Some(STYLE_ID), &["lastCol"]), styles)
+}
+
+#[test]
+fn a_reference_to_no_line_of_the_theme_states_a_shared_edge() {
+    let mut borders = TableCellBorders::default();
+    borders.left_border = border!(LeftBorder, ln_ref(0));
+    let (named, styles) = last_column_table(borders);
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+
+    let (left, right) = columns_at(2, 3);
+    assert_eq!(
+        shared_at(&format, (left, None), (right, None), Between::Columns),
+        None
+    );
+    assert!(stated_at(
+        &format,
+        (left, None),
+        (right, None),
+        Between::Columns
+    ));
+
+    let (first, second) = columns_at(2, 0);
+    assert_eq!(
+        shared_at(&format, (first, None), (second, None), Between::Columns),
+        None
+    );
+    assert!(!stated_at(
+        &format,
+        (first, None),
+        (second, None),
+        Between::Columns
+    ));
+}
+
+#[test]
+fn a_reference_to_no_line_of_the_theme_states_an_outer_edge() {
+    let mut borders = TableCellBorders::default();
+    borders.right_border = border!(RightBorder, ln_ref(0));
+    let (named, styles) = last_column_table(borders);
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+
+    let last = cell_at(&format, Position::new(2, 4), None);
+    assert_eq!(last.line(CellEdge::Right), None);
+    assert!(last.is_stated(CellEdge::Right));
+
+    let first = cell_at(&format, Position::new(2, 0), None);
+    assert_eq!(first.line(CellEdge::Left), None);
+    assert!(!first.is_stated(CellEdge::Left));
+}
+
+#[test]
+fn an_edge_a_part_gives_a_line_is_stated() {
+    let (named, styles) = first_row_table();
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    assert!(stated_at(
+        &format,
+        (above, None),
+        (below, None),
+        Between::Rows
+    ));
+    assert!(cell_at(&format, above, None).is_stated(CellEdge::Top));
+}
+
+#[test]
+fn an_edge_a_cell_states_of_its_own_is_stated() {
+    let bare = TableFormat::new(None, None, (5, 5));
+    let (above, below) = rows_at(0, 2);
+    let upper = own_bottom("6000", "666666");
+    let lower = own_top("5000", "555555");
+    assert!(stated_at(
+        &bare,
+        (above, Some(&upper)),
+        (below, None),
+        Between::Rows
+    ));
+    assert!(stated_at(
+        &bare,
+        (above, None),
+        (below, Some(&lower)),
+        Between::Rows
+    ));
+    let cell = cell_at(&bare, below, Some(&lower));
+    assert!(cell.is_stated(CellEdge::Top));
+    assert!(!cell.is_stated(CellEdge::Bottom));
+}
+
+#[test]
+fn an_edge_stated_with_no_fill_is_stated() {
+    let mut line = Outline::default();
+    line.line_fill_content = Some(Box::new(LineFillContent::from(NoFill::default())));
+    let mut borders = TableCellBorders::default();
+    borders.top_border = border!(TopBorder, ThemeableLineStyleContent::from(line));
+    let styles = bordered(&[(Part::WholeTable, borders)]);
+    let named = properties(Some(STYLE_ID), &[]);
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    assert!(cell_at(&format, Position::new(0, 2), None).is_stated(CellEdge::Top));
+
+    let mut top = TopBorderLineProperties::default();
+    top.line_fill_content = Some(Box::new(LineFillContent::from(NoFill::default())));
+    let mut own = TableCellProperties::default();
+    own.top_border_line_properties = Some(Box::new(top));
+    let bare = TableFormat::new(None, None, (5, 5));
+    let (above, below) = rows_at(0, 2);
+    assert!(stated_at(
+        &bare,
+        (above, None),
+        (below, Some(&own)),
+        Between::Rows
+    ));
+    assert!(cell_at(&bare, below, Some(&own)).is_stated(CellEdge::Top));
+}
+
+#[test]
+fn a_part_that_states_no_line_for_the_edge_hides_no_earlier_parts_statement() {
+    let mut whole = TableCellBorders::default();
+    whole.inside_horizontal_border = border!(InsideHorizontalBorder, ln_ref(0));
+    let styles = bordered(&[
+        (Part::WholeTable, whole),
+        (Part::FirstRow, lines(&[("top", "2000", "222222")])),
+    ]);
+    let named = properties(Some(STYLE_ID), &["firstRow"]);
+    let format = TableFormat::new(Some(&named), Some(&styles), (5, 5));
+    let (above, below) = rows_at(0, 2);
+    assert_eq!(
+        shared_at(&format, (above, None), (below, None), Between::Rows),
+        None
+    );
+    assert!(stated_at(
+        &format,
+        (above, None),
+        (below, None),
+        Between::Rows
+    ));
+    assert!(cell_at(&format, above, None).is_stated(CellEdge::Bottom));
+}

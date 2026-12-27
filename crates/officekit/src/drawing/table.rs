@@ -123,6 +123,16 @@ pub enum Between {
     Rows,
 }
 
+impl Between {
+    /// The edge of the first cell and the edge of the second that are the one they share.
+    const fn edges(self) -> (CellEdge, CellEdge) {
+        match self {
+            Self::Columns => (CellEdge::Right, CellEdge::Left),
+            Self::Rows => (CellEdge::Bottom, CellEdge::Top),
+        }
+    }
+}
+
 /// The background of a table: the shape as large as the whole table behind its cells (section
 /// 20.1.4.2.25).
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -156,6 +166,8 @@ pub struct CellFormat {
     left: Option<Line>,
     right: Option<Line>,
     solid: Option<Cell>,
+    /// The edges whose line the cell or a part of the style states.
+    stated: Vec<CellEdge>,
     text: CellText,
     top: Option<Line>,
     top_left_to_bottom_right: Option<Line>,
@@ -168,6 +180,13 @@ impl CellFormat {
     #[must_use = "this only returns the value"]
     pub fn fill(&self) -> Fill {
         self.fill.clone()
+    }
+
+    /// Whether the cell or a part of the style states the line of `edge`, one that names no line of
+    /// the theme included.
+    #[must_use = "this only returns the value"]
+    pub fn is_stated(&self, edge: CellEdge) -> bool {
+        self.stated.contains(&edge)
     }
 
     /// The line of `edge`: the cell's own, as [`cell_line`] reads it, when it states one, else the
@@ -453,10 +472,35 @@ impl<'table> TableFormat<'table> {
         formats: Formats<'_>,
     ) -> CellFormat {
         let layers = self.layers(position);
-        let line = |edge| {
-            own.and_then(|properties| cell_line(properties, edge, formats))
-                .or_else(|| self.line(&layers, position, edge, formats))
-        };
+        let mut stated = Vec::new();
+        let [
+            bottom,
+            bottom_left_to_top_right,
+            left,
+            right,
+            top,
+            top_left_to_bottom_right,
+        ] = [
+            CellEdge::Bottom,
+            CellEdge::BottomLeftToTopRight,
+            CellEdge::Left,
+            CellEdge::Right,
+            CellEdge::Top,
+            CellEdge::TopLeftToBottomRight,
+        ]
+        .map(|edge| {
+            let found = own
+                .and_then(|properties| cell_line(properties, edge, formats))
+                .map(Some)
+                .or_else(|| {
+                    let (_rank, line) = self.style_line(&layers, position, edge, formats)?;
+                    Some(line)
+                });
+            if found.is_some() {
+                stated.push(edge);
+            }
+            found.flatten()
+        });
         let fill = own
             .and_then(|properties| properties.content.as_deref())
             .map_or_else(
@@ -471,15 +515,16 @@ impl<'table> TableFormat<'table> {
                 .map(solid::cell_form)
         });
         CellFormat {
-            bottom: line(CellEdge::Bottom),
-            bottom_left_to_top_right: line(CellEdge::BottomLeftToTopRight),
+            bottom,
+            bottom_left_to_top_right,
             fill,
-            left: line(CellEdge::Left),
-            right: line(CellEdge::Right),
+            left,
+            right,
             solid,
+            stated,
             text: style_text(&layers, formats),
-            top: line(CellEdge::Top),
-            top_left_to_bottom_right: line(CellEdge::TopLeftToBottomRight),
+            top,
+            top_left_to_bottom_right,
         }
     }
 
@@ -507,19 +552,6 @@ impl<'table> TableFormat<'table> {
             .filter_map(|(part, held)| Some((part, held?)))
             .filter(|&(part, _)| self.applies(part, position))
             .collect()
-    }
-
-    /// The line the style gives `edge` of the cell at `position`, from `layers`, the parts that
-    /// reach it.
-    fn line(
-        &self,
-        layers: &[(Part, PartStyle<'_>)],
-        position: Position,
-        edge: CellEdge,
-        formats: Formats<'_>,
-    ) -> Option<Line> {
-        let (_rank, line) = self.style_line(layers, position, edge, formats)?;
-        line
     }
 
     /// The format of a table whose `a:tblPr` is `properties`, in a presentation whose table
@@ -648,10 +680,7 @@ impl<'table> TableFormat<'table> {
         between: Between,
         formats: Formats<'_>,
     ) -> Option<Line> {
-        let (first_edge, second_edge) = match between {
-            Between::Columns => (CellEdge::Right, CellEdge::Left),
-            Between::Rows => (CellEdge::Bottom, CellEdge::Top),
-        };
+        let (first_edge, second_edge) = between.edges();
         if let Some(line) = second_own.and_then(|own| cell_line(own, second_edge, formats)) {
             return Some(line);
         }
@@ -671,6 +700,31 @@ impl<'table> TableFormat<'table> {
             (Some((_, line)), None) | (None, Some((_, line))) => line,
             (None, None) => None,
         }
+    }
+
+    /// Whether a cell or a part of the style states the line of the edge that `first` and `second`
+    /// share, one that names no line of the theme included.
+    #[must_use = "this only returns the value"]
+    pub fn shared_is_stated(
+        &self,
+        (first, first_own): (Position, Option<&TableCellProperties>),
+        (second, second_own): (Position, Option<&TableCellProperties>),
+        between: Between,
+        formats: Formats<'_>,
+    ) -> bool {
+        let (first_edge, second_edge) = between.edges();
+        [
+            (first, first_own, first_edge),
+            (second, second_own, second_edge),
+        ]
+        .into_iter()
+        .any(|(position, own, edge)| {
+            own.and_then(|properties| cell_line(properties, edge, formats))
+                .is_some()
+                || self
+                    .style_line(&self.layers(position), position, edge, formats)
+                    .is_some()
+        })
     }
 
     /// The style's line for `edge` of the cell at `position`, from `layers`: the rank in
