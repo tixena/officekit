@@ -1241,7 +1241,7 @@ fn an_arc_is_cubic_curves_from_its_start_to_its_end_on_the_ellipse() {
 }
 
 #[test]
-fn an_angle_ellipse_runs_counterclockwise_from_its_start_angle_to_its_end_angle() {
+fn an_angle_ellipse_runs_counterclockwise_from_its_start_angle_through_its_turn() {
     let radius = 10_800;
     let degree: i64 = 1 << 16;
     let quarter = commands_of(&format!("m0,0ae10800,10800,10800,10800,0,{}e", 90 * degree));
@@ -1270,6 +1270,31 @@ fn an_angle_ellipse_runs_counterclockwise_from_its_start_angle_to_its_end_angle(
             at(2 * radius, radius)
         ]
     );
+}
+
+#[test]
+fn an_angle_ellipse_turns_by_its_second_angle_from_its_first() {
+    let degree: i64 = 1 << 16;
+    let half = commands_of(&format!("al10800,10800,10800,10800,{0},{0}e", 180 * degree));
+    assert_eq!(half[0], PathCommand::MoveTo(at(0, 10_800)));
+    assert_eq!(
+        half[1..]
+            .iter()
+            .map(|&command| cubic(command).unwrap()[2])
+            .collect::<Vec<_>>(),
+        [at(10_800, 21_600), at(21_600, 10_800)]
+    );
+
+    let quarter = commands_of(&format!(
+        "m0,0ae10800,10800,10800,10800,{0},{0}e",
+        90 * degree
+    ));
+    assert_eq!(quarter.len(), 3);
+    assert_eq!(quarter[1], PathCommand::LineTo(at(10_800, 0)));
+    assert_eq!(cubic(quarter[2]).unwrap()[2], at(0, 10_800));
+
+    let still = commands_of(&format!("al10800,10800,10800,10800,{},0e", 90 * degree));
+    assert_eq!(still, [PathCommand::MoveTo(at(10_800, 0))]);
 }
 
 #[test]

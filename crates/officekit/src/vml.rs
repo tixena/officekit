@@ -335,7 +335,7 @@ enum Child {
 enum Command {
     /// `al`: `ae` after a move to the arc's start.
     AngleEllipse,
-    /// `ae`: an arc of the ellipse of a centre and two radii between two angles.
+    /// `ae`: an arc of the ellipse of a centre and two radii from an angle through a turn.
     AngleEllipseTo,
     /// `ar`: `at` after a move to the arc's start.
     Arc,
@@ -1533,17 +1533,21 @@ impl Inputs<'_> {
 
 impl Pen {
     /// One group of `al`, `moved`, or `ae`: a centre, the two radii [MS-ODRAW] gives the binary
-    /// form's angle ellipse, and a start and an end angle in the fd [MS-OI29500] gives, taken
-    /// counterclockwise on the page from the x axis; drawn from the start through the angles
-    /// between to the end.
+    /// form's angle ellipse, a start angle and how far the arc turns from it, as Word draws it,
+    /// in the fd [MS-OI29500] gives, counterclockwise on the page from the x axis.
     fn angle_ellipse(
         &mut self,
-        [x, y, width, height, start, end]: [i128; 6],
+        [x, y, width, height, start, turn]: [i128; 6],
         moved: bool,
     ) -> Option<()> {
         let radii = (width.abs() * SCALE, height.abs() * SCALE);
         let turned = |fd: i128| -fd * FRACTIONAL_DEGREE;
-        self.arc(place(x, y), radii, (turned(start), turned(end)), moved)
+        self.arc(
+            place(x, y),
+            radii,
+            (turned(start), turned(start + turn)),
+            moved,
+        )
     }
 
     /// The ellipse of `centre` and `radii` from its own angle `begin` to `end`, after a move or a
