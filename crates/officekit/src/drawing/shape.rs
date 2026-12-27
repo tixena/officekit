@@ -907,6 +907,10 @@ fn line_style<'theme>(
 ///
 /// x grows to the right and y downward, so a growing `ang` turns clockwise as the page is seen.
 /// Only the vector's direction means anything.
+///
+/// With `scaled` on, the vector is (`height` cos `ang`, `width` sin `ang`), as Office draws it: the
+/// section multiplies the cosine by the width and the sine by the height. The lines of one colour
+/// of a 45-degree gradient then run along the region's diagonal.
 #[must_use = "this only returns the value"]
 pub fn linear_direction(fill: &GradientFill, width: i64, height: i64) -> Option<(i128, i128)> {
     let GradientFillContent::LinearGradientFill(linear) = fill.content.as_deref()? else {
@@ -921,8 +925,8 @@ pub fn linear_direction(fill: &GradientFill, width: i64, height: i64) -> Option<
     let scaled = linear.scaled.as_deref().and_then(boolean).unwrap_or(false);
     let direction = if scaled {
         (
-            i128::from(width).checked_mul(cosine)?,
-            i128::from(height).checked_mul(sine)?,
+            i128::from(height).checked_mul(cosine)?,
+            i128::from(width).checked_mul(sine)?,
         )
     } else {
         (cosine, sine)

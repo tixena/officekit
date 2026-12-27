@@ -70,7 +70,31 @@ fn below_one_with_more_than_three_zeros_after_the_point() {
 }
 
 #[test]
+fn a_fraction_with_no_room_for_a_decimal_is_rounded_to_a_whole_number() {
+    for (number, characters, text) in [
+        ("0.3333", 1, "0"),
+        ("0.3333", 2, "0"),
+        ("0.3333", 3, "0.3"),
+        ("0.5", 1, "1"),
+        ("0.5", 2, "1"),
+        ("0.4999", 2, "0"),
+        ("0.0000123", 2, "0"),
+        ("0.0000123", 3, "0"),
+        ("0.0000123", 4, "0"),
+        ("0.0000123", 5, "1E-05"),
+        ("-0.3333", 2, "-0"),
+        ("-0.5", 2, "-1"),
+    ] {
+        assert_eq!(
+            general(number, characters).as_deref(),
+            Some(text),
+            "{number} in {characters}"
+        );
+    }
+}
+
+#[test]
 fn no_room() {
     assert_eq!(general("123456", 4), None);
-    assert_eq!(general("0.5", 2), None);
+    assert_eq!(general("0.5", 0), None);
 }

@@ -1201,9 +1201,9 @@ fn forty_five_degrees_scaled_follows_the_region() {
     let (cosine, sine) = linear_direction(&linear(Some(degrees(45)), None), 200, 100).unwrap();
     let gradient = linear(Some(degrees(45)), Some("1"));
     let (across, down) = linear_direction(&gradient, 200, 100).unwrap();
-    assert_eq!((across, down), (200 * cosine, 100 * sine));
+    assert_eq!((across, down), (100 * cosine, 200 * sine));
     assert!(
-        (across - 2 * down).abs() <= 400 * (1 << 6_u32),
+        (down - 2 * across).abs() <= 400 * (1 << 6_u32),
         "{across} {down}"
     );
     assert!(across > 0 && down > 0);
@@ -1216,7 +1216,7 @@ fn scaled_is_the_standards_boolean() {
     for spelling in ["1", "true"] {
         assert_eq!(
             region(Some(spelling)),
-            Some((200 * cosine, 100 * sine)),
+            Some((100 * cosine, 200 * sine)),
             "{spelling}"
         );
     }
@@ -1238,7 +1238,7 @@ fn a_scaled_direction_of_no_length_is_none() {
     let gradient = linear(Some(degrees(45)), Some("1"));
     assert_eq!(linear_direction(&gradient, 0, 0), None);
     let level = linear(None, Some("1"));
-    assert_eq!(linear_direction(&level, 0, 100), None);
+    assert_eq!(linear_direction(&level, 100, 0), None);
 }
 
 #[test]
