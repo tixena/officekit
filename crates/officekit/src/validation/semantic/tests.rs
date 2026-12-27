@@ -2062,12 +2062,7 @@ fn a_text_box_in_the_body_a_cell_a_header_and_a_footer_has_no_finding() {
 
 #[test]
 fn a_picture_and_a_shape_with_no_text_in_a_footnote_have_no_finding() {
-    let picture = drawing(
-        1,
-        "http://schemas.openxmlformats.org/drawingml/2006/picture",
-        "<pic:pic><pic:nvPicPr><pic:cNvPr id=\"1\" name=\"Picture\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill/><pic:spPr/></pic:pic>",
-    );
-    for content in [picture, shape(1, "")] {
+    for content in [picture(), shape(1, "")] {
         let package = noted("footnotes", &paragraph_xml(&content));
         for target in TARGETS {
             assert_eq!(semantic(&package, target), [], "{target:?} {content}");
@@ -2116,6 +2111,141 @@ fn a_text_box_written_in_both_branches_of_an_alternate_content_is_reported_once(
         let found = semantic(&package, target);
         assert_eq!(found.len(), 1, "{target:?} {found:?}");
         assert_eq!(found[0].0, ErrorCode::ElementNotAllowedWithin);
+    }
+}
+
+/// An `mc:AlternateContent` whose `mc:Choice` requires the prefix `requires` and holds `choice`,
+/// followed by `rest`.
+fn alternate(requires: &str, choice: &str, rest: &str) -> String {
+    format!(
+        "<mc:AlternateContent><mc:Choice Requires=\"{requires}\">{choice}</mc:Choice>{rest}</mc:AlternateContent>"
+    )
+}
+
+/// `path`, from a run to an element in it, through the first `mc:{branch}` of an
+/// `mc:AlternateContent` in the run.
+fn in_branch(path: &str, branch: &str) -> String {
+    path.replacen(
+        "/w:r[1]",
+        &format!("/w:r[1]/mc:AlternateContent[1]/mc:{branch}[1]"),
+        1,
+    )
+}
+
+/// A `w:drawing` of a picture.
+fn picture() -> String {
+    drawing(
+        1,
+        "http://schemas.openxmlformats.org/drawingml/2006/picture",
+        "<pic:pic><pic:nvPicPr><pic:cNvPr id=\"1\" name=\"Picture\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill/><pic:spPr/></pic:pic>",
+    )
+}
+
+#[test]
+fn a_text_box_only_in_a_choice_the_target_understands_is_reported() {
+    for rest in ["", "<mc:Fallback><w:t>text</w:t></mc:Fallback>"] {
+        refused_in_each_place(
+            &alternate("wps", &boxed(1, "<w:p/>"), rest),
+            &in_branch(TO_BOX, "Choice"),
+        );
+    }
+}
+
+#[test]
+fn a_text_box_only_in_the_fallback_is_reported_where_no_choice_is_taken() {
+    let fallback = format!("<mc:Fallback>{}</mc:Fallback>", vml_box("<w:p/>"));
+    let package = noted(
+        "footnotes",
+        &paragraph_xml(&alternate("wps", &picture(), &fallback)),
+    );
+    for target in TARGETS {
+        let expected = if target == OfficeVersion::Office2010 {
+            Vec::new()
+        } else {
+            vec![refused_box(format!(
+                "/word/footnotes.xml /w:footnotes[1]/w:footnote[1]{}",
+                in_branch(TO_VML_BOX, "Fallback")
+            ))]
+        };
+        assert_eq!(semantic(&package, target), expected, "{target:?}");
+    }
+}
+
+#[test]
+fn a_text_box_in_a_choice_of_an_unknown_namespace_has_no_finding() {
+    let content = alternate(
+        "x",
+        &boxed(1, "<w:p/>"),
+        "<mc:Fallback><w:t>text</w:t></mc:Fallback>",
+    )
+    .replace("<mc:Choice", "<mc:Choice xmlns:x=\"urn:example\"");
+    for choice in [content.clone(), content.replace("\"x\"", "\"wps x\"")] {
+        let package = noted("footnotes", &paragraph_xml(&choice));
+        for target in TARGETS {
+            assert_eq!(semantic(&package, target), [], "{target:?}");
+        }
+    }
+}
+
+#[test]
+fn a_text_box_in_a_choice_is_reported_from_the_release_of_its_namespace_on() {
+    let content = alternate("w16se", &boxed(1, "<w:p/>"), "").replace(
+        "<mc:Choice",
+        "<mc:Choice xmlns:w16se=\"http://schemas.microsoft.com/office/word/2015/wordml/symex\"",
+    );
+    let package = noted("footnotes", &paragraph_xml(&content));
+    for target in TARGETS {
+        let expected = usize::from(target.rank() >= OfficeVersion::Office2016.rank());
+        assert_eq!(semantic(&package, target).len(), expected, "{target:?}");
+    }
+}
+
+#[test]
+fn a_text_box_in_a_text_box_only_in_a_choice_gives_a_finding_for_each() {
+    let inner = paragraph_xml(&boxed(1, "<w:p/>"));
+    let content = alternate("wps", &boxed(2, &inner), "");
+    let note = noted("footnotes", &paragraph_xml(&content));
+    let body = word_xml(&paragraph_xml(&content), &[]);
+    let outer = in_branch(TO_BOX, "Choice");
+    let in_note = "/word/footnotes.xml /w:footnotes[1]/w:footnote[1]";
+    for target in TARGETS {
+        let mut found = semantic(&note, target);
+        found.sort();
+        assert_eq!(
+            found,
+            [
+                refused_box(format!("{in_note}{outer}")),
+                refused_box(format!("{in_note}{outer}{TO_BOX}")),
+            ],
+            "{target:?}"
+        );
+        assert_eq!(
+            semantic(&body, target),
+            [refused_box(in_body(&format!("{outer}{TO_BOX}")))],
+            "{target:?}"
+        );
+    }
+}
+
+#[test]
+fn a_text_box_in_both_branches_of_a_block_in_a_choice_is_reported_once() {
+    let fallback = format!("<mc:Fallback>{}</mc:Fallback>", vml_box("<w:p/>"));
+    let inner = alternate("wps", &boxed(1, "<w:p/>"), &fallback);
+    let package = noted("footnotes", &paragraph_xml(&alternate("wps", &inner, "")));
+    for target in TARGETS {
+        let found = semantic(&package, target);
+        assert_eq!(found.len(), 1, "{target:?} {found:?}");
+    }
+}
+
+#[test]
+fn a_text_box_only_in_a_choice_in_the_body_has_no_finding() {
+    let package = word_xml(
+        &paragraph_xml(&alternate("wps", &boxed(1, "<w:p/>"), "")),
+        &[],
+    );
+    for target in TARGETS {
+        assert_eq!(semantic(&package, target), [], "{target:?}");
     }
 }
 
@@ -2173,6 +2303,33 @@ fn a_text_box_in_a_strict_documents_footnote_is_reported_in_each_form() {
             assert_eq!(
                 semantic(&package, target),
                 [refused_box(format!("{note}{path}"))],
+                "{target:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_text_box_only_in_a_choice_in_a_strict_documents_footnote_is_reported() {
+    let content = alternate("wps", &boxed(1, "<w:p/>"), "").replace(
+        "<mc:AlternateContent",
+        "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"",
+    );
+    for (local, written) in [
+        ("w:txbxContent", content.clone()),
+        (
+            "wne:txbxContent",
+            content.replace("w:txbxContent", "wne:txbxContent"),
+        ),
+    ] {
+        let path = in_branch(TO_BOX, "Choice").replace("w:txbxContent", local);
+        let package = strict_footnote(&written);
+        for target in TARGETS {
+            assert_eq!(
+                semantic(&package, target),
+                [refused_box(format!(
+                    "/word/footnotes.xml /w:footnotes[1]/w:footnote[1]{path}"
+                ))],
                 "{target:?}"
             );
         }

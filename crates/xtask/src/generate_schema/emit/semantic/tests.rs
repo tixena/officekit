@@ -352,6 +352,7 @@ ancestors = ["w:footnote", "w:txbxContent"]
                 applications: 0b001,
                 constraint: Constraint::Officekit(Own::NotWithin {
                     ancestors: vec![w("footnote"), w("txbxContent")],
+                    element: w("txbxContent"),
                 }),
                 versions: Versions::ALL,
             },

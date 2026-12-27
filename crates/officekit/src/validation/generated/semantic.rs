@@ -4288,6 +4288,10 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                     namespace: 112,
                 },
             ],
+            element: ElementName {
+                local: "txbxContent",
+                namespace: 99,
+            },
         },
         type_id: 3183,
         versions: Versions(0b11_1111),
@@ -4373,6 +4377,10 @@ pub static SEMANTIC_CONSTRAINTS: &[Registration] = &[
                     namespace: 112,
                 },
             ],
+            element: ElementName {
+                local: "txbxContent",
+                namespace: 112,
+            },
         },
         type_id: 3245,
         versions: Versions(0b11_1111),

@@ -86,8 +86,11 @@ pub enum Constraint {
     },
     /// At most one of the attributes is present.
     MutuallyExclusive { attributes: &'static [Slot] },
-    /// The element is inside none of `ancestors`, at any depth in its part.
-    NotWithin { ancestors: &'static [ElementName] },
+    /// `element` is inside none of `ancestors`, at any depth in its part.
+    NotWithin {
+        ancestors: &'static [ElementName],
+        element: ElementName,
+    },
     /// The end of a range: an earlier `start` in the part holds the same `attribute`.
     RangeEnd {
         attribute: Option<Slot>,

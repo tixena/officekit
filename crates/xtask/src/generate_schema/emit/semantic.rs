@@ -186,6 +186,7 @@ pub enum Own {
     },
     NotWithin {
         ancestors: Vec<Name>,
+        element: Name,
     },
     RangeEnd {
         attribute: Name,
@@ -496,17 +497,20 @@ impl Resolver<'_> {
                     ),
                 ],
             ),
-            Own::NotWithin { ancestors } => Expr::Struct(
+            Own::NotWithin { ancestors, element } => Expr::Struct(
                 "Constraint::NotWithin",
-                vec![(
-                    "ancestors",
-                    Expr::Slice(
-                        ancestors
-                            .iter()
-                            .map(|ancestor| self.element(ancestor))
-                            .collect::<Result<Vec<Expr>>>()?,
+                vec![
+                    (
+                        "ancestors",
+                        Expr::Slice(
+                            ancestors
+                                .iter()
+                                .map(|ancestor| self.element(ancestor))
+                                .collect::<Result<Vec<Expr>>>()?,
+                        ),
                     ),
-                )],
+                    ("element", self.element(element)?),
+                ],
             ),
             Own::RangeEnd { attribute, start } => Expr::Struct(
                 "Constraint::RangeEnd",
@@ -709,12 +713,13 @@ impl RulesReader<'_> {
             .iter()
             .map(|ancestor| self.written(Some(ancestor), "ancestors"))
             .collect::<Result<Vec<Name>>>()?;
+        let element = self.name(row, "element")?;
         add_row(
             found,
-            self.name(row, "element")?,
+            element.clone(),
             None,
             row_applications(row)?,
-            Constraint::Officekit(Own::NotWithin { ancestors }),
+            Constraint::Officekit(Own::NotWithin { ancestors, element }),
         )
     }
 
@@ -1332,7 +1337,11 @@ fn row_expr(
 /// That every ancestor a `[[not_within]]` of `RULES_PATH` names is an element of `elements`.
 fn check_ancestors(officekit: &OfficekitRows, elements: &BTreeSet<Name>) -> Result<()> {
     for (registration, _) in officekit.values().flatten() {
-        if let Constraint::Officekit(Own::NotWithin { ancestors }) = &registration.constraint {
+        if let Constraint::Officekit(Own::NotWithin {
+            ancestors,
+            element: _element,
+        }) = &registration.constraint
+        {
             for ancestor in ancestors {
                 if !elements.contains(ancestor) {
                     bail!(

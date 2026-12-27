@@ -19,9 +19,11 @@ use crate::validation::validator::Validator;
 
 const MAIN: &str = "/word/document.xml";
 const MAIN_RELATIONSHIPS: &str = "/word/_rels/document.xml.rels";
+const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const NAMESPACES: &str = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
 const VML: &str = "urn:schemas-microsoft-com:vml";
 const WORD: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const WPS: &str = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
 
 /// A document whose body holds `body` and a final `w:sectPr`.
 fn docx_with(body: &str) -> Docx {
@@ -881,8 +883,8 @@ fn a_relationship_inserted_and_then_deleted_is_not_among_the_changed() {
     }
 }
 
-#[test]
-fn a_batch_that_puts_a_text_box_into_a_footnote_is_refused() {
+/// That a paragraph whose one run holds `content` is refused in a footnote and kept in the body.
+fn refused_in_a_footnote(content: &serde_json::Value) {
     let mut docx = docx_with(&plain("one"));
     let main = docx.main_document_part().clone();
     let notes = PartName::new("/word/footnotes.xml").unwrap();
@@ -912,12 +914,8 @@ fn a_batch_that_puts_a_text_box_into_a_footnote_is_refused() {
             "target": target,
             "json": {
                 "name": "w:p",
-                "namespaces": {"w": WORD, "v": VML},
-                "children": [{"name": "w:r", "children": [{"name": "w:pict", "children": [
-                    {"name": "v:rect", "children": [{"name": "v:textbox", "children": [
-                        {"name": "w:txbxContent", "children": [{"name": "w:p"}]},
-                    ]}]},
-                ]}]}],
+                "namespaces": {"w": WORD, "v": VML, "mc": MC, "wps": WPS},
+                "children": [{"name": "w:r", "children": [content]}],
             },
         }))
     };
@@ -930,4 +928,25 @@ fn a_batch_that_puts_a_text_box_into_a_footnote_is_refused() {
     );
     assert_eq!(editor.docx().package().part_bytes(&notes).unwrap(), before);
     apply(&mut editor, &[insert(&paragraph(1).to_string())]).unwrap();
+}
+
+/// The JSON of a `w:pict` of a text box.
+fn vml_box() -> serde_json::Value {
+    json!({"name": "w:pict", "children": [
+        {"name": "v:rect", "children": [{"name": "v:textbox", "children": [
+            {"name": "w:txbxContent", "children": [{"name": "w:p"}]},
+        ]}]},
+    ]})
+}
+
+#[test]
+fn a_batch_that_puts_a_text_box_into_a_footnote_is_refused() {
+    refused_in_a_footnote(&vml_box());
+}
+
+#[test]
+fn a_batch_that_puts_a_text_box_only_in_a_choice_into_a_footnote_is_refused() {
+    refused_in_a_footnote(&json!({"name": "mc:AlternateContent", "children": [
+        {"name": "mc:Choice", "attributes": {"Requires": "wps"}, "children": [vml_box()]},
+    ]}));
 }

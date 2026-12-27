@@ -11,7 +11,9 @@
 //! through siblings last to first, so it meets first the element the walk
 //! shows last. The starts and ends of ranges a part holds are paired when its
 //! walk ends, and the counterparts officekit's move rows name are matched when
-//! the run's last part is walked. A workbook's own checks (`workbook`) run on the
+//! the run's last part is walked. The rows that name the ancestors an element may
+//! not have also read the branch of an `mc:AlternateContent` the application takes
+//! and the walk does not. A workbook's own checks (`workbook`) run on the
 //! same elements after the rows.
 
 mod workbook;
@@ -104,6 +106,8 @@ pub struct PartChecks<'checks, 'package> {
     /// Where the walk showed each element a range must enclose, by name.
     enclosed: BTreeMap<ElementName, Vec<usize>>,
     errors: Vec<ValidationError>,
+    /// The ancestors an element may not have, by element, of the rows that apply to the run.
+    not_within: Vec<(ElementName, &'static [ElementName])>,
     part: &'checks PartName,
     /// The starts and ends of ranges the walk met, in its order.
     ranges: Vec<RangeEvent>,
@@ -245,18 +249,22 @@ impl Observer for PartChecks<'_, '_> {
             self.check((element, parent), found, path);
         }
     }
+
+    fn unwalked(&mut self, element: &Element, path: &[Step], block: usize) {
+        let problem = self
+            .not_within
+            .iter()
+            .filter(|(name, _)| named(element, *name))
+            .find_map(|(name, ancestors)| not_within(*name, ancestors, path));
+        if let Some(found) = problem
+            && !self.reported_in_walked_branch(path, block)
+        {
+            self.errors.push(found.into_error(self.part, path));
+        }
+    }
 }
 
 impl<'checks, 'package> PartChecks<'checks, 'package> {
-    /// Whether a registration applies at the run's target and to its document.
-    fn applies(&self, registration: &Registration) -> bool {
-        registration.versions.contains(self.run.version)
-            && self
-                .run
-                .application
-                .is_some_and(|application| registration.applications.contains(application))
-    }
-
     /// Every constraint of the element's type that applies, in SDK 3.5.1's order.
     fn check(
         &mut self,
@@ -274,7 +282,7 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
             target: self.run.version,
         };
         for (index, registration) in registrations(type_id).iter().enumerate() {
-            if !self.applies(registration) {
+            if !self.run.applies(registration) {
                 continue;
             }
             let found = self.problem(&slots, registration.constraint, (type_id, index), path);
@@ -421,9 +429,21 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
             })
             .map(|name| (name, Vec::new()))
             .collect();
+        let not_within = SEMANTIC_CONSTRAINTS
+            .iter()
+            .filter(|row| run.applies(row))
+            .filter_map(|row| {
+                if let Constraint::NotWithin { ancestors, element } = row.constraint {
+                    Some((element, ancestors))
+                } else {
+                    None
+                }
+            })
+            .collect();
         Self {
             enclosed,
             errors: Vec::new(),
+            not_within,
             part,
             ranges: Vec::new(),
             relationships: None,
@@ -474,7 +494,7 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 other,
             } => less_or_equal(slots, attribute, other, can_equal),
             Constraint::MutuallyExclusive { attributes } => mutually_exclusive(slots, attributes),
-            Constraint::NotWithin { ancestors } => not_within(slots.element, ancestors, path),
+            Constraint::NotWithin { ancestors, element } => not_within(element, ancestors, path),
             Constraint::RangeEnd { attribute, start } => {
                 self.range_end(slots, attribute, start, path)
             }
@@ -765,6 +785,17 @@ impl<'checks, 'package> PartChecks<'checks, 'package> {
                 .collect()
         })
     }
+
+    /// Whether an `ElementNotAllowedWithin` was found in the other branch of the block whose path
+    /// is the first `block` steps of `path`.
+    fn reported_in_walked_branch(&self, path: &[Step], block: usize) -> bool {
+        self.errors.iter().any(|error| {
+            error.code == ErrorCode::ElementNotAllowedWithin
+                && error.path.as_ref().is_some_and(|found| {
+                    found.get(..block) == path.get(..block) && found.get(block) != path.get(block)
+                })
+        })
+    }
 }
 
 impl Problem {
@@ -779,6 +810,14 @@ impl Problem {
 }
 
 impl<'package> Run<'package> {
+    /// Whether a registration applies at the run's target and to its document.
+    fn applies(&self, registration: &Registration) -> bool {
+        registration.versions.contains(self.version)
+            && self
+                .application
+                .is_some_and(|application| registration.applications.contains(application))
+    }
+
     /// How many elements SDK 3.5.1's traversal yields in `part` whose parent
     /// is `parent`, or in all, counted once per run.
     fn count(
@@ -1271,7 +1310,7 @@ fn name_key(element: &Element) -> Option<NameKey> {
 
 /// `ElementNotAllowedWithin` when a step of `path` before the element's own is one of `ancestors`,
 /// naming the nearest.
-fn not_within(element: &Element, ancestors: &[ElementName], path: &[Step]) -> Option<Problem> {
+fn not_within(element: ElementName, ancestors: &[ElementName], path: &[Step]) -> Option<Problem> {
     let (_, above) = path.split_last()?;
     let ancestor = above.iter().rev().find_map(|step| {
         let namespace = Namespace::from_uri(&step.namespace);
@@ -1282,7 +1321,7 @@ fn not_within(element: &Element, ancestors: &[ElementName], path: &[Step]) -> Op
     Some(Problem {
         arguments: vec![
             ("ancestor", element_name(*ancestor)),
-            ("element", shown(element)),
+            ("element", element_name(element)),
         ],
         code: ErrorCode::ElementNotAllowedWithin,
     })

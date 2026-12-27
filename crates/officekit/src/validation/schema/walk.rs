@@ -15,11 +15,14 @@
 //!
 //! An `Observer` sees each element SDK 3.5.1's validating traversal yields,
 //! after the element's content, which is how the semantic checks run in the
-//! same walk; `traverse` walks a part for an observer alone.
+//! same walk; `traverse` walks a part for an observer alone. It also sees, untyped,
+//! the branch of an `mc:AlternateContent` the application at the target takes,
+//! when that is not the one SDK 3.5.1 validates.
 
 use alloc::borrow::ToOwned as _;
 use alloc::string::String;
 use alloc::vec::Vec;
+use core::ptr;
 
 use officekit_xml::element::{Attribute, Element, NamespaceDeclaration, Node};
 use officekit_xml::mc::is_mc;
@@ -83,6 +86,12 @@ pub trait Observer {
         parent: Option<&Element>,
         path: &[Step],
     );
+
+    /// `element`, at `path`, in the branch of an `mc:AlternateContent` that the
+    /// application at the target takes and the walk does not, before the
+    /// element's content and after the block itself; the block's path is the
+    /// first `block` steps of `path`.
+    fn unwalked(&mut self, _element: &Element, _path: &[Step], _block: usize) {}
 }
 
 /// The walk's state: where it is, what is in scope, and what it found.
@@ -170,41 +179,7 @@ impl<'tree> Walker<'tree, '_> {
     /// `mc:Choice` whose every `Requires` namespace was introduced at exactly
     /// the target (SDK 3.5.1 compares for equality), else the first `mc:Fallback`.
     fn branch(&mut self, block: &'tree Element) -> Option<(&'tree Element, u32)> {
-        let mut choices = 0;
-        let mut fallback = None;
-        for node in &block.children {
-            let Node::Element(child) = node else {
-                continue;
-            };
-            match classify(child, Factory::AlternateContent) {
-                Kind::Choice => {
-                    choices += 1;
-                    let requires = child
-                        .attribute(&Namespace::None, "Requires")
-                        .unwrap_or_default();
-                    let mut prefixes = requires
-                        .split(' ')
-                        .filter(|prefix| !prefix.is_empty())
-                        .peekable();
-                    if prefixes.peek().is_none() {
-                        continue;
-                    }
-                    self.scope.push(&child.namespace_declarations);
-                    let understood = prefixes.all(|prefix| {
-                        self.declared(prefix).is_some_and(|uri| {
-                            introduced_at(&Namespace::from_uri(uri), self.target)
-                        })
-                    });
-                    self.scope.pop();
-                    if understood {
-                        return Some((child, choices));
-                    }
-                }
-                Kind::Fallback if fallback.is_none() => fallback = Some(child),
-                Kind::AlternateContent | Kind::Fallback | Kind::Typed(..) | Kind::Unknown => {}
-            }
-        }
-        fallback.map(|found| (found, 1))
+        self.branch_where(block, introduced_at)
     }
 
     /// The prefixless attributes and `xml:lang` or `xml:space` on an
@@ -270,6 +245,50 @@ impl<'tree> Walker<'tree, '_> {
         }
         self.scope.pop();
         self.path.pop();
+    }
+
+    /// The first `mc:Choice` of `block` whose `Requires` names at least one prefix, each of a
+    /// namespace `understood` at the target, else the first `mc:Fallback`, with its place among
+    /// the siblings of its name.
+    fn branch_where(
+        &mut self,
+        block: &'tree Element,
+        understood: fn(&Namespace, OfficeVersion) -> bool,
+    ) -> Option<(&'tree Element, u32)> {
+        let mut choices = 0;
+        let mut fallback = None;
+        for node in &block.children {
+            let Node::Element(child) = node else {
+                continue;
+            };
+            match classify(child, Factory::AlternateContent) {
+                Kind::Choice => {
+                    choices += 1;
+                    let requires = child
+                        .attribute(&Namespace::None, "Requires")
+                        .unwrap_or_default();
+                    let mut prefixes = requires
+                        .split(' ')
+                        .filter(|prefix| !prefix.is_empty())
+                        .peekable();
+                    if prefixes.peek().is_none() {
+                        continue;
+                    }
+                    self.scope.push(&child.namespace_declarations);
+                    let taken = prefixes.all(|prefix| {
+                        self.declared(prefix)
+                            .is_some_and(|uri| understood(&Namespace::from_uri(uri), self.target))
+                    });
+                    self.scope.pop();
+                    if taken {
+                        return Some((child, choices));
+                    }
+                }
+                Kind::Fallback if fallback.is_none() => fallback = Some(child),
+                Kind::AlternateContent | Kind::Fallback | Kind::Typed(..) | Kind::Unknown => {}
+            }
+        }
+        fallback.map(|found| (found, 1))
     }
 
     /// Walk the element children of `element`, each typed by `factory`.
@@ -543,6 +562,28 @@ impl<'tree> Walker<'tree, '_> {
         Vec::new()
     }
 
+    /// Show the observer `element`, the `index`-th of its name, and what it holds, following in
+    /// each `mc:AlternateContent` the branch the application at the target takes.
+    fn unwalked(&mut self, element: &'tree Element, index: u32, block: usize) {
+        self.path.push(step(&element.name, index));
+        self.scope.push(&element.namespace_declarations);
+        if classify(element, Factory::Unknown) == Kind::AlternateContent {
+            if let Some((branch, place)) = self.branch_where(element, introduced_by) {
+                self.unwalked(branch, place, block);
+            }
+        } else {
+            self.observer.unwalked(element, &self.path, block);
+            let mut counts = Counts::default();
+            for node in &element.children {
+                if let Node::Element(child) = node {
+                    self.unwalked(child, counts.next(&child.name), block);
+                }
+            }
+        }
+        self.scope.pop();
+        self.path.pop();
+    }
+
     /// The checks of one typed element that exists at the target.
     fn validate(&mut self, element: &'tree Element, type_id: TypeId) {
         let Some(schema_type) = SCHEMA_TYPES.get(usize::from(type_id)) else {
@@ -679,7 +720,8 @@ impl<'tree> Walker<'tree, '_> {
                 if self.schema {
                     self.alternate_content(element);
                 }
-                if let Some((branch, index)) = self.branch(element) {
+                let walked = self.branch(element);
+                if let Some((branch, index)) = walked {
                     self.path.push(step(&branch.name, index));
                     self.scope.push(&branch.namespace_declarations);
                     self.ancestors.push(branch);
@@ -689,6 +731,11 @@ impl<'tree> Walker<'tree, '_> {
                     self.path.pop();
                 }
                 self.observer.element(element, None, parent, &self.path);
+                if let Some((branch, index)) = self.branch_where(element, introduced_by)
+                    && walked.is_none_or(|(other, _)| !ptr::eq(other, branch))
+                {
+                    self.unwalked(branch, index, self.path.len());
+                }
             }
             Kind::Choice | Kind::Fallback => {}
         }
@@ -860,6 +907,19 @@ fn introduced_at(namespace: &Namespace, target: OfficeVersion) -> bool {
         NAMESPACES
             .get(usize::from(id))
             .is_some_and(|row| row.introduced == Some(target))
+    } else {
+        false
+    }
+}
+
+/// Whether the application at `target` understands a namespace: the table has it, with no
+/// version or one released at or before `target`.
+fn introduced_by(namespace: &Namespace, target: OfficeVersion) -> bool {
+    if let Namespace::Known(id) = *namespace {
+        NAMESPACES.get(usize::from(id)).is_some_and(|row| {
+            row.introduced
+                .is_none_or(|version| version.rank() <= target.rank())
+        })
     } else {
         false
     }
