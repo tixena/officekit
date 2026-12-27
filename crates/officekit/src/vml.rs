@@ -836,7 +836,7 @@ pub struct VmlShadow {
     /// `offset`: "the primary shadow's x,y offset from the shape's location. Default is "2pt,2pt"".
     pub offset: VmlShadowOffset,
     /// `offset2`: "the secondary shadow's x,y offset from the shape's location. Default is
-    /// "-2pt,-2pt"".
+    /// "-2pt,-2pt""; for an emboss, the offset turned round, as Word draws it.
     pub offset2: VmlShadowOffset,
     /// `on`: "Specifies whether to show a shadow. Default is true."
     pub on: bool,
@@ -3583,7 +3583,8 @@ fn series_stops(text: &str) -> Option<Vec<DashStop>> {
 /// (Part 4, section 19.1.2.18); `None` when the element has no `v:shadow`.
 ///
 /// Each attribute is read as its field says, and one that is absent, outside its type's list or
-/// cannot be read is the default Part 4 gives. `opacity` ("Default is 1", also in 65536ths with
+/// cannot be read is the default Part 4 gives, but for the `offset2` of an emboss, whose default is
+/// Word's: the offset turned round. `opacity` ("Default is 1", also in 65536ths with
 /// a trailing "f") is the opacity of both colours. The standard's `on` default is true although a
 /// reader may draw no shadow where `on` is absent.
 #[must_use = "this only returns the value"]
@@ -3609,31 +3610,39 @@ where
             y: distance,
         }
     };
+    let kind = found
+        .r#type
+        .as_ref()
+        .and_then(|written| {
+            named(
+                &SHADOW_KINDS,
+                &written.spelling(ConformanceClass::Transitional),
+            )
+        })
+        .unwrap_or(VmlShadowKind::Single);
+    let offset = found
+        .offset
+        .as_deref()
+        .and_then(shadow_offset)
+        .unwrap_or_else(|| default_offset(1));
     Some(VmlShadow {
         color: tint(found.color.as_deref(), 128),
         color2: tint(found.color2.as_deref(), 203),
-        kind: found
-            .r#type
-            .as_ref()
-            .and_then(|written| {
-                named(
-                    &SHADOW_KINDS,
-                    &written.spelling(ConformanceClass::Transitional),
-                )
-            })
-            .unwrap_or(VmlShadowKind::Single),
+        kind,
         matrix: found.matrix.as_deref().and_then(shadow_matrix),
         obscured: true_false(found.obscured.as_ref()).unwrap_or(false),
-        offset: found
-            .offset
-            .as_deref()
-            .and_then(shadow_offset)
-            .unwrap_or_else(|| default_offset(1)),
+        offset,
         offset2: found
             .offset2
             .as_deref()
             .and_then(shadow_offset)
-            .unwrap_or_else(|| default_offset(-1)),
+            .unwrap_or_else(|| {
+                if kind == VmlShadowKind::Emboss {
+                    turned_round(offset)
+                } else {
+                    default_offset(-1)
+                }
+            }),
         on: true_false(found.on.as_ref()).unwrap_or(true),
         origin: found
             .origin
@@ -4029,6 +4038,18 @@ const fn turned_on(toggle: Toggle) -> bool {
             child,
             shape: _attribute,
         } => child,
+    }
+}
+
+/// `offset` with the signs of its x and y changed, each in its own unit.
+fn turned_round(offset: VmlShadowOffset) -> VmlShadowOffset {
+    let turned = |distance| match distance {
+        VmlShadowDistance::Points(points) => VmlShadowDistance::Points(points.saturating_neg()),
+        VmlShadowDistance::Share(share) => VmlShadowDistance::Share(share.saturating_neg()),
+    };
+    VmlShadowOffset {
+        x: turned(offset.x),
+        y: turned(offset.y),
     }
 }
 

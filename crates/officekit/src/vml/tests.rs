@@ -3604,6 +3604,63 @@ fn a_shadow_that_states_nothing_has_part_4s_defaults() {
     assert_eq!(shadow_of(None), None);
 }
 
+/// The `offset2` of a shadow of the type `kind` that states `offset` and `offset2`.
+fn second_offset(kind: &str, offset: Option<&str>, offset2: Option<&str>) -> VmlShadowOffset {
+    let mut own = ShadowEffect::default();
+    own.r#type = Some(ShadowType::from(String::from(kind)));
+    own.offset = offset.map(Box::from);
+    own.offset2 = offset2.map(Box::from);
+    shadow_of(Some(own)).unwrap().offset2
+}
+
+#[test]
+fn an_emboss_with_no_second_offset_has_the_offset_turned_round() {
+    for (offset, x, y) in [
+        (Some("4pt,4pt"), pt(-4_000), pt(-4_000)),
+        (Some("3pt,-1pt"), pt(-3_000), pt(1_000)),
+        (
+            Some("10%,-20%"),
+            VmlShadowDistance::Share(-10_000),
+            VmlShadowDistance::Share(20_000),
+        ),
+        (Some("-9223372036854775.808pt,0pt"), pt(i64::MAX), pt(0)),
+        (None, pt(-2_000), pt(-2_000)),
+    ] {
+        let turned = VmlShadowOffset { x, y };
+        assert_eq!(second_offset("emboss", offset, None), turned, "{offset:?}");
+        assert_eq!(
+            second_offset("emboss", offset, Some("1pt")),
+            turned,
+            "{offset:?}"
+        );
+    }
+}
+
+#[test]
+fn a_shadow_of_another_type_with_no_second_offset_has_part_4s_default() {
+    for kind in ["single", "double", "perspective"] {
+        assert_eq!(
+            second_offset(kind, Some("4pt,4pt"), None),
+            VmlShadowOffset {
+                x: pt(-2_000),
+                y: pt(-2_000)
+            },
+            "{kind}"
+        );
+    }
+}
+
+#[test]
+fn an_emboss_that_states_a_second_offset_keeps_it() {
+    assert_eq!(
+        second_offset("emboss", Some("4pt,4pt"), Some("1pt,1pt")),
+        VmlShadowOffset {
+            x: pt(1_000),
+            y: pt(1_000)
+        }
+    );
+}
+
 #[test]
 fn a_shadow_states_each_of_its_attributes() {
     let mut own = ShadowEffect::default();
