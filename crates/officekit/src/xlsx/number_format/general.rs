@@ -24,7 +24,8 @@ pub fn general(number: &str, characters: u32) -> Option<String> {
 }
 
 /// The magnitude `value` under the general format in at most `characters` characters: whole
-/// with as many decimals as fit, or else with an exponent (section 18.8.30, "Numbers").
+/// with as many decimals as fit, or else with an exponent (section 18.8.30, "Numbers"); a number
+/// below 1 with room for neither is rounded to a whole one.
 pub(super) fn unsigned(value: &Decimal, characters: u32) -> Option<String> {
     let width = i64::from(characters.min(MOST));
     let Some(first) = value.exponent() else {
@@ -42,7 +43,8 @@ pub(super) fn unsigned(value: &Decimal, characters: u32) -> Option<String> {
     }
     let rounded = value.rounded(width - 2);
     if width < 3 || rounded.is_zero() {
-        return scientific(value, first, width);
+        return scientific(value, first, width)
+            .or_else(|| (width > 0).then(|| value.rounded(0).fixed()));
     }
     let text = rounded.fixed();
     // More than three zeros after the point: the exponent shows more digits (condition 4).
