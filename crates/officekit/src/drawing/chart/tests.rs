@@ -1576,7 +1576,7 @@ fn a_pareto_line_belongs_to_the_columns_its_owner_index_names() {
         .into_iter()
         .map(|id| {
             let mut axis = chartex::AxisId::default();
-            axis.value = id.into();
+            axis.val = Some(id.into());
             axis
         })
         .collect();
@@ -1585,7 +1585,7 @@ fn a_pareto_line_belongs_to_the_columns_its_owner_index_names() {
     line.format_idx = Some("1".into());
     line.hidden = Some("1".into());
     let mut axis = chartex::AxisId::default();
-    axis.value = "2".into();
+    axis.val = Some("2".into());
     line.axis_id = vec![axis];
     let space = chartex_space(
         vec![chartex_data(

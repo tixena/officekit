@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 use super::{DIVERGENCES, SDK_KEYS, divergence, missing, run, sdk_key};
 
 const C: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+const CX: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 /// The left margin of the third-party sample's table style, as officekit
@@ -258,6 +259,33 @@ fn an_error_that_does_not_mention_the_element_is_no_divergence() {
         "message": "The element has invalid child element 'http://schemas.openxmlformats.org/wordprocessingml/2006/main:r'.",
     });
     assert_eq!(divergence(&record), None);
+}
+
+#[test]
+fn another_attribute_or_an_earlier_target_on_a_newer_charts_number_is_no_divergence() {
+    let undeclared = "Sch_UndeclaredAttribute";
+    let value = "Sch_ElementValueDataTypeDetailed";
+    for local in ["binSize", "binCount", "axisId"] {
+        let found = |id: &str, target: &str, message: &str| {
+            divergence(&json!({
+                "file": "histogram.xlsx",
+                "target": target,
+                "kind": "schema",
+                "id": id,
+                "part": "/xl/charts/chartEx1.xml",
+                "path": [{ "namespace": CX, "local": local, "index": 1_u32 }],
+                "message": message,
+            }))
+        };
+        let val = "The 'val' attribute is not declared.";
+        let empty = "The text value cannot be empty.";
+        assert!(found(undeclared, "Office2016", val).is_some(), "{local}");
+        assert!(found(value, "Office2016", empty).is_some(), "{local}");
+        let other = "The 'value' attribute is not declared.";
+        assert_eq!(found(undeclared, "Office2016", other), None, "{local}");
+        assert_eq!(found(undeclared, "Office2013", val), None, "{local}");
+        assert_eq!(found(value, "Office2013", empty), None, "{local}");
+    }
 }
 
 #[test]

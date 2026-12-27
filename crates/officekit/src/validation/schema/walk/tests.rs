@@ -16,6 +16,10 @@ use crate::validation::error::{ErrorCode, ValidationError};
 use crate::validation::validator::Validator;
 
 const A14: &str = "http://schemas.microsoft.com/office/drawing/2010/main";
+const CHARTEX: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
+const EXTENDED_CHART: &str = "application/vnd.ms-office.chartex+xml";
+const EXTENDED_CHART_RELATIONSHIP: &str =
+    "http://schemas.microsoft.com/office/2014/relationships/chartEx";
 const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
 const MATH: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
@@ -1152,4 +1156,82 @@ fn a_smart_tag_with_a_wrong_name_or_none_gets_one_error_and_with_a_right_one_non
             }
         }
     }
+}
+
+/// The errors in a newer chart whose histogram series holds `bin` in its `cx:binning` and whose
+/// Pareto line holds `axis`, each with the last step of its path.
+fn extended_chart_findings(
+    target: OfficeVersion,
+    bin: &str,
+    axis: &str,
+) -> Vec<(ErrorCode, String)> {
+    let mut package = document(W, OFFICE_DOCUMENT, "<w:body/>", None);
+    let main = PartName::new("/word/document.xml").unwrap();
+    let chart = PartName::new("/word/charts/chartEx1.xml").unwrap();
+    let xml = format!(
+        "<cx:chartSpace xmlns:cx=\"{CHARTEX}\"><cx:chartData><cx:data id=\"0\"><cx:numDim type=\"val\">\
+         <cx:f>A1:A2</cx:f></cx:numDim></cx:data></cx:chartData><cx:chart><cx:plotArea>\
+         <cx:plotAreaRegion><cx:series layoutId=\"clusteredColumn\"><cx:layoutPr>\
+         <cx:binning intervalClosed=\"r\">{bin}</cx:binning></cx:layoutPr></cx:series>\
+         <cx:series layoutId=\"paretoLine\">{axis}</cx:series></cx:plotAreaRegion>\
+         </cx:plotArea></cx:chart></cx:chartSpace>"
+    );
+    package
+        .set_part_bytes(&chart, EXTENDED_CHART, xml.as_bytes())
+        .unwrap();
+    package
+        .relate(Some(&main), &chart, EXTENDED_CHART_RELATIONSHIP)
+        .unwrap();
+    found(&package, target)
+        .into_iter()
+        .filter(|(_, path)| path.starts_with(chart.as_str()))
+        .map(|(code, path)| {
+            let step = path.rsplit('/').next().unwrap_or_default().to_owned();
+            (code, step)
+        })
+        .collect()
+}
+
+#[test]
+fn a_bin_size_a_bin_count_and_an_axis_id_with_their_number_in_val_get_no_error() {
+    for target in [OfficeVersion::Office2016, OfficeVersion::Microsoft365] {
+        for bin in ["<cx:binSize val=\"2.5\"/>", "<cx:binCount val=\"2\"/>"] {
+            assert_eq!(
+                extended_chart_findings(target, bin, "<cx:axisId val=\"2\"/>"),
+                [],
+                "{target:?} {bin}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_bin_size_a_bin_count_and_an_axis_id_with_their_number_as_text_are_reported() {
+    for target in [OfficeVersion::Office2016, OfficeVersion::Microsoft365] {
+        for (bin, step) in [
+            ("<cx:binSize>2</cx:binSize>", "cx:binSize[1]"),
+            ("<cx:binCount>2</cx:binCount>", "cx:binCount[1]"),
+        ] {
+            let expected: Vec<_> = [step, "cx:axisId[1]"]
+                .into_iter()
+                .map(|at| (ErrorCode::MissingRequiredAttribute, at.to_owned()))
+                .collect();
+            assert_eq!(
+                extended_chart_findings(target, bin, "<cx:axisId>2</cx:axisId>"),
+                expected,
+                "{target:?} {bin}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_val_that_is_no_number_of_its_type_is_reported() {
+    let found = extended_chart_findings(
+        OfficeVersion::Microsoft365,
+        "<cx:binCount val=\"2.5\"/>",
+        "<cx:axisId val=\"-1\"/>",
+    );
+    let steps: Vec<&str> = found.iter().map(|(_, step)| step.as_str()).collect();
+    assert_eq!(steps, ["cx:binCount[1]", "cx:axisId[1]"], "{found:?}");
 }

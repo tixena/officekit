@@ -276,7 +276,7 @@ impl SdkData {
     }
 
     /// Replace each type the table of corrections names with what it gives,
-    /// by every row kind but `[[attribute]]`.
+    /// by every row kind but `[[attribute]]` and `[[leaf_to_val]]`.
     ///
     /// # Errors
     ///
@@ -296,6 +296,22 @@ impl SdkData {
     /// an attribute the data does not have.
     pub fn correct_attributes(&mut self, text: &str) -> Result<()> {
         corrections::apply_attributes(self, text)
+    }
+
+    /// Give each leaf the table's `[[leaf_to_val]]` rows name a required `val` attribute in place
+    /// of its text, of the value class `simple_types` gives the row's simple type.
+    ///
+    /// # Errors
+    ///
+    /// Text that is not TOML, a row missing a field, a simple type `simple_types` does not have,
+    /// or a row naming a type the data does not have or whose text it does not check as that
+    /// simple type.
+    pub fn correct_leaves(
+        &mut self,
+        text: &str,
+        simple_types: &BTreeMap<String, String>,
+    ) -> Result<()> {
+        corrections::apply_leaves(self, text, simple_types)
     }
 
     /// The namespaces dated Office 2010 to Microsoft 365: those with types or
